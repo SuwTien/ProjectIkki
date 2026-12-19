@@ -10,6 +10,7 @@ class USpringArmComponent;
 class UStaticMeshComponent;
 class UIkkiFlightComponent;
 class UIkkiRecoveryComponent;
+class UIkkiStrafeComponent;
 
 /**
  * Avion du joueur. Il ne fait qu'assembler ses composants :
@@ -49,6 +50,9 @@ private:
 
 	UPROPERTY(VisibleAnywhere, Category = "Ikki")
 	TObjectPtr<UIkkiFlightComponent> Flight;
+
+	UPROPERTY(VisibleAnywhere, Category = "Ikki")
+	TObjectPtr<UIkkiStrafeComponent> Strafe;
 
 	UPROPERTY(VisibleAnywhere, Category = "Ikki")
 	TObjectPtr<UIkkiRecoveryComponent> Recovery;

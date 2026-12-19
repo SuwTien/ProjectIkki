@@ -64,6 +64,10 @@ struct PROJECTIKKI_API FIkkiFlightSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Collision")
 	float ImpactSpeedFactor = 0.6f;
 
+	/** Un choc contre un mur fait rebondir l'avion s'il est au moins aussi frontal que ça (0 = rasant, 1 = de face). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Collision")
+	float WallBounceMinFrontal = 0.25f;
+
 	/** Inverse l'axe vertical de la souris. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Souris")
 	bool bInvertPitch = false;

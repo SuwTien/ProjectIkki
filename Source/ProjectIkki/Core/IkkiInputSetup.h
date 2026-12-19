@@ -34,6 +34,14 @@ public:
 	UPROPERTY()
 	TObjectPtr<UInputAction> Slow;
 
+	/** Q maintenu : strafe à gauche. */
+	UPROPERTY()
+	TObjectPtr<UInputAction> StrafeLeft;
+
+	/** D maintenu : strafe à droite. */
+	UPROPERTY()
+	TObjectPtr<UInputAction> StrafeRight;
+
 private:
 	UInputAction* MakeAction(const TCHAR* Name, bool bIsAxis2D);
 };

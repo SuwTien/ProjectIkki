@@ -7,6 +7,7 @@
 #include "Engine/CollisionProfile.h"
 #include "Flight/IkkiFlightComponent.h"
 #include "Flight/IkkiRecoveryComponent.h"
+#include "Flight/IkkiStrafeComponent.h"
 #include "GameFramework/SpringArmComponent.h"
 
 AIkkiAircraftPawn::AIkkiAircraftPawn()
@@ -40,6 +41,7 @@ AIkkiAircraftPawn::AIkkiAircraftPawn()
 	Camera->SetupAttachment(CameraArm, USpringArmComponent::SocketName);
 
 	Flight = CreateDefaultSubobject<UIkkiFlightComponent>(TEXT("Flight"));
+	Strafe = CreateDefaultSubobject<UIkkiStrafeComponent>(TEXT("Strafe"));
 	Recovery = CreateDefaultSubobject<UIkkiRecoveryComponent>(TEXT("Recovery"));
 }
 

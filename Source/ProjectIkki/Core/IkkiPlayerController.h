@@ -1,11 +1,13 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "IkkiPlayerController.generated.h"
 
 struct FInputActionValue;
 class UIkkiFlightComponent;
+class UIkkiStrafeComponent;
 class UIkkiInputSetup;
 
 /**
@@ -22,7 +24,13 @@ protected:
 	virtual void SetupInputComponent() override;
 
 private:
-	UIkkiFlightComponent* GetFlight() const;
+	/** Composant de l'avion possédé, ou nullptr. */
+	template <class TComponent>
+	TComponent* GetPawnComponent() const
+	{
+		const APawn* ControlledPawn = GetPawn();
+		return ControlledPawn ? ControlledPawn->FindComponentByClass<TComponent>() : nullptr;
+	}
 
 	void OnSteer(const FInputActionValue& Value);
 	void OnFastPressed();
@@ -31,9 +39,17 @@ private:
 	void OnSlowReleased();
 	void PushThrottle();
 
+	void OnStrafeLeftPressed();
+	void OnStrafeLeftReleased();
+	void OnStrafeRightPressed();
+	void OnStrafeRightReleased();
+	void PushStrafe();
+
 	UPROPERTY()
 	TObjectPtr<UIkkiInputSetup> InputSetup;
 
 	bool bFastHeld = false;
 	bool bSlowHeld = false;
+	bool bStrafeLeftHeld = false;
+	bool bStrafeRightHeld = false;
 };

@@ -6,11 +6,14 @@
 #include "Flight/IkkiThrottle.h"
 #include "IkkiFlightComponent.generated.h"
 
+class UIkkiStrafeComponent;
+
 /**
  * Vol de base : vitesse (trois régimes), direction à la souris, inclinaison dans les virages.
  *
  * La souris déplace un curseur virtuel dans un cercle (-1 à 1 sur chaque axe).
  * Plus le curseur est loin du centre, plus l'avion tourne vite ; il reste là où on le laisse.
+ * C'est le seul composant qui déplace l'avion : il ajoute la glissade du strafe et gère les chocs.
  * L'acteur porte le cap et le tangage ; l'inclinaison n'est appliquée qu'au visuel,
  * pour que la caméra ne penche pas avec l'avion.
  */
@@ -56,6 +59,9 @@ private:
 	void HandleImpact(const FHitResult& Hit);
 
 	TWeakObjectPtr<USceneComponent> VisualRoot;
+
+	/** Strafe facultatif : s'il existe, sa glissade et son inclinaison s'ajoutent au vol. */
+	TWeakObjectPtr<UIkkiStrafeComponent> Strafe;
 
 	FVector2D SteerCursor = FVector2D::ZeroVector;
 	EIkkiThrottle Throttle = EIkkiThrottle::Normal;

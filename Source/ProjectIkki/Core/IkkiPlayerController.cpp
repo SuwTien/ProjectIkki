@@ -5,6 +5,7 @@
 #include "EnhancedInputSubsystems.h"
 #include "Engine/LocalPlayer.h"
 #include "Flight/IkkiFlightComponent.h"
+#include "Flight/IkkiStrafeComponent.h"
 #include "GameFramework/Pawn.h"
 #include "InputActionValue.h"
 
@@ -48,17 +49,15 @@ void AIkkiPlayerController::SetupInputComponent()
 	Input->BindAction(InputSetup->Fast, ETriggerEvent::Completed, this, &AIkkiPlayerController::OnFastReleased);
 	Input->BindAction(InputSetup->Slow, ETriggerEvent::Started, this, &AIkkiPlayerController::OnSlowPressed);
 	Input->BindAction(InputSetup->Slow, ETriggerEvent::Completed, this, &AIkkiPlayerController::OnSlowReleased);
-}
-
-UIkkiFlightComponent* AIkkiPlayerController::GetFlight() const
-{
-	const APawn* ControlledPawn = GetPawn();
-	return ControlledPawn ? ControlledPawn->FindComponentByClass<UIkkiFlightComponent>() : nullptr;
+	Input->BindAction(InputSetup->StrafeLeft, ETriggerEvent::Started, this, &AIkkiPlayerController::OnStrafeLeftPressed);
+	Input->BindAction(InputSetup->StrafeLeft, ETriggerEvent::Completed, this, &AIkkiPlayerController::OnStrafeLeftReleased);
+	Input->BindAction(InputSetup->StrafeRight, ETriggerEvent::Started, this, &AIkkiPlayerController::OnStrafeRightPressed);
+	Input->BindAction(InputSetup->StrafeRight, ETriggerEvent::Completed, this, &AIkkiPlayerController::OnStrafeRightReleased);
 }
 
 void AIkkiPlayerController::OnSteer(const FInputActionValue& Value)
 {
-	if (UIkkiFlightComponent* Flight = GetFlight())
+	if (UIkkiFlightComponent* Flight = GetPawnComponent<UIkkiFlightComponent>())
 	{
 		Flight->AddSteerInput(Value.Get<FVector2D>());
 	}
@@ -71,7 +70,7 @@ void AIkkiPlayerController::OnSlowReleased()  { bSlowHeld = false; PushThrottle(
 
 void AIkkiPlayerController::PushThrottle()
 {
-	UIkkiFlightComponent* Flight = GetFlight();
+	UIkkiFlightComponent* Flight = GetPawnComponent<UIkkiFlightComponent>();
 	if (!Flight)
 	{
 		return;
@@ -88,4 +87,18 @@ void AIkkiPlayerController::PushThrottle()
 		Throttle = EIkkiThrottle::Slow;
 	}
 	Flight->SetThrottle(Throttle);
+}
+
+void AIkkiPlayerController::OnStrafeLeftPressed()   { bStrafeLeftHeld = true;   PushStrafe(); }
+void AIkkiPlayerController::OnStrafeLeftReleased()  { bStrafeLeftHeld = false;  PushStrafe(); }
+void AIkkiPlayerController::OnStrafeRightPressed()  { bStrafeRightHeld = true;  PushStrafe(); }
+void AIkkiPlayerController::OnStrafeRightReleased() { bStrafeRightHeld = false; PushStrafe(); }
+
+void AIkkiPlayerController::PushStrafe()
+{
+	if (UIkkiStrafeComponent* Strafe = GetPawnComponent<UIkkiStrafeComponent>())
+	{
+		// Q et D en même temps s'annulent.
+		Strafe->SetStrafeInput((bStrafeRightHeld ? 1.f : 0.f) - (bStrafeLeftHeld ? 1.f : 0.f));
+	}
 }

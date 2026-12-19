@@ -12,7 +12,7 @@
 | Classe | Rôle |
 |---|---|
 | `AIkkiGameMode` | Désigne l'avion, le contrôleur et le HUD. Ajoute `AIkkiTestArena` au démarrage si le niveau n'en a pas. |
-| `AIkkiPlayerController` | Reçoit les touches et les transmet aux composants de l'avion possédé. Aucune logique de jeu. |
+| `AIkkiPlayerController` | Reçoit les touches et les transmet aux composants de l'avion possédé (`GetPawnComponent<T>()`). Aucune logique de jeu. |
 | `UIkkiInputSetup` | **Seul endroit** où les actions Enhanced Input et leurs touches sont créées (dans le code, sans .uasset). |
 | `UIkkiVisualLibrary` | Partagé : formes de base du moteur (`GetBasicShape`), couleur unie (`ApplyColor`). |
 
@@ -20,14 +20,16 @@
 | Classe | Rôle |
 |---|---|
 | `AIkkiAircraftPawn` | Assemble : sphère de collision (racine), `VisualRoot` (blocs, reçoit l'inclinaison), bras + caméra, `UIkkiFlightComponent`. |
-| `UIkkiFlightComponent` | Vitesse (3 régimes), curseur virtuel de pilotage, cap/tangage sur l'acteur, inclinaison sur le visuel, déplacement avec glissement sur obstacle, rebond au sol (nez relevé, perte de vitesse selon l'angle du choc), `ResetState` pour replacer l'avion. |
+| `UIkkiFlightComponent` | Vitesse (3 régimes), curseur virtuel de pilotage, cap/tangage sur l'acteur, inclinaison sur le visuel, déplacement avec glissement sur obstacle, **seul composant qui déplace l'avion** (avant + glissade du strafe), rebond au sol (nez relevé) et sur les murs/colonnes (cap réfléchi), perte de vitesse selon l'angle du choc, `ResetState` pour replacer l'avion. |
+| `UIkkiStrafeComponent` | Strafe Q/D : vitesse latérale et inclinaison ajoutée, lues par le vol. Ne déplace rien lui-même. Le tonneau (double appui) viendra ici. |
 | `UIkkiRecoveryComponent` | Altitude de départ ; réapparition au départ si l'avion sort de la zone (sol de l'arène, plafond, sous le sol) ou reste bloqué 1,5 s. |
 | `EIkkiThrottle` | Slow / Normal / Fast. |
 
 ### Data/
 | Type | Rôle |
 |---|---|
-| `FIkkiFlightSettings` | Réglages du vol (vitesses, virages, souris). Futur contenu des Data Assets par classe d'avion. |
+| `FIkkiFlightSettings` | Réglages du vol (vitesses, virages, souris, chocs). Futur contenu des Data Assets par classe d'avion. |
+| `FIkkiStrafeSettings` | Réglages du strafe (vitesse, accélération, inclinaison). |
 
 ### UI/
 | Classe | Rôle |
@@ -40,7 +42,7 @@
 | `AIkkiTestArena` | Terrain d'essai : sol de 20 km, piliers (instances), lumière + ciel si absents. `GetHalfSize` donne la limite de la zone. |
 
 ## Flux des touches
-Souris / Z / S → `UIkkiInputSetup` (actions) → `AIkkiPlayerController` → `UIkkiFlightComponent` du pawn → `AIkkiHUD` lit l'état pour l'affichage.
+Souris / Z / S / Q / D → `UIkkiInputSetup` (actions) → `AIkkiPlayerController` → `UIkkiFlightComponent` du pawn → `AIkkiHUD` lit l'état pour l'affichage.
 
 ## Configuration
 - `Config/DefaultEngine.ini` : `AIkkiGameMode` est le mode de jeu par défaut.

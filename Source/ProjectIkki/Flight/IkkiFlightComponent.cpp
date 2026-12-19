@@ -1,6 +1,7 @@
 #include "Flight/IkkiFlightComponent.h"
 
 #include "Components/SceneComponent.h"
+#include "Flight/IkkiStrafeComponent.h"
 #include "GameFramework/Actor.h"
 
 UIkkiFlightComponent::UIkkiFlightComponent()
@@ -34,6 +35,10 @@ void UIkkiFlightComponent::ResetState(const FVector& Location, float NewYaw)
 	Bank = 0.f;
 	SteerCursor = FVector2D::ZeroVector;
 	Speed = Settings.NormalSpeed;
+	if (UIkkiStrafeComponent* StrafeComponent = Strafe.Get())
+	{
+		StrafeComponent->ResetStrafe();
+	}
 
 	GetOwner()->SetActorLocationAndRotation(Location, FRotator(0.f, Yaw, 0.f));
 	if (USceneComponent* Visual = VisualRoot.Get())
@@ -50,6 +55,12 @@ void UIkkiFlightComponent::BeginPlay()
 	Yaw = Start.Yaw;
 	Pitch = Start.Pitch;
 	Speed = Settings.NormalSpeed;
+	Strafe = GetOwner()->FindComponentByClass<UIkkiStrafeComponent>();
+	if (Strafe.IsValid())
+	{
+		// Le strafe calcule sa glissade avant que le vol ne déplace l'avion.
+		AddTickPrerequisiteComponent(Strafe.Get());
+	}
 }
 
 void UIkkiFlightComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
@@ -95,7 +106,9 @@ void UIkkiFlightComponent::UpdateRotation(float DeltaTime)
 	Yaw = FRotator::NormalizeAxis(Yaw + Steer.X * Settings.MaxYawRate * DeltaTime);
 	Pitch = FMath::Clamp(Pitch + PitchSign * Steer.Y * Settings.MaxPitchRate * DeltaTime,
 		-Settings.MaxPitchAngle, Settings.MaxPitchAngle);
-	Bank = FMath::FInterpTo(Bank, Steer.X * Settings.MaxBankAngle, DeltaTime, Settings.BankInterpSpeed);
+	const float StrafeBank = Strafe.IsValid() ? Strafe->GetBankOffset() : 0.f;
+	const float TargetBank = FMath::Clamp(Steer.X * Settings.MaxBankAngle + StrafeBank, -Settings.MaxBankAngle, Settings.MaxBankAngle);
+	Bank = FMath::FInterpTo(Bank, TargetBank, DeltaTime, Settings.BankInterpSpeed);
 
 	GetOwner()->SetActorRotation(FRotator(Pitch, Yaw, 0.f));
 	if (USceneComponent* Visual = VisualRoot.Get())
@@ -107,7 +120,9 @@ void UIkkiFlightComponent::UpdateRotation(float DeltaTime)
 void UIkkiFlightComponent::Move(float DeltaTime)
 {
 	AActor* OwningActor = GetOwner();
-	const FVector Delta = OwningActor->GetActorForwardVector() * Speed * DeltaTime;
+	const float LateralSpeed = Strafe.IsValid() ? Strafe->GetLateralSpeed() : 0.f;
+	const FVector Velocity = OwningActor->GetActorForwardVector() * Speed + OwningActor->GetActorRightVector() * LateralSpeed;
+	const FVector Delta = Velocity * DeltaTime;
 
 	// Collision par sphère (comme l'ancien jeu : pas de collision au polygone près).
 	// En cas de choc, l'avion glisse le long de l'obstacle au lieu de s'arrêter net.
@@ -137,10 +152,27 @@ void UIkkiFlightComponent::HandleImpact(const FHitResult& Hit)
 	const float Frontal = FMath::Abs(FVector::DotProduct(GetOwner()->GetActorForwardVector(), Hit.Normal));
 	Speed *= FMath::Lerp(1.f, Settings.ImpactSpeedFactor, Frontal);
 
+	if (UIkkiStrafeComponent* StrafeComponent = Strafe.Get())
+	{
+		StrafeComponent->ResetStrafe();
+	}
+
 	// Contre le sol (surface plutôt horizontale) : le nez remonte et le curseur ne pique plus.
 	if (Hit.Normal.Z > 0.5f)
 	{
 		Pitch = FMath::Max(Pitch, Settings.GroundBouncePitch);
 		SteerCursor.Y = FMath::Max(SteerCursor.Y, 0.f);
+		return;
+	}
+
+	// Contre un mur ou une colonne, pas trop en rasant : l'avion rebondit, son cap est réfléchi.
+	if (Frontal > Settings.WallBounceMinFrontal)
+	{
+		FVector WallNormal = Hit.Normal;
+		WallNormal.Z = 0.f;
+		const FVector Bounced = GetOwner()->GetActorForwardVector().MirrorByVector(WallNormal.GetSafeNormal());
+		Yaw = Bounced.Rotation().Yaw;
+		SteerCursor.X = 0.f;
+		GetOwner()->SetActorRotation(FRotator(Pitch, Yaw, 0.f));
 	}
 }

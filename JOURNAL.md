@@ -13,3 +13,9 @@
 - À tester par Ced : Play, cliquer dans la vue, piloter. Maj+F1 libère la souris.
 - Retour de Ced : bien dans l'ensemble, mais l'avion restait bloqué après avoir percuté le sol, et on pouvait sortir de la zone.
 - Correctif : rebond au sol (nez relevé à 15°, perte de vitesse selon l'angle du choc), sortie automatique si l'avion est enfoncé dans un obstacle, `UIkkiRecoveryComponent` (réapparition hors zone ou si bloqué 1,5 s).
+- Validé par Ced le 19/12/2026 : vol bien (un peu mou, à régler plus tard), rebond au sol « vraiment excellent ». Fusionné dans `main`.
+
+## Strafe et rebond sur les obstacles (19/12/2026, branche etape-3-strafe)
+- Demande de Ced : Q/D font glisser l'avion sur le côté en l'inclinant, pendant que la souris garde le contrôle du nez (glisser à droite en pointant à gauche). Le double appui (tonneau) viendra ensuite.
+- `UIkkiStrafeComponent` + `FIkkiStrafeSettings` ; le vol ajoute la glissade et l'inclinaison.
+- Rebond sur les murs et colonnes : le cap est réfléchi si le choc n'est pas trop rasant.
