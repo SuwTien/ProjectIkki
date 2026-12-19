@@ -62,7 +62,7 @@ On ne peut pas se battre à la vitesse d'une course. Le document d'origine s'arr
 | Skills | Touches **1, 2, 3, 4** |
 | Vitesse normale | Aucune touche |
 | Caméra arrière | **R** tapé |
-| Caméra à 360° | **R** maintenu : la caméra pivote autour de l'avion |
+| Caméra libre | **R** maintenu : la souris dirige la caméra autour de l'avion (et plus l'avion) tant que R reste appuyé |
 | Remise à l'horizon | **R** en mode libre remet l'avion à plat |
 
 **Vitesses (précisé par Ced le 19/12/2026)** : quatre vitesses. S maintenu, vitesse lente ; aucune touche, vitesse normale ; Z maintenu, vitesse rapide ; Espace, boost, dans la limite de la réserve. **Marche arrière** : ce n'est pas une vitesse de tous les avions, mais un **skill** de certains vaisseaux. Quand ce skill est activé (touche 1 à 4, il s'active et se désactive), appuyer sur S fait reculer au lieu de ralentir.
