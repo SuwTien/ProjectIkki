@@ -1,6 +1,6 @@
 # Project Ikki : document de conception
 
-*Version 0.18, 19 décembre 2026. Relance de l'ancien « Projet PFH » (PirateFromHell, 2009-2010).*
+*Version 0.19, 19 décembre 2026. Relance de l'ancien « Projet PFH » (PirateFromHell, 2009-2010).*
 
 Ce document rassemble trois sources :
 - le document d'origine `ProjetPFH/svn/dev/ProjetPFH.txt` ;
@@ -163,6 +163,10 @@ Consigne de Ced (19/12/2026) : **très modulaire**, et **jamais deux fois la mê
 - **Une seule source pour chaque calcul** : les fonctions communes (maths de vol, conversions, ciblage) vont dans une bibliothèque partagée (`IkkiMathLibrary`, `IkkiTargetingLibrary`). Avant d'écrire une fonction, on vérifie qu'elle n'existe pas déjà.
 - **Réglages hors du code** : vitesses, délais, temps de recharge et stats des classes (C, B, S, T) sont dans des Data Assets. On équilibre sans recompiler, et une classe d'avion n'est qu'un jeu de données différent.
 - **Prêt pour le réseau dès le départ** : le mouvement et les tirs sont pensés pour un serveur qui fait autorité (réplication Unreal). Ça évite de tout réécrire au moment du multijoueur.
+- **Réseau juste pour l'esquive** (demande de Ced) : un joueur qui esquive un missile **sur son écran** ne doit pas être touché à cause de la latence. Pistes :
+  - chaque joueur voit son propre avion bouger tout de suite (prédiction locale), le serveur corrige en douceur ;
+  - le serveur garde un court historique des positions pour juger un tir tel que le tireur l'a vu (compensation de latence) ;
+  - pour les esquives (tonneau, strafe), on penche en faveur de celui qui esquive : un tonneau commencé à temps sur son écran annule le coup, dans une marge de tolérance.
 - **C++ d'abord** : Blueprints seulement pour brancher les assets et régler des valeurs dans l'éditeur.
 
 ### Dossiers prévus (`Source/ProjectIkki/`)
