@@ -1,0 +1,190 @@
+# Project Ikki : document de conception
+
+*Version 0.17, 19 décembre 2026. Relance de l'ancien « Projet PFH » (PirateFromHell, 2009-2010).*
+
+Ce document rassemble trois sources :
+- le document d'origine `ProjetPFH/svn/dev/ProjetPFH.txt` ;
+- ce que fait réellement l'ancien code (lu sans modification) ;
+- les contrôles décrits à l'oral par Ced le 19/12/2026.
+
+L'ancien dossier `J:\DEV\CLAUDE\ProjetPFH` reste une archive en lecture seule.
+
+---
+
+## 1. Vision
+
+Un jeu d'avion en 3D, **arcade**, en ligne, orienté **course et PvP**. Le gameplay s'inspire d'**AirRivals** : pilotage à la souris, nerveux, où l'habileté du joueur compte plus que la simulation.
+
+**Ce n'est pas une copie** : les noms, les avions et l'univers seront originaux. Les références à d'autres jeux restent entre nous et ne vont pas dans le jeu.
+
+Principe hérité de PFH : réduire le travail artistique en misant sur des lieux réutilisables et sur le multijoueur, qui fournit lui-même le contenu (courses, duels, batailles).
+
+## 2. Univers et vie en jeu (repris de ProjetPFH.txt)
+
+- 2 ou 3 **nations** s'opposent dans un monde découpé en **maps**.
+- Les joueurs jouent seuls, en équipe ou en **guilde**.
+- Les guildes sont redistribuées chaque mois entre les nations selon leurs performances, pour garder l'équilibre.
+- Chaque pilote fait progresser son personnage en cumulant de l'expérience sur **4 avions différents**, rangés dans un **garage**.
+- **Missions** solo, équipe, guilde ou nation.
+- **Championnat** avec plusieurs modes : courses, duels, PvP, points stratégiques, capture de drapeau.
+
+### Stratégie multijoueur
+- Les meilleurs objets ne se gagnent qu'en PvP ou en mission collaborative.
+- Même les perdants sont récompensés.
+- Les aptitudes des avions se complètent pour pousser à jouer ensemble. Exemple : un joueur se « concentre » sur le radar et le partage avec son équipe, qui peut alors se concentrer sur une autre aptitude, comme la furtivité.
+- Les stats du joueur évoluent beaucoup selon son activité sociale en multijoueur.
+
+### Problème de conception déjà identifié
+On ne peut pas se battre à la vitesse d'une course. Le document d'origine s'arrête sur ce point (« Un avion… »), qui reste à trancher (voir questions ouvertes).
+
+### Orientation (Ced, 19/12/2026)
+- Principe de type **MMO**.
+- Surtout du **PvE**. Le **PvP ne doit jamais être obligatoire**.
+- Le PvP reste un pilier important : il faudra trouver comment donner envie d'y aller sans l'imposer.
+- **Canaux par map** : chaque map existe en plusieurs canaux (channels). En **canal sûr**, on ne croise pas d'ennemis. En **canal ouvert**, tout le monde se croise et le PvP est possible. Le joueur choisit son canal.
+- **Récompenses : tout est gratifiant.** En PvE, on peut tout gagner. En PvP, même le perdant gagne des récompenses (moins que le gagnant), et le gagnant en gagne beaucoup plus. Le PvP rapporte donc davantage, sans réserver les meilleurs objets à ceux qui le font.
+
+## 3. Pilotage et contrôles
+
+### Description de Ced (19/12/2026)
+| Action | Contrôle |
+|---|---|
+| Diriger l'avion | **Souris**. L'avion **s'incline** dans les virages |
+| Horizon automatique | Actif par défaut : l'avion revient à plat tout seul |
+| Mode libre (sans horizon auto) | **X** bascule entre les deux modes |
+| Strafe latéral | **Q** (gauche) / **D** (droite) |
+| Tonneau d'esquive | **Double strafe** (deux appuis rapides du même côté) |
+| Boost | **Espace** |
+| Canon (visée manuelle) | **Clic gauche** |
+| Missiles autoguidés | **Clic droit** |
+| Vitesse rapide | **Z** maintenu |
+| Vitesse lente | **S** maintenu |
+| Vitesse intermédiaire | Ni Z ni S |
+| Caméra arrière | **R** tapé |
+| Caméra à 360° | **R** maintenu : la caméra pivote autour de l'avion |
+| Remise à l'horizon | **R** en mode libre remet l'avion à plat |
+
+Clavier **AZERTY, touches ZQSD** (pas les flèches). Confirmé par Ced : Q/D = strafe, R = caméra arrière, X = horizon automatique on/off. **Pas de roulis manuel** : l'inclinaison vient des virages à la souris, et le tonneau d'esquive (double Q ou D) suffit.
+
+### Ce que l'ancien code contient déjà
+- Touches configurables dans `commande.cfg` : VueArriere=R, Boost=ESPACE, Frein=S, RollLeft=Q, RollRight=E, AutoBalance=X, StrafeLeft=A, StrafeRight=D, MenuMap=F7, MenuPerso=C, Aide=F1, Pause=B, Son=F8.
+- Pilotage souris avec tangage, lacet et roulis (`PersoTypeAvion.h`, environ 28 Ko).
+- Modèle de vol arcade : vitesse normale à 60 % de la vitesse max, accélération et décélération vers une vitesse cible, traînée, portance, gravité, maniabilité qui varie avec la vitesse (plus vite, on tourne moins en tangage mais plus en lacet).
+- Boost avec une réserve de temps (10 s) et un état « overboost ».
+- Caméra dont la distance dépend de la vitesse, et vue arrière.
+
+## 4. Combat (description de Ced, 19/12/2026)
+
+- **Missiles** (**clic droit**) : un grand cercle au centre de l'écran sert de zone de verrouillage. Tout ennemi qui s'y trouve est ciblé automatiquement, et les missiles partent autoguidés vers lui.
+- **Canon** (**clic gauche**) : visée manuelle avec un petit réticule qu'il faut amener sur l'avion ennemi.
+- Rien de tout cela n'existe dans l'ancien code.
+
+### Classes d'avions (point de départ, 19/12/2026)
+
+Quatre classes comme esprit de départ : **chasseur**, **bombardier**, **support** et **tank**. Lettres provisoires : **C** chasseur, **B** bombardier, **S** support, **T** tank (pas prioritaire).
+
+**Classes non figées** : on n'est pas enfermé dans le type choisi au départ. En **changeant de coque**, le joueur peut changer le type de son avion et **redistribuer ses points** dans ce nouveau type.
+
+**Obtenir une coque** : les trois façons à la fois. On la **trouve**, on l'**achète** ou on la **débloque en progressant**. Par exemple, tous les 10 niveaux, on débloque une nouvelle coque, une amélioration de sa coque ou un nouveau type de coque. L'équilibrage et le système de stats seront les nôtres, à discuter plus tard.
+
+| Classe | Canon | Missiles | Particularités |
+|---|---|---|---|
+| Classes « classiques » | Tir droit, visée manuelle | Autoguidés (verrouillage dans le cercle) | |
+| **Tank** | **Autoguidé** | **Tir droit**, sans verrouillage | Reste un avion, mais ses compétences deviennent beaucoup plus fortes quand il est **posé au sol** |
+
+**Tank posé au sol** : il peut toujours se déplacer, mais certaines compétences le rendent **immobile**, comme une **tourelle**, soit d'attaque, soit de défense. Exemple : déployer un **bouclier**.
+
+Le **chasseur** peut enchaîner les tonneaux d'esquive presque sans temps de recharge (voir section 7).
+
+## 5. Progression du pilote et de l'avion (dans l'ancien code)
+
+- **Personnage** : niveau, expérience, points de stats à répartir entre accélération, vitesse, maniabilité (turning) et boost.
+- **Avion** : niveau, enchantement, stats calculées depuis celles du pilote.
+- **Équipement** par avion, en 4 emplacements : moteur, fuselage, ailerons, boost. Chacun existe en variantes *lente*, *maniable*, *rapide* et *course*.
+- Types d'avion prévus : chasseur et bombardier.
+- Sauvegarde locale dans `persoSave.cfg`.
+
+## 6. Contenu technique existant (prototype 2010)
+
+- **Scènes** : écran de départ, ville (hub), vol libre et vol en course.
+- **Course** : points de passage (le prochain s'affiche en vert), compteur de tours (`CourseManager.h`).
+- **Interface** : HUD de vol, menus du personnage, de la carte, d'aide et des contrôles (CEGUI).
+- **Rendu** : terrain, skybox, eau Hydrax, particules.
+- **Son** : OpenAL, sons liés à la map.
+- **Collisions** : boîtes englobantes et terrain seulement, sans collision avec les modèles 3D (choix assumé dans le document d'origine).
+
+### Pas encore fait
+- Réseau et multijoueur : rien.
+- Combat aérien : rien (voir la section 4 pour le design prévu). Les classes `Monstre`, `Tech` et `Heros` viennent d'un ancien jeu de rôle et ne servent pas.
+- Nations, guildes, missions, championnat, garage de 4 avions : seul un avion est géré.
+- Physique Bullet : prévue, puis désactivée.
+
+### Pile technique d'origine
+C++, Ogre3D 1.6 environ, OIS, CEGUI (thème TaharezLook), Hydrax, OpenAL/ALUT. Compilation avec Visual Studio (projet « wipeout ») et autotools sous Linux. Presque tout le code est dans des fichiers `.h`, avec un seul `CFH_main.cpp`.
+
+## 7. Décisions
+
+- **Moteur : Unreal Engine 5.9** (choix de Ced, 19/12/2026 au soir, à la place de Godot choisi plus tôt le même jour). Code en **C++**, avec des Blueprints seulement pour les réglages et l'assemblage dans l'éditeur. L'ancien code Ogre sert de référence, notamment le modèle de vol de `PersoTypeAvion.h`. Unreal gère nativement le réseau (réplication, serveur dédié), ce qui servira pour le multijoueur.
+- **Tonneau d'esquive** (précisions de Ced, 19/12/2026) :
+  - Délai entre les deux appuis de Q ou D : une plage réglable, d'un délai très court à un délai raisonnable. Les valeurs exactes se régleront en testant.
+  - Temps de recharge avant de pouvoir refaire un tonneau : oui, en général.
+  - Exception : la classe **chasseur** a un temps de recharge beaucoup plus court, voire nul, pour **enchaîner les tonneaux**.
+- On avance par petites étapes, chacune testée par Ced avant de passer à la suivante.
+
+## 8. Plan par étapes (Unreal)
+
+Chaque étape est petite. Ced la teste sur son PC avant de passer à la suivante.
+
+0. **Projet vide** : projet Unreal C++ « ProjectIkki » (modèle Blank), qui compile et s'ouvre dans l'éditeur.
+1. **Vol de base** : un avion en forme simple au-dessus d'un sol ; souris pour diriger, inclinaison dans les virages ; Z / S / rien pour les trois vitesses (Enhanced Input).
+2. **Horizon** : retour automatique à plat, X pour le mode libre, R pour remettre à plat en mode libre.
+3. **Esquives** : strafe Q/D, tonneau au double appui avec temps de recharge réglable, boost sur Espace avec jauge.
+4. **Caméra** : vue arrière avec R tapé, rotation à 360° avec R maintenu.
+5. **HUD** (UMG) : réticule du canon, cercle de verrouillage, vitesse, boost.
+6. **Canon** au clic gauche, avec quelques cibles.
+7. **Missiles** au clic droit, avec le verrouillage.
+8. **Course** à points de passage, comme dans l'ancien jeu.
+
+Ensuite : vrais modèles 3D, classes d'avions, puis multijoueur.
+
+## 9. Organisation du code
+
+Consigne de Ced (19/12/2026) : **très modulaire**, et **jamais deux fois la même fonction**. Le code est écrit pour être repris par Claude d'une séance à l'autre, pas par d'autres humains.
+
+### Règles
+- **Une classe = une responsabilité**, fichiers courts (environ 300 lignes au maximum) et bien nommés, préfixe `Ikki`.
+- **Composants plutôt qu'un gros avion** : chaque comportement est un composant Unreal (`UActorComponent`) indépendant : vol, horizon, tonneau, boost, caméra, canon, missiles, verrouillage. Le Pawn de l'avion ne fait qu'assembler ces composants.
+- **Une seule source pour chaque calcul** : les fonctions communes (maths de vol, conversions, ciblage) vont dans une bibliothèque partagée (`IkkiMathLibrary`, `IkkiTargetingLibrary`). Avant d'écrire une fonction, on vérifie qu'elle n'existe pas déjà.
+- **Réglages hors du code** : vitesses, délais, temps de recharge et stats des classes (C, B, S, T) sont dans des Data Assets. On équilibre sans recompiler, et une classe d'avion n'est qu'un jeu de données différent.
+- **Prêt pour le réseau dès le départ** : le mouvement et les tirs sont pensés pour un serveur qui fait autorité (réplication Unreal). Ça évite de tout réécrire au moment du multijoueur.
+- **C++ d'abord** : Blueprints seulement pour brancher les assets et régler des valeurs dans l'éditeur.
+
+### Dossiers prévus (`Source/ProjectIkki/`)
+| Dossier | Contenu |
+|---|---|
+| `Core/` | Game Mode, Player Controller, bibliothèques partagées |
+| `Flight/` | Pawn de l'avion, composants vol, horizon, tonneau, boost |
+| `Camera/` | Composant caméra (vue arrière, rotation 360°) |
+| `Weapons/` | Canon, missiles, verrouillage, projectiles |
+| `Data/` | Définitions des Data Assets (stats d'avion, classes, coques) |
+| `UI/` | HUD et widgets (UMG) |
+
+### Documents tenus à jour
+- `CLAUDE.md` à la racine : règles du projet, commande de compilation, pièges connus. Claude le relit à chaque séance.
+- `ARCHITECTURE.md` : carte des classes et de qui appelle qui, mise à jour à chaque étape.
+- `JOURNAL.md` : ce qui a été fait à chaque étape, ce que Ced a testé, ce qui reste.
+- Ce document (`CONCEPTION.md`) reste la référence du *jeu*, les deux autres celle du *code*.
+
+### Outils
+- **Git** dans le dossier ProjectIkki, en ignorant `Binaries/`, `Intermediate/`, `Saved/` et `DerivedDataCache/`. Chaque étape validée par Ced devient un commit, ce qui permet de revenir en arrière. Plus tard, Git LFS pour les modèles et les textures, et éventuellement un dépôt GitHub privé.
+- **Compilation en ligne de commande** (`Build.bat ProjectIkkiEditor Win64 Development`), pour que Claude puisse compiler et lire les erreurs sur le PC de Ced sans ouvrir l'éditeur.
+
+## 10. Questions ouvertes
+
+1. **Plateforme** : PC seulement, ou aussi mobile ou navigateur ?
+2. **Ambition multijoueur** : commence-t-on par un prototype solo jouable (course contre la montre, IA), puis le réseau ? Quelle taille de partie vise-t-on ?
+3. **Course et combat** : comment concilier les deux vitesses ? Modes séparés, classes d'avion différentes, ou un seul mode avec des phases ?
+4. **Combat** : combien de missiles, quel temps de verrouillage, peut-on les esquiver (leurres, tonneau) ? D'autres armes sont-elles prévues (mines, bombes pour le bombardier) ?
+5. **Assets** : réutilise-t-on les modèles, terrains et sons de `ProjetPFH/media` ? Leurs droits sont-ils clairs (par exemple le modèle EF-111 Raven) ?
+6. **Nom et univers** : « Ikki » fait référence au chevalier Phénix. Est-ce juste un nom de code, ou un thème (phénix, renaissance) pour l'univers et les avions ?
+7. **Hébergement** : faut-il un serveur dédié ? Prévoit-on un dépôt Git pour ce projet, séparé de FPR ?

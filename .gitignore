@@ -1,0 +1,12 @@
+# Fichiers générés par Unreal et Visual Studio
+Binaries/
+Intermediate/
+Saved/
+DerivedDataCache/
+.vs/
+*.sln
+*.suo
+*.opensdf
+*.sdf
+*.VC.db
+*.VC.opendb
