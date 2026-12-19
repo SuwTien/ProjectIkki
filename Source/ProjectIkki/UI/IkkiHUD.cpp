@@ -2,6 +2,7 @@
 
 #include "Engine/Canvas.h"
 #include "Flight/IkkiFlightComponent.h"
+#include "Flight/IkkiHorizonComponent.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 
@@ -32,6 +33,12 @@ void AIkkiHUD::DrawHUD()
 		FMath::RoundToInt(Flight->GetSpeed() * 0.036f),
 		ThrottleNames[static_cast<int32>(Flight->GetThrottle())]);
 	DrawText(Text, FLinearColor::White, 40.f, 40.f, nullptr, 1.5f);
+
+	if (const UIkkiHorizonComponent* Horizon = ViewedPawn->FindComponentByClass<UIkkiHorizonComponent>())
+	{
+		const FString Mode = Horizon->IsAutoHorizon() ? TEXT("Horizon automatique (X)") : TEXT("Mode libre (X) - R pour se remettre a plat");
+		DrawText(Mode, FLinearColor::White, 40.f, 75.f, nullptr, 1.2f);
+	}
 }
 
 void AIkkiHUD::DrawCircle(const FVector2D& Center, float Radius, const FLinearColor& Color, int32 Segments)

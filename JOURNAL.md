@@ -19,3 +19,9 @@
 - Demande de Ced : Q/D font glisser l'avion sur le côté en l'inclinant, pendant que la souris garde le contrôle du nez (glisser à droite en pointant à gauche). Le double appui (tonneau) viendra ensuite.
 - `UIkkiStrafeComponent` + `FIkkiStrafeSettings` ; le vol ajoute la glissade et l'inclinaison.
 - Rebond sur les murs et colonnes : le cap est réfléchi si le choc n'est pas trop rasant.
+- Validé par Ced le 19/12/2026 : strafe, rebond sur les colonnes, sensibilité souris 0,0055.
+
+## Étape 2 : horizon et boucles (19/12/2026, branche etape-2-horizon)
+- Demande de Ced : le nez ne doit jamais s'arrêter en haut ; on peut boucler, et l'horizon automatique remet l'avion à l'endroit pendant la manœuvre.
+- Orientation du vol passée en quaternion (seul `UIkkiFlightComponent` change pour le vol ; strafe, rebonds et vitesses inchangés).
+- `UIkkiHorizonComponent` : automatique par défaut, X = mode libre, R (mode libre) = redressement de 45° par pression.

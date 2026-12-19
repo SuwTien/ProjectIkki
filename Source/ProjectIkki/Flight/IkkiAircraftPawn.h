@@ -9,6 +9,7 @@ class USphereComponent;
 class USpringArmComponent;
 class UStaticMeshComponent;
 class UIkkiFlightComponent;
+class UIkkiHorizonComponent;
 class UIkkiRecoveryComponent;
 class UIkkiStrafeComponent;
 
@@ -53,6 +54,9 @@ private:
 
 	UPROPERTY(VisibleAnywhere, Category = "Ikki")
 	TObjectPtr<UIkkiStrafeComponent> Strafe;
+
+	UPROPERTY(VisibleAnywhere, Category = "Ikki")
+	TObjectPtr<UIkkiHorizonComponent> Horizon;
 
 	UPROPERTY(VisibleAnywhere, Category = "Ikki")
 	TObjectPtr<UIkkiRecoveryComponent> Recovery;

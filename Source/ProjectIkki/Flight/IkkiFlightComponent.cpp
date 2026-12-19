@@ -1,6 +1,8 @@
 #include "Flight/IkkiFlightComponent.h"
 
 #include "Components/SceneComponent.h"
+#include "Core/IkkiFlightMath.h"
+#include "Flight/IkkiHorizonComponent.h"
 #include "Flight/IkkiStrafeComponent.h"
 #include "GameFramework/Actor.h"
 
@@ -30,8 +32,7 @@ void UIkkiFlightComponent::SetThrottle(EIkkiThrottle InThrottle)
 
 void UIkkiFlightComponent::ResetState(const FVector& Location, float NewYaw)
 {
-	Yaw = NewYaw;
-	Pitch = 0.f;
+	Orientation = FRotator(0.f, NewYaw, 0.f).Quaternion();
 	Bank = 0.f;
 	SteerCursor = FVector2D::ZeroVector;
 	Speed = Settings.NormalSpeed;
@@ -40,7 +41,7 @@ void UIkkiFlightComponent::ResetState(const FVector& Location, float NewYaw)
 		StrafeComponent->ResetStrafe();
 	}
 
-	GetOwner()->SetActorLocationAndRotation(Location, FRotator(0.f, Yaw, 0.f));
+	GetOwner()->SetActorLocationAndRotation(Location, Orientation);
 	if (USceneComponent* Visual = VisualRoot.Get())
 	{
 		Visual->SetRelativeRotation(FRotator::ZeroRotator);
@@ -51,10 +52,9 @@ void UIkkiFlightComponent::BeginPlay()
 {
 	Super::BeginPlay();
 
-	const FRotator Start = GetOwner()->GetActorRotation();
-	Yaw = Start.Yaw;
-	Pitch = Start.Pitch;
+	Orientation = GetOwner()->GetActorQuat();
 	Speed = Settings.NormalSpeed;
+	Horizon = GetOwner()->FindComponentByClass<UIkkiHorizonComponent>();
 	Strafe = GetOwner()->FindComponentByClass<UIkkiStrafeComponent>();
 	if (Strafe.IsValid())
 	{
@@ -103,14 +103,21 @@ void UIkkiFlightComponent::UpdateRotation(float DeltaTime)
 	const FVector2D Steer = GetEffectiveSteer();
 	const float PitchSign = Settings.bInvertPitch ? -1.f : 1.f;
 
-	Yaw = FRotator::NormalizeAxis(Yaw + Steer.X * Settings.MaxYawRate * DeltaTime);
-	Pitch = FMath::Clamp(Pitch + PitchSign * Steer.Y * Settings.MaxPitchRate * DeltaTime,
-		-Settings.MaxPitchAngle, Settings.MaxPitchAngle);
+	// Tangage et lacet autour des axes de l'avion : le nez ne s'arrête jamais en haut.
+	const FRotator LocalTurn(PitchSign * Steer.Y * Settings.MaxPitchRate * DeltaTime, Steer.X * Settings.MaxYawRate * DeltaTime, 0.f);
+	Orientation = Orientation * LocalTurn.Quaternion();
+
+	if (UIkkiHorizonComponent* HorizonComponent = Horizon.Get())
+	{
+		Orientation = IkkiFlightMath::RollAroundNose(Orientation, HorizonComponent->ComputeRollCorrection(Orientation, DeltaTime));
+	}
+	Orientation.Normalize();
+
 	const float StrafeBank = Strafe.IsValid() ? Strafe->GetBankOffset() : 0.f;
 	const float TargetBank = FMath::Clamp(Steer.X * Settings.MaxBankAngle + StrafeBank, -Settings.MaxBankAngle, Settings.MaxBankAngle);
 	Bank = FMath::FInterpTo(Bank, TargetBank, DeltaTime, Settings.BankInterpSpeed);
 
-	GetOwner()->SetActorRotation(FRotator(Pitch, Yaw, 0.f));
+	GetOwner()->SetActorRotation(Orientation);
 	if (USceneComponent* Visual = VisualRoot.Get())
 	{
 		Visual->SetRelativeRotation(FRotator(0.f, 0.f, Bank));
@@ -157,11 +164,13 @@ void UIkkiFlightComponent::HandleImpact(const FHitResult& Hit)
 		StrafeComponent->ResetStrafe();
 	}
 
-	// Contre le sol (surface plutôt horizontale) : le nez remonte et le curseur ne pique plus.
+	// Contre le sol (surface plutôt horizontale) : à plat, le nez remonte et le curseur ne pique plus.
 	if (Hit.Normal.Z > 0.5f)
 	{
-		Pitch = FMath::Max(Pitch, Settings.GroundBouncePitch);
+		const FRotator Current = Orientation.Rotator();
+		Orientation = FRotator(FMath::Max(Current.Pitch, Settings.GroundBouncePitch), Current.Yaw, 0.f).Quaternion();
 		SteerCursor.Y = FMath::Max(SteerCursor.Y, 0.f);
+		GetOwner()->SetActorRotation(Orientation);
 		return;
 	}
 
@@ -170,9 +179,9 @@ void UIkkiFlightComponent::HandleImpact(const FHitResult& Hit)
 	{
 		FVector WallNormal = Hit.Normal;
 		WallNormal.Z = 0.f;
-		const FVector Bounced = GetOwner()->GetActorForwardVector().MirrorByVector(WallNormal.GetSafeNormal());
-		Yaw = Bounced.Rotation().Yaw;
+		const FVector Bounced = Orientation.GetForwardVector().MirrorByVector(WallNormal.GetSafeNormal());
+		Orientation = FRotationMatrix::MakeFromXZ(Bounced, Orientation.GetUpVector()).ToQuat();
 		SteerCursor.X = 0.f;
-		GetOwner()->SetActorRotation(FRotator(Pitch, Yaw, 0.f));
+		GetOwner()->SetActorRotation(Orientation);
 	}
 }

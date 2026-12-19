@@ -42,6 +42,14 @@ public:
 	UPROPERTY()
 	TObjectPtr<UInputAction> StrafeRight;
 
+	/** X : horizon automatique / mode libre. */
+	UPROPERTY()
+	TObjectPtr<UInputAction> ToggleHorizon;
+
+	/** R : remise à plat en mode libre (et plus tard caméra arrière). */
+	UPROPERTY()
+	TObjectPtr<UInputAction> Relevel;
+
 private:
 	UInputAction* MakeAction(const TCHAR* Name, bool bIsAxis2D);
 };

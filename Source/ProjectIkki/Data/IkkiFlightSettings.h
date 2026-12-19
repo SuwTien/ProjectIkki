@@ -36,10 +36,6 @@ struct PROJECTIKKI_API FIkkiFlightSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pilotage")
 	float MaxPitchRate = 70.f;
 
-	/** Angle maximal du nez vers le haut ou le bas, en degrés. */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pilotage")
-	float MaxPitchAngle = 80.f;
-
 	/** Inclinaison maximale dans les virages, en degrés. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pilotage")
 	float MaxBankAngle = 60.f;

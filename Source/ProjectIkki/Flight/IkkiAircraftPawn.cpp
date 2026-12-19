@@ -6,6 +6,7 @@
 #include "Core/IkkiVisualLibrary.h"
 #include "Engine/CollisionProfile.h"
 #include "Flight/IkkiFlightComponent.h"
+#include "Flight/IkkiHorizonComponent.h"
 #include "Flight/IkkiRecoveryComponent.h"
 #include "Flight/IkkiStrafeComponent.h"
 #include "GameFramework/SpringArmComponent.h"
@@ -42,6 +43,7 @@ AIkkiAircraftPawn::AIkkiAircraftPawn()
 
 	Flight = CreateDefaultSubobject<UIkkiFlightComponent>(TEXT("Flight"));
 	Strafe = CreateDefaultSubobject<UIkkiStrafeComponent>(TEXT("Strafe"));
+	Horizon = CreateDefaultSubobject<UIkkiHorizonComponent>(TEXT("Horizon"));
 	Recovery = CreateDefaultSubobject<UIkkiRecoveryComponent>(TEXT("Recovery"));
 }
 

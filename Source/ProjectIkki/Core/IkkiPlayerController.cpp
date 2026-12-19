@@ -5,6 +5,7 @@
 #include "EnhancedInputSubsystems.h"
 #include "Engine/LocalPlayer.h"
 #include "Flight/IkkiFlightComponent.h"
+#include "Flight/IkkiHorizonComponent.h"
 #include "Flight/IkkiStrafeComponent.h"
 #include "GameFramework/Pawn.h"
 #include "InputActionValue.h"
@@ -53,6 +54,8 @@ void AIkkiPlayerController::SetupInputComponent()
 	Input->BindAction(InputSetup->StrafeLeft, ETriggerEvent::Completed, this, &AIkkiPlayerController::OnStrafeLeftReleased);
 	Input->BindAction(InputSetup->StrafeRight, ETriggerEvent::Started, this, &AIkkiPlayerController::OnStrafeRightPressed);
 	Input->BindAction(InputSetup->StrafeRight, ETriggerEvent::Completed, this, &AIkkiPlayerController::OnStrafeRightReleased);
+	Input->BindAction(InputSetup->ToggleHorizon, ETriggerEvent::Started, this, &AIkkiPlayerController::OnToggleHorizon);
+	Input->BindAction(InputSetup->Relevel, ETriggerEvent::Started, this, &AIkkiPlayerController::OnRelevel);
 }
 
 void AIkkiPlayerController::OnSteer(const FInputActionValue& Value)
@@ -100,5 +103,21 @@ void AIkkiPlayerController::PushStrafe()
 	{
 		// Q et D en même temps s'annulent.
 		Strafe->SetStrafeInput((bStrafeRightHeld ? 1.f : 0.f) - (bStrafeLeftHeld ? 1.f : 0.f));
+	}
+}
+
+void AIkkiPlayerController::OnToggleHorizon()
+{
+	if (UIkkiHorizonComponent* Horizon = GetPawnComponent<UIkkiHorizonComponent>())
+	{
+		Horizon->ToggleMode();
+	}
+}
+
+void AIkkiPlayerController::OnRelevel()
+{
+	if (UIkkiHorizonComponent* Horizon = GetPawnComponent<UIkkiHorizonComponent>())
+	{
+		Horizon->RequestRelevel();
 	}
 }

@@ -20,6 +20,8 @@ void UIkkiInputSetup::Build()
 	Slow = MakeAction(TEXT("IA_Slow"), false);
 	StrafeLeft = MakeAction(TEXT("IA_StrafeLeft"), false);
 	StrafeRight = MakeAction(TEXT("IA_StrafeRight"), false);
+	ToggleHorizon = MakeAction(TEXT("IA_ToggleHorizon"), false);
+	Relevel = MakeAction(TEXT("IA_Relevel"), false);
 
 	// Les touches lettres suivent la disposition du clavier : EKeys::Z est la touche Z en AZERTY.
 	Context->MapKey(Steer, EKeys::Mouse2D);
@@ -27,4 +29,6 @@ void UIkkiInputSetup::Build()
 	Context->MapKey(Slow, EKeys::S);
 	Context->MapKey(StrafeLeft, EKeys::Q);
 	Context->MapKey(StrafeRight, EKeys::D);
+	Context->MapKey(ToggleHorizon, EKeys::X);
+	Context->MapKey(Relevel, EKeys::R);
 }

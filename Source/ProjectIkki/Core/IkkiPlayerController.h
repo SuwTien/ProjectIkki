@@ -45,6 +45,9 @@ private:
 	void OnStrafeRightReleased();
 	void PushStrafe();
 
+	void OnToggleHorizon();
+	void OnRelevel();
+
 	UPROPERTY()
 	TObjectPtr<UIkkiInputSetup> InputSetup;
 

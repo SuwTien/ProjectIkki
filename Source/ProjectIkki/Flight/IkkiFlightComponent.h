@@ -6,6 +6,7 @@
 #include "Flight/IkkiThrottle.h"
 #include "IkkiFlightComponent.generated.h"
 
+class UIkkiHorizonComponent;
 class UIkkiStrafeComponent;
 
 /**
@@ -14,8 +15,9 @@ class UIkkiStrafeComponent;
  * La souris déplace un curseur virtuel dans un cercle (-1 à 1 sur chaque axe).
  * Plus le curseur est loin du centre, plus l'avion tourne vite ; il reste là où on le laisse.
  * C'est le seul composant qui déplace l'avion : il ajoute la glissade du strafe et gère les chocs.
- * L'acteur porte le cap et le tangage ; l'inclinaison n'est appliquée qu'au visuel,
- * pour que la caméra ne penche pas avec l'avion.
+ * L'orientation est un quaternion libre : boucles complètes et vol sur le dos possibles.
+ * Tangage et lacet tournent autour des axes de l'avion ; l'horizon (s'il existe) corrige le roulis.
+ * L'inclinaison des virages et du strafe n'est appliquée qu'au visuel.
  */
 UCLASS(ClassGroup = (Ikki), meta = (BlueprintSpawnableComponent))
 class PROJECTIKKI_API UIkkiFlightComponent : public UActorComponent
@@ -38,6 +40,8 @@ public:
 
 	/** Position du curseur virtuel dans le cercle de pilotage (-1 à 1, Y positif = vers le haut). */
 	FVector2D GetSteerCursor() const { return SteerCursor; }
+
+	FQuat GetOrientation() const { return Orientation; }
 
 	/** Replace l'avion : position, cap, à plat, curseur au centre, vitesse normale. */
 	void ResetState(const FVector& Location, float NewYaw);
@@ -63,10 +67,12 @@ private:
 	/** Strafe facultatif : s'il existe, sa glissade et son inclinaison s'ajoutent au vol. */
 	TWeakObjectPtr<UIkkiStrafeComponent> Strafe;
 
+	/** Horizon facultatif : s'il existe, il corrige le roulis. */
+	TWeakObjectPtr<UIkkiHorizonComponent> Horizon;
+
 	FVector2D SteerCursor = FVector2D::ZeroVector;
 	EIkkiThrottle Throttle = EIkkiThrottle::Normal;
 	float Speed = 0.f;
-	float Yaw = 0.f;
-	float Pitch = 0.f;
+	FQuat Orientation = FQuat::Identity;
 	float Bank = 0.f;
 };
