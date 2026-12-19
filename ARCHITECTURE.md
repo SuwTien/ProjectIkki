@@ -7,11 +7,43 @@
 |---|---|
 | `ProjectIkki.Build.cs` | Dépendances : Core, CoreUObject, Engine, InputCore, EnhancedInput. Le dossier du module est dans le chemin d'inclusion (`#include "Core/..."`). |
 | `ProjectIkki.cpp/.h` | Déclaration du module principal. |
-| `Core/IkkiGameMode` | Mode de jeu par défaut (vide pour l'instant). |
+
+### Core/
+| Classe | Rôle |
+|---|---|
+| `AIkkiGameMode` | Désigne l'avion, le contrôleur et le HUD. Ajoute `AIkkiTestArena` au démarrage si le niveau n'en a pas. |
+| `AIkkiPlayerController` | Reçoit les touches et les transmet aux composants de l'avion possédé. Aucune logique de jeu. |
+| `UIkkiInputSetup` | **Seul endroit** où les actions Enhanced Input et leurs touches sont créées (dans le code, sans .uasset). |
+| `UIkkiVisualLibrary` | Partagé : formes de base du moteur (`GetBasicShape`), couleur unie (`ApplyColor`). |
+
+### Flight/
+| Classe | Rôle |
+|---|---|
+| `AIkkiAircraftPawn` | Assemble : sphère de collision (racine), `VisualRoot` (blocs, reçoit l'inclinaison), bras + caméra, `UIkkiFlightComponent`. |
+| `UIkkiFlightComponent` | Vitesse (3 régimes), curseur virtuel de pilotage, cap/tangage sur l'acteur, inclinaison sur le visuel, déplacement avec glissement sur obstacle. |
+| `EIkkiThrottle` | Slow / Normal / Fast. |
+
+### Data/
+| Type | Rôle |
+|---|---|
+| `FIkkiFlightSettings` | Réglages du vol (vitesses, virages, souris). Futur contenu des Data Assets par classe d'avion. |
+
+### UI/
+| Classe | Rôle |
+|---|---|
+| `AIkkiHUD` | HUD provisoire sur Canvas : cercle de pilotage, curseur, vitesse. Remplacé par UMG à l'étape 5. |
+
+### World/
+| Classe | Rôle |
+|---|---|
+| `AIkkiTestArena` | Terrain d'essai : sol de 20 km, piliers (instances), lumière + ciel si absents. |
+
+## Flux des touches
+Souris / Z / S → `UIkkiInputSetup` (actions) → `AIkkiPlayerController` → `UIkkiFlightComponent` du pawn → `AIkkiHUD` lit l'état pour l'affichage.
 
 ## Configuration
 - `Config/DefaultEngine.ini` : `AIkkiGameMode` est le mode de jeu par défaut.
 - `Config/DefaultInput.ini` : Enhanced Input activé.
 
-## À venir (étape 1)
-- `Flight/IkkiAircraftPawn` et `Flight/IkkiFlightComponent`, `Core/IkkiPlayerController`.
+## Réseau (plus tard)
+Le vol est isolé dans un composant avec un état simple (curseur, régime, vitesse, cap, tangage) pour pouvoir le répliquer plus tard (entrée envoyée au serveur, état renvoyé aux clients).

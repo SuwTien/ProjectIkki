@@ -1,0 +1,39 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "UObject/Object.h"
+#include "IkkiInputSetup.generated.h"
+
+class UInputAction;
+class UInputMappingContext;
+
+/**
+ * Crée dans le code toutes les actions Enhanced Input et leurs touches (clavier AZERTY, ZQSD).
+ * Seul endroit où l'on associe une touche à une action : ajouter les futures touches ici.
+ */
+UCLASS()
+class PROJECTIKKI_API UIkkiInputSetup : public UObject
+{
+	GENERATED_BODY()
+
+public:
+	void Build();
+
+	UPROPERTY()
+	TObjectPtr<UInputMappingContext> Context;
+
+	/** Souris : direction de l'avion (2D). */
+	UPROPERTY()
+	TObjectPtr<UInputAction> Steer;
+
+	/** Z maintenu : vitesse rapide. */
+	UPROPERTY()
+	TObjectPtr<UInputAction> Fast;
+
+	/** S maintenu : vitesse lente. */
+	UPROPERTY()
+	TObjectPtr<UInputAction> Slow;
+
+private:
+	UInputAction* MakeAction(const TCHAR* Name, bool bIsAxis2D);
+};

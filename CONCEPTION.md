@@ -1,6 +1,6 @@
 # Project Ikki : document de conception
 
-*Version 0.17, 19 décembre 2026. Relance de l'ancien « Projet PFH » (PirateFromHell, 2009-2010).*
+*Version 0.18, 19 décembre 2026. Relance de l'ancien « Projet PFH » (PirateFromHell, 2009-2010).*
 
 Ce document rassemble trois sources :
 - le document d'origine `ProjetPFH/svn/dev/ProjetPFH.txt` ;
@@ -65,6 +65,12 @@ On ne peut pas se battre à la vitesse d'une course. Le document d'origine s'arr
 | Remise à l'horizon | **R** en mode libre remet l'avion à plat |
 
 Clavier **AZERTY, touches ZQSD** (pas les flèches). Confirmé par Ced : Q/D = strafe, R = caméra arrière, X = horizon automatique on/off. **Pas de roulis manuel** : l'inclinaison vient des virages à la souris, et le tonneau d'esquive (double Q ou D) suffit.
+
+### Rase-mottes et sensation de vitesse (Ced, 19/12/2026)
+- La **vitesse maximale possible** est la plus haute **au ras du sol**, et elle baisse à mesure qu'on prend de l'altitude.
+- But : pas un rase-mottes permanent, mais de **courtes plongées près du sol** (« petits bonds ») pour reprendre de la vitesse, comme une sorte de boost naturel. Le boost (Espace) reste en plus.
+- À équilibrer : durée utile, perte de vitesse en altitude, risque de collision.
+- **Rendu de vitesse** surtout près du sol : tremblement de caméra, traînées, champ de vision qui s'élargit.
 
 ### Ce que l'ancien code contient déjà
 - Touches configurables dans `commande.cfg` : VueArriere=R, Boost=ESPACE, Frein=S, RollLeft=Q, RollRight=E, AutoBalance=X, StrafeLeft=A, StrafeRight=D, MenuMap=F7, MenuPerso=C, Aide=F1, Pause=B, Son=F8.

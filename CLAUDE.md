@@ -27,4 +27,6 @@ Fermer l'éditeur avant de compiler, sinon Live Coding bloque la compilation.
 - Un commit par étape validée par Ced. `Binaries/`, `Intermediate/`, `Saved/`, `DerivedDataCache/` sont ignorés.
 
 ## Pièges connus
-- (à compléter au fil des étapes)
+- Unreal 5.9 est installé dans `J:\UNREAL\UE_5.9` ; seul 5.6 est inscrit dans le registre Windows.
+- Compiler échoue avec « Live Coding is active » si l'éditeur est ouvert : demander à Ced de fermer Unreal.
+- Le dépôt local du PC est la référence ; Claude travaille depuis une copie cloud et pousse une branche `etape-N`, que le PC récupère.

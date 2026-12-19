@@ -1,0 +1,73 @@
+#include "Flight/IkkiAircraftPawn.h"
+
+#include "Camera/CameraComponent.h"
+#include "Components/SphereComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Core/IkkiVisualLibrary.h"
+#include "Engine/CollisionProfile.h"
+#include "Flight/IkkiFlightComponent.h"
+#include "GameFramework/SpringArmComponent.h"
+
+AIkkiAircraftPawn::AIkkiAircraftPawn()
+{
+	Collision = CreateDefaultSubobject<USphereComponent>(TEXT("Collision"));
+	Collision->InitSphereRadius(250.f);
+	Collision->SetCollisionProfileName(UCollisionProfile::Pawn_ProfileName);
+	SetRootComponent(Collision);
+
+	VisualRoot = CreateDefaultSubobject<USceneComponent>(TEXT("VisualRoot"));
+	VisualRoot->SetupAttachment(Collision);
+
+	// Avion provisoire en blocs (axe X = avant). Le cube de base fait 100 cm de côté.
+	CreateBlock(TEXT("Fuselage"), FVector(0.f, 0.f, 0.f), FVector(3.0f, 0.6f, 0.5f));
+	CreateBlock(TEXT("Wings"), FVector(-20.f, 0.f, 0.f), FVector(0.9f, 4.5f, 0.08f));
+	CreateBlock(TEXT("Tailplane"), FVector(-130.f, 0.f, 0.f), FVector(0.5f, 1.6f, 0.06f));
+	CreateBlock(TEXT("Fin"), FVector(-130.f, 0.f, 45.f), FVector(0.5f, 0.06f, 0.8f));
+
+	CameraArm = CreateDefaultSubobject<USpringArmComponent>(TEXT("CameraArm"));
+	CameraArm->SetupAttachment(Collision);
+	CameraArm->TargetArmLength = 1400.f;
+	CameraArm->SocketOffset = FVector(0.f, 0.f, 300.f);
+	CameraArm->bUsePawnControlRotation = false;
+	CameraArm->bDoCollisionTest = false;
+	CameraArm->bEnableCameraLag = true;
+	CameraArm->CameraLagSpeed = 8.f;
+	CameraArm->bEnableCameraRotationLag = true;
+	CameraArm->CameraRotationLagSpeed = 6.f;
+
+	Camera = CreateDefaultSubobject<UCameraComponent>(TEXT("Camera"));
+	Camera->SetupAttachment(CameraArm, USpringArmComponent::SocketName);
+
+	Flight = CreateDefaultSubobject<UIkkiFlightComponent>(TEXT("Flight"));
+}
+
+UStaticMeshComponent* AIkkiAircraftPawn::CreateBlock(const TCHAR* Name, const FVector& Location, const FVector& Scale)
+{
+	UStaticMeshComponent* Block = CreateDefaultSubobject<UStaticMeshComponent>(Name);
+	Block->SetupAttachment(VisualRoot);
+	Block->SetStaticMesh(UIkkiVisualLibrary::GetBasicShape(TEXT("Cube")));
+	Block->SetRelativeLocation(Location);
+	Block->SetRelativeScale3D(Scale);
+	Block->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	Blocks.Add(Block);
+	return Block;
+}
+
+void AIkkiAircraftPawn::BeginPlay()
+{
+	Super::BeginPlay();
+
+	Flight->SetVisualRoot(VisualRoot);
+
+	for (UStaticMeshComponent* Block : Blocks)
+	{
+		UIkkiVisualLibrary::ApplyColor(Block, FLinearColor(0.75f, 0.12f, 0.08f));
+	}
+
+	FVector Location = GetActorLocation();
+	if (Location.Z < MinStartAltitude)
+	{
+		Location.Z = MinStartAltitude;
+		SetActorLocation(Location);
+	}
+}
