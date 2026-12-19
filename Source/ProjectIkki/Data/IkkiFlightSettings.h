@@ -50,7 +50,7 @@ struct PROJECTIKKI_API FIkkiFlightSettings
 
 	/** Sensibilité de la souris : part du cercle de pilotage parcourue par unité de mouvement. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Souris")
-	float MouseSensitivity = 0.004f;
+	float MouseSensitivity = 0.0055f;
 
 	/** Zone morte au centre du cercle de pilotage (0 à 1). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Souris")
