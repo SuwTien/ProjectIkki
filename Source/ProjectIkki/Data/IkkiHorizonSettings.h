@@ -17,7 +17,7 @@ struct PROJECTIKKI_API FIkkiHorizonSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Horizon")
 	float MaxLevelRollRate = 220.f;
 
-	/** En mode libre, angle de redressement apporté par chaque pression sur R, en degrés. */
+	/** En mode libre, vitesse de redressement pendant que R est maintenu, en degrés/s. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Horizon")
-	float RelevelStepAngle = 45.f;
+	float RelevelRollRate = 90.f;
 };

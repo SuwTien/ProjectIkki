@@ -23,7 +23,7 @@
 | `AIkkiAircraftPawn` | Assemble : sphère de collision (racine), `VisualRoot` (blocs, reçoit l'inclinaison), bras + caméra, `UIkkiFlightComponent`. |
 | `UIkkiFlightComponent` | Vitesse (3 régimes), curseur virtuel de pilotage, orientation libre en quaternion (tangage/lacet autour des axes de l'avion, boucles possibles) + correction de l'horizon, inclinaison sur le visuel, déplacement avec glissement sur obstacle, **seul composant qui déplace l'avion** (avant + glissade du strafe), rebond au sol (nez relevé) et sur les murs/colonnes (cap réfléchi), perte de vitesse selon l'angle du choc, `ResetState` pour replacer l'avion. |
 | `UIkkiStrafeComponent` | Strafe Q/D : vitesse latérale et inclinaison ajoutée, lues par le vol. Ne déplace rien lui-même. Le tonneau (double appui) viendra ici. |
-| `UIkkiHorizonComponent` | Horizon : mode automatique (remet à plat, même en pleine boucle) ou libre (X) avec redressement par petites pressions sur R. Calcule seulement la correction de roulis ; le vol l'applique. |
+| `UIkkiHorizonComponent` | Horizon : mode automatique (remet à plat, même en pleine boucle) ou libre (X) avec redressement progressif tant que R est maintenu. Calcule seulement la correction de roulis ; le vol l'applique. |
 | `UIkkiRecoveryComponent` | Altitude de départ ; réapparition au départ si l'avion sort de la zone (sol de l'arène, plafond, sous le sol) ou reste bloqué 1,5 s. |
 | `EIkkiThrottle` | Slow / Normal / Fast. |
 

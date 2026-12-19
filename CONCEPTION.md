@@ -63,7 +63,7 @@ On ne peut pas se battre à la vitesse d'une course. Le document d'origine s'arr
 | Vitesse normale | Aucune touche |
 | Caméra arrière | **R** maintenu : vue arrière ; on revient à la vue avant en relâchant |
 | Caméra libre | Pendant que **R** est maintenu, la souris dirige la caméra autour de l'avion, et **l'avion vole tout droit** (il ne tourne plus) ; tout le reste reste actif (vitesses, strafe, tonneaux, tirs), seule la direction à la souris est suspendue |
-| Remise à l'horizon | En mode libre, **petites pressions sur R** : l'avion revient vers l'horizontale (à confirmer : chaque pression le redresse un peu) |
+| Remise à l'horizon | En mode libre, **R maintenu** : l'avion revient tranquillement vers l'horizontale (90°/s, réglable) |
 
 **Vitesses (précisé par Ced le 19/12/2026)** : quatre vitesses. S maintenu, vitesse lente ; aucune touche, vitesse normale ; Z maintenu, vitesse rapide ; Espace, boost, dans la limite de la réserve. **Marche arrière** : ce n'est pas une vitesse de tous les avions, mais un **skill** de certains vaisseaux. Quand ce skill est activé (touche 1 à 4, il s'active et se désactive), appuyer sur S fait reculer au lieu de ralentir.
 
@@ -150,7 +150,7 @@ Chaque étape est petite. Ced la teste sur son PC avant de passer à la suivante
 
 0. **Projet vide** : projet Unreal C++ « ProjectIkki » (modèle Blank), qui compile et s'ouvre dans l'éditeur.
 1. **Vol de base** : un avion en forme simple au-dessus d'un sol ; souris pour diriger, inclinaison dans les virages ; Z / S / rien pour les trois vitesses (Enhanced Input).
-2. **Horizon et boucles** : on doit pouvoir faire une **boucle complète** (aujourd'hui le nez est bloqué à 80°), même avec l'horizon automatique, qui ne remet l'avion à plat qu'une fois la manœuvre finie. X pour le mode libre, petites pressions sur R pour remettre à plat en mode libre.
+2. **Horizon et boucles** : on doit pouvoir faire une **boucle complète** (aujourd'hui le nez est bloqué à 80°), même avec l'horizon automatique, qui ne remet l'avion à plat qu'une fois la manœuvre finie. X pour le mode libre, R maintenu pour remettre à plat en mode libre.
 3. **Esquives** (strafe Q/D déjà fait le 19/12) : strafe Q/D, tonneau au double appui avec temps de recharge réglable, boost sur Espace avec jauge.
 4. **Caméra** : vue arrière avec R tapé, rotation à 360° avec R maintenu.
 5. **HUD** (UMG) : réticule du canon, cercle de verrouillage, vitesse, boost. **Deux cercles** (demande de Ced) : un grand cercle où se déplace le curseur de la souris, et un petit réticule central pour viser.

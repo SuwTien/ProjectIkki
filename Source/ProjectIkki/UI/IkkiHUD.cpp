@@ -36,7 +36,7 @@ void AIkkiHUD::DrawHUD()
 
 	if (const UIkkiHorizonComponent* Horizon = ViewedPawn->FindComponentByClass<UIkkiHorizonComponent>())
 	{
-		const FString Mode = Horizon->IsAutoHorizon() ? TEXT("Horizon automatique (X)") : TEXT("Mode libre (X) - R pour se remettre a plat");
+		const FString Mode = Horizon->IsAutoHorizon() ? TEXT("Horizon automatique (X)") : TEXT("Mode libre (X) - R maintenu pour se remettre a plat");
 		DrawText(Mode, FLinearColor::White, 40.f, 75.f, nullptr, 1.2f);
 	}
 }

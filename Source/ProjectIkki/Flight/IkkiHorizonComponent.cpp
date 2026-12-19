@@ -5,15 +5,11 @@
 void UIkkiHorizonComponent::ToggleMode()
 {
 	bAutoHorizon = !bAutoHorizon;
-	PendingRelevel = 0.f;
 }
 
-void UIkkiHorizonComponent::RequestRelevel()
+void UIkkiHorizonComponent::SetRelevelHeld(bool bHeld)
 {
-	if (!bAutoHorizon)
-	{
-		PendingRelevel += Settings.RelevelStepAngle;
-	}
+	bRelevelHeld = bHeld;
 }
 
 float UIkkiHorizonComponent::ComputeRollCorrection(const FQuat& Orientation, float DeltaTime)
@@ -27,17 +23,11 @@ float UIkkiHorizonComponent::ComputeRollCorrection(const FQuat& Orientation, flo
 		return FMath::Clamp(Step, -MaxStep, MaxStep);
 	}
 
-	if (PendingRelevel <= 0.f)
+	if (!bRelevelHeld)
 	{
-		return 0.f;
-	}
-	if (FMath::Abs(Error) < 0.5f)
-	{
-		PendingRelevel = 0.f;
 		return 0.f;
 	}
 
-	const float Step = FMath::Clamp(Error, -FMath::Min(MaxStep, PendingRelevel), FMath::Min(MaxStep, PendingRelevel));
-	PendingRelevel -= FMath::Abs(Step);
-	return Step;
+	const float RelevelStep = Settings.RelevelRollRate * DeltaTime;
+	return FMath::Clamp(Error, -RelevelStep, RelevelStep);
 }

@@ -25,3 +25,4 @@
 - Demande de Ced : le nez ne doit jamais s'arrêter en haut ; on peut boucler, et l'horizon automatique remet l'avion à l'endroit pendant la manœuvre.
 - Orientation du vol passée en quaternion (seul `UIkkiFlightComponent` change pour le vol ; strafe, rebonds et vitesses inchangés).
 - `UIkkiHorizonComponent` : automatique par défaut, X = mode libre, R (mode libre) = redressement de 45° par pression.
+- Retour de Ced : « excellent », mais R doit redresser en continu tant qu'il est maintenu, pas par pressions. Changé : R maintenu = redressement progressif à 90°/s (`RelevelRollRate`).

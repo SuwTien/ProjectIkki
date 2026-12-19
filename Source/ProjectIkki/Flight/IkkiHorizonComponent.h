@@ -8,7 +8,7 @@
 /**
  * Horizon : décide du roulis qui remet l'avion à plat.
  * - Mode automatique (par défaut) : l'avion se redresse tout seul, même en pleine boucle.
- * - Mode libre (X) : aucune correction, sauf les petites pressions sur R.
+ * - Mode libre (X) : aucune correction, sauf pendant que R est maintenu (redressement progressif).
  * Ne tourne rien lui-même : UIkkiFlightComponent lui demande la correction à chaque image.
  */
 UCLASS(ClassGroup = (Ikki), meta = (BlueprintSpawnableComponent))
@@ -23,8 +23,8 @@ public:
 	/** X : bascule entre horizon automatique et mode libre. */
 	void ToggleMode();
 
-	/** R en mode libre : ajoute un petit redressement. Sans effet en mode automatique. */
-	void RequestRelevel();
+	/** R maintenu en mode libre : redresse l'avion progressivement. Sans effet en mode automatique. */
+	void SetRelevelHeld(bool bHeld);
 
 	bool IsAutoHorizon() const { return bAutoHorizon; }
 
@@ -34,6 +34,5 @@ public:
 private:
 	bool bAutoHorizon = true;
 
-	/** Redressement encore à appliquer en mode libre, en degrés. */
-	float PendingRelevel = 0.f;
+	bool bRelevelHeld = false;
 };

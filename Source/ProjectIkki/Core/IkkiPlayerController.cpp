@@ -55,7 +55,8 @@ void AIkkiPlayerController::SetupInputComponent()
 	Input->BindAction(InputSetup->StrafeRight, ETriggerEvent::Started, this, &AIkkiPlayerController::OnStrafeRightPressed);
 	Input->BindAction(InputSetup->StrafeRight, ETriggerEvent::Completed, this, &AIkkiPlayerController::OnStrafeRightReleased);
 	Input->BindAction(InputSetup->ToggleHorizon, ETriggerEvent::Started, this, &AIkkiPlayerController::OnToggleHorizon);
-	Input->BindAction(InputSetup->Relevel, ETriggerEvent::Started, this, &AIkkiPlayerController::OnRelevel);
+	Input->BindAction(InputSetup->Relevel, ETriggerEvent::Started, this, &AIkkiPlayerController::OnRelevelPressed);
+	Input->BindAction(InputSetup->Relevel, ETriggerEvent::Completed, this, &AIkkiPlayerController::OnRelevelReleased);
 }
 
 void AIkkiPlayerController::OnSteer(const FInputActionValue& Value)
@@ -114,10 +115,18 @@ void AIkkiPlayerController::OnToggleHorizon()
 	}
 }
 
-void AIkkiPlayerController::OnRelevel()
+void AIkkiPlayerController::OnRelevelPressed()
 {
 	if (UIkkiHorizonComponent* Horizon = GetPawnComponent<UIkkiHorizonComponent>())
 	{
-		Horizon->RequestRelevel();
+		Horizon->SetRelevelHeld(true);
+	}
+}
+
+void AIkkiPlayerController::OnRelevelReleased()
+{
+	if (UIkkiHorizonComponent* Horizon = GetPawnComponent<UIkkiHorizonComponent>())
+	{
+		Horizon->SetRelevelHeld(false);
 	}
 }
