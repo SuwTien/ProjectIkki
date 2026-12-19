@@ -1,6 +1,6 @@
 # Project Ikki : document de conception
 
-*Version 0.24, 19 décembre 2026. Relance de l'ancien « Projet PFH » (PirateFromHell, 2009-2010).*
+*Version 0.25, 19 décembre 2026. Relance de l'ancien « Projet PFH » (PirateFromHell, 2009-2010).*
 
 Ce document rassemble trois sources :
 - le document d'origine `ProjetPFH/svn/dev/ProjetPFH.txt` ;
@@ -197,7 +197,13 @@ Consigne de Ced (19/12/2026) : **très modulaire**, et **jamais deux fois la mê
 - **Git** dans le dossier ProjectIkki, en ignorant `Binaries/`, `Intermediate/`, `Saved/` et `DerivedDataCache/`. Chaque étape validée par Ced devient un commit, ce qui permet de revenir en arrière. Plus tard, Git LFS pour les modèles et les textures, et éventuellement un dépôt GitHub privé.
 - **Compilation en ligne de commande** (`Build.bat ProjectIkkiEditor Win64 Development`), pour que Claude puisse compiler et lire les erreurs sur le PC de Ced sans ouvrir l'éditeur.
 
-## 10. Questions ouvertes
+## 10. Idées pour plus tard
+
+Idées notées en passant, **non décidées**, à reprendre seulement si besoin.
+
+- Évasion : la chance d'esquive de l'armure pourrait augmenter un peu après chaque coup reçu.
+
+## 11. Questions ouvertes
 
 1. **Plateforme** : PC seulement, ou aussi mobile ou navigateur ?
 2. **Ambition multijoueur** : commence-t-on par un prototype solo jouable (course contre la montre, IA), puis le réseau ? Quelle taille de partie vise-t-on ?
