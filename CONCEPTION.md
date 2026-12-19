@@ -1,6 +1,6 @@
 # Project Ikki : document de conception
 
-*Version 0.23, 19 décembre 2026. Relance de l'ancien « Projet PFH » (PirateFromHell, 2009-2010).*
+*Version 0.24, 19 décembre 2026. Relance de l'ancien « Projet PFH » (PirateFromHell, 2009-2010).*
 
 Ce document rassemble trois sources :
 - le document d'origine `ProjetPFH/svn/dev/ProjetPFH.txt` ;
@@ -107,7 +107,7 @@ Le **chasseur** peut enchaîner les tonneaux d'esquive presque sans temps de rec
 
 ### Deux façons d'éviter un tir (Ced, 19/12/2026)
 1. **Le tonneau** (double Q ou D) : une esquive d'habileté. Un missile esquivé à temps est toujours évité.
-2. **La stat d'évasion** de l'armure : une chance d'esquiver un tir qui touche, comme une stat de jeu de rôle. Les garde-fous (plafond, rendements décroissants, protection contre les séries) restent à préciser.
+2. **La stat d'évasion** de l'armure : une chance d'esquiver un tir qui touche, comme une stat de jeu de rôle. **Simple chance au hasard, sans règle contre les séries** (décision de Ced : on ne complique pas). Un plafond reste possible à l'équilibrage.
 
 ## 5. Progression du pilote et de l'avion (dans l'ancien code)
 
