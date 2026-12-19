@@ -1,6 +1,6 @@
 # Project Ikki : document de conception
 
-*Version 0.22, 19 décembre 2026. Relance de l'ancien « Projet PFH » (PirateFromHell, 2009-2010).*
+*Version 0.23, 19 décembre 2026. Relance de l'ancien « Projet PFH » (PirateFromHell, 2009-2010).*
 
 Ce document rassemble trois sources :
 - le document d'origine `ProjetPFH/svn/dev/ProjetPFH.txt` ;
@@ -57,14 +57,15 @@ On ne peut pas se battre à la vitesse d'une course. Le document d'origine s'arr
 | Boost | **Espace**, réserve limitée : on donne de petits coups de boost (« phaser ») pour gagner de la vitesse |
 | Canon (visée manuelle) | **Clic gauche** |
 | Missiles autoguidés | **Clic droit** |
+| Vitesse rapide | **Z** maintenu |
 | Vitesse lente | **S** maintenu |
 | Skills | Touches **1, 2, 3, 4** |
-| Vitesse de base | Aucune touche |
+| Vitesse normale | Aucune touche |
 | Caméra arrière | **R** tapé |
 | Caméra à 360° | **R** maintenu : la caméra pivote autour de l'avion |
 | Remise à l'horizon | **R** en mode libre remet l'avion à plat |
 
-**Vitesses (précisé par Ced le 19/12/2026, remplace l'ancien « Z = rapide »)** : trois vitesses seulement. Sans toucher à rien, vitesse de base ; S maintenu, vitesse lente ; Espace, boost, dans la limite de la réserve. **Marche arrière** : ce n'est pas une vitesse de tous les avions, mais un **skill** de certains vaisseaux. Quand ce skill est activé (touche 1 à 4, il s'active et se désactive), appuyer sur S fait reculer au lieu de ralentir.
+**Vitesses (précisé par Ced le 19/12/2026)** : quatre vitesses. S maintenu, vitesse lente ; aucune touche, vitesse normale ; Z maintenu, vitesse rapide ; Espace, boost, dans la limite de la réserve. **Marche arrière** : ce n'est pas une vitesse de tous les avions, mais un **skill** de certains vaisseaux. Quand ce skill est activé (touche 1 à 4, il s'active et se désactive), appuyer sur S fait reculer au lieu de ralentir.
 
 Clavier **AZERTY, touches ZQSD** (pas les flèches). Confirmé par Ced : Q/D = strafe, R = caméra arrière, X = horizon automatique on/off. **Pas de roulis manuel** : l'inclinaison vient des virages à la souris, et le tonneau d'esquive (double Q ou D) suffit.
 
