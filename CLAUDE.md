@@ -7,7 +7,7 @@ Jeu d'avion arcade en Unreal Engine 5.9, C++. Le design du jeu est dans `CONCEPT
 - Jamais deux fois la même fonction : chercher dans le code avant d'en écrire une. Les calculs communs vont dans les bibliothèques partagées de `Core/`.
 - Chaque comportement de l'avion est un `UActorComponent` ; le Pawn ne fait qu'assembler.
 - Réglages (vitesses, délais, stats des classes C/B/S/T) dans des Data Assets, pas en dur.
-- Penser réplication dès le départ (serveur qui fait autorité).
+- Penser réplication dès le départ (serveur qui fait autorité). **Priorité n°1 : un jeu en ligne fluide**, avant les graphismes. L'esquive vue sur l'écran du joueur doit compter (voir CONCEPTION.md section 9).
 - C++ d'abord ; Blueprints seulement pour brancher des assets et régler des valeurs.
 - Noms et univers originaux : le jeu s'inspire d'AirRivals mais n'en reprend aucun nom.
 - Avancer par petites étapes (plan dans `CONCEPTION.md`, section 8). Ne pas coder une étape sans l'accord de Ced. Il teste chaque étape.
