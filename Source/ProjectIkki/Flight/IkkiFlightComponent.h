@@ -36,6 +36,9 @@ public:
 	/** Position du curseur virtuel dans le cercle de pilotage (-1 à 1, Y positif = vers le haut). */
 	FVector2D GetSteerCursor() const { return SteerCursor; }
 
+	/** Replace l'avion : position, cap, à plat, curseur au centre, vitesse normale. */
+	void ResetState(const FVector& Location, float NewYaw);
+
 	float GetSpeed() const { return Speed; }
 	EIkkiThrottle GetThrottle() const { return Throttle; }
 
@@ -50,6 +53,7 @@ private:
 	void UpdateSpeed(float DeltaTime);
 	void UpdateRotation(float DeltaTime);
 	void Move(float DeltaTime);
+	void HandleImpact(const FHitResult& Hit);
 
 	TWeakObjectPtr<USceneComponent> VisualRoot;
 

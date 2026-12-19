@@ -20,7 +20,8 @@
 | Classe | Rôle |
 |---|---|
 | `AIkkiAircraftPawn` | Assemble : sphère de collision (racine), `VisualRoot` (blocs, reçoit l'inclinaison), bras + caméra, `UIkkiFlightComponent`. |
-| `UIkkiFlightComponent` | Vitesse (3 régimes), curseur virtuel de pilotage, cap/tangage sur l'acteur, inclinaison sur le visuel, déplacement avec glissement sur obstacle. |
+| `UIkkiFlightComponent` | Vitesse (3 régimes), curseur virtuel de pilotage, cap/tangage sur l'acteur, inclinaison sur le visuel, déplacement avec glissement sur obstacle, rebond au sol (nez relevé, perte de vitesse selon l'angle du choc), `ResetState` pour replacer l'avion. |
+| `UIkkiRecoveryComponent` | Altitude de départ ; réapparition au départ si l'avion sort de la zone (sol de l'arène, plafond, sous le sol) ou reste bloqué 1,5 s. |
 | `EIkkiThrottle` | Slow / Normal / Fast. |
 
 ### Data/
@@ -36,7 +37,7 @@
 ### World/
 | Classe | Rôle |
 |---|---|
-| `AIkkiTestArena` | Terrain d'essai : sol de 20 km, piliers (instances), lumière + ciel si absents. |
+| `AIkkiTestArena` | Terrain d'essai : sol de 20 km, piliers (instances), lumière + ciel si absents. `GetHalfSize` donne la limite de la zone. |
 
 ## Flux des touches
 Souris / Z / S → `UIkkiInputSetup` (actions) → `AIkkiPlayerController` → `UIkkiFlightComponent` du pawn → `AIkkiHUD` lit l'état pour l'affichage.

@@ -19,6 +19,9 @@ class PROJECTIKKI_API AIkkiTestArena : public AActor
 public:
 	AIkkiTestArena();
 
+	/** Demi-côté de la zone jouable (le sol), en cm. */
+	float GetHalfSize() const { return GroundSize * 0.5f; }
+
 protected:
 	virtual void BeginPlay() override;
 

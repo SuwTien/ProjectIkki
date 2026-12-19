@@ -56,6 +56,14 @@ struct PROJECTIKKI_API FIkkiFlightSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Souris")
 	float DeadZone = 0.08f;
 
+	/** Après un choc contre le sol, le nez remonte au moins à cet angle (degrés). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Collision")
+	float GroundBouncePitch = 15.f;
+
+	/** Part de la vitesse conservée après un choc de face (0 à 1) ; un choc rasant en coûte moins. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Collision")
+	float ImpactSpeedFactor = 0.6f;
+
 	/** Inverse l'axe vertical de la souris. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Souris")
 	bool bInvertPitch = false;

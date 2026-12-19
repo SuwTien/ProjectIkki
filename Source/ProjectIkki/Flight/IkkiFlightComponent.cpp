@@ -27,6 +27,21 @@ void UIkkiFlightComponent::SetThrottle(EIkkiThrottle InThrottle)
 	Throttle = InThrottle;
 }
 
+void UIkkiFlightComponent::ResetState(const FVector& Location, float NewYaw)
+{
+	Yaw = NewYaw;
+	Pitch = 0.f;
+	Bank = 0.f;
+	SteerCursor = FVector2D::ZeroVector;
+	Speed = Settings.NormalSpeed;
+
+	GetOwner()->SetActorLocationAndRotation(Location, FRotator(0.f, Yaw, 0.f));
+	if (USceneComponent* Visual = VisualRoot.Get())
+	{
+		Visual->SetRelativeRotation(FRotator::ZeroRotator);
+	}
+}
+
 void UIkkiFlightComponent::BeginPlay()
 {
 	Super::BeginPlay();
@@ -98,9 +113,34 @@ void UIkkiFlightComponent::Move(float DeltaTime)
 	// En cas de choc, l'avion glisse le long de l'obstacle au lieu de s'arrêter net.
 	FHitResult Hit;
 	OwningActor->AddActorWorldOffset(Delta, true, &Hit);
-	if (Hit.bBlockingHit)
+	if (!Hit.bBlockingHit)
 	{
-		const FVector Remaining = Delta * (1.f - Hit.Time);
-		OwningActor->AddActorWorldOffset(FVector::VectorPlaneProject(Remaining, Hit.Normal), true);
+		return;
+	}
+
+	// Déjà enfoncé dans un obstacle : on ressort d'abord, sans test de collision.
+	if (Hit.bStartPenetrating)
+	{
+		OwningActor->AddActorWorldOffset(Hit.Normal * (Hit.PenetrationDepth + 10.f), false);
+		HandleImpact(Hit);
+		return;
+	}
+
+	const FVector Remaining = Delta * (1.f - Hit.Time);
+	OwningActor->AddActorWorldOffset(FVector::VectorPlaneProject(Remaining, Hit.Normal), true);
+	HandleImpact(Hit);
+}
+
+void UIkkiFlightComponent::HandleImpact(const FHitResult& Hit)
+{
+	// Choc de face : grosse perte de vitesse. Frottement rasant : presque rien.
+	const float Frontal = FMath::Abs(FVector::DotProduct(GetOwner()->GetActorForwardVector(), Hit.Normal));
+	Speed *= FMath::Lerp(1.f, Settings.ImpactSpeedFactor, Frontal);
+
+	// Contre le sol (surface plutôt horizontale) : le nez remonte et le curseur ne pique plus.
+	if (Hit.Normal.Z > 0.5f)
+	{
+		Pitch = FMath::Max(Pitch, Settings.GroundBouncePitch);
+		SteerCursor.Y = FMath::Max(SteerCursor.Y, 0.f);
 	}
 }

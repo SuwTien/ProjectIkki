@@ -6,6 +6,7 @@
 #include "Core/IkkiVisualLibrary.h"
 #include "Engine/CollisionProfile.h"
 #include "Flight/IkkiFlightComponent.h"
+#include "Flight/IkkiRecoveryComponent.h"
 #include "GameFramework/SpringArmComponent.h"
 
 AIkkiAircraftPawn::AIkkiAircraftPawn()
@@ -39,6 +40,7 @@ AIkkiAircraftPawn::AIkkiAircraftPawn()
 	Camera->SetupAttachment(CameraArm, USpringArmComponent::SocketName);
 
 	Flight = CreateDefaultSubobject<UIkkiFlightComponent>(TEXT("Flight"));
+	Recovery = CreateDefaultSubobject<UIkkiRecoveryComponent>(TEXT("Recovery"));
 }
 
 UStaticMeshComponent* AIkkiAircraftPawn::CreateBlock(const TCHAR* Name, const FVector& Location, const FVector& Scale)
@@ -62,12 +64,5 @@ void AIkkiAircraftPawn::BeginPlay()
 	for (UStaticMeshComponent* Block : Blocks)
 	{
 		UIkkiVisualLibrary::ApplyColor(Block, FLinearColor(0.75f, 0.12f, 0.08f));
-	}
-
-	FVector Location = GetActorLocation();
-	if (Location.Z < MinStartAltitude)
-	{
-		Location.Z = MinStartAltitude;
-		SetActorLocation(Location);
 	}
 }

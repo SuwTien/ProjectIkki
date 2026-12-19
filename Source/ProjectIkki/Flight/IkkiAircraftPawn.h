@@ -9,6 +9,7 @@ class USphereComponent;
 class USpringArmComponent;
 class UStaticMeshComponent;
 class UIkkiFlightComponent;
+class UIkkiRecoveryComponent;
 
 /**
  * Avion du joueur. Il ne fait qu'assembler ses composants :
@@ -30,10 +31,6 @@ protected:
 private:
 	UStaticMeshComponent* CreateBlock(const TCHAR* Name, const FVector& Location, const FVector& Scale);
 
-	/** Altitude minimale au départ, en cm. */
-	UPROPERTY(EditAnywhere, Category = "Ikki")
-	float MinStartAltitude = 5000.f;
-
 	UPROPERTY(VisibleAnywhere, Category = "Ikki")
 	TObjectPtr<USphereComponent> Collision;
 
@@ -52,4 +49,7 @@ private:
 
 	UPROPERTY(VisibleAnywhere, Category = "Ikki")
 	TObjectPtr<UIkkiFlightComponent> Flight;
+
+	UPROPERTY(VisibleAnywhere, Category = "Ikki")
+	TObjectPtr<UIkkiRecoveryComponent> Recovery;
 };
