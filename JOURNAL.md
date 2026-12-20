@@ -101,5 +101,6 @@
 
 ## Terrain avec relief (20/12/2026, branche terrain-relief)
 - Demande de Ced : ne plus voler sur un sol plat. Nouveau `UIkkiTerrainComponent` (maillage procédural, plugin ProceduralMeshComponent) qui remplace le plan plat.
-- Collines jusqu'à 150 m, vallées, plaines plates pour le rase-mottes ; zone plate de 400 m autour du départ. Le terrain est calculé (pas de fichier image) : identique dans l'éditeur, le jeu empaqueté et, plus tard, chez tous les joueurs en ligne.
+- Collines jusqu'à 600 m (150 m au début), vallées, plaines plates pour le rase-mottes ; zone plate de 400 m autour du départ. Le terrain est calculé (pas de fichier image) : identique dans l'éditeur, le jeu empaqueté et, plus tard, chez tous les joueurs en ligne.
 - Les piliers et les cibles se posent sur le relief ; les anneaux mesuraient déjà la hauteur du sol.
+- Ced : 150 m paraît plat. Sommets montés à 600 m.

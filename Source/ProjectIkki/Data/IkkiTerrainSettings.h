@@ -22,7 +22,7 @@ struct PROJECTIKKI_API FIkkiTerrainSettings
 
 	/** Hauteur des plus hauts sommets, en cm. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Terrain")
-	float MaxHeight = 15000.f;
+	float MaxHeight = 60000.f;
 
 	/** Taille des grandes collines, moyennes et petites bosses, en cm. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Terrain")
