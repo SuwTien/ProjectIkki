@@ -209,6 +209,7 @@ Consigne de Ced (19/12/2026) : **très modulaire**, et **jamais deux fois la mê
 
 Idées notées en passant, **non décidées**, à reprendre seulement si besoin.
 
+- **Options** : réglage de la sensibilité de la souris dans le jeu (Ced la trouve un peu lente).
 - Évasion : la chance d'esquive de l'armure pourrait augmenter un peu après chaque coup reçu.
 
 ## 11. Questions ouvertes
