@@ -36,3 +36,4 @@
 - `UIkkiGroundSkimComponent` : jusqu'à +4000 cm/s sous 15 m de hauteur, plus rien au-dessus de 80 m.
 - HUD : réserve de boost, recharge du tonneau, bonus de rase-mottes.
 - Retour de Ced : timing du tonneau et boost bien. Écart du tonneau trop grand : 5000 → 1700 cm/s. Délai de recharge du boost supprimé (0 s) pour les petits coups.
+- Validé par Ced le 20/12/2026 : tonneau, boost par petits coups (il faut doser, pas de plafond à ajouter), rase-mottes. Réserve de boost un peu courte : à revoir plus tard. Fusionné dans `main`.
