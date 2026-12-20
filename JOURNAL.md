@@ -110,3 +110,4 @@
 
 ## Correctif : boost à vide (20/12/2026, branche boost-vide)
 - Bug vu par Ced dans la 0.4 : réserve vide, le boost continuait. La recharge immédiate le rallumait à chaque image. Maintenant, une fois la réserve vidée, il faut relâcher Espace pour pouvoir rebooster.
+- Validé par Ced le 20/12/2026. Fusionné dans `main`, release 0.4.1.
