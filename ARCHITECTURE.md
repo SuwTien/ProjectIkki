@@ -52,7 +52,7 @@
 | `UIkkiAimComponent` (`Combat/`) | Visée arcade et ciblage (Maj) : cible du cône central de la vue et à portée ; garde la cible ciblée jusqu'à la portée. Indépendant de l'écran (refaisable par le serveur). |
 | `UIkkiCannonComponent` (`Combat/`) | Canon (clic gauche maintenu) : rafale ; touche assurée sur la cible ciblée si elle est dans le cercle. Garde les traînées pour le HUD. |
 | `UIkkiHealthComponent` (`Combat/`) | Points de vie, `OnDeath`. |
-| `UIkkiMissileLauncherComponent` (`Combat/`) | Clic droit : tire un `AIkkiMissile` si rechargé, vers la cible ciblée s'il y en a une. |
+| `UIkkiMissileLauncherComponent` (`Combat/`) | Clic droit : tire un `AIkkiMissile` si rechargé, guidé vers la cible ciblée si elle est dans le cercle de visée au tir. |
 | `AIkkiMissile` (`Combat/`) | Missile : suit sa cible (virage limité) ou va tout droit ; touche à moins de `HitRadius` ; perdu si la cible fait un tonneau à moins de `DodgeDistance` ; disparaît contre le décor ou en fin de vie. Traînée lue par le HUD. |
 | `UIkkiTargetableComponent` (`Combat/`) | Marque un acteur comme cible ; `GetAllTargets` les liste. `IsTargetingPlayer` servira pour la grosse flèche. |
 | `AIkkiTrainingTarget` (`World/`) | Cible d'entraînement immobile en blocs orange ; 200 points de vie, disparaît à zéro, réapparaît après 5 s. |

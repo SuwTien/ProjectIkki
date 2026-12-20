@@ -43,6 +43,8 @@ void UIkkiMissileLauncherComponent::Fire()
 		return;
 	}
 
-	Missile->Launch(Settings, Aim.IsValid() ? Aim->GetLockedTarget() : nullptr, Forward);
+	// Comme le canon : guidé seulement si la cible ciblée est dans le cercle de visée au moment du tir.
+	const bool bGuided = Aim.IsValid() && Aim->IsLockedTargetInAim();
+	Missile->Launch(Settings, bGuided ? Aim->GetLockedTarget() : nullptr, Forward);
 	CooldownLeft = Settings.Cooldown;
 }

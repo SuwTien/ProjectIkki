@@ -86,3 +86,4 @@
 - Plan validé par Ced : clic droit = missile visible avec traînée ; suit la cible ciblée (même hors du cercle), sinon tout droit ; recharge réglable par lance-missiles (1,5 s) ; disparaît au bout d'un temps (6 s) ou contre le décor.
 - Ced : un tonneau esquive le missile, qui est alors perdu et ne touchera plus personne (`DodgeDistance` 30 m, prêt pour les futurs ennemis).
 - 70 dégâts (cible à 200 PV), 160 m/s, virage 180°/s.
+- Ced : comme pour le canon, le missile n'est guidé que si la cible ciblée est dans le cercle de visée au moment du tir ; sinon tout droit.

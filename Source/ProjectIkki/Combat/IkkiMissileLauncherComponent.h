@@ -9,7 +9,7 @@ class UIkkiAimComponent;
 
 /**
  * Lance-missiles (clic droit) : tire un missile s'il est rechargé. Le missile suit la cible
- * ciblée (Maj) s'il y en a une, sinon il part tout droit.
+ * ciblée (Maj) si elle est dans le cercle de visée au moment du tir, sinon il part tout droit.
  */
 UCLASS(ClassGroup = (Ikki), meta = (BlueprintSpawnableComponent))
 class PROJECTIKKI_API UIkkiMissileLauncherComponent : public UActorComponent
