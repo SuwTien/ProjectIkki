@@ -14,6 +14,10 @@ void UIkkiBoostComponent::BeginPlay()
 void UIkkiBoostComponent::SetBoostHeld(bool bInHeld)
 {
 	bHeld = bInHeld;
+	if (!bHeld)
+	{
+		bExhausted = false;
+	}
 }
 
 float UIkkiBoostComponent::GetReserveRatio() const
@@ -25,6 +29,7 @@ void UIkkiBoostComponent::ResetBoost()
 {
 	Reserve = Settings.MaxReserve;
 	TimeSinceBoost = Settings.RechargeDelay;
+	bExhausted = false;
 }
 
 void UIkkiBoostComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
@@ -35,6 +40,8 @@ void UIkkiBoostComponent::TickComponent(float DeltaTime, ELevelTick TickType, FA
 	{
 		Reserve = FMath::Max(0.f, Reserve - DeltaTime);
 		TimeSinceBoost = 0.f;
+		// Sans ça, la recharge immédiate rallumait le boost à chaque image tant que la touche restait enfoncée.
+		bExhausted = Reserve <= 0.f;
 		return;
 	}
 

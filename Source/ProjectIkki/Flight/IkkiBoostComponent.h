@@ -23,7 +23,7 @@ public:
 
 	void SetBoostHeld(bool bHeld);
 
-	bool IsBoosting() const { return bHeld && Reserve > 0.f; }
+	bool IsBoosting() const { return bHeld && !bExhausted && Reserve > 0.f; }
 
 	/** Réserve restante, de 0 (vide) à 1 (pleine). */
 	float GetReserveRatio() const;
@@ -37,6 +37,9 @@ protected:
 
 private:
 	bool bHeld = false;
+
+	/** Réserve vidée pendant l'appui : plus de boost avant d'avoir relâché la touche. */
+	bool bExhausted = false;
 	float Reserve = 0.f;
 	float TimeSinceBoost = 0.f;
 };

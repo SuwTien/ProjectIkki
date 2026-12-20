@@ -107,3 +107,6 @@
 - Ced : 600 m un peu mieux, encore plus haut. Sommets à 2000 m ; plafond de la zone monté de 3 à 5 km.
 - Ced : les montagnes plaisent, mais des anneaux à nouveau dans le sol (pentes raides). Chaque anneau prend maintenant le plus haut point du relief dans un disque de 50 m autour de lui, plus 15 m de marge.
 - Validé par Ced le 20/12/2026 (montagnes à 2000 m, anneaux au-dessus du relief). Fusionné dans `main`, release 0.4.
+
+## Correctif : boost à vide (20/12/2026, branche boost-vide)
+- Bug vu par Ced dans la 0.4 : réserve vide, le boost continuait. La recharge immédiate le rallumait à chaque image. Maintenant, une fois la réserve vidée, il faut relâcher Espace pour pouvoir rebooster.
