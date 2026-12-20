@@ -42,3 +42,4 @@
 - Demande de Ced : une version Windows à zipper et donner.
 - Config : carte de départ /Engine/Maps/Entry, /Engine/BasicShapes toujours empaquetées (chargées par LoadObject), Shipping.
 - Empaquetage RunUAT BuildCookRun hors du dépôt, dans J:\DEV\CLAUDE\ProjectIkki_Release (zip 320 Mo). Aucun secret dedans. `Build/` ajouté au .gitignore.
+- Testée par Ced le 20/12/2026 : la version empaquetée marche. Fusionné dans `main`.
