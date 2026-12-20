@@ -30,6 +30,8 @@ private:
 	void DrawTargetMarkers(const APawn& ViewedPawn);
 	void DrawLockedMarker(const FVector2D& OnScreen, const AActor& TargetActor);
 	void DrawTracers(const APawn& ViewedPawn);
+	void DrawMissileTrails();
+	void DrawWorldLine(const FVector& Start, const FVector& End, const FLinearColor& Color, float Thickness);
 	void DrawStatusTexts(const APawn& ViewedPawn, const UIkkiFlightComponent& Flight);
 	void DrawBoostGauge(const APawn& ViewedPawn, float Top);
 

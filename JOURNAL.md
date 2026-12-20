@@ -81,3 +81,8 @@
 - `UIkkiHealthComponent` ; cibles d'entraînement à 200 PV, réapparition 5 s.
 - HUD : cercle orange (cible dans le cercle, Maj pour cibler), rouge (cible ciblée dedans, le canon touche).
 - Validé par Ced le 20/12/2026. Fusionné dans `main`.
+
+## Étape 7 : missiles (20/12/2026, branche etape-7-missiles)
+- Plan validé par Ced : clic droit = missile visible avec traînée ; suit la cible ciblée (même hors du cercle), sinon tout droit ; recharge réglable par lance-missiles (1,5 s) ; disparaît au bout d'un temps (6 s) ou contre le décor.
+- Ced : un tonneau esquive le missile, qui est alors perdu et ne touchera plus personne (`DodgeDistance` 30 m, prêt pour les futurs ennemis).
+- 70 dégâts (cible à 200 PV), 160 m/s, virage 180°/s.

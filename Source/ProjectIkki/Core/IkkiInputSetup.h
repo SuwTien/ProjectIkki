@@ -67,6 +67,10 @@ public:
 	UPROPERTY()
 	TObjectPtr<UInputAction> Fire;
 
+	/** Clic droit : missile. */
+	UPROPERTY()
+	TObjectPtr<UInputAction> Missile;
+
 	/** Échap : quitter le jeu. */
 	UPROPERTY()
 	TObjectPtr<UInputAction> Quit;

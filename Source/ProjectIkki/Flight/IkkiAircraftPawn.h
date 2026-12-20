@@ -14,6 +14,7 @@ class UIkkiCannonComponent;
 class UIkkiCameraComponent;
 class UIkkiFlightComponent;
 class UIkkiGroundSkimComponent;
+class UIkkiMissileLauncherComponent;
 class UIkkiHorizonComponent;
 class UIkkiRecoveryComponent;
 class UIkkiRollComponent;
@@ -84,4 +85,7 @@ private:
 
 	UPROPERTY(VisibleAnywhere, Category = "Ikki")
 	TObjectPtr<UIkkiCannonComponent> Cannon;
+
+	UPROPERTY(VisibleAnywhere, Category = "Ikki")
+	TObjectPtr<UIkkiMissileLauncherComponent> MissileLauncher;
 };

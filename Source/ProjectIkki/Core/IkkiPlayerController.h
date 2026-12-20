@@ -58,6 +58,7 @@ private:
 	void OnLock();
 	void OnFirePressed();
 	void OnFireReleased();
+	void OnMissile();
 	void OnQuit();
 
 	UPROPERTY()

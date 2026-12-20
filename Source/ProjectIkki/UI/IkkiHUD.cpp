@@ -4,6 +4,9 @@
 #include "Combat/IkkiAimComponent.h"
 #include "Combat/IkkiCannonComponent.h"
 #include "Combat/IkkiHealthComponent.h"
+#include "Combat/IkkiMissile.h"
+#include "Combat/IkkiMissileLauncherComponent.h"
+#include "EngineUtils.h"
 #include "Combat/IkkiTargetableComponent.h"
 #include "Engine/Canvas.h"
 #include "Flight/IkkiBoostComponent.h"
@@ -38,6 +41,7 @@ void AIkkiHUD::DrawHUD()
 
 	DrawSteerCircle(*Flight);
 	DrawTracers(*ViewedPawn);
+	DrawMissileTrails();
 	DrawAimCircle(*ViewedPawn);
 	DrawTargetMarkers(*ViewedPawn);
 	DrawStatusTexts(*ViewedPawn, *Flight);
@@ -149,21 +153,41 @@ void AIkkiHUD::DrawTracers(const APawn& ViewedPawn)
 		return;
 	}
 
+	for (const FIkkiTracer& Tracer : Cannon->GetTracers())
+	{
+		DrawWorldLine(Tracer.Start, Tracer.End, HudYellow, 2.f);
+	}
+}
+
+void AIkkiHUD::DrawMissileTrails()
+{
+	for (TActorIterator<AIkkiMissile> It(GetWorld()); It; ++It)
+	{
+		const TArray<FVector>& Trail = It->GetTrail();
+		for (int32 Index = 1; Index < Trail.Num(); ++Index)
+		{
+			DrawWorldLine(Trail[Index - 1], Trail[Index], FLinearColor(0.9f, 0.9f, 0.9f, 0.7f), 3.f);
+		}
+		if (Trail.Num() > 0)
+		{
+			DrawWorldLine(Trail.Last(), It->GetActorLocation(), FLinearColor(0.9f, 0.9f, 0.9f, 0.7f), 3.f);
+		}
+	}
+}
+
+void AIkkiHUD::DrawWorldLine(const FVector& Start, const FVector& End, const FLinearColor& Color, float Thickness)
+{
+	// On ne dessine que les segments entièrement devant la caméra.
 	const APlayerCameraManager* CameraManager = PlayerOwner->PlayerCameraManager;
 	const FVector CameraLocation = CameraManager->GetCameraLocation();
 	const FVector CameraForward = CameraManager->GetCameraRotation().Vector();
-	for (const FIkkiTracer& Tracer : Cannon->GetTracers())
+	if (FVector::DotProduct(Start - CameraLocation, CameraForward) <= 0.f || FVector::DotProduct(End - CameraLocation, CameraForward) <= 0.f)
 	{
-		// On ne dessine que les traînées entièrement devant la caméra.
-		if (FVector::DotProduct(Tracer.Start - CameraLocation, CameraForward) <= 0.f
-			|| FVector::DotProduct(Tracer.End - CameraLocation, CameraForward) <= 0.f)
-		{
-			continue;
-		}
-		const FVector A = Project(Tracer.Start);
-		const FVector B = Project(Tracer.End);
-		DrawLine(A.X, A.Y, B.X, B.Y, HudYellow, 2.f);
+		return;
 	}
+	const FVector A = Project(Start);
+	const FVector B = Project(End);
+	DrawLine(A.X, A.Y, B.X, B.Y, Color, Thickness);
 }
 
 void AIkkiHUD::DrawStatusTexts(const APawn& ViewedPawn, const UIkkiFlightComponent& Flight)
@@ -199,7 +223,16 @@ void AIkkiHUD::DrawStatusTexts(const APawn& ViewedPawn, const UIkkiFlightCompone
 		}
 	}
 
-	DrawBoostGauge(ViewedPawn, 170.f);
+	if (const UIkkiMissileLauncherComponent* Launcher = ViewedPawn.FindComponentByClass<UIkkiMissileLauncherComponent>())
+	{
+		const float Left = Launcher->GetCooldownLeft();
+		const FString MissileText = Left > 0.f
+			? FString::Printf(TEXT("Missile (clic droit) : recharge %.1f s"), Left)
+			: FString(TEXT("Missile (clic droit) : pret"));
+		DrawText(MissileText, FLinearColor::White, 40.f, 165.f, nullptr, 1.2f);
+	}
+
+	DrawBoostGauge(ViewedPawn, 200.f);
 }
 
 void AIkkiHUD::DrawBoostGauge(const APawn& ViewedPawn, float Top)

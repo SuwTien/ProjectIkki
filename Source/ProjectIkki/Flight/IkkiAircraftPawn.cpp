@@ -3,6 +3,7 @@
 #include "Camera/CameraComponent.h"
 #include "Combat/IkkiAimComponent.h"
 #include "Combat/IkkiCannonComponent.h"
+#include "Combat/IkkiMissileLauncherComponent.h"
 #include "Camera/IkkiCameraComponent.h"
 #include "Components/SphereComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -61,6 +62,7 @@ AIkkiAircraftPawn::AIkkiAircraftPawn()
 	GroundSkim = CreateDefaultSubobject<UIkkiGroundSkimComponent>(TEXT("GroundSkim"));
 	Aim = CreateDefaultSubobject<UIkkiAimComponent>(TEXT("Aim"));
 	Cannon = CreateDefaultSubobject<UIkkiCannonComponent>(TEXT("Cannon"));
+	MissileLauncher = CreateDefaultSubobject<UIkkiMissileLauncherComponent>(TEXT("MissileLauncher"));
 }
 
 UStaticMeshComponent* AIkkiAircraftPawn::CreateBlock(const TCHAR* Name, const FVector& Location, const FVector& Scale)

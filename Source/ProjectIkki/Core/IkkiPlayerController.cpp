@@ -3,6 +3,7 @@
 #include "Camera/IkkiCameraComponent.h"
 #include "Combat/IkkiAimComponent.h"
 #include "Combat/IkkiCannonComponent.h"
+#include "Combat/IkkiMissileLauncherComponent.h"
 #include "Core/IkkiInputSetup.h"
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
@@ -69,6 +70,7 @@ void AIkkiPlayerController::SetupInputComponent()
 	Input->BindAction(InputSetup->Lock, ETriggerEvent::Started, this, &AIkkiPlayerController::OnLock);
 	Input->BindAction(InputSetup->Fire, ETriggerEvent::Started, this, &AIkkiPlayerController::OnFirePressed);
 	Input->BindAction(InputSetup->Fire, ETriggerEvent::Completed, this, &AIkkiPlayerController::OnFireReleased);
+	Input->BindAction(InputSetup->Missile, ETriggerEvent::Started, this, &AIkkiPlayerController::OnMissile);
 	Input->BindAction(InputSetup->Quit, ETriggerEvent::Started, this, &AIkkiPlayerController::OnQuit);
 }
 
@@ -210,6 +212,14 @@ void AIkkiPlayerController::OnFireReleased()
 	if (UIkkiCannonComponent* Cannon = GetPawnComponent<UIkkiCannonComponent>())
 	{
 		Cannon->SetTriggerHeld(false);
+	}
+}
+
+void AIkkiPlayerController::OnMissile()
+{
+	if (UIkkiMissileLauncherComponent* Launcher = GetPawnComponent<UIkkiMissileLauncherComponent>())
+	{
+		Launcher->Fire();
 	}
 }
 
