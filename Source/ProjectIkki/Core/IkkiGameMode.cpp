@@ -24,3 +24,13 @@ void AIkkiGameMode::StartPlay()
 
 	Super::StartPlay();
 }
+
+APawn* AIkkiGameMode::SpawnDefaultPawnFor_Implementation(AController* NewPlayer, AActor* StartSpot)
+{
+	// Chaque nouveau joueur apparaît à côté du précédent, alternativement à droite et à gauche.
+	FTransform SpawnTransform = StartSpot ? StartSpot->GetActorTransform() : FTransform::Identity;
+	const int32 Index = SpawnedPlayers++;
+	const float Side = (Index % 2 == 0) ? 1.f : -1.f;
+	SpawnTransform.AddToTranslation(FVector(0.f, Side * SpawnSpacing * ((Index + 1) / 2), 0.f));
+	return SpawnDefaultPawnAtTransform(NewPlayer, SpawnTransform);
+}

@@ -11,10 +11,11 @@
 ### Core/
 | Classe | Rôle |
 |---|---|
-| `AIkkiGameMode` | Désigne l'avion, le contrôleur et le HUD. Ajoute `AIkkiTestArena` au démarrage si le niveau n'en a pas. |
+| `AIkkiGameMode` | Désigne l'avion, le contrôleur et le HUD. Ajoute `AIkkiTestArena` au démarrage si le niveau n'en a pas (serveur seulement ; l'arène est répliquée). Place chaque nouveau joueur à 30 m du précédent. |
 | `AIkkiPlayerController` | Reçoit les touches et les transmet aux composants de l'avion possédé (`GetPawnComponent<T>()`). Aucune logique de jeu. |
 | `UIkkiInputSetup` | **Seul endroit** où les actions Enhanced Input et leurs touches sont créées (dans le code, sans .uasset). |
 | `IkkiFlightMath` | Partagé : `GetRollToLevel` (roulis pour remettre à plat), `RollAroundNose`. |
+| `IkkiNet` (`IkkiNetLibrary`) | Partagé : `IsLocallySimulated(Actor)`, vrai si cette machine pilote cet avion. Le vol et la réapparition ne tournent que là. |
 | `UIkkiVisualLibrary` | Partagé : formes de base du moteur (`GetBasicShape`), couleur unie (`ApplyColor`), bloc de silhouette provisoire (`CreateBlock`). |
 
 ### Flight/
@@ -43,6 +44,7 @@
 | `FIkkiMissileSettings` | Missiles : recharge, vitesse, virage, dégâts, rayon d'impact, distance d'esquive, durée de vie. |
 | `FIkkiCannonSettings` | Canon : cadence, dégâts, durée des traînées. |
 | `FIkkiAimSettings` | Visée d'une arme : demi-angle du cercle central, portée. |
+| `FIkkiNetSettings` | Réseau : envois par seconde, retard d'affichage des autres, prolongation max, distance de téléportation. |
 | `FIkkiTerrainSettings` | Relief : taille, finesse de la grille, hauteur max, tailles des collines, part de plaines, zone plate du départ, graine. |
 | `FIkkiCameraSettings` | Caméra : rapidité du passage, sensibilité de rotation, angle haut/bas maximal, retard en vue normale. |
 
@@ -73,5 +75,15 @@ Souris / Z / S / Q / D / X / R → `UIkkiInputSetup` (actions) → `AIkkiPlayerC
 - `Config/DefaultEngine.ini` : `AIkkiGameMode` est le mode de jeu par défaut.
 - `Config/DefaultInput.ini` : Enhanced Input activé.
 
-## Réseau (plus tard)
-Le vol est isolé dans un composant avec un état simple (curseur, régime, vitesse, cap, tangage) pour pouvoir le répliquer plus tard (entrée envoyée au serveur, état renvoyé aux clients).
+### Network/
+| Classe | Rôle |
+|---|---|
+| `FIkkiNetState` | État compact d'un avion : heure d'envoi, position, vitesse, orientation, inclinaison visuelle. |
+| `UIkkiNetSyncComponent` | Sur l'avion. Pilote : envoie son état 30 fois/s (RPC serveur non fiable ; l'hôte publie directement). Serveur : relaie (`ReplicatedState`, sauf au pilote). Autres machines : affichent l'avion 0,1 s dans le passé en glissant entre deux états (prolongé 0,25 s au plus si rien n'arrive, téléporté si saut > 100 m). Réglages : `FIkkiNetSettings`. |
+
+## Réseau (étape 9)
+- **Chacun pilote le sien sans attendre** : le vol tourne sur la machine du joueur, qui envoie son état. Le serveur relaie, sans resimuler. Pas de mouvement répliqué par Unreal (`SetReplicateMovement(false)`).
+- **Les autres avions** suivent les états reçus (interpolation) : vol, réapparition et tirs ne tournent pas pour eux.
+- **Terrain** : l'arène est répliquée (toujours pertinente), puis chaque machine construit le même relief, les mêmes piliers, cibles et anneaux. Lumières non répliquées (une par machine).
+- **Pas encore en ligne** : tirs, dégâts, cibles (chacun a les siennes). Pas encore de vérification anti-triche des positions reçues.
+- Tester dans l'éditeur : menu à côté de Play, « Number of Players » = 2, « Net Mode » = « Play As Listen Server ».

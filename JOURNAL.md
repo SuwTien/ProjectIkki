@@ -111,3 +111,9 @@
 ## Correctif : boost à vide (20/12/2026, branche boost-vide)
 - Bug vu par Ced dans la 0.4 : réserve vide, le boost continuait. La recharge immédiate le rallumait à chaque image. Maintenant, une fois la réserve vidée, il faut relâcher Espace pour pouvoir rebooster.
 - Validé par Ced le 20/12/2026. Fusionné dans `main`, release 0.4.1.
+
+## Étape 9a : se voir voler en ligne (20/12/2026, branche etape-9-reseau)
+- Ced laisse Claude attaquer le réseau. Plan en 4 petites étapes dans CONCEPTION.md section 8.
+- Chaque joueur pilote son avion sur sa machine, sans attendre le serveur, et envoie son état 30 fois par seconde. Le serveur relaie aux autres. Les autres avions sont affichés 0,1 s dans le passé et glissent entre deux états reçus (`UIkkiNetSyncComponent`).
+- Le terrain est répliqué puis reconstruit par chaque machine (même calcul). Les joueurs apparaissent à 30 m les uns des autres.
+- Pas encore en ligne : tirs, dégâts, cibles (chacun les siennes).

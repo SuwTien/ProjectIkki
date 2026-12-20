@@ -166,7 +166,13 @@ Chaque étape est petite. Ced la teste sur son PC avant de passer à la suivante
 7. **Missiles** au clic droit, avec le verrouillage.
 8. **Course** à points de passage, comme dans l'ancien jeu.
 
-Ensuite : vrais modèles 3D, classes d'avions, puis multijoueur.
+9. **Réseau à deux** (priorité n°1, lancé le 20/12 avec l'accord de Ced), en petites étapes :
+   - 9a. **Se voir voler** : chaque joueur pilote son avion sans attendre le serveur ; les autres avions glissent en douceur. Même terrain partout.
+   - 9b. **Combat en ligne** : les autres avions deviennent des cibles ; tirs et missiles vus par tous ; le serveur décide des dégâts, en tenant compte de ce que le tireur voyait, et le tonneau fait à temps sur l'écran de celui qui esquive compte.
+   - 9c. **Deux PC** : héberger ou rejoindre une partie depuis le jeu empaqueté, puis une release à donner.
+   - 9d. **Contrôles du serveur** : refuser les vitesses et téléportations impossibles (anti-triche de base).
+
+Ensuite : vrais modèles 3D, classes d'avions.
 
 ## 9. Organisation du code
 

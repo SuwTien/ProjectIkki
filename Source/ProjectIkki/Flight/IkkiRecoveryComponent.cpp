@@ -2,6 +2,7 @@
 
 #include "Engine/World.h"
 #include "EngineUtils.h"
+#include "Core/IkkiNetLibrary.h"
 #include "Flight/IkkiFlightComponent.h"
 #include "GameFramework/Actor.h"
 #include "World/IkkiTestArena.h"
@@ -17,9 +18,6 @@ void UIkkiRecoveryComponent::BeginPlay()
 
 	Flight = GetOwner()->FindComponentByClass<UIkkiFlightComponent>();
 
-	TActorIterator<AIkkiTestArena> Arena(GetWorld());
-	ZoneHalfSize = Arena ? Arena->GetHalfSize() : 0.f;
-
 	SpawnPoint = GetOwner()->GetActorLocation();
 	SpawnPoint.Z = FMath::Max(SpawnPoint.Z, SpawnAltitude);
 	GetOwner()->SetActorLocation(SpawnPoint);
@@ -29,6 +27,19 @@ void UIkkiRecoveryComponent::BeginPlay()
 void UIkkiRecoveryComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
 {
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
+
+	// Seule la machine qui pilote cet avion le fait réapparaître (la position suit ensuite par le réseau).
+	if (!IkkiNet::IsLocallySimulated(GetOwner()))
+	{
+		return;
+	}
+
+	// En ligne, le terrain peut arriver après l'avion : on le cherche jusqu'à le trouver.
+	if (ZoneHalfSize <= 0.f)
+	{
+		TActorIterator<AIkkiTestArena> Arena(GetWorld());
+		ZoneHalfSize = Arena ? Arena->GetHalfSize() : 0.f;
+	}
 
 	const FVector Location = GetOwner()->GetActorLocation();
 	if (IsOutOfBounds(Location) || IsStuck(Location, DeltaTime))

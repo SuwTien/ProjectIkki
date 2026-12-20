@@ -14,7 +14,7 @@ Jeu d'avion arcade en Unreal Engine 5.9, C++. Le design du jeu est dans `CONCEPT
 
 ## Arborescence
 - `Source/ProjectIkki/Core/` : Game Mode, Player Controller, bibliothèques partagées
-- `Source/ProjectIkki/Flight/`, `Camera/`, `Weapons/`, `Data/`, `UI/` : voir `ARCHITECTURE.md`
+- `Source/ProjectIkki/Flight/`, `Camera/`, `Combat/`, `World/`, `Network/`, `Data/`, `UI/` : voir `ARCHITECTURE.md`
 
 ## Compiler (Windows, PC de Ced)
 ```

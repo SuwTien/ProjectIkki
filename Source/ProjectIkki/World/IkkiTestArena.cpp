@@ -18,6 +18,11 @@ AIkkiTestArena::AIkkiTestArena()
 {
 	SetRootComponent(CreateDefaultSubobject<USceneComponent>(TEXT("Root")));
 
+	// En ligne : le serveur crée le terrain et chaque joueur le reçoit, puis le construit lui-même
+	// (même calcul partout, rien de lourd ne passe par le réseau).
+	bReplicates = true;
+	bAlwaysRelevant = true;
+
 	Terrain = CreateDefaultSubobject<UIkkiTerrainComponent>(TEXT("Terrain"));
 	Terrain->SetupAttachment(GetRootComponent());
 
@@ -120,12 +125,15 @@ void AIkkiTestArena::EnsureLighting()
 			SunLight->SetMobility(EComponentMobility::Movable);
 			SunLight->SetAtmosphereSunLight(true);
 		}
+		Sun->SetReplicates(false); // Chaque machine a sa propre lumière (sinon doublée chez les joueurs).
 		Sun->FinishSpawning(FTransform(FRotator(-40.f, 30.f, 0.f)));
 	}
 
 	if (!TActorIterator<ASkyAtmosphere>(World))
 	{
-		World->SpawnActor<ASkyAtmosphere>();
+		ASkyAtmosphere* Atmosphere = World->SpawnActorDeferred<ASkyAtmosphere>(ASkyAtmosphere::StaticClass(), FTransform::Identity);
+		Atmosphere->SetReplicates(false);
+		Atmosphere->FinishSpawning(FTransform::Identity);
 	}
 
 	if (!TActorIterator<ASkyLight>(World))
@@ -136,6 +144,7 @@ void AIkkiTestArena::EnsureLighting()
 			SkyLight->SetMobility(EComponentMobility::Movable);
 			SkyLight->bRealTimeCapture = true;
 		}
+		Sky->SetReplicates(false);
 		Sky->FinishSpawning(FTransform::Identity);
 	}
 }

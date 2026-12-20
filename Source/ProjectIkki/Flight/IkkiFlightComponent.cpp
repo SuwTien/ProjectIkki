@@ -2,6 +2,7 @@
 
 #include "Components/SceneComponent.h"
 #include "Core/IkkiFlightMath.h"
+#include "Core/IkkiNetLibrary.h"
 #include "Flight/IkkiBoostComponent.h"
 #include "Flight/IkkiGroundSkimComponent.h"
 #include "Flight/IkkiHorizonComponent.h"
@@ -89,6 +90,12 @@ void UIkkiFlightComponent::BeginPlay()
 void UIkkiFlightComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
 {
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
+
+	// L'avion d'un autre joueur ne vole pas ici : il suit les positions reçues (UIkkiNetSyncComponent).
+	if (!IkkiNet::IsLocallySimulated(GetOwner()))
+	{
+		return;
+	}
 
 	UpdateSpeed(DeltaTime);
 	UpdateRotation(DeltaTime);

@@ -17,4 +17,12 @@ public:
 	AIkkiGameMode();
 
 	virtual void StartPlay() override;
+	virtual APawn* SpawnDefaultPawnFor_Implementation(AController* NewPlayer, AActor* StartSpot) override;
+
+private:
+	/** Écart entre les avions des joueurs au départ, en cm (pour ne pas apparaître l'un dans l'autre). */
+	UPROPERTY(EditAnywhere, Category = "Ikki")
+	float SpawnSpacing = 3000.f;
+
+	int32 SpawnedPlayers = 0;
 };

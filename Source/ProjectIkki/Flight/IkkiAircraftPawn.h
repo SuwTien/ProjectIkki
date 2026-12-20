@@ -19,6 +19,7 @@ class UIkkiHorizonComponent;
 class UIkkiRecoveryComponent;
 class UIkkiRollComponent;
 class UIkkiStrafeComponent;
+class UIkkiNetSyncComponent;
 
 /**
  * Avion du joueur. Il ne fait qu'assembler ses composants :
@@ -88,4 +89,7 @@ private:
 
 	UPROPERTY(VisibleAnywhere, Category = "Ikki")
 	TObjectPtr<UIkkiMissileLauncherComponent> MissileLauncher;
+
+	UPROPERTY(VisibleAnywhere, Category = "Ikki")
+	TObjectPtr<UIkkiNetSyncComponent> NetSync;
 };

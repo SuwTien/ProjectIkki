@@ -17,6 +17,7 @@
 #include "Flight/IkkiRollComponent.h"
 #include "Flight/IkkiStrafeComponent.h"
 #include "GameFramework/SpringArmComponent.h"
+#include "Network/IkkiNetSyncComponent.h"
 
 AIkkiAircraftPawn::AIkkiAircraftPawn()
 {
@@ -27,6 +28,11 @@ AIkkiAircraftPawn::AIkkiAircraftPawn()
 	// Pas de collision entre avions (autres joueurs, cibles) : seulement avec le décor et le sol.
 	Collision->SetCollisionResponseToChannel(ECC_Pawn, ECR_Ignore);
 	SetRootComponent(Collision);
+
+	// Réseau : la position n'est pas envoyée par Unreal mais par NetSync (état compact, 30 fois par seconde).
+	bReplicates = true;
+	SetReplicateMovement(false);
+	SetNetUpdateFrequency(30.f);
 
 	VisualRoot = CreateDefaultSubobject<USceneComponent>(TEXT("VisualRoot"));
 	VisualRoot->SetupAttachment(Collision);
@@ -63,6 +69,7 @@ AIkkiAircraftPawn::AIkkiAircraftPawn()
 	Aim = CreateDefaultSubobject<UIkkiAimComponent>(TEXT("Aim"));
 	Cannon = CreateDefaultSubobject<UIkkiCannonComponent>(TEXT("Cannon"));
 	MissileLauncher = CreateDefaultSubobject<UIkkiMissileLauncherComponent>(TEXT("MissileLauncher"));
+	NetSync = CreateDefaultSubobject<UIkkiNetSyncComponent>(TEXT("NetSync"));
 }
 
 UStaticMeshComponent* AIkkiAircraftPawn::CreateBlock(const TCHAR* Name, const FVector& Location, const FVector& Scale)
@@ -77,6 +84,7 @@ void AIkkiAircraftPawn::BeginPlay()
 	Super::BeginPlay();
 
 	Flight->SetVisualRoot(VisualRoot);
+	NetSync->SetVisualRoot(VisualRoot);
 
 	for (UStaticMeshComponent* Block : Blocks)
 	{
