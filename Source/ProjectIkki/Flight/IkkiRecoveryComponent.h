@@ -35,7 +35,7 @@ private:
 
 	/** Plafond de la zone, en cm. */
 	UPROPERTY(EditAnywhere, Category = "Ikki")
-	float MaxAltitude = 300000.f;
+	float MaxAltitude = 500000.f;
 
 	/** En dessous de cette altitude, l'avion est passé sous le sol, en cm. */
 	UPROPERTY(EditAnywhere, Category = "Ikki")
