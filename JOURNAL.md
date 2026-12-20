@@ -80,3 +80,4 @@
 - `UIkkiCannonComponent` : rafale 10 balles/s, 10 dégâts, touche assurée si la cible ciblée est dans le cercle ; traînées dessinées par le HUD.
 - `UIkkiHealthComponent` ; cibles d'entraînement à 200 PV, réapparition 5 s.
 - HUD : cercle orange (cible dans le cercle, Maj pour cibler), rouge (cible ciblée dedans, le canon touche).
+- Validé par Ced le 20/12/2026. Fusionné dans `main`.
