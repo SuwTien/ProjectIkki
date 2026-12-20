@@ -6,6 +6,8 @@
 
 class UStaticMesh;
 class UMeshComponent;
+class USceneComponent;
+class UStaticMeshComponent;
 
 /**
  * Outils visuels partagés (formes de base du moteur, couleurs unies).
@@ -22,4 +24,11 @@ public:
 
 	/** Donne une couleur unie au matériau 0 d'un mesh (matériau de base du moteur). */
 	static void ApplyColor(UMeshComponent* Mesh, const FLinearColor& Color);
+
+	/**
+	 * À appeler dans un constructeur : crée un bloc (cube de base, 100 cm de côté) attaché à Parent.
+	 * Sert aux silhouettes provisoires en blocs (avion, cibles d'entraînement).
+	 */
+	static UStaticMeshComponent* CreateBlock(UObject* Owner, USceneComponent* Parent, const TCHAR* Name,
+		const FVector& Location, const FVector& Scale, bool bBlocksCollision);
 };

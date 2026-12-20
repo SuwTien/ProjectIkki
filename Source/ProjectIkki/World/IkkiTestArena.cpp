@@ -1,4 +1,5 @@
 #include "World/IkkiTestArena.h"
+#include "World/IkkiTrainingTarget.h"
 
 #include "Components/DirectionalLightComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
@@ -40,6 +41,23 @@ void AIkkiTestArena::BeginPlay()
 
 	BuildPillars();
 	EnsureLighting();
+	SpawnTrainingTargets();
+}
+
+void AIkkiTestArena::SpawnTrainingTargets()
+{
+	// Quelques cibles devant le point de départ (qui regarde vers +X), à des hauteurs variées.
+	static const FVector Locations[] = {
+		FVector(30000.f, 0.f, 5000.f),
+		FVector(45000.f, -8000.f, 6500.f),
+		FVector(45000.f, 9000.f, 3500.f),
+		FVector(70000.f, -2000.f, 9000.f),
+		FVector(-20000.f, 15000.f, 5000.f),
+	};
+	for (const FVector& Location : Locations)
+	{
+		GetWorld()->SpawnActor<AIkkiTrainingTarget>(Location, FRotator(0.f, 180.f, 0.f));
+	}
 }
 
 void AIkkiTestArena::BuildPillars()

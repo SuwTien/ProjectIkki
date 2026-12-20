@@ -8,6 +8,7 @@ class UCameraComponent;
 class USphereComponent;
 class USpringArmComponent;
 class UStaticMeshComponent;
+class UIkkiAimComponent;
 class UIkkiBoostComponent;
 class UIkkiCameraComponent;
 class UIkkiFlightComponent;
@@ -76,4 +77,7 @@ private:
 
 	UPROPERTY(VisibleAnywhere, Category = "Ikki")
 	TObjectPtr<UIkkiGroundSkimComponent> GroundSkim;
+
+	UPROPERTY(VisibleAnywhere, Category = "Ikki")
+	TObjectPtr<UIkkiAimComponent> Aim;
 };

@@ -1,5 +1,7 @@
 #include "Core/IkkiVisualLibrary.h"
 
+#include "Components/StaticMeshComponent.h"
+
 #include "Components/MeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Materials/MaterialInstanceDynamic.h"
@@ -28,4 +30,23 @@ void UIkkiVisualLibrary::ApplyColor(UMeshComponent* Mesh, const FLinearColor& Co
 	UMaterialInstanceDynamic* Material = UMaterialInstanceDynamic::Create(BaseMaterial, Mesh);
 	Material->SetVectorParameterValue(TEXT("Color"), Color);
 	Mesh->SetMaterial(0, Material);
+}
+
+UStaticMeshComponent* UIkkiVisualLibrary::CreateBlock(UObject* Owner, USceneComponent* Parent, const TCHAR* Name,
+	const FVector& Location, const FVector& Scale, bool bBlocksCollision)
+{
+	UStaticMeshComponent* Block = Owner->CreateDefaultSubobject<UStaticMeshComponent>(Name);
+	Block->SetupAttachment(Parent);
+	Block->SetStaticMesh(GetBasicShape(TEXT("Cube")));
+	Block->SetRelativeLocation(Location);
+	Block->SetRelativeScale3D(Scale);
+	if (bBlocksCollision)
+	{
+		Block->SetCollisionProfileName(TEXT("BlockAll"));
+	}
+	else
+	{
+		Block->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	}
+	return Block;
 }

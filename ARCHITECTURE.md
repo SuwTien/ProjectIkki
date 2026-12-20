@@ -15,7 +15,7 @@
 | `AIkkiPlayerController` | Reçoit les touches et les transmet aux composants de l'avion possédé (`GetPawnComponent<T>()`). Aucune logique de jeu. |
 | `UIkkiInputSetup` | **Seul endroit** où les actions Enhanced Input et leurs touches sont créées (dans le code, sans .uasset). |
 | `IkkiFlightMath` | Partagé : `GetRollToLevel` (roulis pour remettre à plat), `RollAroundNose`. |
-| `UIkkiVisualLibrary` | Partagé : formes de base du moteur (`GetBasicShape`), couleur unie (`ApplyColor`). |
+| `UIkkiVisualLibrary` | Partagé : formes de base du moteur (`GetBasicShape`), couleur unie (`ApplyColor`), bloc de silhouette provisoire (`CreateBlock`). |
 
 ### Flight/
 | Classe | Rôle |
@@ -40,17 +40,21 @@
 | `FIkkiRollSettings` | Tonneau : délai du double appui, durée, écart, recharge. |
 | `FIkkiBoostSettings` | Boost : vitesse, accélération, réserve, recharge. |
 | `FIkkiGroundSkimSettings` | Rase-mottes : bonus maximal, hauteurs du bonus complet et nul. |
+| `FIkkiAimSettings` | Visée d'une arme : demi-angle du cercle central, portée. |
 | `FIkkiCameraSettings` | Caméra : rapidité du passage, sensibilité de rotation, angle haut/bas maximal, retard en vue normale. |
 
 ### UI/
 | Classe | Rôle |
 |---|---|
-| `AIkkiHUD` | HUD provisoire sur Canvas : cercle de pilotage, curseur, vitesse. Remplacé par UMG à l'étape 5. |
+| `AIkkiHUD` | HUD sur Canvas : grand cercle de la souris, cercle de visée central (rouge si une cible est visée), carré ou flèche sur les cibles, textes, jauge de boost. |
+| `UIkkiAimComponent` (`Combat/`) | Visée arcade : cible la plus proche dans le cône central de la caméra et à portée. Indépendant de l'écran (refaisable par le serveur). |
+| `UIkkiTargetableComponent` (`Combat/`) | Marque un acteur comme cible ; `GetAllTargets` les liste. `IsTargetingPlayer` servira pour la grosse flèche. |
+| `AIkkiTrainingTarget` (`World/`) | Cible d'entraînement immobile en blocs orange. |
 
 ### World/
 | Classe | Rôle |
 |---|---|
-| `AIkkiTestArena` | Terrain d'essai : sol de 20 km, piliers (instances), lumière + ciel si absents. `GetHalfSize` donne la limite de la zone. |
+| `AIkkiTestArena` | Terrain d'essai : sol de 20 km, piliers (instances), lumière + ciel si absents. `GetHalfSize` donne la limite de la zone. Place cinq cibles d'entraînement. |
 
 ## Flux des touches
 Souris / Z / S / Q / D / X / R → `UIkkiInputSetup` (actions) → `AIkkiPlayerController` → `UIkkiFlightComponent` du pawn → `AIkkiHUD` lit l'état pour l'affichage.

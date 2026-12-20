@@ -1,5 +1,8 @@
 #include "UI/IkkiHUD.h"
 
+#include "Camera/PlayerCameraManager.h"
+#include "Combat/IkkiAimComponent.h"
+#include "Combat/IkkiTargetableComponent.h"
 #include "Engine/Canvas.h"
 #include "Flight/IkkiBoostComponent.h"
 #include "Flight/IkkiFlightComponent.h"
@@ -9,64 +12,154 @@
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 
+namespace
+{
+	const FLinearColor HudLight(1.f, 1.f, 1.f, 0.35f);
+	const FLinearColor HudYellow(1.f, 0.85f, 0.2f);
+	const FLinearColor HudRed(1.f, 0.15f, 0.1f);
+	const FLinearColor HudBlue(0.3f, 0.8f, 1.f);
+}
+
 void AIkkiHUD::DrawHUD()
 {
 	Super::DrawHUD();
 
 	const APawn* ViewedPawn = PlayerOwner ? PlayerOwner->GetPawn() : nullptr;
 	const UIkkiFlightComponent* Flight = ViewedPawn ? ViewedPawn->FindComponentByClass<UIkkiFlightComponent>() : nullptr;
-	if (!Flight || !Canvas)
+	if (!Flight || !Canvas || !PlayerOwner->PlayerCameraManager)
 	{
 		return;
 	}
 
-	const FVector2D Center(Canvas->ClipX * 0.5f, Canvas->ClipY * 0.5f);
-	const float Radius = 0.18f * FMath::Min(Canvas->ClipX, Canvas->ClipY);
-	const FLinearColor Light(1.f, 1.f, 1.f, 0.35f);
+	ScreenCenter = FVector2D(Canvas->ClipX * 0.5f, Canvas->ClipY * 0.5f);
+	SteerRadius = 0.5f * SteerCircleHeightFraction * Canvas->ClipY;
 
-	DrawCircle(Center, Radius, Light);
-	DrawCross(Center, 6.f, Light);
+	DrawSteerCircle(*Flight);
+	DrawAimCircle(*ViewedPawn);
+	DrawTargetMarkers(*ViewedPawn);
+	DrawStatusTexts(*ViewedPawn, *Flight);
+}
+
+void AIkkiHUD::DrawSteerCircle(const UIkkiFlightComponent& Flight)
+{
+	DrawCircle(ScreenCenter, SteerRadius, HudLight);
 
 	// Y du curseur positif vers le haut, Y de l'écran positif vers le bas.
-	const FVector2D Cursor = Flight->GetSteerCursor();
-	DrawCross(Center + FVector2D(Cursor.X, -Cursor.Y) * Radius, 10.f, FLinearColor(1.f, 0.85f, 0.2f));
+	const FVector2D Cursor = Flight.GetSteerCursor();
+	DrawCross(ScreenCenter + FVector2D(Cursor.X, -Cursor.Y) * SteerRadius, 10.f, HudYellow);
+}
 
+void AIkkiHUD::DrawAimCircle(const APawn& ViewedPawn)
+{
+	const UIkkiAimComponent* Aim = ViewedPawn.FindComponentByClass<UIkkiAimComponent>();
+	if (!Aim)
+	{
+		return;
+	}
+
+	const APlayerCameraManager* CameraManager = PlayerOwner->PlayerCameraManager;
+	const bool bOnTarget = Aim->FindAimedTarget(CameraManager->GetCameraLocation(), CameraManager->GetCameraRotation().Vector()) != nullptr;
+	const float Radius = AngleToScreenRadius(Aim->Settings.AimHalfAngle);
+	DrawCircle(ScreenCenter, Radius, bOnTarget ? HudRed : FLinearColor(1.f, 1.f, 1.f, 0.8f), 32);
+	DrawCross(ScreenCenter, 4.f, bOnTarget ? HudRed : HudLight);
+}
+
+void AIkkiHUD::DrawTargetMarkers(const APawn& ViewedPawn)
+{
+	TArray<UIkkiTargetableComponent*> Targets;
+	UIkkiTargetableComponent::GetAllTargets(GetWorld(), Targets);
+
+	const APlayerCameraManager* CameraManager = PlayerOwner->PlayerCameraManager;
+	const FVector CameraLocation = CameraManager->GetCameraLocation();
+	const FRotator CameraRotation = CameraManager->GetCameraRotation();
+
+	for (const UIkkiTargetableComponent* Target : Targets)
+	{
+		if (Target->GetOwner() == &ViewedPawn)
+		{
+			continue;
+		}
+
+		// Devant la caméra et dans le grand cercle : un carré sur la cible.
+		const FVector Local = CameraRotation.UnrotateVector(Target->GetTargetLocation() - CameraLocation);
+		if (Local.X > 0.f)
+		{
+			const FVector Projected = Project(Target->GetTargetLocation());
+			const FVector2D OnScreen(Projected.X, Projected.Y);
+			if (FVector2D::Distance(OnScreen, ScreenCenter) <= SteerRadius)
+			{
+				DrawSquare(OnScreen, 18.f, HudYellow);
+				continue;
+			}
+		}
+
+		// Sinon : une flèche au bord du grand cercle, dans la direction de la cible.
+		const FVector2D Direction = FVector2D(Local.Y, -Local.Z).GetSafeNormal();
+		if (!Direction.IsNearlyZero())
+		{
+			const float Size = Target->IsTargetingPlayer() ? 26.f : 12.f;
+			const FLinearColor Color = Target->IsTargetingPlayer() ? HudRed : HudYellow;
+			DrawArrow(ScreenCenter + Direction * (SteerRadius + 8.f + Size), Direction, Size, Color);
+		}
+	}
+}
+
+void AIkkiHUD::DrawStatusTexts(const APawn& ViewedPawn, const UIkkiFlightComponent& Flight)
+{
 	static const TCHAR* ThrottleNames[] = { TEXT("lente"), TEXT("normale"), TEXT("rapide") };
-	const FString Text = FString::Printf(TEXT("Vitesse : %d km/h (%s)"),
-		FMath::RoundToInt(Flight->GetSpeed() * 0.036f),
-		ThrottleNames[static_cast<int32>(Flight->GetThrottle())]);
-	DrawText(Text, FLinearColor::White, 40.f, 40.f, nullptr, 1.5f);
+	const FString SpeedText = FString::Printf(TEXT("Vitesse : %d km/h (%s)"),
+		FMath::RoundToInt(Flight.GetSpeed() * 0.036f),
+		ThrottleNames[static_cast<int32>(Flight.GetThrottle())]);
+	DrawText(SpeedText, FLinearColor::White, 40.f, 40.f, nullptr, 1.5f);
 
-	if (const UIkkiHorizonComponent* Horizon = ViewedPawn->FindComponentByClass<UIkkiHorizonComponent>())
+	if (const UIkkiHorizonComponent* Horizon = ViewedPawn.FindComponentByClass<UIkkiHorizonComponent>())
 	{
 		const FString Mode = Horizon->IsAutoHorizon() ? TEXT("Horizon automatique (X)") : TEXT("Mode libre (X) - R maintenu : vue arriere et remise a plat");
 		DrawText(Mode, FLinearColor::White, 40.f, 75.f, nullptr, 1.2f);
 	}
 
-	if (const UIkkiBoostComponent* Boost = ViewedPawn->FindComponentByClass<UIkkiBoostComponent>())
-	{
-		const FString BoostText = FString::Printf(TEXT("Boost (Espace) : %d %%"), FMath::RoundToInt(Boost->GetReserveRatio() * 100.f));
-		DrawText(BoostText, Boost->IsBoosting() ? FLinearColor(0.3f, 0.8f, 1.f) : FLinearColor::White, 40.f, 105.f, nullptr, 1.2f);
-	}
-
-	if (const UIkkiRollComponent* Roll = ViewedPawn->FindComponentByClass<UIkkiRollComponent>())
+	if (const UIkkiRollComponent* Roll = ViewedPawn.FindComponentByClass<UIkkiRollComponent>())
 	{
 		const float Left = Roll->GetCooldownLeft();
 		const FString RollText = Left > 0.f
 			? FString::Printf(TEXT("Tonneau (double Q/D) : recharge %.1f s"), Left)
 			: FString(TEXT("Tonneau (double Q/D) : pret"));
-		DrawText(RollText, FLinearColor::White, 40.f, 135.f, nullptr, 1.2f);
+		DrawText(RollText, FLinearColor::White, 40.f, 105.f, nullptr, 1.2f);
 	}
 
-	if (const UIkkiGroundSkimComponent* Skim = ViewedPawn->FindComponentByClass<UIkkiGroundSkimComponent>())
+	if (const UIkkiGroundSkimComponent* Skim = ViewedPawn.FindComponentByClass<UIkkiGroundSkimComponent>())
 	{
 		const float Bonus = Skim->GetSpeedBonus();
 		if (Bonus > 0.f)
 		{
 			const FString SkimText = FString::Printf(TEXT("Rase-mottes : +%d km/h"), FMath::RoundToInt(Bonus * 0.036f));
-			DrawText(SkimText, FLinearColor(1.f, 0.85f, 0.2f), 40.f, 165.f, nullptr, 1.2f);
+			DrawText(SkimText, HudYellow, 40.f, 135.f, nullptr, 1.2f);
 		}
 	}
+
+	DrawBoostGauge(ViewedPawn, 170.f);
+}
+
+void AIkkiHUD::DrawBoostGauge(const APawn& ViewedPawn, float Top)
+{
+	const UIkkiBoostComponent* Boost = ViewedPawn.FindComponentByClass<UIkkiBoostComponent>();
+	if (!Boost)
+	{
+		return;
+	}
+
+	const float Left = 40.f;
+	const float Width = 240.f;
+	const float Height = 14.f;
+	DrawText(TEXT("Boost (Espace)"), FLinearColor::White, Left, Top, nullptr, 1.2f);
+	DrawRect(FLinearColor(0.f, 0.f, 0.f, 0.5f), Left, Top + 28.f, Width, Height);
+	DrawRect(Boost->IsBoosting() ? HudBlue : FLinearColor::White, Left, Top + 28.f, Width * Boost->GetReserveRatio(), Height);
+}
+
+float AIkkiHUD::AngleToScreenRadius(float HalfAngleDegrees) const
+{
+	const float HalfFov = FMath::DegreesToRadians(PlayerOwner->PlayerCameraManager->GetFOVAngle() * 0.5f);
+	return Canvas->ClipX * 0.5f * FMath::Tan(FMath::DegreesToRadians(HalfAngleDegrees)) / FMath::Tan(HalfFov);
 }
 
 void AIkkiHUD::DrawCircle(const FVector2D& Center, float Radius, const FLinearColor& Color, int32 Segments)
@@ -85,4 +178,24 @@ void AIkkiHUD::DrawCross(const FVector2D& Center, float Size, const FLinearColor
 {
 	DrawLine(Center.X - Size, Center.Y, Center.X + Size, Center.Y, Color, 2.f);
 	DrawLine(Center.X, Center.Y - Size, Center.X, Center.Y + Size, Color, 2.f);
+}
+
+void AIkkiHUD::DrawSquare(const FVector2D& Center, float HalfSize, const FLinearColor& Color)
+{
+	const float L = Center.X - HalfSize, R = Center.X + HalfSize, T = Center.Y - HalfSize, B = Center.Y + HalfSize;
+	DrawLine(L, T, R, T, Color, 2.f);
+	DrawLine(R, T, R, B, Color, 2.f);
+	DrawLine(R, B, L, B, Color, 2.f);
+	DrawLine(L, B, L, T, Color, 2.f);
+}
+
+void AIkkiHUD::DrawArrow(const FVector2D& Tip, const FVector2D& Direction, float Size, const FLinearColor& Color)
+{
+	const FVector2D Side(-Direction.Y, Direction.X);
+	const FVector2D Back = Tip - Direction * Size;
+	const FVector2D A = Back + Side * Size * 0.6f;
+	const FVector2D B = Back - Side * Size * 0.6f;
+	DrawLine(Tip.X, Tip.Y, A.X, A.Y, Color, 2.5f);
+	DrawLine(A.X, A.Y, B.X, B.Y, Color, 2.5f);
+	DrawLine(B.X, B.Y, Tip.X, Tip.Y, Color, 2.5f);
 }

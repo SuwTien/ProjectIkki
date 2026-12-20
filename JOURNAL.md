@@ -64,3 +64,10 @@
 - Validé par Ced le 20/12/2026 (haut/bas inversé gardé). Fusionné dans `main`.
 - Complément demandé par Ced : molette = zoom de la caméra pendant R (200 cm par cran, de 7 à 50 m), distance gardée d'une fois sur l'autre.
 - Zoom validé par Ced le 20/12/2026. Fusionné dans `main`.
+
+## Étape 5 : HUD, visée et cibles d'entraînement (20/12/2026, branche etape-5-hud)
+- Discussion avec Ced (notée dans CONCEPTION.md section 4) puis feu vert sur ce plan :
+- Grand cercle de la souris aux deux tiers de la hauteur de l'écran.
+- Cercle de visée au centre de l'écran (`UIkkiAimComponent`, cône de 4°, portée 400 m), rouge quand une cible est dedans.
+- Cinq cibles d'entraînement immobiles ; carré si dans le grand cercle, flèche au bord sinon.
+- Jauge de boost. `CreateBlock` déplacé dans `UIkkiVisualLibrary` (partagé par l'avion et les cibles).

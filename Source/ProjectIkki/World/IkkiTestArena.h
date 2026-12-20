@@ -28,6 +28,7 @@ protected:
 private:
 	void BuildPillars();
 	void EnsureLighting();
+	void SpawnTrainingTargets();
 
 	/** Côté du sol, en cm (20 km). */
 	UPROPERTY(EditAnywhere, Category = "Ikki")

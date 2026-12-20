@@ -1,6 +1,7 @@
 #include "Flight/IkkiAircraftPawn.h"
 
 #include "Camera/CameraComponent.h"
+#include "Combat/IkkiAimComponent.h"
 #include "Camera/IkkiCameraComponent.h"
 #include "Components/SphereComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -54,16 +55,12 @@ AIkkiAircraftPawn::AIkkiAircraftPawn()
 	Roll = CreateDefaultSubobject<UIkkiRollComponent>(TEXT("Roll"));
 	Boost = CreateDefaultSubobject<UIkkiBoostComponent>(TEXT("Boost"));
 	GroundSkim = CreateDefaultSubobject<UIkkiGroundSkimComponent>(TEXT("GroundSkim"));
+	Aim = CreateDefaultSubobject<UIkkiAimComponent>(TEXT("Aim"));
 }
 
 UStaticMeshComponent* AIkkiAircraftPawn::CreateBlock(const TCHAR* Name, const FVector& Location, const FVector& Scale)
 {
-	UStaticMeshComponent* Block = CreateDefaultSubobject<UStaticMeshComponent>(Name);
-	Block->SetupAttachment(VisualRoot);
-	Block->SetStaticMesh(UIkkiVisualLibrary::GetBasicShape(TEXT("Cube")));
-	Block->SetRelativeLocation(Location);
-	Block->SetRelativeScale3D(Scale);
-	Block->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	UStaticMeshComponent* Block = UIkkiVisualLibrary::CreateBlock(this, VisualRoot, Name, Location, Scale, false);
 	Blocks.Add(Block);
 	return Block;
 }

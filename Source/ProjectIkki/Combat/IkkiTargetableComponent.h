@@ -1,0 +1,28 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Components/ActorComponent.h"
+#include "GameFramework/Actor.h"
+#include "IkkiTargetableComponent.generated.h"
+
+/**
+ * Marque un acteur comme cible possible (cible d'entraînement, plus tard ennemis).
+ * Le HUD dessine un carré ou une flèche dessus ; la visée le cherche.
+ */
+UCLASS(ClassGroup = (Ikki), meta = (BlueprintSpawnableComponent))
+class PROJECTIKKI_API UIkkiTargetableComponent : public UActorComponent
+{
+	GENERATED_BODY()
+
+public:
+	/** Vrai si cette cible nous vise (grosse flèche). Toujours faux pour les cibles d'entraînement. */
+	bool IsTargetingPlayer() const { return bTargetingPlayer; }
+
+	FVector GetTargetLocation() const { return GetOwner()->GetActorLocation(); }
+
+	/** Toutes les cibles du monde (peu nombreuses pour l'instant). */
+	static void GetAllTargets(const UWorld* World, TArray<UIkkiTargetableComponent*>& OutTargets);
+
+private:
+	bool bTargetingPlayer = false;
+};

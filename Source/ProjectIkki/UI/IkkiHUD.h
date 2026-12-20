@@ -4,9 +4,16 @@
 #include "GameFramework/HUD.h"
 #include "IkkiHUD.generated.h"
 
+class APawn;
+class UIkkiFlightComponent;
+
 /**
- * HUD provisoire dessiné sur le Canvas : cercle de pilotage, curseur de la souris, vitesse.
- * Sera remplacé par un HUD UMG à l'étape 5.
+ * HUD dessiné sur le Canvas (CONCEPTION.md, section 4) :
+ * - grand cercle où se déplace le curseur de la souris ;
+ * - cercle de visée au centre de l'écran, rouge quand une cible à portée est dedans ;
+ * - carré sur les cibles dans le grand cercle, flèche au bord pour les autres ;
+ * - textes (vitesse, horizon, tonneau, rase-mottes) et jauge de boost.
+ * Ne calcule pas la visée lui-même : il lit UIkkiAimComponent.
  */
 UCLASS()
 class PROJECTIKKI_API AIkkiHUD : public AHUD
@@ -17,6 +24,24 @@ public:
 	virtual void DrawHUD() override;
 
 private:
-	void DrawCircle(const FVector2D& Center, float Radius, const FLinearColor& Color, int32 Segments = 48);
+	void DrawSteerCircle(const UIkkiFlightComponent& Flight);
+	void DrawAimCircle(const APawn& ViewedPawn);
+	void DrawTargetMarkers(const APawn& ViewedPawn);
+	void DrawStatusTexts(const APawn& ViewedPawn, const UIkkiFlightComponent& Flight);
+	void DrawBoostGauge(const APawn& ViewedPawn, float Top);
+
+	void DrawCircle(const FVector2D& Center, float Radius, const FLinearColor& Color, int32 Segments = 64);
 	void DrawCross(const FVector2D& Center, float Size, const FLinearColor& Color);
+	void DrawSquare(const FVector2D& Center, float HalfSize, const FLinearColor& Color);
+	void DrawArrow(const FVector2D& Tip, const FVector2D& Direction, float Size, const FLinearColor& Color);
+
+	/** Rayon à l'écran d'un cône de demi-angle donné autour du centre de la vue. */
+	float AngleToScreenRadius(float HalfAngleDegrees) const;
+
+	FVector2D ScreenCenter = FVector2D::ZeroVector;
+	float SteerRadius = 0.f;
+
+	/** Part de la hauteur de l'écran occupée par le grand cercle (diamètre). */
+	UPROPERTY(EditAnywhere, Category = "Ikki")
+	float SteerCircleHeightFraction = 0.66f;
 };
