@@ -1,6 +1,18 @@
 #include "Combat/IkkiHealthComponent.h"
 
 #include "GameFramework/Actor.h"
+#include "Net/UnrealNetwork.h"
+
+UIkkiHealthComponent::UIkkiHealthComponent()
+{
+	SetIsReplicatedByDefault(true);
+}
+
+void UIkkiHealthComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	DOREPLIFETIME(UIkkiHealthComponent, Health);
+}
 
 void UIkkiHealthComponent::BeginPlay()
 {
@@ -15,7 +27,7 @@ void UIkkiHealthComponent::ResetHealth()
 
 void UIkkiHealthComponent::ApplyDamage(float Amount)
 {
-	if (IsDead() || Amount <= 0.f)
+	if (IsDead() || Amount <= 0.f || !GetOwner()->HasAuthority())
 	{
 		return;
 	}

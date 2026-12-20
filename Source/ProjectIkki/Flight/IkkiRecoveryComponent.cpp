@@ -3,6 +3,7 @@
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "Core/IkkiNetLibrary.h"
+#include "Combat/IkkiHealthComponent.h"
 #include "Flight/IkkiFlightComponent.h"
 #include "GameFramework/Actor.h"
 #include "World/IkkiTestArena.h"
@@ -10,6 +11,7 @@
 UIkkiRecoveryComponent::UIkkiRecoveryComponent()
 {
 	PrimaryComponentTick.bCanEverTick = true;
+	SetIsReplicatedByDefault(true);
 }
 
 void UIkkiRecoveryComponent::BeginPlay()
@@ -17,6 +19,14 @@ void UIkkiRecoveryComponent::BeginPlay()
 	Super::BeginPlay();
 
 	Flight = GetOwner()->FindComponentByClass<UIkkiFlightComponent>();
+
+	if (GetOwner()->HasAuthority())
+	{
+		if (UIkkiHealthComponent* Health = GetOwner()->FindComponentByClass<UIkkiHealthComponent>())
+		{
+			Health->OnDeath.AddUObject(this, &UIkkiRecoveryComponent::HandleDeath);
+		}
+	}
 
 	SpawnPoint = GetOwner()->GetActorLocation();
 	SpawnPoint.Z = FMath::Max(SpawnPoint.Z, SpawnAltitude);
@@ -72,6 +82,20 @@ bool UIkkiRecoveryComponent::IsStuck(const FVector& Location, float DeltaTime)
 	const float Moved = FVector::Dist(Location, LastLocation);
 	StuckTime = (Moved < 0.2f * Expected) ? StuckTime + DeltaTime : 0.f;
 	return StuckTime > StuckDelay;
+}
+
+void UIkkiRecoveryComponent::HandleDeath(AActor* DeadActor)
+{
+	if (UIkkiHealthComponent* Health = GetOwner()->FindComponentByClass<UIkkiHealthComponent>())
+	{
+		Health->ResetHealth();
+	}
+	ClientRespawn();
+}
+
+void UIkkiRecoveryComponent::ClientRespawn_Implementation()
+{
+	Respawn();
 }
 
 void UIkkiRecoveryComponent::Respawn()

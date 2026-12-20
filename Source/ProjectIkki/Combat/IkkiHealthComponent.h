@@ -6,13 +6,18 @@
 
 DECLARE_MULTICAST_DELEGATE_OneParam(FIkkiOnDeath, AActor* /*DeadActor*/);
 
-/** Points de vie. Prévient quand ils tombent à zéro ; ce que devient l'acteur est décidé ailleurs. */
+/**
+ * Points de vie. Prévient quand ils tombent à zéro ; ce que devient l'acteur est décidé ailleurs.
+ * En ligne : seul le serveur (ou la machine qui possède l'acteur) change les points, qui sont recopiés aux joueurs.
+ */
 UCLASS(ClassGroup = (Ikki), meta = (BlueprintSpawnableComponent))
 class PROJECTIKKI_API UIkkiHealthComponent : public UActorComponent
 {
 	GENERATED_BODY()
 
 public:
+	UIkkiHealthComponent();
+
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ikki")
 	float MaxHealth = 200.f;
 
@@ -24,9 +29,12 @@ public:
 
 	FIkkiOnDeath OnDeath;
 
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+
 protected:
 	virtual void BeginPlay() override;
 
 private:
+	UPROPERTY(Replicated)
 	float Health = 0.f;
 };

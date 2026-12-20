@@ -118,3 +118,9 @@
 - Le terrain est répliqué puis reconstruit par chaque machine (même calcul). Les joueurs apparaissent à 30 m les uns des autres.
 - Pas encore en ligne : tirs, dégâts, cibles (chacun les siennes).
 - Testé à deux dans l'éditeur par Ced le 20/12/2026 : « ça marche bien ». Fusionné dans `main`.
+
+## Étape 9b : canon en ligne (20/12/2026, branche etape-9b-combat)
+- Les avions des joueurs ont des points de vie et peuvent être ciblés (Maj) comme les cibles d'entraînement.
+- Le canon touche comme avant (cible verrouillée dans le cercle = touché) ; ce que le tireur voit fait foi, le serveur vérifie seulement la portée (avec une marge pour le retard), applique les dégâts et montre la rafale aux autres joueurs.
+- Avion abattu : il réapparaît au départ avec toute sa vie. Le HUD affiche sa propre vie.
+- Missiles en ligne : étape suivante.

@@ -3,6 +3,8 @@
 #include "Camera/CameraComponent.h"
 #include "Combat/IkkiAimComponent.h"
 #include "Combat/IkkiCannonComponent.h"
+#include "Combat/IkkiHealthComponent.h"
+#include "Combat/IkkiTargetableComponent.h"
 #include "Combat/IkkiMissileLauncherComponent.h"
 #include "Camera/IkkiCameraComponent.h"
 #include "Components/SphereComponent.h"
@@ -70,6 +72,10 @@ AIkkiAircraftPawn::AIkkiAircraftPawn()
 	Cannon = CreateDefaultSubobject<UIkkiCannonComponent>(TEXT("Cannon"));
 	MissileLauncher = CreateDefaultSubobject<UIkkiMissileLauncherComponent>(TEXT("MissileLauncher"));
 	NetSync = CreateDefaultSubobject<UIkkiNetSyncComponent>(TEXT("NetSync"));
+
+	// Les autres joueurs peuvent cibler et abattre cet avion.
+	Health = CreateDefaultSubobject<UIkkiHealthComponent>(TEXT("Health"));
+	Targetable = CreateDefaultSubobject<UIkkiTargetableComponent>(TEXT("Targetable"));
 }
 
 UStaticMeshComponent* AIkkiAircraftPawn::CreateBlock(const TCHAR* Name, const FVector& Location, const FVector& Scale)

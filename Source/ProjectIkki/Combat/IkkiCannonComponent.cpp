@@ -3,11 +3,19 @@
 #include "Combat/IkkiAimComponent.h"
 #include "Combat/IkkiHealthComponent.h"
 #include "Combat/IkkiTargetableComponent.h"
+#include "Core/IkkiNetLibrary.h"
 #include "GameFramework/Actor.h"
+
+namespace
+{
+	/** Marge de portée acceptée par le serveur (les positions qu'il voit ont un peu de retard). */
+	constexpr float HitRangeTolerance = 1.5f;
+}
 
 UIkkiCannonComponent::UIkkiCannonComponent()
 {
 	PrimaryComponentTick.bCanEverTick = true;
+	SetIsReplicatedByDefault(true);
 }
 
 void UIkkiCannonComponent::BeginPlay()
@@ -52,19 +60,80 @@ void UIkkiCannonComponent::FireOnce()
 
 	FVector ViewLocation, ViewDirection;
 	AimComponent->GetView(ViewLocation, ViewDirection);
-	const FVector Muzzle = GetOwner()->GetActorLocation() + GetOwner()->GetActorForwardVector() * 300.f;
 
 	// Touche assurée si la cible ciblée est dans le cercle et à portée ; sinon la balle se perd vers le centre de l'écran.
+	// Ce que le tireur voit sur son écran fait foi (le serveur vérifie seulement que c'est possible).
 	UIkkiTargetableComponent* Target = AimComponent->GetLockedTarget();
-	const bool bHit = Target && AimComponent->IsLockedTargetInAim();
-	const FVector End = bHit ? Target->GetTargetLocation() : ViewLocation + ViewDirection * AimComponent->Settings.Range;
-	Tracers.Add({ Muzzle, End, Settings.TracerLifetime });
+	AActor* HitActor = (Target && AimComponent->IsLockedTargetInAim()) ? Target->GetOwner() : nullptr;
+	const FVector MissEnd = ViewLocation + ViewDirection * AimComponent->Settings.Range;
+	AddTracerTo(HitActor, MissEnd);
 
-	if (bHit)
+	// Cible locale (cible d'entraînement, propre à chaque joueur) ou tireur qui est aussi le serveur : dégâts tout de suite.
+	if (HitActor && HitActor->HasAuthority())
 	{
-		if (UIkkiHealthComponent* Health = Target->GetOwner()->FindComponentByClass<UIkkiHealthComponent>())
+		if (UIkkiHealthComponent* Health = HitActor->FindComponentByClass<UIkkiHealthComponent>())
 		{
 			Health->ApplyDamage(Settings.Damage);
 		}
+	}
+
+	if (GetNetMode() == NM_Standalone)
+	{
+		return;
+	}
+
+	// Un acteur non répliqué (cible d'entraînement) n'existe pas chez les autres : on envoie une balle perdue à sa place.
+	AActor* SharedHit = (HitActor && HitActor->GetIsReplicated()) ? HitActor : nullptr;
+	const FVector SharedEnd = HitActor && !SharedHit ? HitActor->GetActorLocation() : MissEnd;
+	if (GetOwner()->HasAuthority())
+	{
+		MulticastShot(SharedHit, SharedEnd);
+	}
+	else
+	{
+		ServerFire(SharedHit, SharedEnd);
+	}
+}
+
+FVector UIkkiCannonComponent::GetMuzzle() const
+{
+	return GetOwner()->GetActorLocation() + GetOwner()->GetActorForwardVector() * 300.f;
+}
+
+void UIkkiCannonComponent::AddTracerTo(AActor* HitActor, const FVector& MissEnd)
+{
+	const UIkkiTargetableComponent* Target = HitActor ? HitActor->FindComponentByClass<UIkkiTargetableComponent>() : nullptr;
+	const FVector End = Target ? Target->GetTargetLocation() : MissEnd;
+	Tracers.Add({ GetMuzzle(), End, Settings.TracerLifetime });
+}
+
+bool UIkkiCannonComponent::IsPlausibleHit(const AActor* HitActor) const
+{
+	const UIkkiAimComponent* AimComponent = Aim.Get();
+	if (!HitActor || HitActor == GetOwner() || !AimComponent)
+	{
+		return false;
+	}
+	const float MaxRange = AimComponent->Settings.Range * HitRangeTolerance;
+	return FVector::DistSquared(GetOwner()->GetActorLocation(), HitActor->GetActorLocation()) <= FMath::Square(MaxRange);
+}
+
+void UIkkiCannonComponent::ServerFire_Implementation(AActor* HitActor, FVector_NetQuantize MissEnd)
+{
+	if (HitActor && IsPlausibleHit(HitActor))
+	{
+		if (UIkkiHealthComponent* Health = HitActor->FindComponentByClass<UIkkiHealthComponent>())
+		{
+			Health->ApplyDamage(Settings.Damage);
+		}
+	}
+	MulticastShot(HitActor, MissEnd);
+}
+
+void UIkkiCannonComponent::MulticastShot_Implementation(AActor* HitActor, FVector_NetQuantize MissEnd)
+{
+	if (!IkkiNet::IsLocallySimulated(GetOwner()))
+	{
+		AddTracerTo(HitActor, MissEnd); // Le tireur a déjà sa balle.
 	}
 }

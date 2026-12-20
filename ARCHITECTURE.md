@@ -53,8 +53,8 @@
 |---|---|
 | `AIkkiHUD` | HUD sur Canvas : grand cercle de la souris, cercle de visée central (rouge si une cible est visée), carré ou flèche sur les cibles, textes, jauge de boost. Course : chrono, flèche verte vers le prochain anneau. Trois fichiers : `IkkiHUD.cpp`, `IkkiHUDStatus.cpp`, `IkkiHUDShapes.cpp` ; couleurs dans `IkkiHUDColors.h`. |
 | `UIkkiAimComponent` (`Combat/`) | Visée arcade et ciblage (Maj) : cible du cône central de la vue et à portée ; garde la cible ciblée jusqu'à la portée. Indépendant de l'écran (refaisable par le serveur). |
-| `UIkkiCannonComponent` (`Combat/`) | Canon (clic gauche maintenu) : rafale ; touche assurée sur la cible ciblée si elle est dans le cercle. Garde les traînées pour le HUD. |
-| `UIkkiHealthComponent` (`Combat/`) | Points de vie, `OnDeath`. |
+| `UIkkiCannonComponent` (`Combat/`) | Canon (clic gauche maintenu) : rafale ; touche assurée sur la cible ciblée si elle est dans le cercle. Garde les traînées pour le HUD. En ligne : le tireur décide de la touche, `ServerFire` (fiable) fait vérifier la portée (marge x1,5) et appliquer les dégâts par le serveur, `MulticastShot` montre la balle aux autres. |
+| `UIkkiHealthComponent` (`Combat/`) | Points de vie (répliqués), `OnDeath`. Seule la machine qui fait autorité sur l'acteur les change (serveur pour les avions, chaque joueur pour ses cibles d'entraînement locales). |
 | `UIkkiMissileLauncherComponent` (`Combat/`) | Clic droit : tire un `AIkkiMissile` si rechargé, guidé vers la cible ciblée si elle est dans le cercle de visée au tir. |
 | `AIkkiMissile` (`Combat/`) | Missile : suit sa cible (virage limité) ou va tout droit ; touche à moins de `HitRadius` ; perdu si la cible fait un tonneau à moins de `DodgeDistance` ; disparaît contre le décor ou en fin de vie. Traînée lue par le HUD. |
 | `UIkkiTargetableComponent` (`Combat/`) | Marque un acteur comme cible ; `GetAllTargets` les liste. `IsTargetingPlayer` servira pour la grosse flèche. |
@@ -85,5 +85,6 @@ Souris / Z / S / Q / D / X / R → `UIkkiInputSetup` (actions) → `AIkkiPlayerC
 - **Chacun pilote le sien sans attendre** : le vol tourne sur la machine du joueur, qui envoie son état. Le serveur relaie, sans resimuler. Pas de mouvement répliqué par Unreal (`SetReplicateMovement(false)`).
 - **Les autres avions** suivent les états reçus (interpolation) : vol, réapparition et tirs ne tournent pas pour eux.
 - **Terrain** : l'arène est répliquée (toujours pertinente), puis chaque machine construit le même relief, les mêmes piliers, cibles et anneaux. Lumières non répliquées (une par machine).
-- **Pas encore en ligne** : tirs, dégâts, cibles (chacun a les siennes). Pas encore de vérification anti-triche des positions reçues.
+- **Canon en ligne (9b)** : les avions ont `Health` et `Targetable`. Avion abattu : le serveur remet la vie et demande au pilote de réapparaître (`UIkkiRecoveryComponent::ClientRespawn`).
+- **Pas encore en ligne** : missiles (un missile local ne blesse pas un autre joueur), cibles d'entraînement (chacun a les siennes). Pas encore de vérification anti-triche des positions reçues.
 - Tester dans l'éditeur : menu à côté de Play, « Number of Players » = 2, « Net Mode » = « Play As Listen Server ».

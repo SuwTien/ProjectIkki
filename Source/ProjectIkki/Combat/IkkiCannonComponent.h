@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
 #include "Data/IkkiCannonSettings.h"
+#include "Engine/NetSerialization.h"
 #include "IkkiCannonComponent.generated.h"
 
 class UIkkiAimComponent;
@@ -41,6 +42,19 @@ protected:
 
 private:
 	void FireOnce();
+	void AddTracerTo(AActor* HitActor, const FVector& MissEnd);
+	FVector GetMuzzle() const;
+
+	/** Tireur vers serveur, à chaque balle : le serveur vérifie, applique les dégâts et montre la balle aux autres. */
+	UFUNCTION(Server, Reliable)
+	void ServerFire(AActor* HitActor, FVector_NetQuantize MissEnd);
+
+	/** Serveur vers tous : afficher la balle (le tireur l'a déjà affichée). */
+	UFUNCTION(NetMulticast, Unreliable)
+	void MulticastShot(AActor* HitActor, FVector_NetQuantize MissEnd);
+
+	/** Le serveur accepte une touche si la cible est à portée, avec une marge pour le retard du réseau. */
+	bool IsPlausibleHit(const AActor* HitActor) const;
 
 	TWeakObjectPtr<UIkkiAimComponent> Aim;
 	TArray<FIkkiTracer> Tracers;

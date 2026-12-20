@@ -6,6 +6,7 @@
 #include "Flight/IkkiGroundSkimComponent.h"
 #include "Flight/IkkiHorizonComponent.h"
 #include "Flight/IkkiRollComponent.h"
+#include "Combat/IkkiHealthComponent.h"
 #include "Combat/IkkiMissileLauncherComponent.h"
 #include "GameFramework/Pawn.h"
 #include "UI/IkkiHUDColors.h"
@@ -57,6 +58,13 @@ void AIkkiHUD::DrawStatusTexts(const APawn& ViewedPawn, const UIkkiFlightCompone
 	}
 
 	DrawBoostGauge(ViewedPawn, 200.f);
+
+	// Vie de son propre avion (utile en ligne : les autres joueurs peuvent tirer).
+	if (const UIkkiHealthComponent* Health = ViewedPawn.FindComponentByClass<UIkkiHealthComponent>())
+	{
+		const FString HealthText = FString::Printf(TEXT("Vie : %d %%"), FMath::RoundToInt(Health->GetHealthRatio() * 100.f));
+		DrawText(HealthText, Health->GetHealthRatio() < 0.3f ? IkkiHudColors::Red : FLinearColor::White, 40.f, 255.f, nullptr, 1.2f);
+	}
 }
 
 void AIkkiHUD::DrawBoostGauge(const APawn& ViewedPawn, float Top)
