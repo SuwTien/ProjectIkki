@@ -25,5 +25,9 @@ public class ProjectIkki : ModuleRules
 
 		// Steam est chargé par le moteur selon Config/DefaultEngine.ini.
 		DynamicallyLoadedModuleNames.Add("OnlineSubsystemSteam");
+
+		// Listes d'objets (CSV Excel) : hors de Content/ pour que l'éditeur
+		// ne propose pas de les importer ; copiées telles quelles dans la release.
+		RuntimeDependencies.Add("$(ProjectDir)/Data/Objets/*.csv", StagedFileType.NonUFS);
 	}
 }

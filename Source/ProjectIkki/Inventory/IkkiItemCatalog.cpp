@@ -55,7 +55,7 @@ void UIkkiItemCatalog::Initialize(FSubsystemCollectionBase& Collection)
 	Super::Initialize(Collection);
 	for (int32 Index = 0; Index < static_cast<int32>(EIkkiItemType::Count); ++Index)
 	{
-		LoadFromFile(FPaths::ProjectContentDir() / TEXT("Data/Objets") / TypeFiles[Index], static_cast<EIkkiItemType>(Index));
+		LoadFromFile(FPaths::ProjectDir() / TEXT("Data/Objets") / TypeFiles[Index], static_cast<EIkkiItemType>(Index));
 	}
 }
 

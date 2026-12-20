@@ -95,7 +95,7 @@
 | Classe | Rôle |
 |---|---|
 | `FIkkiItemDefinition` (`Data/`) | Un objet : id, nom, classe d'avion (C/B/S/T ou *), type (`EIkkiItemType` : Canon, Missile, Moteur, Blindage, Électronique), niveau, valeur, prix, couleur d'icône, description. |
-| `UIkkiItemCatalog` | Sous-système : lit au démarrage les listes `Content/Data/Objets/*.csv` (une par type, éditables dans Excel, « ; » ou « , », CSV UTF-8). `Find`, `GetAll`, `GetTypeName`. |
+| `UIkkiItemCatalog` | Sous-système : lit au démarrage les listes `Data/Objets/*.csv` (une par type, éditables dans Excel, « ; » ou « , », CSV UTF-8). `Find`, `GetAll`, `GetTypeName`. |
 | `UIkkiInventory` | Sous-système : sac de 30 cases + une case d'équipement par type ; `Move` (échange, refusé si le type ne va pas) ; enregistré sur le PC (`UIkkiInventorySave`). Au premier lancement, un exemplaire de chaque objet. |
 
 ### UI/Inventory/
