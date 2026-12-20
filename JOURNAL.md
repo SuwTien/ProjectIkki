@@ -88,3 +88,8 @@
 - 70 dégâts (cible à 200 PV), 160 m/s, virage 180°/s.
 - Ced : comme pour le canon, le missile n'est guidé que si la cible ciblée est dans le cercle de visée au moment du tir ; sinon tout droit.
 - Validé par Ced le 20/12/2026. Fusionné dans `main`.
+
+## Étape 8 : course à points de passage (20/12/2026, branche etape-8-course)
+- Plan validé par Ced : départ (anneau 0) qui lance le chrono, boucle de 9 anneaux dans l'ordre (dont des passages bas pour le rase-mottes), retour au départ = arrivée, tours enchaînés ; anneau suivant vert, flèche verte hors écran, chrono, dernier et meilleur temps.
+- `AIkkiRaceCourse`, `AIkkiRaceGate`. HUD réparti en trois fichiers (il dépassait 300 lignes) ; `ProjectIfInFront` et `DrawEdgeArrow` partagés par les cibles et la course.
+- À régler plus tard (Ced) : la distance de ciblage est trop courte.

@@ -48,19 +48,21 @@
 ### UI/
 | Classe | Rôle |
 |---|---|
-| `AIkkiHUD` | HUD sur Canvas : grand cercle de la souris, cercle de visée central (rouge si une cible est visée), carré ou flèche sur les cibles, textes, jauge de boost. |
+| `AIkkiHUD` | HUD sur Canvas : grand cercle de la souris, cercle de visée central (rouge si une cible est visée), carré ou flèche sur les cibles, textes, jauge de boost. Course : chrono, flèche verte vers le prochain anneau. Trois fichiers : `IkkiHUD.cpp`, `IkkiHUDStatus.cpp`, `IkkiHUDShapes.cpp` ; couleurs dans `IkkiHUDColors.h`. |
 | `UIkkiAimComponent` (`Combat/`) | Visée arcade et ciblage (Maj) : cible du cône central de la vue et à portée ; garde la cible ciblée jusqu'à la portée. Indépendant de l'écran (refaisable par le serveur). |
 | `UIkkiCannonComponent` (`Combat/`) | Canon (clic gauche maintenu) : rafale ; touche assurée sur la cible ciblée si elle est dans le cercle. Garde les traînées pour le HUD. |
 | `UIkkiHealthComponent` (`Combat/`) | Points de vie, `OnDeath`. |
 | `UIkkiMissileLauncherComponent` (`Combat/`) | Clic droit : tire un `AIkkiMissile` si rechargé, guidé vers la cible ciblée si elle est dans le cercle de visée au tir. |
 | `AIkkiMissile` (`Combat/`) | Missile : suit sa cible (virage limité) ou va tout droit ; touche à moins de `HitRadius` ; perdu si la cible fait un tonneau à moins de `DodgeDistance` ; disparaît contre le décor ou en fin de vie. Traînée lue par le HUD. |
 | `UIkkiTargetableComponent` (`Combat/`) | Marque un acteur comme cible ; `GetAllTargets` les liste. `IsTargetingPlayer` servira pour la grosse flèche. |
+| `AIkkiRaceCourse` (`World/`) | Course : place les anneaux d'un tracé fixe, suit le tour du joueur local (départ/arrivée = anneau 0, ordre obligatoire, tours enchaînés), dernier et meilleur temps. |
+| `AIkkiRaceGate` (`World/`) | Anneau de blocs sans collision ; vert si prochain ; `HasBeenCrossed` teste un passage. |
 | `AIkkiTrainingTarget` (`World/`) | Cible d'entraînement immobile en blocs orange ; 200 points de vie, disparaît à zéro, réapparaît après 5 s. |
 
 ### World/
 | Classe | Rôle |
 |---|---|
-| `AIkkiTestArena` | Terrain d'essai : sol de 20 km, piliers (instances), lumière + ciel si absents. `GetHalfSize` donne la limite de la zone. Place cinq cibles d'entraînement. |
+| `AIkkiTestArena` | Terrain d'essai : sol de 20 km, piliers (instances), lumière + ciel si absents. `GetHalfSize` donne la limite de la zone. Place cinq cibles d'entraînement et la course. |
 
 ## Flux des touches
 Souris / Z / S / Q / D / X / R → `UIkkiInputSetup` (actions) → `AIkkiPlayerController` → `UIkkiFlightComponent` du pawn → `AIkkiHUD` lit l'état pour l'affichage.

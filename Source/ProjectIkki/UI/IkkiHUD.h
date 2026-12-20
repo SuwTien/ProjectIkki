@@ -5,6 +5,7 @@
 #include "IkkiHUD.generated.h"
 
 class APawn;
+class AIkkiRaceCourse;
 class UIkkiFlightComponent;
 
 /**
@@ -13,7 +14,10 @@ class UIkkiFlightComponent;
  * - cercle de visée au centre de l'écran, rouge quand une cible à portée est dedans ;
  * - carré sur les cibles dans le grand cercle, flèche au bord pour les autres ;
  * - gros triangle rouge et vie sur la cible ciblée (Maj) ; traînées du canon ;
- * - textes (vitesse, horizon, tonneau, rase-mottes) et jauge de boost.
+ * - textes (vitesse, horizon, tonneau, missile, rase-mottes) et jauge de boost ;
+ * - course : chrono en haut, flèche verte vers le prochain anneau.
+ * Réparti en trois fichiers : IkkiHUD.cpp (cercles, cibles), IkkiHUDStatus.cpp (textes, course),
+ * IkkiHUDShapes.cpp (formes de base, traînées).
  * Ne calcule pas la visée lui-même : il lit UIkkiAimComponent.
  */
 UCLASS()
@@ -39,6 +43,15 @@ private:
 	void DrawCross(const FVector2D& Center, float Size, const FLinearColor& Color);
 	void DrawSquare(const FVector2D& Center, float HalfSize, const FLinearColor& Color);
 	void DrawArrow(const FVector2D& Tip, const FVector2D& Direction, float Size, const FLinearColor& Color);
+
+	void DrawRaceMarker();
+	AIkkiRaceCourse* FindRaceCourse() const;
+
+	/** Position à l'écran d'un point du monde, s'il est devant la caméra. */
+	bool ProjectIfInFront(const FVector& WorldLocation, FVector2D& OutScreen);
+
+	/** Flèche au bord du grand cercle, dans la direction d'un point du monde. */
+	void DrawEdgeArrow(const FVector& WorldLocation, float Size, const FLinearColor& Color);
 
 	/** Rayon à l'écran d'un cône de demi-angle donné autour du centre de la vue. */
 	float AngleToScreenRadius(float HalfAngleDegrees) const;

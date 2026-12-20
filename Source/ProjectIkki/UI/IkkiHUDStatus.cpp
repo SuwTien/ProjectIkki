@@ -1,0 +1,131 @@
+#include "UI/IkkiHUD.h"
+
+#include "Engine/Canvas.h"
+#include "Flight/IkkiBoostComponent.h"
+#include "Flight/IkkiFlightComponent.h"
+#include "Flight/IkkiGroundSkimComponent.h"
+#include "Flight/IkkiHorizonComponent.h"
+#include "Flight/IkkiRollComponent.h"
+#include "Combat/IkkiMissileLauncherComponent.h"
+#include "GameFramework/Pawn.h"
+#include "UI/IkkiHUDColors.h"
+#include "World/IkkiRaceCourse.h"
+#include "EngineUtils.h"
+
+// Textes d'état, jauges et panneau de course.
+
+void AIkkiHUD::DrawStatusTexts(const APawn& ViewedPawn, const UIkkiFlightComponent& Flight)
+{
+	static const TCHAR* ThrottleNames[] = { TEXT("lente"), TEXT("normale"), TEXT("rapide") };
+	const FString SpeedText = FString::Printf(TEXT("Vitesse : %d km/h (%s)"),
+		FMath::RoundToInt(Flight.GetSpeed() * 0.036f),
+		ThrottleNames[static_cast<int32>(Flight.GetThrottle())]);
+	DrawText(SpeedText, FLinearColor::White, 40.f, 40.f, nullptr, 1.5f);
+
+	if (const UIkkiHorizonComponent* Horizon = ViewedPawn.FindComponentByClass<UIkkiHorizonComponent>())
+	{
+		const FString Mode = Horizon->IsAutoHorizon() ? TEXT("Horizon automatique (X)") : TEXT("Mode libre (X) - R maintenu : vue arriere et remise a plat");
+		DrawText(Mode, FLinearColor::White, 40.f, 75.f, nullptr, 1.2f);
+	}
+
+	if (const UIkkiRollComponent* Roll = ViewedPawn.FindComponentByClass<UIkkiRollComponent>())
+	{
+		const float Left = Roll->GetCooldownLeft();
+		const FString RollText = Left > 0.f
+			? FString::Printf(TEXT("Tonneau (double Q/D) : recharge %.1f s"), Left)
+			: FString(TEXT("Tonneau (double Q/D) : pret"));
+		DrawText(RollText, FLinearColor::White, 40.f, 105.f, nullptr, 1.2f);
+	}
+
+	if (const UIkkiGroundSkimComponent* Skim = ViewedPawn.FindComponentByClass<UIkkiGroundSkimComponent>())
+	{
+		const float Bonus = Skim->GetSpeedBonus();
+		if (Bonus > 0.f)
+		{
+			const FString SkimText = FString::Printf(TEXT("Rase-mottes : +%d km/h"), FMath::RoundToInt(Bonus * 0.036f));
+			DrawText(SkimText, IkkiHudColors::Yellow, 40.f, 135.f, nullptr, 1.2f);
+		}
+	}
+
+	if (const UIkkiMissileLauncherComponent* Launcher = ViewedPawn.FindComponentByClass<UIkkiMissileLauncherComponent>())
+	{
+		const float Left = Launcher->GetCooldownLeft();
+		const FString MissileText = Left > 0.f
+			? FString::Printf(TEXT("Missile (clic droit) : recharge %.1f s"), Left)
+			: FString(TEXT("Missile (clic droit) : pret"));
+		DrawText(MissileText, FLinearColor::White, 40.f, 165.f, nullptr, 1.2f);
+	}
+
+	DrawBoostGauge(ViewedPawn, 200.f);
+}
+
+void AIkkiHUD::DrawBoostGauge(const APawn& ViewedPawn, float Top)
+{
+	const UIkkiBoostComponent* Boost = ViewedPawn.FindComponentByClass<UIkkiBoostComponent>();
+	if (!Boost)
+	{
+		return;
+	}
+
+	const float Left = 40.f;
+	const float Width = 240.f;
+	const float Height = 14.f;
+	DrawText(TEXT("Boost (Espace)"), FLinearColor::White, Left, Top, nullptr, 1.2f);
+	DrawRect(FLinearColor(0.f, 0.f, 0.f, 0.5f), Left, Top + 28.f, Width, Height);
+	DrawRect(Boost->IsBoosting() ? IkkiHudColors::Blue : FLinearColor::White, Left, Top + 28.f, Width * Boost->GetReserveRatio(), Height);
+}
+
+namespace
+{
+	FString FormatLapTime(float Seconds)
+	{
+		const int32 Minutes = FMath::FloorToInt(Seconds / 60.f);
+		return FString::Printf(TEXT("%d:%04.1f"), Minutes, Seconds - Minutes * 60.f);
+	}
+}
+
+AIkkiRaceCourse* AIkkiHUD::FindRaceCourse() const
+{
+	TActorIterator<AIkkiRaceCourse> It(GetWorld());
+	return It ? *It : nullptr;
+}
+
+void AIkkiHUD::DrawRaceMarker()
+{
+	const AIkkiRaceCourse* Course = FindRaceCourse();
+	if (!Course)
+	{
+		return;
+	}
+
+	// Prochain anneau : une flèche verte au bord du grand cercle s'il n'est pas dedans.
+	FVector2D OnScreen;
+	const FVector GateLocation = Course->GetNextGateLocation();
+	if (!ProjectIfInFront(GateLocation, OnScreen) || FVector2D::Distance(OnScreen, ScreenCenter) > SteerRadius)
+	{
+		DrawEdgeArrow(GateLocation, 18.f, IkkiHudColors::Green);
+	}
+
+	FString Text;
+	if (!Course->IsRunning())
+	{
+		Text = TEXT("Course : passez l'anneau vert pour partir");
+	}
+	else
+	{
+		const int32 Next = Course->GetNextGateIndex();
+		const FString GateText = Next == 0
+			? FString(TEXT("arrivee"))
+			: FString::Printf(TEXT("anneau %d/%d"), Next, Course->GetGateCount() - 1);
+		Text = FString::Printf(TEXT("Course : %s - %s"), *GateText, *FormatLapTime(Course->GetCurrentLapTime()));
+	}
+	if (Course->GetLastLapTime() > 0.f)
+	{
+		Text += FString::Printf(TEXT("   Dernier tour %s   Meilleur %s"),
+			*FormatLapTime(Course->GetLastLapTime()), *FormatLapTime(Course->GetBestLapTime()));
+	}
+
+	float Width = 0.f, Height = 0.f;
+	GetTextSize(Text, Width, Height, nullptr, 1.4f);
+	DrawText(Text, IkkiHudColors::Green, (Canvas->ClipX - Width) * 0.5f, 30.f, nullptr, 1.4f);
+}

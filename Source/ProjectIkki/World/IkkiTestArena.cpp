@@ -1,4 +1,5 @@
 #include "World/IkkiTestArena.h"
+#include "World/IkkiRaceCourse.h"
 #include "World/IkkiTrainingTarget.h"
 
 #include "Components/DirectionalLightComponent.h"
@@ -42,6 +43,7 @@ void AIkkiTestArena::BeginPlay()
 	BuildPillars();
 	EnsureLighting();
 	SpawnTrainingTargets();
+	GetWorld()->SpawnActor<AIkkiRaceCourse>();
 }
 
 void AIkkiTestArena::SpawnTrainingTargets()
