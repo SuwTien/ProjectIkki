@@ -94,3 +94,4 @@
 - `AIkkiRaceCourse`, `AIkkiRaceGate`. HUD réparti en trois fichiers (il dépassait 300 lignes) ; `ProjectIfInFront` et `DrawEdgeArrow` partagés par les cibles et la course.
 - À régler plus tard (Ced) : la distance de ciblage est trop courte.
 - Retour de Ced : le 2e anneau invisible (fin et lointain, d'autres en partie dans le sol). Anneaux plus grands (rayon 25 m) et épais (3 m), toujours à 5 m au-dessus du sol, piliers retirés autour des anneaux.
+- Ced : des anneaux semblaient sortir de la carte. Tracé resserré (60 %), tout tient à moins de 1,1 km du départ.

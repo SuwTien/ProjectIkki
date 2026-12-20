@@ -25,15 +25,15 @@ void AIkkiRaceCourse::SpawnGates()
 	// Tracé fixe autour du départ (qui regarde vers +X), avec des passages bas pour le rase-mottes.
 	static const FVector Points[] = {
 		FVector(15000.f, 0.f, 5000.f),       // départ et arrivée
-		FVector(60000.f, 0.f, 3000.f),
-		FVector(110000.f, 20000.f, 1500.f),
-		FVector(150000.f, 60000.f, 1200.f),
-		FVector(170000.f, 110000.f, 4000.f),
-		FVector(150000.f, 160000.f, 8000.f),
-		FVector(100000.f, 170000.f, 6000.f),
-		FVector(40000.f, 140000.f, 2500.f),
-		FVector(0.f, 90000.f, 1500.f),
-		FVector(-20000.f, 40000.f, 4000.f),
+		FVector(36000.f, 0.f, 3000.f),
+		FVector(66000.f, 12000.f, 1500.f),
+		FVector(90000.f, 36000.f, 1200.f),
+		FVector(102000.f, 66000.f, 4000.f),
+		FVector(90000.f, 96000.f, 8000.f),
+		FVector(60000.f, 102000.f, 6000.f),
+		FVector(24000.f, 84000.f, 2500.f),
+		FVector(0.f, 54000.f, 1500.f),
+		FVector(-12000.f, 24000.f, 4000.f),
 	};
 	const int32 Count = UE_ARRAY_COUNT(Points);
 
