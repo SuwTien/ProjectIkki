@@ -106,3 +106,4 @@
 - Ced : 150 m paraît plat. Sommets montés à 600 m.
 - Ced : 600 m un peu mieux, encore plus haut. Sommets à 2000 m ; plafond de la zone monté de 3 à 5 km.
 - Ced : les montagnes plaisent, mais des anneaux à nouveau dans le sol (pentes raides). Chaque anneau prend maintenant le plus haut point du relief dans un disque de 50 m autour de lui, plus 15 m de marge.
+- Validé par Ced le 20/12/2026 (montagnes à 2000 m, anneaux au-dessus du relief). Fusionné dans `main`, release 0.4.
