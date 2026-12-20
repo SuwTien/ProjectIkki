@@ -31,6 +31,20 @@ float UIkkiTerrainComponent::GetHeightAt(float X, float Y) const
 	return Height * Blend;
 }
 
+float UIkkiTerrainComponent::GetMaxHeightAround(float X, float Y, float Radius) const
+{
+	float Highest = GetHeightAt(X, Y);
+	for (int32 Index = 0; Index < 16; ++Index)
+	{
+		const float Angle = Index * (2.f * PI / 16.f);
+		for (const float Distance : { Radius * 0.5f, Radius })
+		{
+			Highest = FMath::Max(Highest, GetHeightAt(X + Distance * FMath::Cos(Angle), Y + Distance * FMath::Sin(Angle)));
+		}
+	}
+	return Highest;
+}
+
 FVector UIkkiTerrainComponent::GetNormalAt(float X, float Y, float Step) const
 {
 	const float DX = GetHeightAt(X + Step, Y) - GetHeightAt(X - Step, Y);

@@ -105,3 +105,4 @@
 - Les piliers et les cibles se posent sur le relief ; les anneaux mesuraient déjà la hauteur du sol.
 - Ced : 150 m paraît plat. Sommets montés à 600 m.
 - Ced : 600 m un peu mieux, encore plus haut. Sommets à 2000 m ; plafond de la zone monté de 3 à 5 km.
+- Ced : les montagnes plaisent, mais des anneaux à nouveau dans le sol (pentes raides). Chaque anneau prend maintenant le plus haut point du relief dans un disque de 50 m autour de lui, plus 15 m de marge.

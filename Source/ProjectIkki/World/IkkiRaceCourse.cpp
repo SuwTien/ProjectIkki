@@ -5,6 +5,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "EngineUtils.h"
 #include "World/IkkiRaceGate.h"
+#include "World/IkkiTerrainComponent.h"
 #include "World/IkkiTestArena.h"
 
 AIkkiRaceCourse::AIkkiRaceCourse()
@@ -47,11 +48,16 @@ void AIkkiRaceCourse::SpawnGates()
 		}
 	}
 
-	// Jamais sous le sol, quelle que soit la carte : le bas de l'anneau reste au moins à 5 m au-dessus.
+	// Jamais dans le sol : on prend le plus haut point du relief sous tout l'anneau (et un peu autour,
+	// pour les pentes raides), puis le bas de l'anneau reste au moins 15 m au-dessus.
+	const UIkkiTerrainComponent* Terrain = Arena ? Arena->GetTerrain() : nullptr;
 	TArray<FVector> Centers;
 	for (const FVector& Point : Points)
 	{
-		const float MinZ = GetGroundHeight(Point) + AIkkiRaceGate::Radius + 500.f;
+		const float Ground = Terrain
+			? Terrain->GetMaxHeightAround(Point.X, Point.Y, AIkkiRaceGate::Radius * 2.f)
+			: GetGroundHeight(Point);
+		const float MinZ = FMath::Max(Ground, GetGroundHeight(Point)) + AIkkiRaceGate::Radius + 1500.f;
 		Centers.Add(FVector(Point.X, Point.Y, FMath::Max(Point.Z, MinZ)));
 	}
 

@@ -46,6 +46,11 @@ float AIkkiTestArena::GetHalfSize() const
 	return Terrain->GetHalfSize();
 }
 
+UIkkiTerrainComponent* AIkkiTestArena::GetTerrain() const
+{
+	return Terrain;
+}
+
 void AIkkiTestArena::SpawnTrainingTargets()
 {
 	// Quelques cibles devant le point de départ (qui regarde vers +X), à des hauteurs variées.

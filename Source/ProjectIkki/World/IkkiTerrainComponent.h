@@ -23,6 +23,9 @@ public:
 	/** Hauteur du sol à cette position (coordonnées locales au terrain), en cm. */
 	float GetHeightAt(float X, float Y) const;
 
+	/** Plus haut point du sol dans un disque (centre + deux cercles de points), en cm. */
+	float GetMaxHeightAround(float X, float Y, float Radius) const;
+
 	float GetHalfSize() const { return Settings.Size * 0.5f; }
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ikki")

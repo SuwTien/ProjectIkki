@@ -22,6 +22,8 @@ public:
 	/** Demi-côté de la zone jouable (le sol), en cm. */
 	float GetHalfSize() const;
 
+	UIkkiTerrainComponent* GetTerrain() const;
+
 	/** Retire les piliers dont le pied est à moins de Radius (à plat) de Location (anneaux de course). */
 	void RemovePillarsNear(const FVector& Location, float Radius);
 
