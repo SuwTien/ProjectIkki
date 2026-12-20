@@ -95,3 +95,4 @@
 - À régler plus tard (Ced) : la distance de ciblage est trop courte.
 - Retour de Ced : le 2e anneau invisible (fin et lointain, d'autres en partie dans le sol). Anneaux plus grands (rayon 25 m) et épais (3 m), toujours à 5 m au-dessus du sol, piliers retirés autour des anneaux.
 - Ced : des anneaux semblaient sortir de la carte. Tracé resserré (60 %), tout tient à moins de 1,1 km du départ.
+- Cause probable de l'anneau « sous la map » : l'éditeur ouvre par défaut la carte modèle OpenWorld de l'Unreal (un relief plus haut que notre sol). L'éditeur ouvre maintenant la carte vide Entry, comme le jeu empaqueté (`EditorStartupMap`).
