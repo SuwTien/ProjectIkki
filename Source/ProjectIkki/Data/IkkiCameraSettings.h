@@ -21,6 +21,10 @@ struct PROJECTIKKI_API FIkkiCameraSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Camera")
 	float OrbitSensitivity = 0.35f;
 
+	/** Inverse le haut et le bas de la souris quand on tourne la caméra (essai demandé par Ced). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Camera")
+	bool bInvertOrbitPitch = true;
+
 	/** Angle maximal vers le haut ou le bas quand on tourne la caméra, en degrés. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Camera")
 	float MaxOrbitPitch = 80.f;

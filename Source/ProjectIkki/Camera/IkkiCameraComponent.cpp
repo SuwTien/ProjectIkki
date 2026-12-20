@@ -42,8 +42,9 @@ void UIkkiCameraComponent::AddOrbitInput(const FVector2D& MouseDelta)
 	{
 		return;
 	}
+	const float PitchSign = Settings.bInvertOrbitPitch ? 1.f : -1.f;
 	TargetYaw += MouseDelta.X * Settings.OrbitSensitivity;
-	TargetPitch = FMath::Clamp(TargetPitch - MouseDelta.Y * Settings.OrbitSensitivity, -Settings.MaxOrbitPitch, Settings.MaxOrbitPitch);
+	TargetPitch = FMath::Clamp(TargetPitch + PitchSign * MouseDelta.Y * Settings.OrbitSensitivity, -Settings.MaxOrbitPitch, Settings.MaxOrbitPitch);
 }
 
 void UIkkiCameraComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)

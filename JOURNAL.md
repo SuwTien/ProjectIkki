@@ -58,3 +58,4 @@
 - `UIkkiCameraComponent` (nouveau dossier `Camera/`) tourne le bras de caméra ; `UIkkiFlightComponent::SetSteerSuspended` ; le contrôleur fait tout le geste R dans `SetLookBackHeld`.
 - Retour de Ced : caméra vraiment bien, retour en vue normale parfait ; le passage en vue arrière doit être très rapide (pas instantané : une future classe tirera peut-être vers l'arrière). `LookBackSpeed` 45 (au lieu de 18), retards de caméra coupés pendant la vue arrière.
 - Retour de Ced : au relâchement de R, l'avion semblait bondir en avant (le retard de suivi de la caméra revenait d'un coup). Corrigé : retard de suivi toujours actif, seul le retard de rotation est coupé en vue arrière.
+- Ced a du mal à se faire à la caméra : essai avec le haut et le bas de la souris inversés pendant R (`bInvertOrbitPitch`).
