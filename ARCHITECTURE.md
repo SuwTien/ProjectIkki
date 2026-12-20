@@ -26,7 +26,7 @@
 | `UIkkiRollComponent` | Tonneau d'esquive : double appui Q/D, un tour avec écart sur le côté, temps de recharge. `IsRolling()` servira à annuler les tirs esquivés. |
 | `UIkkiBoostComponent` | Boost (Espace maintenu) avec réserve qui se recharge après un délai. |
 | `UIkkiGroundSkimComponent` | Rase-mottes : mesure la hauteur sous l'avion et donne un bonus de vitesse près du sol. |
-| `UIkkiHorizonComponent` | Horizon : mode automatique (remet à plat ; laisse faire pendant une montée ou une boucle, plus doux quand le nez est loin de l'horizontale) ou libre (X) avec redressement progressif tant que R est maintenu. Calcule seulement la correction de roulis ; le vol l'applique. |
+| `UIkkiHorizonComponent` | Horizon : mode automatique (remet à plat tout le temps, au plus 115°/s, plus doux quand le nez est loin de l'horizontale) ou libre (X) avec redressement progressif tant que R est maintenu. Calcule seulement la correction de roulis ; le vol l'applique. |
 | `UIkkiRecoveryComponent` | Altitude de départ ; réapparition au départ si l'avion sort de la zone (sol de l'arène, plafond, sous le sol) ou reste bloqué 1,5 s. |
 | `EIkkiThrottle` | Slow / Normal / Fast. |
 

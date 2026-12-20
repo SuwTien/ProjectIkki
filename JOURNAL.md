@@ -50,3 +50,4 @@
 - Correctif (accord de Ced) : vitesse maximale 90°/s ; aucune correction tant que la souris commande le tangage ; correction plus douce quand le nez est loin de l'horizontale. R (mode libre) inchangé.
 - Échap quitte le jeu (dans la version empaquetée, il ne faisait rien).
 - Retour de Ced : mieux, mais long délai avant la remise à plat (le curseur devait revenir presque au centre). Réglé : l'horizon cède progressivement entre 0,15 et 0,5 de commande de tangage (`ManeuverStartInput`/`ManeuverFullInput`), vitesse max 115°/s (Ced : ne pas trop accélérer), correction moins réduite nez incliné.
+- Retour de Ced : il préfère que l'horizon redresse tout le temps, sans attendre. Blocage pendant la manœuvre retiré ; gardé : 115°/s max et correction plus douce nez vers le ciel.

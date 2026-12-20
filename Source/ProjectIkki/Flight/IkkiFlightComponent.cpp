@@ -142,7 +142,7 @@ void UIkkiFlightComponent::UpdateRotation(float DeltaTime)
 
 	if (UIkkiHorizonComponent* HorizonComponent = Horizon.Get())
 	{
-		Orientation = IkkiFlightMath::RollAroundNose(Orientation, HorizonComponent->ComputeRollCorrection(Orientation, Steer.Y, DeltaTime));
+		Orientation = IkkiFlightMath::RollAroundNose(Orientation, HorizonComponent->ComputeRollCorrection(Orientation, DeltaTime));
 	}
 	Orientation.Normalize();
 
