@@ -74,6 +74,10 @@ public:
 	UPROPERTY()
 	TObjectPtr<UInputAction> Missile;
 
+	/** I : ouvrir ou fermer l'inventaire. */
+	UPROPERTY()
+	TObjectPtr<UInputAction> Inventory;
+
 	/** Échap : quitter le jeu. */
 	UPROPERTY()
 	TObjectPtr<UInputAction> Quit;

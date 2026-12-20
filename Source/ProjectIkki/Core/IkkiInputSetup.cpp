@@ -39,6 +39,7 @@ namespace
 			{ &UIkkiInputSetup::Lock, TEXT("IA_Lock"), EInputActionValueType::Boolean, EKeys::LeftShift, TEXT("Cibler") },
 			{ &UIkkiInputSetup::Fire, TEXT("IA_Fire"), EInputActionValueType::Boolean, EKeys::LeftMouseButton, TEXT("Canon") },
 			{ &UIkkiInputSetup::Missile, TEXT("IA_Missile"), EInputActionValueType::Boolean, EKeys::RightMouseButton, TEXT("Missile") },
+			{ &UIkkiInputSetup::Inventory, TEXT("IA_Inventory"), EInputActionValueType::Boolean, EKeys::I, TEXT("Inventaire") },
 			{ &UIkkiInputSetup::Quit, TEXT("IA_Quit"), EInputActionValueType::Boolean, EKeys::Escape, TEXT("Quitter") },
 		};
 		return Rows;

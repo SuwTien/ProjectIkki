@@ -9,6 +9,7 @@ class SWidget;
 class SWidgetSwitcher;
 class SIkkiJoinPage;
 class AIkkiShipPreview;
+class SIkkiShopPage;
 
 /**
  * Menu d'accueil affiché par-dessus le terrain : enchaîne les pages (accueil, rejoindre, réglages)
@@ -30,7 +31,7 @@ private:
 	void Solo();
 	void Quit();
 	void OpenHangar();
-	void OpenShop(const FText& ShopName);
+	void OpenShop(int32 ItemType);
 	void LeaveHangar();
 	void ShowShipPreview(bool bShow);
 
@@ -41,5 +42,5 @@ private:
 
 	/** Vaisseau exposé au centre du hangar (dans le décor, devant la caméra du menu). */
 	TWeakObjectPtr<AIkkiShipPreview> ShipPreview;
-	FText CurrentShop;
+	TSharedPtr<SIkkiShopPage> ShopPageWidget;
 };

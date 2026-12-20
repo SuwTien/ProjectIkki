@@ -1,0 +1,5 @@
+﻿Id;Nom;Classe;Niveau;Valeur;Prix;Couleur;Description
+ELEC_C1;Radar de chasse;C;1;45;350;3AA0E0;Portée de ciblage plus grande
+ELEC_B1;Viseur de bombardement;B;1;30;400;2F8FC0;Bombardement plus précis
+ELEC_S1;Relais de soins;S;1;60;600;40C080;Répare les alliés proches
+ELEC_T1;Bouclier actif;T;1;50;650;8060E0;Absorbe une partie des dégâts

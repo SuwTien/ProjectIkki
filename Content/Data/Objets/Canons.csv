@@ -1,0 +1,5 @@
+﻿Id;Nom;Classe;Niveau;Valeur;Prix;Couleur;Description
+CANON_C1;Canon jumelé;C;1;12;500;D94A2B;Canon de chasse, cadence rapide
+CANON_B1;Canon de défense;B;1;6;300;B05030;Faible : le bombardier compte sur ses bombes
+CANON_S1;Canon de soutien;S;1;8;400;E06040;Faible, mais longue portée
+CANON_T1;Canon de tank;T;1;20;650;C03828;Cible automatiquement, puissant

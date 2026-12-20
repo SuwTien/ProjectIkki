@@ -86,10 +86,24 @@
 |---|---|
 | `UIkkiMenuScreen` | Affiche le menu par-dessus le terrain, passe d'une page à l'autre, branche les boutons sur `UIkkiOnlineSessions`. Place le vaisseau du hangar (`AIkkiShipPreview`) devant la caméra. Créé par le contrôleur en mode menu. |
 | `SIkkiMainPage` | Accueil : Héberger, Rejoindre, Jouer seul, Hangar, Réglages, Quitter. |
-| `SIkkiHangarPage` (`Hub/`) | Hangar : équipement monté à gauche (provisoire), boutiques à droite, centre libre pour voir le vaisseau ; Décoller, Retour. |
-| `SIkkiShopPage` (`Hub/`) | Page d'une boutique (vide pour l'instant). |
+| `SIkkiHangarPage` (`Hub/`) | Hangar : équipement monté à gauche (lu dans l'inventaire), une boutique par type d'objet à droite, centre libre pour voir le vaisseau ; Décoller, Retour. |
+| `SIkkiShopPage` (`Hub/`) | Boutique d'un type d'objet : liste des objets de ce type (prix, classe, niveau). Achat plus tard. |
 | `SIkkiJoinPage` | Amis Steam connectés (Rejoindre si l'ami joue), Actualiser, Rejoindre par IP (tests). |
 | `SIkkiSettingsPage` (`Settings/`) | Onglets Graphismes (`SIkkiGraphicsTab` : qualité Bas à Épique, plein écran ou fenêtre), Gameplay (`SIkkiGameplayTab` : sensibilité de la souris), Touches (`SIkkiKeysTab` : liste lue dans `UIkkiInputSetup::GetKeyHelp`). |
+
+### Inventory/
+| Classe | Rôle |
+|---|---|
+| `FIkkiItemDefinition` (`Data/`) | Un objet : id, nom, classe d'avion (C/B/S/T ou *), type (`EIkkiItemType` : Canon, Missile, Moteur, Blindage, Électronique), niveau, valeur, prix, couleur d'icône, description. |
+| `UIkkiItemCatalog` | Sous-système : lit au démarrage les listes `Content/Data/Objets/*.csv` (une par type, éditables dans Excel, « ; » ou « , », CSV UTF-8). `Find`, `GetAll`, `GetTypeName`. |
+| `UIkkiInventory` | Sous-système : sac de 30 cases + une case d'équipement par type ; `Move` (échange, refusé si le type ne va pas) ; enregistré sur le PC (`UIkkiInventorySave`). Au premier lancement, un exemplaire de chaque objet. |
+
+### UI/Inventory/
+| Classe | Rôle |
+|---|---|
+| `UIkkiInventoryScreen` | Touche I : ouvre/ferme la fenêtre, souris libre, l'avion va tout droit. |
+| `SIkkiInventoryWindow` | Équipement (5 cases) + sac (6 x 5). |
+| `SIkkiItemSlot` | Une case : icône provisoire (couleur + initiales), infobulle, glisser-déposer (`FIkkiItemDragOp`). |
 
 ## Flux des touches
 Souris / Z / S / Q / D / X / R → `UIkkiInputSetup` (actions) → `AIkkiPlayerController` → `UIkkiFlightComponent` du pawn → `AIkkiHUD` lit l'état pour l'affichage.

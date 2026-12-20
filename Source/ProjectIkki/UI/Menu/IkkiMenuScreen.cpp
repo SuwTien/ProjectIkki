@@ -6,6 +6,8 @@
 #include "GameFramework/PlayerController.h"
 #include "Kismet/GameplayStatics.h"
 #include "Kismet/KismetSystemLibrary.h"
+#include "Inventory/IkkiInventory.h"
+#include "Inventory/IkkiItemCatalog.h"
 #include "Network/IkkiOnlineSessions.h"
 #include "UI/Kit/IkkiUiStyle.h"
 #include "UI/Menu/Hub/SIkkiHangarPage.h"
@@ -61,14 +63,15 @@ void UIkkiMenuScreen::Show(APlayerController* Controller)
 	+ SWidgetSwitcher::Slot()
 	[
 		SNew(SIkkiHangarPage)
+		.Inventory(Controller->GetGameInstance()->GetSubsystem<UIkkiInventory>())
 		.OnOpenShop(FIkkiOnOpenShop::CreateUObject(this, &UIkkiMenuScreen::OpenShop))
 		.OnLaunch(FSimpleDelegate::CreateUObject(this, &UIkkiMenuScreen::Solo))
 		.OnBack(FSimpleDelegate::CreateUObject(this, &UIkkiMenuScreen::LeaveHangar))
 	]
 	+ SWidgetSwitcher::Slot()
 	[
-		SNew(SIkkiShopPage)
-		.ShopName_Lambda([this]() { return CurrentShop; })
+		SAssignNew(ShopPageWidget, SIkkiShopPage)
+		.Catalog(Controller->GetGameInstance()->GetSubsystem<UIkkiItemCatalog>())
 		.OnBack(FSimpleDelegate::CreateUObject(this, &UIkkiMenuScreen::ShowPage, int32(HangarPage)))
 	];
 
@@ -99,6 +102,7 @@ void UIkkiMenuScreen::Hide()
 	Root.Reset();
 	Pages.Reset();
 	JoinPage.Reset();
+	ShopPageWidget.Reset();
 }
 
 void UIkkiMenuScreen::ShowPage(int32 Index)
@@ -140,9 +144,9 @@ void UIkkiMenuScreen::LeaveHangar()
 	ShowPage(MainPage);
 }
 
-void UIkkiMenuScreen::OpenShop(const FText& ShopName)
+void UIkkiMenuScreen::OpenShop(int32 ItemType)
 {
-	CurrentShop = ShopName;
+	ShopPageWidget->ShowType(ItemType);
 	ShowPage(ShopPage);
 }
 

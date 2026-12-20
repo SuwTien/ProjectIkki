@@ -16,6 +16,7 @@ class UIkkiInputSetup;
  */
 class UIkkiMenuScreen;
 class UIkkiWarpComponent;
+class UIkkiInventoryScreen;
 
 UCLASS()
 class PROJECTIKKI_API AIkkiPlayerController : public APlayerController
@@ -67,6 +68,11 @@ private:
 	void OnFireReleased();
 	void OnMissile();
 	void OnQuit();
+	void OnInventory();
+
+	/** Fenêtre d'inventaire (touche I). */
+	UPROPERTY()
+	TObjectPtr<UIkkiInventoryScreen> InventoryScreen;
 
 	/** Voyages par les portails. */
 	UPROPERTY(VisibleAnywhere, Category = "Ikki")

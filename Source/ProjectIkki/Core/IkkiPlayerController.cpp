@@ -19,6 +19,7 @@
 #include "InputActionValue.h"
 #include "Kismet/KismetSystemLibrary.h"
 #include "Network/IkkiWarpComponent.h"
+#include "UI/Inventory/IkkiInventoryScreen.h"
 #include "UI/Menu/IkkiMenuScreen.h"
 
 AIkkiPlayerController::AIkkiPlayerController()
@@ -63,6 +64,10 @@ void AIkkiPlayerController::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	{
 		MenuScreen->Hide();
 	}
+	if (InventoryScreen)
+	{
+		InventoryScreen->Close();
+	}
 	Super::EndPlay(EndPlayReason);
 }
 
@@ -102,6 +107,7 @@ void AIkkiPlayerController::SetupInputComponent()
 	Input->BindAction(InputSetup->Fire, ETriggerEvent::Completed, this, &AIkkiPlayerController::OnFireReleased);
 	Input->BindAction(InputSetup->Missile, ETriggerEvent::Started, this, &AIkkiPlayerController::OnMissile);
 	Input->BindAction(InputSetup->Quit, ETriggerEvent::Started, this, &AIkkiPlayerController::OnQuit);
+	Input->BindAction(InputSetup->Inventory, ETriggerEvent::Started, this, &AIkkiPlayerController::OnInventory);
 }
 
 void AIkkiPlayerController::OnSteer(const FInputActionValue& Value)
@@ -251,6 +257,15 @@ void AIkkiPlayerController::OnMissile()
 	{
 		Launcher->Fire();
 	}
+}
+
+void AIkkiPlayerController::OnInventory()
+{
+	if (!InventoryScreen)
+	{
+		InventoryScreen = NewObject<UIkkiInventoryScreen>(this);
+	}
+	InventoryScreen->Toggle(this);
 }
 
 void AIkkiPlayerController::OnQuit()

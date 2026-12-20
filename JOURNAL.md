@@ -143,3 +143,9 @@
 - Deux zones (Vallée verte, Canyon rouge : autre relief, plus haut, sol ocre). Deux portails devant le départ : violet vers l'autre zone, doré vers la ville (= menu pour l'instant). Écran « Chargement : ... ». Nom de la zone dans le HUD.
 - En ligne : le serveur emmène tout le groupe (ServerTravel). Le portail doré fait quitter la partie à celui qui le prend.
 - Partagé : anneau de blocs (`CreateRing`) et passage d'un disque (`SegmentCrossesDisc`) servent aux anneaux de course et aux portails.
+
+## Étape 13 : inventaire et objets (20/12/2026, branche etape-13-inventaire, empilée sur etape-12-portails)
+- Objets dans des fichiers Excel (CSV), une liste par type dans `Content/Data/Objets/` ; 18 objets de départ (4 canons, 2 missiles, 4 moteurs, 4 blindages, 4 électroniques). Ced ajoute ou retire une ligne, le jeu relit au démarrage.
+- Fenêtre d'inventaire (touche I) : 5 cases d'équipement + sac de 30 cases, glisser-déposer, infobulles. Gardé sur le PC.
+- Le hangar montre l'équipement réel ; chaque boutique liste les objets de son type (achat plus tard).
+- Pas encore : effet des objets sur l'avion, achat, restriction par classe d'avion.

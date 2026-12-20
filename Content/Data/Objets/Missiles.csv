@@ -1,0 +1,3 @@
+﻿Id;Nom;Classe;Niveau;Valeur;Prix;Couleur;Description
+MISSILE_1;Missile standard;*;1;70;400;F0F0F0;Pour tous les avions sauf le tank
+MISSILE_T1;Missile de tank;T;1;90;600;A0A0A0;Part tout droit, très puissant
