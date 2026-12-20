@@ -97,3 +97,4 @@
 - Ced : des anneaux semblaient sortir de la carte. Tracé resserré (60 %), tout tient à moins de 1,1 km du départ.
 - Cause probable de l'anneau « sous la map » : l'éditeur ouvre par défaut la carte modèle OpenWorld de l'Unreal (un relief plus haut que notre sol). L'éditeur ouvre maintenant la carte vide Entry, comme le jeu empaqueté (`EditorStartupMap`).
 - Idée de Ced : chaque anneau mesure la hauteur du sol sous lui (rayon vers le bas, objets fixes seulement) et se place au-dessus, quelle que soit la carte. Le missile ne s'arrête plus que sur les objets fixes (pas sur les avions).
+- Validé par Ced le 20/12/2026 (meilleur temps mémorisé OK). L'éditeur ouvre maintenant la carte vide Entry. Fusionné dans `main`.
