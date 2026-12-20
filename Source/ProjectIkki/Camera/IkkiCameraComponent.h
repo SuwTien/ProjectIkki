@@ -40,6 +40,9 @@ private:
 
 	bool bLookBackHeld = false;
 
+	/** Longueur du bras en vue normale, lue sur l'avion au démarrage. */
+	float NormalArmLength = 0.f;
+
 	/** Angle visé et angle actuel du bras, par rapport à l'avion (0, 0 = vue normale). */
 	float TargetYaw = 0.f;
 	float TargetPitch = 0.f;

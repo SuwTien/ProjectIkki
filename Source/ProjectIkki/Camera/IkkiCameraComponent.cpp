@@ -12,6 +12,10 @@ void UIkkiCameraComponent::BeginPlay()
 {
 	Super::BeginPlay();
 	Arm = GetOwner()->FindComponentByClass<USpringArmComponent>();
+	if (Arm.IsValid())
+	{
+		NormalArmLength = Arm->TargetArmLength;
+	}
 }
 
 void UIkkiCameraComponent::SetLookBackHeld(bool bHeld)
@@ -61,6 +65,9 @@ void UIkkiCameraComponent::TickComponent(float DeltaTime, ELevelTick TickType, F
 	CurrentYaw = FMath::FInterpTo(CurrentYaw, TargetYaw, DeltaTime, Speed);
 	CurrentPitch = FMath::FInterpTo(CurrentPitch, TargetPitch, DeltaTime, Speed);
 	SpringArm->SetRelativeRotation(FRotator(CurrentPitch, CurrentYaw, 0.f));
+
+	const float TargetLength = bLookBackHeld ? Settings.LookBackArmLength : NormalArmLength;
+	SpringArm->TargetArmLength = FMath::FInterpTo(SpringArm->TargetArmLength, TargetLength, DeltaTime, Speed);
 
 	// Le retard de rotation ralentirait la vue arrière : seulement en vue normale.
 	// Le retard de suivi (position) reste toujours actif, sinon la caméra recule d'un coup au retour.

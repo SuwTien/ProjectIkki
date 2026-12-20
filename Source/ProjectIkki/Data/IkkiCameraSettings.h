@@ -25,6 +25,13 @@ struct PROJECTIKKI_API FIkkiCameraSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Camera")
 	bool bInvertOrbitPitch = true;
 
+	/**
+	 * Longueur du bras de caméra en vue arrière, en cm (vue normale : 1400). Plus grande, car devant
+	 * l'avion le retard de suivi rapproche la caméra au lieu de l'éloigner.
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Camera")
+	float LookBackArmLength = 2600.f;
+
 	/** Angle maximal vers le haut ou le bas quand on tourne la caméra, en degrés. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Camera")
 	float MaxOrbitPitch = 80.f;
