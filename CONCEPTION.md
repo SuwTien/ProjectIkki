@@ -90,6 +90,7 @@ Clavier **AZERTY, touches ZQSD** (pas les flèches). Confirmé par Ced : Q/D = s
 - **Zone de visée (précisé par Ced le 20/12/2026)** : un cercle au centre de l'écran marque la zone de visée. Un ennemi à portée dans cette zone est touché par le canon ; un missile tiré quand il y est le verrouille et le suit. **Chaque arme a son propre angle de visée** (chaque canon, chaque missile), donc sa propre taille de cercle. Les missiles multi-cibles sont un cas à part, à définir.
 - **Grand cercle (Ced, 20/12/2026)** : c'est la zone où se déplace le curseur de la souris, grande (de la moitié aux trois quarts de la hauteur de l'écran). Visible au début, à terme plutôt invisible. Un ennemi dans ce cercle (champ de vision) porte un **carré**. Hors du cercle, une **petite flèche** au bord indique sa direction ; s'il nous cible, la flèche est **grosse**.
 - **Visée très arcade (Ced, 20/12/2026)** : le cercle de visée reste **au centre de l'écran** ; l'avion doit donner l'impression de viser le centre. Si un ennemi est dans ce cercle et à portée, le cercle passe **au rouge** et le canon **touche à coup sûr** : aucun calcul de trajectoire des balles.
+- **Ciblage (Ced, 20/12/2026)** : pour être touchée, une cible doit d'abord être **ciblée**. Quand elle est dans le cercle de visée, **Maj (Shift)** la cible. Sans ciblage, le canon ne la touche pas et les missiles ne la suivent pas. On ne touche donc pas tout le monde.
 - **Jauges** : vie, skill, bouclier, boost en jauges plus tard ; pour l'instant le texte suffit.
 
 ### Classes d'avions (point de départ, 19/12/2026)
