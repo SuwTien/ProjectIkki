@@ -35,8 +35,7 @@ void AIkkiPlayerController::BeginPlay()
 	const AIkkiGameMode* GameMode = GetWorld()->GetAuthGameMode<AIkkiGameMode>();
 	if (GameMode && GameMode->IsMenuMode())
 	{
-		SetActorLocation(FVector(-60000.f, -20000.f, 30000.f));
-		SetControlRotation(FRotator(-12.f, 15.f, 0.f));
+		SetInitialLocationAndRotation(FVector(-60000.f, -20000.f, 30000.f), FRotator(-12.f, 15.f, 0.f));
 		MenuScreen = NewObject<UIkkiMenuScreen>(this);
 		MenuScreen->Show(this);
 		return;
