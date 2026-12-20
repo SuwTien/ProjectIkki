@@ -32,6 +32,7 @@
 ## Étape 3 : tonneau, boost, rase-mottes (20/12/2026, branche etape-3-tonneau-boost)
 - Feu vert de Ced le 20/12.
 - `UIkkiRollComponent` : double appui Q ou D (0,3 s) = tonneau d'un tour en 0,5 s avec écart sur le côté, recharge 1,5 s.
-- `UIkkiBoostComponent` : Espace maintenu = 14000 cm/s, réserve de 3 s, recharge 0,4 s/s après 1 s sans boost.
+- `UIkkiBoostComponent` : Espace maintenu = 14000 cm/s, réserve de 3 s, recharge 0,4 s/s.
 - `UIkkiGroundSkimComponent` : jusqu'à +4000 cm/s sous 15 m de hauteur, plus rien au-dessus de 80 m.
 - HUD : réserve de boost, recharge du tonneau, bonus de rase-mottes.
+- Retour de Ced : timing du tonneau et boost bien. Écart du tonneau trop grand : 5000 → 1700 cm/s. Délai de recharge du boost supprimé (0 s) pour les petits coups.

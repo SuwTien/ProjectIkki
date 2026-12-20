@@ -19,7 +19,7 @@ struct PROJECTIKKI_API FIkkiRollSettings
 
 	/** Vitesse de l'écart sur le côté pendant le tonneau, en cm/s (s'ajoute au strafe). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Tonneau")
-	float RollLateralSpeed = 5000.f;
+	float RollLateralSpeed = 1700.f;
 
 	/** Temps de recharge après un tonneau, en secondes (presque nul pour le futur chasseur). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Tonneau")

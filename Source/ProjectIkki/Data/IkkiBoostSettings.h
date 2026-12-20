@@ -27,5 +27,5 @@ struct PROJECTIKKI_API FIkkiBoostSettings
 
 	/** Attente après un boost avant que la réserve ne se recharge, en secondes. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Boost")
-	float RechargeDelay = 1.f;
+	float RechargeDelay = 0.f;
 };
