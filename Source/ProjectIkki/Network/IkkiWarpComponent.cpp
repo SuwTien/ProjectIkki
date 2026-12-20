@@ -10,7 +10,7 @@
 
 namespace
 {
-	const TCHAR* const GameMap = TEXT("/Engine/Maps/Entry");
+	const TCHAR* const WarpGameMap = TEXT("/Engine/Maps/Entry");
 
 	/** Petit délai pour que l'écran de chargement s'affiche avant que le jeu ne se fige pendant le chargement. */
 	constexpr float LoadingScreenDelay = 0.1f;
@@ -27,19 +27,19 @@ void UIkkiWarpComponent::RequestWarp(int32 Destination)
 	{
 		// Pour l'instant la ville = le menu (hangar). En ligne, on quitte la partie.
 		ShowLoading(FText::FromString(TEXT("Retour en ville...")));
-		PendingUrl = GameMap;
+		PendingUrl = WarpGameMap;
 		bPendingServerTravel = false;
 	}
 	else if (GetNetMode() == NM_Standalone)
 	{
 		ShowLoading(FText::FromString(FString::Printf(TEXT("Chargement : %s"), *IkkiZones::Get(Destination).Name)));
-		PendingUrl = FString::Printf(TEXT("%s?solo?zone=%d"), GameMap, Destination);
+		PendingUrl = FString::Printf(TEXT("%s?solo?zone=%d"), WarpGameMap, Destination);
 		bPendingServerTravel = false;
 	}
 	else if (GetOwner()->HasAuthority())
 	{
 		ShowLoading(FText::FromString(FString::Printf(TEXT("Chargement : %s"), *IkkiZones::Get(Destination).Name)));
-		PendingUrl = FString::Printf(TEXT("%s?listen?zone=%d"), GameMap, Destination);
+		PendingUrl = FString::Printf(TEXT("%s?listen?zone=%d"), WarpGameMap, Destination);
 		bPendingServerTravel = true;
 	}
 	else
@@ -57,7 +57,7 @@ void UIkkiWarpComponent::ServerRequestWarp_Implementation(int32 Destination)
 	// Un joueur a passé un portail : le serveur emmène tout le groupe.
 	if (Destination != IkkiZones::Town && !GetWorld()->IsInSeamlessTravel())
 	{
-		GetWorld()->ServerTravel(FString::Printf(TEXT("%s?listen?zone=%d"), GameMap, FMath::Clamp(Destination, 0, IkkiZones::GetCount() - 1)));
+		GetWorld()->ServerTravel(FString::Printf(TEXT("%s?listen?zone=%d"), WarpGameMap, FMath::Clamp(Destination, 0, IkkiZones::GetCount() - 1)));
 	}
 }
 
