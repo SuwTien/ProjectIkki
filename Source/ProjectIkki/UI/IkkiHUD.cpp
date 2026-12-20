@@ -2,6 +2,8 @@
 
 #include "Camera/PlayerCameraManager.h"
 #include "Combat/IkkiAimComponent.h"
+#include "Combat/IkkiCannonComponent.h"
+#include "Combat/IkkiHealthComponent.h"
 #include "Combat/IkkiTargetableComponent.h"
 #include "Engine/Canvas.h"
 #include "Flight/IkkiBoostComponent.h"
@@ -35,6 +37,7 @@ void AIkkiHUD::DrawHUD()
 	SteerRadius = 0.5f * SteerCircleHeightFraction * Canvas->ClipY;
 
 	DrawSteerCircle(*Flight);
+	DrawTracers(*ViewedPawn);
 	DrawAimCircle(*ViewedPawn);
 	DrawTargetMarkers(*ViewedPawn);
 	DrawStatusTexts(*ViewedPawn, *Flight);
@@ -57,10 +60,12 @@ void AIkkiHUD::DrawAimCircle(const APawn& ViewedPawn)
 		return;
 	}
 
-	const APlayerCameraManager* CameraManager = PlayerOwner->PlayerCameraManager;
-	const bool bOnTarget = Aim->FindAimedTarget(CameraManager->GetCameraLocation(), CameraManager->GetCameraRotation().Vector()) != nullptr;
+	// Rouge : la cible ciblée est dans le cercle (le canon touche). Orange : une cible est dans le cercle, Maj pour la cibler.
+	const bool bOnTarget = Aim->IsLockedTargetInAim();
+	const bool bCanLock = !bOnTarget && Aim->FindAimedTarget() != nullptr;
 	const float Radius = AngleToScreenRadius(Aim->Settings.AimHalfAngle);
-	DrawCircle(ScreenCenter, Radius, bOnTarget ? HudRed : FLinearColor(1.f, 1.f, 1.f, 0.8f), 32);
+	const FLinearColor Color = bOnTarget ? HudRed : (bCanLock ? FLinearColor(1.f, 0.55f, 0.1f) : FLinearColor(1.f, 1.f, 1.f, 0.8f));
+	DrawCircle(ScreenCenter, Radius, Color, 32);
 	DrawCross(ScreenCenter, 4.f, bOnTarget ? HudRed : HudLight);
 }
 
@@ -68,6 +73,9 @@ void AIkkiHUD::DrawTargetMarkers(const APawn& ViewedPawn)
 {
 	TArray<UIkkiTargetableComponent*> Targets;
 	UIkkiTargetableComponent::GetAllTargets(GetWorld(), Targets);
+
+	const UIkkiAimComponent* Aim = ViewedPawn.FindComponentByClass<UIkkiAimComponent>();
+	const UIkkiTargetableComponent* Locked = Aim ? Aim->GetLockedTarget() : nullptr;
 
 	const APlayerCameraManager* CameraManager = PlayerOwner->PlayerCameraManager;
 	const FVector CameraLocation = CameraManager->GetCameraLocation();
@@ -80,12 +88,21 @@ void AIkkiHUD::DrawTargetMarkers(const APawn& ViewedPawn)
 			continue;
 		}
 
-		// Devant la caméra et dans le grand cercle : un carré sur la cible.
+		const bool bLocked = Target == Locked;
 		const FVector Local = CameraRotation.UnrotateVector(Target->GetTargetLocation() - CameraLocation);
 		if (Local.X > 0.f)
 		{
 			const FVector Projected = Project(Target->GetTargetLocation());
 			const FVector2D OnScreen(Projected.X, Projected.Y);
+
+			// La cible ciblée : un gros triangle partout où elle est visible à l'écran.
+			if (bLocked && OnScreen.X >= 0.f && OnScreen.X <= Canvas->ClipX && OnScreen.Y >= 0.f && OnScreen.Y <= Canvas->ClipY)
+			{
+				DrawLockedMarker(OnScreen, *Target->GetOwner());
+				continue;
+			}
+
+			// Devant la caméra et dans le grand cercle : un carré sur la cible.
 			if (FVector2D::Distance(OnScreen, ScreenCenter) <= SteerRadius)
 			{
 				DrawSquare(OnScreen, 18.f, HudYellow);
@@ -97,10 +114,55 @@ void AIkkiHUD::DrawTargetMarkers(const APawn& ViewedPawn)
 		const FVector2D Direction = FVector2D(Local.Y, -Local.Z).GetSafeNormal();
 		if (!Direction.IsNearlyZero())
 		{
-			const float Size = Target->IsTargetingPlayer() ? 26.f : 12.f;
-			const FLinearColor Color = Target->IsTargetingPlayer() ? HudRed : HudYellow;
+			const float Size = (Target->IsTargetingPlayer() || bLocked) ? 26.f : 12.f;
+			const FLinearColor Color = (Target->IsTargetingPlayer() || bLocked) ? HudRed : HudYellow;
 			DrawArrow(ScreenCenter + Direction * (SteerRadius + 8.f + Size), Direction, Size, Color);
 		}
+	}
+}
+
+void AIkkiHUD::DrawLockedMarker(const FVector2D& OnScreen, const AActor& TargetActor)
+{
+	// Gros triangle pointe en bas autour de la cible, et sa vie au-dessus.
+	const float Size = 46.f;
+	const FVector2D Bottom = OnScreen + FVector2D(0.f, Size);
+	const FVector2D TopLeft = OnScreen + FVector2D(-Size, -Size * 0.8f);
+	const FVector2D TopRight = OnScreen + FVector2D(Size, -Size * 0.8f);
+	DrawLine(TopLeft.X, TopLeft.Y, TopRight.X, TopRight.Y, HudRed, 3.f);
+	DrawLine(TopRight.X, TopRight.Y, Bottom.X, Bottom.Y, HudRed, 3.f);
+	DrawLine(Bottom.X, Bottom.Y, TopLeft.X, TopLeft.Y, HudRed, 3.f);
+
+	if (const UIkkiHealthComponent* Health = TargetActor.FindComponentByClass<UIkkiHealthComponent>())
+	{
+		const float Width = Size * 2.f;
+		const float Top = TopLeft.Y - 14.f;
+		DrawRect(FLinearColor(0.f, 0.f, 0.f, 0.5f), TopLeft.X, Top, Width, 6.f);
+		DrawRect(HudRed, TopLeft.X, Top, Width * Health->GetHealthRatio(), 6.f);
+	}
+}
+
+void AIkkiHUD::DrawTracers(const APawn& ViewedPawn)
+{
+	const UIkkiCannonComponent* Cannon = ViewedPawn.FindComponentByClass<UIkkiCannonComponent>();
+	if (!Cannon)
+	{
+		return;
+	}
+
+	const APlayerCameraManager* CameraManager = PlayerOwner->PlayerCameraManager;
+	const FVector CameraLocation = CameraManager->GetCameraLocation();
+	const FVector CameraForward = CameraManager->GetCameraRotation().Vector();
+	for (const FIkkiTracer& Tracer : Cannon->GetTracers())
+	{
+		// On ne dessine que les traînées entièrement devant la caméra.
+		if (FVector::DotProduct(Tracer.Start - CameraLocation, CameraForward) <= 0.f
+			|| FVector::DotProduct(Tracer.End - CameraLocation, CameraForward) <= 0.f)
+		{
+			continue;
+		}
+		const FVector A = Project(Tracer.Start);
+		const FVector B = Project(Tracer.End);
+		DrawLine(A.X, A.Y, B.X, B.Y, HudYellow, 2.f);
 	}
 }
 

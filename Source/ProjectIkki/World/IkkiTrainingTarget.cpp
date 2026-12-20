@@ -1,9 +1,12 @@
 #include "World/IkkiTrainingTarget.h"
 
+#include "Combat/IkkiHealthComponent.h"
 #include "Combat/IkkiTargetableComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Core/IkkiVisualLibrary.h"
 #include "Engine/CollisionProfile.h"
+#include "Engine/World.h"
+#include "TimerManager.h"
 
 AIkkiTrainingTarget::AIkkiTrainingTarget()
 {
@@ -15,6 +18,7 @@ AIkkiTrainingTarget::AIkkiTrainingTarget()
 	CreateBlock(TEXT("Fin"), FVector(-260.f, 0.f, 90.f), FVector(1.0f, 0.12f, 1.6f));
 
 	Targetable = CreateDefaultSubobject<UIkkiTargetableComponent>(TEXT("Targetable"));
+	Health = CreateDefaultSubobject<UIkkiHealthComponent>(TEXT("Health"));
 }
 
 UStaticMeshComponent* AIkkiTrainingTarget::CreateBlock(const TCHAR* Name, const FVector& Location, const FVector& Scale)
@@ -34,4 +38,19 @@ void AIkkiTrainingTarget::BeginPlay()
 	{
 		UIkkiVisualLibrary::ApplyColor(Block, FLinearColor(1.f, 0.45f, 0.05f));
 	}
+	Health->OnDeath.AddUObject(this, &AIkkiTrainingTarget::HandleDeath);
+}
+
+void AIkkiTrainingTarget::HandleDeath(AActor* DeadActor)
+{
+	SetActorHiddenInGame(true);
+	SetActorEnableCollision(false);
+	GetWorldTimerManager().SetTimer(RespawnTimer, this, &AIkkiTrainingTarget::Reappear, RespawnDelay, false);
+}
+
+void AIkkiTrainingTarget::Reappear()
+{
+	Health->ResetHealth();
+	SetActorHiddenInGame(false);
+	SetActorEnableCollision(true);
 }

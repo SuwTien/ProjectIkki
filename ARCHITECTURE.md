@@ -40,6 +40,7 @@
 | `FIkkiRollSettings` | Tonneau : délai du double appui, durée, écart, recharge. |
 | `FIkkiBoostSettings` | Boost : vitesse, accélération, réserve, recharge. |
 | `FIkkiGroundSkimSettings` | Rase-mottes : bonus maximal, hauteurs du bonus complet et nul. |
+| `FIkkiCannonSettings` | Canon : cadence, dégâts, durée des traînées. |
 | `FIkkiAimSettings` | Visée d'une arme : demi-angle du cercle central, portée. |
 | `FIkkiCameraSettings` | Caméra : rapidité du passage, sensibilité de rotation, angle haut/bas maximal, retard en vue normale. |
 
@@ -47,9 +48,11 @@
 | Classe | Rôle |
 |---|---|
 | `AIkkiHUD` | HUD sur Canvas : grand cercle de la souris, cercle de visée central (rouge si une cible est visée), carré ou flèche sur les cibles, textes, jauge de boost. |
-| `UIkkiAimComponent` (`Combat/`) | Visée arcade : cible la plus proche dans le cône central de la caméra et à portée. Indépendant de l'écran (refaisable par le serveur). |
+| `UIkkiAimComponent` (`Combat/`) | Visée arcade et ciblage (Maj) : cible du cône central de la vue et à portée ; garde la cible ciblée jusqu'à la portée. Indépendant de l'écran (refaisable par le serveur). |
+| `UIkkiCannonComponent` (`Combat/`) | Canon (clic gauche maintenu) : rafale ; touche assurée sur la cible ciblée si elle est dans le cercle. Garde les traînées pour le HUD. |
+| `UIkkiHealthComponent` (`Combat/`) | Points de vie, `OnDeath`. |
 | `UIkkiTargetableComponent` (`Combat/`) | Marque un acteur comme cible ; `GetAllTargets` les liste. `IsTargetingPlayer` servira pour la grosse flèche. |
-| `AIkkiTrainingTarget` (`World/`) | Cible d'entraînement immobile en blocs orange. |
+| `AIkkiTrainingTarget` (`World/`) | Cible d'entraînement immobile en blocs orange ; 200 points de vie, disparaît à zéro, réapparaît après 5 s. |
 
 ### World/
 | Classe | Rôle |

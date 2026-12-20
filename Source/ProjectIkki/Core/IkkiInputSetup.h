@@ -59,6 +59,14 @@ public:
 	UPROPERTY()
 	TObjectPtr<UInputAction> Zoom;
 
+	/** Maj : cibler l'ennemi du cercle de visée (ou changer, ou annuler). */
+	UPROPERTY()
+	TObjectPtr<UInputAction> Lock;
+
+	/** Clic gauche maintenu : canon. */
+	UPROPERTY()
+	TObjectPtr<UInputAction> Fire;
+
 	/** Échap : quitter le jeu. */
 	UPROPERTY()
 	TObjectPtr<UInputAction> Quit;

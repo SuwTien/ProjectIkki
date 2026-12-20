@@ -73,3 +73,10 @@
 - Jauge de boost. `CreateBlock` déplacé dans `UIkkiVisualLibrary` (partagé par l'avion et les cibles).
 - Retour de Ced : bien. Collisions entre avions retirées (l'avion ignore le canal Pawn, les cibles sont des Pawn) ; décor et sol inchangés.
 - Validé par Ced le 20/12/2026. Fusionné dans `main`.
+
+## Étape 6 : ciblage et canon (20/12/2026, branche etape-6-canon)
+- Règles de Ced (CONCEPTION.md section 4) : Maj cible l'ennemi du cercle (change de cible, annule si vide) ; la cible reste ciblée hors du cercle jusqu'à la portée ; gros triangle rouge dessus. Bombardier : canon normal mais faible, skills de bombardement sans ciblage.
+- `UIkkiAimComponent` : ciblage ; vue tirée du contrôleur (`GetPlayerViewPoint`).
+- `UIkkiCannonComponent` : rafale 10 balles/s, 10 dégâts, touche assurée si la cible ciblée est dans le cercle ; traînées dessinées par le HUD.
+- `UIkkiHealthComponent` ; cibles d'entraînement à 200 PV, réapparition 5 s.
+- HUD : cercle orange (cible dans le cercle, Maj pour cibler), rouge (cible ciblée dedans, le canon touche).

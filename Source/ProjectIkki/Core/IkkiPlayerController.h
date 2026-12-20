@@ -55,6 +55,9 @@ private:
 	void SetLookBackHeld(bool bHeld);
 
 	void OnZoom(const FInputActionValue& Value);
+	void OnLock();
+	void OnFirePressed();
+	void OnFireReleased();
 	void OnQuit();
 
 	UPROPERTY()

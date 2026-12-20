@@ -12,6 +12,7 @@ class UIkkiFlightComponent;
  * - grand cercle où se déplace le curseur de la souris ;
  * - cercle de visée au centre de l'écran, rouge quand une cible à portée est dedans ;
  * - carré sur les cibles dans le grand cercle, flèche au bord pour les autres ;
+ * - gros triangle rouge et vie sur la cible ciblée (Maj) ; traînées du canon ;
  * - textes (vitesse, horizon, tonneau, rase-mottes) et jauge de boost.
  * Ne calcule pas la visée lui-même : il lit UIkkiAimComponent.
  */
@@ -27,6 +28,8 @@ private:
 	void DrawSteerCircle(const UIkkiFlightComponent& Flight);
 	void DrawAimCircle(const APawn& ViewedPawn);
 	void DrawTargetMarkers(const APawn& ViewedPawn);
+	void DrawLockedMarker(const FVector2D& OnScreen, const AActor& TargetActor);
+	void DrawTracers(const APawn& ViewedPawn);
 	void DrawStatusTexts(const APawn& ViewedPawn, const UIkkiFlightComponent& Flight);
 	void DrawBoostGauge(const APawn& ViewedPawn, float Top);
 

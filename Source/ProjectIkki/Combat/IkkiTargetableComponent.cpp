@@ -8,7 +8,7 @@ void UIkkiTargetableComponent::GetAllTargets(const UWorld* World, TArray<UIkkiTa
 	OutTargets.Reset();
 	for (TObjectIterator<UIkkiTargetableComponent> It; It; ++It)
 	{
-		if (It->GetWorld() == World && IsValid(It->GetOwner()) && It->IsRegistered())
+		if (It->GetWorld() == World && It->IsRegistered() && It->IsAvailable())
 		{
 			OutTargets.Add(*It);
 		}

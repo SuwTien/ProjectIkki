@@ -1,6 +1,8 @@
 #include "Core/IkkiPlayerController.h"
 
 #include "Camera/IkkiCameraComponent.h"
+#include "Combat/IkkiAimComponent.h"
+#include "Combat/IkkiCannonComponent.h"
 #include "Core/IkkiInputSetup.h"
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
@@ -64,6 +66,9 @@ void AIkkiPlayerController::SetupInputComponent()
 	Input->BindAction(InputSetup->Relevel, ETriggerEvent::Started, this, &AIkkiPlayerController::OnRelevelPressed);
 	Input->BindAction(InputSetup->Relevel, ETriggerEvent::Completed, this, &AIkkiPlayerController::OnRelevelReleased);
 	Input->BindAction(InputSetup->Zoom, ETriggerEvent::Triggered, this, &AIkkiPlayerController::OnZoom);
+	Input->BindAction(InputSetup->Lock, ETriggerEvent::Started, this, &AIkkiPlayerController::OnLock);
+	Input->BindAction(InputSetup->Fire, ETriggerEvent::Started, this, &AIkkiPlayerController::OnFirePressed);
+	Input->BindAction(InputSetup->Fire, ETriggerEvent::Completed, this, &AIkkiPlayerController::OnFireReleased);
 	Input->BindAction(InputSetup->Quit, ETriggerEvent::Started, this, &AIkkiPlayerController::OnQuit);
 }
 
@@ -181,6 +186,30 @@ void AIkkiPlayerController::OnZoom(const FInputActionValue& Value)
 	if (UIkkiCameraComponent* CameraControl = GetPawnComponent<UIkkiCameraComponent>())
 	{
 		CameraControl->AddZoomInput(Value.Get<float>());
+	}
+}
+
+void AIkkiPlayerController::OnLock()
+{
+	if (UIkkiAimComponent* Aim = GetPawnComponent<UIkkiAimComponent>())
+	{
+		Aim->ToggleLock();
+	}
+}
+
+void AIkkiPlayerController::OnFirePressed()
+{
+	if (UIkkiCannonComponent* Cannon = GetPawnComponent<UIkkiCannonComponent>())
+	{
+		Cannon->SetTriggerHeld(true);
+	}
+}
+
+void AIkkiPlayerController::OnFireReleased()
+{
+	if (UIkkiCannonComponent* Cannon = GetPawnComponent<UIkkiCannonComponent>())
+	{
+		Cannon->SetTriggerHeld(false);
 	}
 }
 

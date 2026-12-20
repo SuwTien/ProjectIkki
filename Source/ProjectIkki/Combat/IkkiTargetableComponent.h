@@ -20,6 +20,9 @@ public:
 
 	FVector GetTargetLocation() const { return GetOwner()->GetActorLocation(); }
 
+	/** Faux si la cible est détruite ou cachée (en attente de réapparition). */
+	bool IsAvailable() const { return IsValid(GetOwner()) && !GetOwner()->IsHidden(); }
+
 	/** Toutes les cibles du monde (peu nombreuses pour l'instant). */
 	static void GetAllTargets(const UWorld* World, TArray<UIkkiTargetableComponent*>& OutTargets);
 

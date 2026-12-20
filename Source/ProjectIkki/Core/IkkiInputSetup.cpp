@@ -24,6 +24,8 @@ void UIkkiInputSetup::Build()
 	ToggleHorizon = MakeAction(TEXT("IA_ToggleHorizon"), EInputActionValueType::Boolean);
 	Relevel = MakeAction(TEXT("IA_Relevel"), EInputActionValueType::Boolean);
 	Zoom = MakeAction(TEXT("IA_Zoom"), EInputActionValueType::Axis1D);
+	Lock = MakeAction(TEXT("IA_Lock"), EInputActionValueType::Boolean);
+	Fire = MakeAction(TEXT("IA_Fire"), EInputActionValueType::Boolean);
 	Quit = MakeAction(TEXT("IA_Quit"), EInputActionValueType::Boolean);
 
 	// Les touches lettres suivent la disposition du clavier : EKeys::Z est la touche Z en AZERTY.
@@ -36,5 +38,7 @@ void UIkkiInputSetup::Build()
 	Context->MapKey(ToggleHorizon, EKeys::X);
 	Context->MapKey(Relevel, EKeys::R);
 	Context->MapKey(Zoom, EKeys::MouseWheelAxis);
+	Context->MapKey(Lock, EKeys::LeftShift);
+	Context->MapKey(Fire, EKeys::LeftMouseButton);
 	Context->MapKey(Quit, EKeys::Escape);
 }
