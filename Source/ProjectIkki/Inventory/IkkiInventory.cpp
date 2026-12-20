@@ -6,7 +6,7 @@
 
 namespace
 {
-	const TCHAR* const SlotName = TEXT("IkkiInventory");
+	const TCHAR* const InventorySlotName = TEXT("IkkiInventory");
 	constexpr int32 EquipmentCount = static_cast<int32>(EIkkiItemType::Count);
 }
 
@@ -83,7 +83,7 @@ void UIkkiInventory::FillWithStarterItems()
 
 void UIkkiInventory::Load()
 {
-	const UIkkiInventorySave* Saved = Cast<UIkkiInventorySave>(UGameplayStatics::LoadGameFromSlot(SlotName, 0));
+	const UIkkiInventorySave* Saved = Cast<UIkkiInventorySave>(UGameplayStatics::LoadGameFromSlot(InventorySlotName, 0));
 	if (!Saved)
 	{
 		FillWithStarterItems();
@@ -104,5 +104,5 @@ void UIkkiInventory::Save() const
 	UIkkiInventorySave* Saved = Cast<UIkkiInventorySave>(UGameplayStatics::CreateSaveGameObject(UIkkiInventorySave::StaticClass()));
 	Saved->Bag = Bag;
 	Saved->Equipped = Equipped;
-	UGameplayStatics::SaveGameToSlot(Saved, SlotName, 0);
+	UGameplayStatics::SaveGameToSlot(Saved, InventorySlotName, 0);
 }
