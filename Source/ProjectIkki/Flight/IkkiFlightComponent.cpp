@@ -33,6 +33,11 @@ void UIkkiFlightComponent::SetThrottle(EIkkiThrottle InThrottle)
 	Throttle = InThrottle;
 }
 
+void UIkkiFlightComponent::SetSteerSuspended(bool bSuspended)
+{
+	bSteerSuspended = bSuspended;
+}
+
 void UIkkiFlightComponent::ResetState(const FVector& Location, float NewYaw)
 {
 	Orientation = FRotator(0.f, NewYaw, 0.f).Quaternion();
@@ -117,6 +122,11 @@ float UIkkiFlightComponent::GetAcceleration() const
 
 FVector2D UIkkiFlightComponent::GetEffectiveSteer() const
 {
+	if (bSteerSuspended)
+	{
+		return FVector2D::ZeroVector;
+	}
+
 	// Zone morte appliquée sur chaque axe, puis remise à l'échelle 0..1.
 	auto Shape = [this](float Value)
 	{

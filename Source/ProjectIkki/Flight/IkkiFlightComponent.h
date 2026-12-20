@@ -42,6 +42,9 @@ public:
 
 	void SetThrottle(EIkkiThrottle InThrottle);
 
+	/** Vue arrière : l'avion va tout droit, le curseur reste où il est et reprend au retour. */
+	void SetSteerSuspended(bool bSuspended);
+
 	/** Position du curseur virtuel dans le cercle de pilotage (-1 à 1, Y positif = vers le haut). */
 	FVector2D GetSteerCursor() const { return SteerCursor; }
 
@@ -81,6 +84,7 @@ private:
 	TWeakObjectPtr<UIkkiGroundSkimComponent> GroundSkim;
 
 	FVector2D SteerCursor = FVector2D::ZeroVector;
+	bool bSteerSuspended = false;
 	EIkkiThrottle Throttle = EIkkiThrottle::Normal;
 	float Speed = 0.f;
 	FQuat Orientation = FQuat::Identity;

@@ -1,5 +1,6 @@
 #include "Core/IkkiPlayerController.h"
 
+#include "Camera/IkkiCameraComponent.h"
 #include "Core/IkkiInputSetup.h"
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
@@ -67,6 +68,14 @@ void AIkkiPlayerController::SetupInputComponent()
 
 void AIkkiPlayerController::OnSteer(const FInputActionValue& Value)
 {
+	// Vue arrière : la souris tourne la caméra au lieu de diriger l'avion.
+	UIkkiCameraComponent* CameraControl = GetPawnComponent<UIkkiCameraComponent>();
+	if (CameraControl && CameraControl->IsLookBackHeld())
+	{
+		CameraControl->AddOrbitInput(Value.Get<FVector2D>());
+		return;
+	}
+
 	if (UIkkiFlightComponent* Flight = GetPawnComponent<UIkkiFlightComponent>())
 	{
 		Flight->AddSteerInput(Value.Get<FVector2D>());
@@ -145,19 +154,24 @@ void AIkkiPlayerController::OnToggleHorizon()
 	}
 }
 
-void AIkkiPlayerController::OnRelevelPressed()
-{
-	if (UIkkiHorizonComponent* Horizon = GetPawnComponent<UIkkiHorizonComponent>())
-	{
-		Horizon->SetRelevelHeld(true);
-	}
-}
+void AIkkiPlayerController::OnRelevelPressed()  { SetLookBackHeld(true); }
+void AIkkiPlayerController::OnRelevelReleased() { SetLookBackHeld(false); }
 
-void AIkkiPlayerController::OnRelevelReleased()
+void AIkkiPlayerController::SetLookBackHeld(bool bHeld)
 {
+	// R : un seul geste, comme dans le jeu de référence : vue arrière, caméra à la souris,
+	// avion tout droit, et remise à plat en mode libre.
 	if (UIkkiHorizonComponent* Horizon = GetPawnComponent<UIkkiHorizonComponent>())
 	{
-		Horizon->SetRelevelHeld(false);
+		Horizon->SetRelevelHeld(bHeld);
+	}
+	if (UIkkiCameraComponent* CameraControl = GetPawnComponent<UIkkiCameraComponent>())
+	{
+		CameraControl->SetLookBackHeld(bHeld);
+	}
+	if (UIkkiFlightComponent* Flight = GetPawnComponent<UIkkiFlightComponent>())
+	{
+		Flight->SetSteerSuspended(bHeld);
 	}
 }
 

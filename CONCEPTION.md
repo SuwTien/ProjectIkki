@@ -152,7 +152,7 @@ Chaque étape est petite. Ced la teste sur son PC avant de passer à la suivante
 1. **Vol de base** : un avion en forme simple au-dessus d'un sol ; souris pour diriger, inclinaison dans les virages ; Z / S / rien pour les trois vitesses (Enhanced Input).
 2. **Horizon et boucles** : on doit pouvoir faire une **boucle complète** (aujourd'hui le nez est bloqué à 80°), même avec l'horizon automatique, qui ne remet l'avion à plat qu'une fois la manœuvre finie. X pour le mode libre, R maintenu pour remettre à plat en mode libre.
 3. **Esquives et vitesse** (strafe Q/D fait le 19/12 ; le reste codé le 20/12) : tonneau au double appui avec temps de recharge réglable, boost sur Espace avec réserve, bonus de vitesse en rase-mottes.
-4. **Caméra** : vue arrière avec R tapé, rotation à 360° avec R maintenu.
+4. **Caméra** (codée le 20/12) : R maintenu = vue arrière (caméra devant l'avion, passage très rapide), la souris tourne la caméra sur 360°, l'avion va tout droit, et se remet à plat en mode libre. R relâché = retour en vue normale.
 5. **HUD** (UMG) : réticule du canon, cercle de verrouillage, vitesse, boost. **Deux cercles** (demande de Ced) : un grand cercle où se déplace le curseur de la souris, et un petit réticule central pour viser.
 6. **Canon** au clic gauche, avec quelques cibles.
 7. **Missiles** au clic droit, avec le verrouillage.
@@ -212,4 +212,4 @@ Idées notées en passant, **non décidées**, à reprendre seulement si besoin.
 5. **Assets** : réutilise-t-on les modèles, terrains et sons de `ProjetPFH/media` ? Leurs droits sont-ils clairs (par exemple le modèle EF-111 Raven) ?
 6. **Nom et univers** : « Ikki » fait référence au chevalier Phénix. Est-ce juste un nom de code, ou un thème (phénix, renaissance) pour l'univers et les avions ?
 7. **Hébergement** : faut-il un serveur dédié ? Prévoit-on un dépôt Git pour ce projet, séparé de FPR ?
-8. **Touche R (étape caméra)** : R maintenu redresse l'avion en mode libre ; dans le jeu de référence, redresser et vue arrière étaient la même touche (redresser = passer en vue arrière). Garder une seule touche ou en séparer deux ? À décider à l'étape 4.
+8. **Touche R** : décidé le 20/12, une seule touche (vue arrière + remise à plat), comme dans le jeu de référence.

@@ -50,7 +50,7 @@ public:
 	UPROPERTY()
 	TObjectPtr<UInputAction> ToggleHorizon;
 
-	/** R : remise à plat en mode libre (et plus tard caméra arrière). */
+	/** R maintenu : vue arrière, caméra à la souris, avion tout droit, remise à plat en mode libre. */
 	UPROPERTY()
 	TObjectPtr<UInputAction> Relevel;
 

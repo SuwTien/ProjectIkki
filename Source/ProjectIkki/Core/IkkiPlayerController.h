@@ -52,6 +52,7 @@ private:
 	void OnToggleHorizon();
 	void OnRelevelPressed();
 	void OnRelevelReleased();
+	void SetLookBackHeld(bool bHeld);
 
 	void OnQuit();
 

@@ -52,3 +52,7 @@
 - Retour de Ced : mieux, mais long délai avant la remise à plat (le curseur devait revenir presque au centre). Réglé : l'horizon cède progressivement entre 0,15 et 0,5 de commande de tangage (`ManeuverStartInput`/`ManeuverFullInput`), vitesse max 115°/s (Ced : ne pas trop accélérer), correction moins réduite nez incliné.
 - Retour de Ced : il préfère que l'horizon redresse tout le temps, sans attendre. Blocage pendant la manœuvre retiré ; gardé : 115°/s max et correction plus douce nez vers le ciel.
 - Validé par Ced le 20/12/2026 : redressement tout le temps, « le timing est bon ». Pour une vraie boucle : mode libre (X). Fusionné dans `main`, release 0.2.
+
+## Étape 4 : caméra (20/12/2026, branche etape-4-camera)
+- Plan confirmé par Ced : R maintenu = vue arrière (caméra devant l'avion, passage très rapide mais pas instantané), souris = caméra sur 360° haut/bas, avion tout droit sans pouvoir tourner, remise à plat en mode libre. R relâché = vue normale, la direction reprend où le curseur était.
+- `UIkkiCameraComponent` (nouveau dossier `Camera/`) tourne le bras de caméra ; `UIkkiFlightComponent::SetSteerSuspended` ; le contrôleur fait tout le geste R dans `SetLookBackHeld`.

@@ -1,0 +1,48 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Components/ActorComponent.h"
+#include "Data/IkkiCameraSettings.h"
+#include "IkkiCameraComponent.generated.h"
+
+class USpringArmComponent;
+
+/**
+ * Caméra : vue normale derrière l'avion, ou vue arrière (R maintenu) qui se place devant l'avion
+ * et regarde derrière lui. Tant que R est maintenu, la souris fait tourner la caméra sur 360°.
+ * Tourne seulement le bras de caméra (USpringArmComponent) de l'avion ; ne touche pas au vol.
+ */
+UCLASS(ClassGroup = (Ikki), meta = (BlueprintSpawnableComponent))
+class PROJECTIKKI_API UIkkiCameraComponent : public UActorComponent
+{
+	GENERATED_BODY()
+
+public:
+	UIkkiCameraComponent();
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ikki")
+	FIkkiCameraSettings Settings;
+
+	/** R maintenu : vue arrière, la souris tourne la caméra. Relâché : retour en vue normale. */
+	void SetLookBackHeld(bool bHeld);
+
+	bool IsLookBackHeld() const { return bLookBackHeld; }
+
+	/** Mouvement brut de la souris, utilisé seulement pendant la vue arrière. */
+	void AddOrbitInput(const FVector2D& MouseDelta);
+
+protected:
+	virtual void BeginPlay() override;
+	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
+
+private:
+	TWeakObjectPtr<USpringArmComponent> Arm;
+
+	bool bLookBackHeld = false;
+
+	/** Angle visé et angle actuel du bras, par rapport à l'avion (0, 0 = vue normale). */
+	float TargetYaw = 0.f;
+	float TargetPitch = 0.f;
+	float CurrentYaw = 0.f;
+	float CurrentPitch = 0.f;
+};

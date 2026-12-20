@@ -1,6 +1,7 @@
 #include "Flight/IkkiAircraftPawn.h"
 
 #include "Camera/CameraComponent.h"
+#include "Camera/IkkiCameraComponent.h"
 #include "Components/SphereComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Core/IkkiVisualLibrary.h"
@@ -43,6 +44,8 @@ AIkkiAircraftPawn::AIkkiAircraftPawn()
 
 	Camera = CreateDefaultSubobject<UCameraComponent>(TEXT("Camera"));
 	Camera->SetupAttachment(CameraArm, USpringArmComponent::SocketName);
+
+	CameraControl = CreateDefaultSubobject<UIkkiCameraComponent>(TEXT("CameraControl"));
 
 	Flight = CreateDefaultSubobject<UIkkiFlightComponent>(TEXT("Flight"));
 	Strafe = CreateDefaultSubobject<UIkkiStrafeComponent>(TEXT("Strafe"));
