@@ -43,3 +43,8 @@
 - Config : carte de départ /Engine/Maps/Entry, /Engine/BasicShapes toujours empaquetées (chargées par LoadObject), Shipping.
 - Empaquetage RunUAT BuildCookRun hors du dépôt, dans J:\DEV\CLAUDE\ProjectIkki_Release (zip 320 Mo). Aucun secret dedans. `Build/` ajouté au .gitignore.
 - Testée par Ced le 20/12/2026 : la version empaquetée marche. Fusionné dans `main`.
+
+## Correctif : horizon automatique en montée (20/12/2026, branche correctif-horizon-auto)
+- Retour de Ced : en horizon automatique, en montant, l'avion se décale sur le côté et on ne peut pas boucler.
+- Cause : la correction de roulis restait forte (jusqu'à 220°/s) même nez vers le ciel, et retournait l'avion en haut de la boucle.
+- Correctif (accord de Ced) : vitesse maximale 90°/s ; aucune correction tant que la souris commande le tangage (`ManeuverPitchInput`) ; correction plus douce quand le nez est loin de l'horizontale. R (mode libre) inchangé.

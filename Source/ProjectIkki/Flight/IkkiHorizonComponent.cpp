@@ -12,14 +12,22 @@ void UIkkiHorizonComponent::SetRelevelHeld(bool bHeld)
 	bRelevelHeld = bHeld;
 }
 
-float UIkkiHorizonComponent::ComputeRollCorrection(const FQuat& Orientation, float DeltaTime)
+float UIkkiHorizonComponent::ComputeRollCorrection(const FQuat& Orientation, float PitchInput, float DeltaTime)
 {
 	const float Error = IkkiFlightMath::GetRollToLevel(Orientation);
 	const float MaxStep = Settings.MaxLevelRollRate * DeltaTime;
 
 	if (bAutoHorizon)
 	{
-		const float Step = Error * FMath::Min(1.f, Settings.AutoLevelStrength * DeltaTime);
+		// En manœuvre : on laisse faire, l'avion se remettra droit une fois la souris relâchée.
+		const float Maneuver = FMath::Clamp(FMath::Abs(PitchInput) / FMath::Max(Settings.ManeuverPitchInput, KINDA_SMALL_NUMBER), 0.f, 1.f);
+
+		// Nez loin de l'horizontale : correction plus douce (nulle à la verticale).
+		const FVector Forward = Orientation.GetForwardVector();
+		const float NoseLevel = 1.f - Forward.Z * Forward.Z;
+
+		const float Strength = Settings.AutoLevelStrength * (1.f - Maneuver) * NoseLevel;
+		const float Step = Error * FMath::Min(1.f, Strength * DeltaTime);
 		return FMath::Clamp(Step, -MaxStep, MaxStep);
 	}
 
