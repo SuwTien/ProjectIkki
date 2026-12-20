@@ -9,7 +9,11 @@ struct PROJECTIKKI_API FIkkiCameraSettings
 {
 	GENERATED_BODY()
 
-	/** Rapidité du retour en vue normale et de la rotation à la souris (le passage en vue arrière est instantané). */
+	/** Rapidité du passage en vue arrière et de la rotation à la souris (plus grand = plus rapide). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Camera")
+	float LookBackSpeed = 45.f;
+
+	/** Rapidité du retour en vue normale. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Camera")
 	float TransitionSpeed = 18.f;
 

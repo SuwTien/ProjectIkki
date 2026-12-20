@@ -152,7 +152,7 @@ Chaque étape est petite. Ced la teste sur son PC avant de passer à la suivante
 1. **Vol de base** : un avion en forme simple au-dessus d'un sol ; souris pour diriger, inclinaison dans les virages ; Z / S / rien pour les trois vitesses (Enhanced Input).
 2. **Horizon et boucles** : on doit pouvoir faire une **boucle complète** (aujourd'hui le nez est bloqué à 80°), même avec l'horizon automatique, qui ne remet l'avion à plat qu'une fois la manœuvre finie. X pour le mode libre, R maintenu pour remettre à plat en mode libre.
 3. **Esquives et vitesse** (strafe Q/D fait le 19/12 ; le reste codé le 20/12) : tonneau au double appui avec temps de recharge réglable, boost sur Espace avec réserve, bonus de vitesse en rase-mottes.
-4. **Caméra** (codée le 20/12) : R maintenu = vue arrière instantanée (caméra devant l'avion), la souris tourne la caméra sur 360°, l'avion va tout droit, et se remet à plat en mode libre. R relâché = retour en vue normale.
+4. **Caméra** (codée le 20/12) : R maintenu = vue arrière très rapide (caméra devant l'avion), la souris tourne la caméra sur 360°, l'avion va tout droit, et se remet à plat en mode libre. R relâché = retour en vue normale.
 5. **HUD** (UMG) : réticule du canon, cercle de verrouillage, vitesse, boost. **Deux cercles** (demande de Ced) : un grand cercle où se déplace le curseur de la souris, et un petit réticule central pour viser.
 6. **Canon** au clic gauche, avec quelques cibles.
 7. **Missiles** au clic droit, avec le verrouillage.

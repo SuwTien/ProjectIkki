@@ -25,9 +25,9 @@ void UIkkiCameraComponent::SetLookBackHeld(bool bHeld)
 	if (bHeld)
 	{
 		// Le bras tourné de 180° place la caméra devant l'avion, qui regarde derrière lui.
-		// Passage instantané (demande de Ced) ; le retour en vue normale reste progressif.
-		TargetYaw = CurrentYaw = 180.f;
-		TargetPitch = CurrentPitch = 0.f;
+		// Passage très rapide (LookBackSpeed) ; le retour en vue normale est plus doux.
+		TargetYaw = 180.f;
+		TargetPitch = 0.f;
 		return;
 	}
 
@@ -57,8 +57,9 @@ void UIkkiCameraComponent::TickComponent(float DeltaTime, ELevelTick TickType, F
 		return;
 	}
 
-	CurrentYaw = FMath::FInterpTo(CurrentYaw, TargetYaw, DeltaTime, Settings.TransitionSpeed);
-	CurrentPitch = FMath::FInterpTo(CurrentPitch, TargetPitch, DeltaTime, Settings.TransitionSpeed);
+	const float Speed = bLookBackHeld ? Settings.LookBackSpeed : Settings.TransitionSpeed;
+	CurrentYaw = FMath::FInterpTo(CurrentYaw, TargetYaw, DeltaTime, Speed);
+	CurrentPitch = FMath::FInterpTo(CurrentPitch, TargetPitch, DeltaTime, Speed);
 	SpringArm->SetRelativeRotation(FRotator(CurrentPitch, CurrentYaw, 0.f));
 
 	// Les retards de la caméra ralentiraient la vue arrière : seulement en vue normale.
