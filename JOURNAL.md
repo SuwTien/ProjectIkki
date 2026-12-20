@@ -87,3 +87,4 @@
 - Ced : un tonneau esquive le missile, qui est alors perdu et ne touchera plus personne (`DodgeDistance` 30 m, prêt pour les futurs ennemis).
 - 70 dégâts (cible à 200 PV), 160 m/s, virage 180°/s.
 - Ced : comme pour le canon, le missile n'est guidé que si la cible ciblée est dans le cercle de visée au moment du tir ; sinon tout droit.
+- Validé par Ced le 20/12/2026. Fusionné dans `main`.
