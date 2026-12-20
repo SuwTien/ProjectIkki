@@ -1,0 +1,33 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "ProceduralMeshComponent.h"
+#include "Data/IkkiTerrainSettings.h"
+#include "IkkiTerrainComponent.generated.h"
+
+/**
+ * Sol avec relief (collines, vallées, plaines) construit par le code à partir d'un bruit.
+ * Toujours identique pour les mêmes réglages. Bloque tout (avions, missiles, rayons).
+ */
+UCLASS(ClassGroup = (Ikki), meta = (BlueprintSpawnableComponent))
+class PROJECTIKKI_API UIkkiTerrainComponent : public UProceduralMeshComponent
+{
+	GENERATED_BODY()
+
+public:
+	UIkkiTerrainComponent();
+
+	/** Construit le maillage et sa collision (en une fois, avant de poser le reste). */
+	void BuildTerrain();
+
+	/** Hauteur du sol à cette position (coordonnées locales au terrain), en cm. */
+	float GetHeightAt(float X, float Y) const;
+
+	float GetHalfSize() const { return Settings.Size * 0.5f; }
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ikki")
+	FIkkiTerrainSettings Settings;
+
+private:
+	FVector GetNormalAt(float X, float Y, float Step) const;
+};

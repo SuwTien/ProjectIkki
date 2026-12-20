@@ -5,10 +5,10 @@
 #include "IkkiTestArena.generated.h"
 
 class UInstancedStaticMeshComponent;
-class UStaticMeshComponent;
+class UIkkiTerrainComponent;
 
 /**
- * Terrain d'essai provisoire : un grand sol, une forêt de piliers pour sentir la vitesse,
+ * Terrain d'essai provisoire : un grand sol avec relief, une forêt de piliers pour sentir la vitesse,
  * et un éclairage de base si le niveau n'en a pas. Créé automatiquement par le Game Mode.
  */
 UCLASS()
@@ -20,7 +20,7 @@ public:
 	AIkkiTestArena();
 
 	/** Demi-côté de la zone jouable (le sol), en cm. */
-	float GetHalfSize() const { return GroundSize * 0.5f; }
+	float GetHalfSize() const;
 
 	/** Retire les piliers dont le pied est à moins de Radius (à plat) de Location (anneaux de course). */
 	void RemovePillarsNear(const FVector& Location, float Radius);
@@ -33,10 +33,6 @@ private:
 	void EnsureLighting();
 	void SpawnTrainingTargets();
 
-	/** Côté du sol, en cm (20 km). */
-	UPROPERTY(EditAnywhere, Category = "Ikki")
-	float GroundSize = 2000000.f;
-
 	/** Espacement des piliers, en cm. */
 	UPROPERTY(EditAnywhere, Category = "Ikki")
 	float PillarSpacing = 25000.f;
@@ -45,8 +41,12 @@ private:
 	UPROPERTY(EditAnywhere, Category = "Ikki")
 	float PillarAreaHalfSize = 800000.f;
 
+	/** Profondeur du pied des piliers sous le sol (pour les pentes), en cm. */
+	UPROPERTY(EditAnywhere, Category = "Ikki")
+	float PillarSink = 1500.f;
+
 	UPROPERTY(VisibleAnywhere, Category = "Ikki")
-	TObjectPtr<UStaticMeshComponent> Ground;
+	TObjectPtr<UIkkiTerrainComponent> Terrain;
 
 	UPROPERTY(VisibleAnywhere, Category = "Ikki")
 	TObjectPtr<UInstancedStaticMeshComponent> Pillars;

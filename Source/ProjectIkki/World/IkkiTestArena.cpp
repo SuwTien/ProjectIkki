@@ -1,12 +1,12 @@
 #include "World/IkkiTestArena.h"
 #include "World/IkkiRaceCourse.h"
+#include "World/IkkiTerrainComponent.h"
 #include "World/IkkiTrainingTarget.h"
 
 #include "Components/DirectionalLightComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/SkyAtmosphereComponent.h"
 #include "Components/SkyLightComponent.h"
-#include "Components/StaticMeshComponent.h"
 #include "Core/IkkiVisualLibrary.h"
 #include "Engine/DirectionalLight.h"
 #include "Engine/SkyLight.h"
@@ -18,10 +18,8 @@ AIkkiTestArena::AIkkiTestArena()
 {
 	SetRootComponent(CreateDefaultSubobject<USceneComponent>(TEXT("Root")));
 
-	Ground = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Ground"));
-	Ground->SetupAttachment(GetRootComponent());
-	Ground->SetStaticMesh(UIkkiVisualLibrary::GetBasicShape(TEXT("Plane")));
-	Ground->SetCollisionProfileName(TEXT("BlockAll"));
+	Terrain = CreateDefaultSubobject<UIkkiTerrainComponent>(TEXT("Terrain"));
+	Terrain->SetupAttachment(GetRootComponent());
 
 	Pillars = CreateDefaultSubobject<UInstancedStaticMeshComponent>(TEXT("Pillars"));
 	Pillars->SetupAttachment(GetRootComponent());
@@ -33,17 +31,19 @@ void AIkkiTestArena::BeginPlay()
 {
 	Super::BeginPlay();
 
-	// Le plan de base fait 1 m de côté. Légèrement sous zéro pour ne pas scintiller avec un sol déjà présent.
-	Ground->SetRelativeLocation(FVector(0.f, 0.f, -5.f));
-	Ground->SetRelativeScale3D(FVector(GroundSize / 100.f, GroundSize / 100.f, 1.f));
-
-	UIkkiVisualLibrary::ApplyColor(Ground, FLinearColor(0.18f, 0.32f, 0.16f));
+	// Le relief d'abord : piliers, cibles et anneaux se posent dessus.
+	Terrain->BuildTerrain();
 	UIkkiVisualLibrary::ApplyColor(Pillars, FLinearColor(0.55f, 0.55f, 0.6f));
 
 	BuildPillars();
 	EnsureLighting();
 	SpawnTrainingTargets();
 	GetWorld()->SpawnActor<AIkkiRaceCourse>();
+}
+
+float AIkkiTestArena::GetHalfSize() const
+{
+	return Terrain->GetHalfSize();
 }
 
 void AIkkiTestArena::SpawnTrainingTargets()
@@ -58,7 +58,8 @@ void AIkkiTestArena::SpawnTrainingTargets()
 	};
 	for (const FVector& Location : Locations)
 	{
-		GetWorld()->SpawnActor<AIkkiTrainingTarget>(Location, FRotator(0.f, 180.f, 0.f));
+		const FVector OnGround = Location + FVector(0.f, 0.f, Terrain->GetHeightAt(Location.X, Location.Y));
+		GetWorld()->SpawnActor<AIkkiTrainingTarget>(OnGround, FRotator(0.f, 180.f, 0.f));
 	}
 }
 
@@ -92,7 +93,9 @@ void AIkkiTestArena::BuildPillars()
 			const float Height = Random.FRandRange(2000.f, 15000.f);
 			const float Width = Random.FRandRange(600.f, 1500.f);
 			const FVector Jitter(Random.FRandRange(-0.3f, 0.3f) * PillarSpacing, Random.FRandRange(-0.3f, 0.3f) * PillarSpacing, 0.f);
-			const FVector Location = FVector(X * PillarSpacing, Y * PillarSpacing, Height * 0.5f) + Jitter;
+			FVector Location = FVector(X * PillarSpacing, Y * PillarSpacing, 0.f) + Jitter;
+			// Pied enfoncé de quelques mètres : il reste planté même sur une pente.
+			Location.Z = Terrain->GetHeightAt(Location.X, Location.Y) + Height * 0.5f - PillarSink;
 
 			Pillars->AddInstance(FTransform(FRotator::ZeroRotator, Location, FVector(Width / 100.f, Width / 100.f, Height / 100.f)), true);
 		}

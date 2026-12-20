@@ -98,3 +98,8 @@
 - Cause probable de l'anneau « sous la map » : l'éditeur ouvre par défaut la carte modèle OpenWorld de l'Unreal (un relief plus haut que notre sol). L'éditeur ouvre maintenant la carte vide Entry, comme le jeu empaqueté (`EditorStartupMap`).
 - Idée de Ced : chaque anneau mesure la hauteur du sol sous lui (rayon vers le bas, objets fixes seulement) et se place au-dessus, quelle que soit la carte. Le missile ne s'arrête plus que sur les objets fixes (pas sur les avions).
 - Validé par Ced le 20/12/2026 (meilleur temps mémorisé OK). L'éditeur ouvre maintenant la carte vide Entry. Fusionné dans `main`.
+
+## Terrain avec relief (20/12/2026, branche terrain-relief)
+- Demande de Ced : ne plus voler sur un sol plat. Nouveau `UIkkiTerrainComponent` (maillage procédural, plugin ProceduralMeshComponent) qui remplace le plan plat.
+- Collines jusqu'à 150 m, vallées, plaines plates pour le rase-mottes ; zone plate de 400 m autour du départ. Le terrain est calculé (pas de fichier image) : identique dans l'éditeur, le jeu empaqueté et, plus tard, chez tous les joueurs en ligne.
+- Les piliers et les cibles se posent sur le relief ; les anneaux mesuraient déjà la hauteur du sol.

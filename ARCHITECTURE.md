@@ -43,6 +43,7 @@
 | `FIkkiMissileSettings` | Missiles : recharge, vitesse, virage, dégâts, rayon d'impact, distance d'esquive, durée de vie. |
 | `FIkkiCannonSettings` | Canon : cadence, dégâts, durée des traînées. |
 | `FIkkiAimSettings` | Visée d'une arme : demi-angle du cercle central, portée. |
+| `FIkkiTerrainSettings` | Relief : taille, finesse de la grille, hauteur max, tailles des collines, part de plaines, zone plate du départ, graine. |
 | `FIkkiCameraSettings` | Caméra : rapidité du passage, sensibilité de rotation, angle haut/bas maximal, retard en vue normale. |
 
 ### UI/
@@ -62,7 +63,8 @@
 ### World/
 | Classe | Rôle |
 |---|---|
-| `AIkkiTestArena` | Terrain d'essai : sol de 20 km, piliers (instances), lumière + ciel si absents. `GetHalfSize` donne la limite de la zone. Place cinq cibles d'entraînement et la course. |
+| `AIkkiTestArena` | Terrain d'essai : sol de 20 km avec relief (`UIkkiTerrainComponent`), piliers (instances) posés sur le relief, lumière + ciel si absents. `GetHalfSize` donne la limite de la zone. Place cinq cibles d'entraînement et la course. |
+| `UIkkiTerrainComponent` | Sol avec relief généré par le code (bruit de Perlin sur 3 tailles, plaines plates, départ plat). Même réglages = même terrain sur toutes les machines. `GetHeightAt(X, Y)`. Collision BlockAll. Réglages : `FIkkiTerrainSettings`. |
 
 ## Flux des touches
 Souris / Z / S / Q / D / X / R → `UIkkiInputSetup` (actions) → `AIkkiPlayerController` → `UIkkiFlightComponent` du pawn → `AIkkiHUD` lit l'état pour l'affichage.
