@@ -30,7 +30,14 @@ struct PROJECTIKKI_API FIkkiCameraSettings
 	 * l'avion le retard de suivi rapproche la caméra au lieu de l'éloigner.
 	 */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Camera")
-	float LookBackArmLength = 2600.f;
+	float LookBackArmLength = 1800.f;
+
+	/**
+	 * Retard de suivi (position) en vue arrière : très faible, pour que la caméra tourne autour
+	 * de l'avion lui-même et pas autour d'un point resté derrière lui. Plus grand = plus collé.
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Camera")
+	float LookBackLocationLagSpeed = 80.f;
 
 	/** Angle maximal vers le haut ou le bas quand on tourne la caméra, en degrés. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Camera")

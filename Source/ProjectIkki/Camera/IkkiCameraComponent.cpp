@@ -15,6 +15,8 @@ void UIkkiCameraComponent::BeginPlay()
 	if (Arm.IsValid())
 	{
 		NormalArmLength = Arm->TargetArmLength;
+		NormalLocationLagSpeed = FMath::Max(Arm->CameraLagSpeed, 0.1f);
+		CurrentLagInverse = 1.f / NormalLocationLagSpeed;
 	}
 }
 
@@ -69,8 +71,13 @@ void UIkkiCameraComponent::TickComponent(float DeltaTime, ELevelTick TickType, F
 	const float TargetLength = bLookBackHeld ? Settings.LookBackArmLength : NormalArmLength;
 	SpringArm->TargetArmLength = FMath::FInterpTo(SpringArm->TargetArmLength, TargetLength, DeltaTime, Speed);
 
+	// Retard de suivi : presque nul en vue arrière (la caméra tourne autour de l'avion),
+	// normal en vue normale, avec un passage en douceur pour que la caméra ne recule pas d'un coup.
+	const float TargetLagInverse = 1.f / (bLookBackHeld ? FMath::Max(Settings.LookBackLocationLagSpeed, 0.1f) : NormalLocationLagSpeed);
+	CurrentLagInverse = FMath::FInterpTo(CurrentLagInverse, TargetLagInverse, DeltaTime, Speed);
+	SpringArm->CameraLagSpeed = 1.f / FMath::Max(CurrentLagInverse, KINDA_SMALL_NUMBER);
+
 	// Le retard de rotation ralentirait la vue arrière : seulement en vue normale.
-	// Le retard de suivi (position) reste toujours actif, sinon la caméra recule d'un coup au retour.
 	const bool bNormalView = !bLookBackHeld && FMath::Abs(CurrentYaw) < 1.f && FMath::Abs(CurrentPitch) < 1.f;
 	SpringArm->bEnableCameraRotationLag = bNormalView;
 	SpringArm->CameraRotationLagSpeed = Settings.FollowRotationLagSpeed;

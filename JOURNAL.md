@@ -60,3 +60,4 @@
 - Retour de Ced : au relâchement de R, l'avion semblait bondir en avant (le retard de suivi de la caméra revenait d'un coup). Corrigé : retard de suivi toujours actif, seul le retard de rotation est coupé en vue arrière.
 - Ced a du mal à se faire à la caméra : essai avec le haut et le bas de la souris inversés pendant R (`bInvertOrbitPitch`).
 - Ced : en vue arrière la caméra est trop près. Bras de caméra 2600 cm en vue arrière (`LookBackArmLength`), 1400 en vue normale.
+- Ced : en vue arrière la caméra tournait autour d'un point resté derrière l'avion (retard de suivi). Retard de suivi presque nul pendant R (`LookBackLocationLagSpeed` 80), avec retour en douceur au relâchement. Bras ramené à 1800 cm en vue arrière (sans retard, la caméra n'est plus rapprochée).
