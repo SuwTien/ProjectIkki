@@ -52,7 +52,7 @@ void AIkkiMissile::Tick(float DeltaTime)
 	{
 		Params.AddIgnoredActor(GetInstigator());
 	}
-	if (GetWorld()->LineTraceSingleByChannel(Hit, Start, End, ECC_WorldStatic, Params))
+	if (GetWorld()->LineTraceSingleByObjectType(Hit, Start, End, FCollisionObjectQueryParams(ECC_WorldStatic), Params))
 	{
 		Destroy();
 		return;

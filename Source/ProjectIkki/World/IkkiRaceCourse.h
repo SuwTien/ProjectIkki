@@ -38,6 +38,7 @@ protected:
 
 private:
 	void SpawnGates();
+	float GetGroundHeight(const FVector& Point) const;
 	void PassGate();
 	void SetNextGate(int32 Index);
 

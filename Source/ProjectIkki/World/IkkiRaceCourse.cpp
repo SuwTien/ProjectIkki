@@ -37,14 +37,24 @@ void AIkkiRaceCourse::SpawnGates()
 	};
 	const int32 Count = UE_ARRAY_COUNT(Points);
 
-	// Jamais dans le sol : le bas de l'anneau reste au moins à 5 m au-dessus.
+	// D'abord, pas de pilier qui cache ou bouche un anneau.
+	TActorIterator<AIkkiTestArena> Arena(GetWorld());
+	if (Arena)
+	{
+		for (const FVector& Point : Points)
+		{
+			Arena->RemovePillarsNear(Point, AIkkiRaceGate::Radius * 3.f);
+		}
+	}
+
+	// Jamais sous le sol, quelle que soit la carte : le bas de l'anneau reste au moins à 5 m au-dessus.
 	TArray<FVector> Centers;
 	for (const FVector& Point : Points)
 	{
-		Centers.Add(FVector(Point.X, Point.Y, FMath::Max(Point.Z, AIkkiRaceGate::Radius + 500.f)));
+		const float MinZ = GetGroundHeight(Point) + AIkkiRaceGate::Radius + 500.f;
+		Centers.Add(FVector(Point.X, Point.Y, FMath::Max(Point.Z, MinZ)));
 	}
 
-	TActorIterator<AIkkiTestArena> Arena(GetWorld());
 	for (int32 Index = 0; Index < Count; ++Index)
 	{
 		// Chaque anneau fait face à la direction du tracé (du précédent vers le suivant).
@@ -52,13 +62,17 @@ void AIkkiRaceCourse::SpawnGates()
 		const FVector Next = Centers[(Index + 1) % Count];
 		const FRotator Facing = (Next - Previous).GetSafeNormal().Rotation();
 		Gates.Add(GetWorld()->SpawnActor<AIkkiRaceGate>(Centers[Index], Facing));
-
-		// Pas de pilier qui cache ou bouche l'anneau.
-		if (Arena)
-		{
-			Arena->RemovePillarsNear(Centers[Index], AIkkiRaceGate::Radius * 3.f);
-		}
 	}
+}
+
+float AIkkiRaceCourse::GetGroundHeight(const FVector& Point) const
+{
+	// Rayon tiré de très haut vers le bas : la première surface fixe touchée est le sol (ou le relief).
+	const FVector Start(Point.X, Point.Y, 1000000.f);
+	const FVector End(Point.X, Point.Y, -1000000.f);
+	FHitResult Hit;
+	FCollisionQueryParams Params(TEXT("IkkiRaceGround"), true);
+	return GetWorld()->LineTraceSingleByObjectType(Hit, Start, End, FCollisionObjectQueryParams(ECC_WorldStatic), Params) ? Hit.ImpactPoint.Z : 0.f;
 }
 
 FVector AIkkiRaceCourse::GetNextGateLocation() const
