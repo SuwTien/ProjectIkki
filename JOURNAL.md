@@ -117,3 +117,4 @@
 - Chaque joueur pilote son avion sur sa machine, sans attendre le serveur, et envoie son état 30 fois par seconde. Le serveur relaie aux autres. Les autres avions sont affichés 0,1 s dans le passé et glissent entre deux états reçus (`UIkkiNetSyncComponent`).
 - Le terrain est répliqué puis reconstruit par chaque machine (même calcul). Les joueurs apparaissent à 30 m les uns des autres.
 - Pas encore en ligne : tirs, dégâts, cibles (chacun les siennes).
+- Testé à deux dans l'éditeur par Ced le 20/12/2026 : « ça marche bien ». Fusionné dans `main`.
