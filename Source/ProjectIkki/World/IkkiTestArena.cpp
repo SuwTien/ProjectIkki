@@ -62,6 +62,19 @@ void AIkkiTestArena::SpawnTrainingTargets()
 	}
 }
 
+void AIkkiTestArena::RemovePillarsNear(const FVector& Location, float Radius)
+{
+	for (int32 Index = Pillars->GetInstanceCount() - 1; Index >= 0; --Index)
+	{
+		FTransform Transform;
+		Pillars->GetInstanceTransform(Index, Transform, true);
+		if (FVector::DistSquaredXY(Transform.GetLocation(), Location) <= FMath::Square(Radius))
+		{
+			Pillars->RemoveInstance(Index);
+		}
+	}
+}
+
 void AIkkiTestArena::BuildPillars()
 {
 	FRandomStream Random(42);

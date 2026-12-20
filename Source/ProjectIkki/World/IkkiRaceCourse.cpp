@@ -3,7 +3,9 @@
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
 #include "Kismet/GameplayStatics.h"
+#include "EngineUtils.h"
 #include "World/IkkiRaceGate.h"
+#include "World/IkkiTestArena.h"
 
 AIkkiRaceCourse::AIkkiRaceCourse()
 {
@@ -35,13 +37,27 @@ void AIkkiRaceCourse::SpawnGates()
 	};
 	const int32 Count = UE_ARRAY_COUNT(Points);
 
+	// Jamais dans le sol : le bas de l'anneau reste au moins à 5 m au-dessus.
+	TArray<FVector> Centers;
+	for (const FVector& Point : Points)
+	{
+		Centers.Add(FVector(Point.X, Point.Y, FMath::Max(Point.Z, AIkkiRaceGate::Radius + 500.f)));
+	}
+
+	TActorIterator<AIkkiTestArena> Arena(GetWorld());
 	for (int32 Index = 0; Index < Count; ++Index)
 	{
 		// Chaque anneau fait face à la direction du tracé (du précédent vers le suivant).
-		const FVector Previous = Points[(Index + Count - 1) % Count];
-		const FVector Next = Points[(Index + 1) % Count];
+		const FVector Previous = Centers[(Index + Count - 1) % Count];
+		const FVector Next = Centers[(Index + 1) % Count];
 		const FRotator Facing = (Next - Previous).GetSafeNormal().Rotation();
-		Gates.Add(GetWorld()->SpawnActor<AIkkiRaceGate>(Points[Index], Facing));
+		Gates.Add(GetWorld()->SpawnActor<AIkkiRaceGate>(Centers[Index], Facing));
+
+		// Pas de pilier qui cache ou bouche l'anneau.
+		if (Arena)
+		{
+			Arena->RemovePillarsNear(Centers[Index], AIkkiRaceGate::Radius * 3.f);
+		}
 	}
 }
 

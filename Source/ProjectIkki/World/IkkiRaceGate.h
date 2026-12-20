@@ -25,7 +25,7 @@ public:
 	bool HasBeenCrossed(const FVector& From, const FVector& To) const;
 
 	/** Rayon intérieur de l'anneau, en cm. */
-	static constexpr float Radius = 1500.f;
+	static constexpr float Radius = 2500.f;
 
 private:
 	UPROPERTY(VisibleAnywhere, Category = "Ikki")

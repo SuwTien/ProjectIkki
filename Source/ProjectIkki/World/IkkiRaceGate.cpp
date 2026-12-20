@@ -12,7 +12,7 @@ AIkkiRaceGate::AIkkiRaceGate()
 {
 	SetRootComponent(CreateDefaultSubobject<USceneComponent>(TEXT("Root")));
 
-	// Cercle dans le plan YZ de l'acteur : chaque bloc est posé le long de la tangente.
+	// Cercle dans le plan YZ de l'acteur : chaque bloc (3 m d'épaisseur, visible de loin) est posé le long de la tangente.
 	const float SegmentLength = 2.f * UE_PI * Radius / SegmentCount;
 	for (int32 Index = 0; Index < SegmentCount; ++Index)
 	{
@@ -22,7 +22,7 @@ AIkkiRaceGate::AIkkiRaceGate()
 
 		const FString Name = FString::Printf(TEXT("Segment%d"), Index);
 		UStaticMeshComponent* Segment = UIkkiVisualLibrary::CreateBlock(this, GetRootComponent(), *Name,
-			Location, FVector(0.6f, SegmentLength / 100.f, 0.6f), false);
+			Location, FVector(3.f, SegmentLength / 100.f, 3.f), false);
 		Segment->SetRelativeRotation(FRotationMatrix::MakeFromXY(FVector::ForwardVector, Tangent).Rotator());
 		Segments.Add(Segment);
 	}
