@@ -48,3 +48,4 @@
 - Retour de Ced : en horizon automatique, en montant, l'avion se décale sur le côté et on ne peut pas boucler.
 - Cause : la correction de roulis restait forte (jusqu'à 220°/s) même nez vers le ciel, et retournait l'avion en haut de la boucle.
 - Correctif (accord de Ced) : vitesse maximale 90°/s ; aucune correction tant que la souris commande le tangage (`ManeuverPitchInput`) ; correction plus douce quand le nez est loin de l'horizontale. R (mode libre) inchangé.
+- Échap quitte le jeu (dans la version empaquetée, il ne faisait rien).

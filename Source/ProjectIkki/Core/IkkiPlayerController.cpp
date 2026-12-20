@@ -11,6 +11,7 @@
 #include "Flight/IkkiStrafeComponent.h"
 #include "GameFramework/Pawn.h"
 #include "InputActionValue.h"
+#include "Kismet/KismetSystemLibrary.h"
 
 void AIkkiPlayerController::BeginPlay()
 {
@@ -61,6 +62,7 @@ void AIkkiPlayerController::SetupInputComponent()
 	Input->BindAction(InputSetup->ToggleHorizon, ETriggerEvent::Started, this, &AIkkiPlayerController::OnToggleHorizon);
 	Input->BindAction(InputSetup->Relevel, ETriggerEvent::Started, this, &AIkkiPlayerController::OnRelevelPressed);
 	Input->BindAction(InputSetup->Relevel, ETriggerEvent::Completed, this, &AIkkiPlayerController::OnRelevelReleased);
+	Input->BindAction(InputSetup->Quit, ETriggerEvent::Started, this, &AIkkiPlayerController::OnQuit);
 }
 
 void AIkkiPlayerController::OnSteer(const FInputActionValue& Value)
@@ -157,4 +159,10 @@ void AIkkiPlayerController::OnRelevelReleased()
 	{
 		Horizon->SetRelevelHeld(false);
 	}
+}
+
+void AIkkiPlayerController::OnQuit()
+{
+	// Dans l'éditeur, Échap arrête déjà la partie ; dans le jeu empaqueté, il quitte.
+	UKismetSystemLibrary::QuitGame(this, this, EQuitPreference::Quit, false);
 }

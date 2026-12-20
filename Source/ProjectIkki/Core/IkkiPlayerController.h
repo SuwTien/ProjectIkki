@@ -53,6 +53,8 @@ private:
 	void OnRelevelPressed();
 	void OnRelevelReleased();
 
+	void OnQuit();
+
 	UPROPERTY()
 	TObjectPtr<UIkkiInputSetup> InputSetup;
 

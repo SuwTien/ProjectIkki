@@ -54,6 +54,10 @@ public:
 	UPROPERTY()
 	TObjectPtr<UInputAction> Relevel;
 
+	/** Échap : quitter le jeu. */
+	UPROPERTY()
+	TObjectPtr<UInputAction> Quit;
+
 private:
 	UInputAction* MakeAction(const TCHAR* Name, bool bIsAxis2D);
 };

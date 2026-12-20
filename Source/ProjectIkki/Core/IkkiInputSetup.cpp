@@ -23,6 +23,7 @@ void UIkkiInputSetup::Build()
 	Boost = MakeAction(TEXT("IA_Boost"), false);
 	ToggleHorizon = MakeAction(TEXT("IA_ToggleHorizon"), false);
 	Relevel = MakeAction(TEXT("IA_Relevel"), false);
+	Quit = MakeAction(TEXT("IA_Quit"), false);
 
 	// Les touches lettres suivent la disposition du clavier : EKeys::Z est la touche Z en AZERTY.
 	Context->MapKey(Steer, EKeys::Mouse2D);
@@ -33,4 +34,5 @@ void UIkkiInputSetup::Build()
 	Context->MapKey(Boost, EKeys::SpaceBar);
 	Context->MapKey(ToggleHorizon, EKeys::X);
 	Context->MapKey(Relevel, EKeys::R);
+	Context->MapKey(Quit, EKeys::Escape);
 }
