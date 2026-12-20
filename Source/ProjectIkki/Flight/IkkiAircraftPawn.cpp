@@ -21,6 +21,9 @@ AIkkiAircraftPawn::AIkkiAircraftPawn()
 	Collision = CreateDefaultSubobject<USphereComponent>(TEXT("Collision"));
 	Collision->InitSphereRadius(250.f);
 	Collision->SetCollisionProfileName(UCollisionProfile::Pawn_ProfileName);
+
+	// Pas de collision entre avions (autres joueurs, cibles) : seulement avec le décor et le sol.
+	Collision->SetCollisionResponseToChannel(ECC_Pawn, ECR_Ignore);
 	SetRootComponent(Collision);
 
 	VisualRoot = CreateDefaultSubobject<USceneComponent>(TEXT("VisualRoot"));

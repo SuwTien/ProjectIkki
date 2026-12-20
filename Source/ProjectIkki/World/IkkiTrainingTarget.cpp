@@ -3,6 +3,7 @@
 #include "Combat/IkkiTargetableComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Core/IkkiVisualLibrary.h"
+#include "Engine/CollisionProfile.h"
 
 AIkkiTrainingTarget::AIkkiTrainingTarget()
 {
@@ -19,6 +20,9 @@ AIkkiTrainingTarget::AIkkiTrainingTarget()
 UStaticMeshComponent* AIkkiTrainingTarget::CreateBlock(const TCHAR* Name, const FVector& Location, const FVector& Scale)
 {
 	UStaticMeshComponent* Block = UIkkiVisualLibrary::CreateBlock(this, GetRootComponent(), Name, Location, Scale, true);
+
+	// Une cible est un avion : pas de collision entre avions (voir AIkkiAircraftPawn).
+	Block->SetCollisionProfileName(UCollisionProfile::Pawn_ProfileName);
 	Blocks.Add(Block);
 	return Block;
 }

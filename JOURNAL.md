@@ -71,3 +71,4 @@
 - Cercle de visée au centre de l'écran (`UIkkiAimComponent`, cône de 4°, portée 400 m), rouge quand une cible est dedans.
 - Cinq cibles d'entraînement immobiles ; carré si dans le grand cercle, flèche au bord sinon.
 - Jauge de boost. `CreateBlock` déplacé dans `UIkkiVisualLibrary` (partagé par l'avion et les cibles).
+- Retour de Ced : bien. Collisions entre avions retirées (l'avion ignore le canal Pawn, les cibles sont des Pawn) ; décor et sol inchangés.
