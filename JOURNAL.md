@@ -37,3 +37,8 @@
 - HUD : réserve de boost, recharge du tonneau, bonus de rase-mottes.
 - Retour de Ced : timing du tonneau et boost bien. Écart du tonneau trop grand : 5000 → 1700 cm/s. Délai de recharge du boost supprimé (0 s) pour les petits coups.
 - Validé par Ced le 20/12/2026 : tonneau, boost par petits coups (il faut doser, pas de plafond à ajouter), rase-mottes. Réserve de boost un peu courte : à revoir plus tard. Fusionné dans `main`.
+
+## Release 0.1 (20/12/2026, branche release-0.1)
+- Demande de Ced : une version Windows à zipper et donner.
+- Config : carte de départ /Engine/Maps/Entry, /Engine/BasicShapes toujours empaquetées (chargées par LoadObject), Shipping.
+- Empaquetage RunUAT BuildCookRun hors du dépôt, dans J:\DEV\CLAUDE\ProjectIkki_Release (zip 320 Mo). Aucun secret dedans. `Build/` ajouté au .gitignore.
