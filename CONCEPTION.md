@@ -63,7 +63,7 @@ On ne peut pas se battre à la vitesse d'une course. Le document d'origine s'arr
 | Vitesse normale | Aucune touche |
 | Caméra arrière | **R** maintenu : vue arrière ; on revient à la vue avant en relâchant |
 | Caméra libre | Pendant que **R** est maintenu, la souris dirige la caméra autour de l'avion, et **l'avion vole tout droit** (il ne tourne plus) ; tout le reste reste actif (vitesses, strafe, tonneaux, tirs), seule la direction à la souris est suspendue |
-| Remise à l'horizon | En mode libre, **R maintenu** : l'avion revient tranquillement vers l'horizontale (90°/s, réglable) |
+| Remise à l'horizon | En mode libre, **R maintenu** : l'avion revient tranquillement vers l'horizontale (225°/s, réglable) |
 
 **Vitesses (précisé par Ced le 19/12/2026)** : quatre vitesses. S maintenu, vitesse lente ; aucune touche, vitesse normale ; Z maintenu, vitesse rapide ; Espace, boost, dans la limite de la réserve. **Marche arrière** : ce n'est pas une vitesse de tous les avions, mais un **skill** de certains vaisseaux. Quand ce skill est activé (touche 1 à 4, il s'active et se désactive), appuyer sur S fait reculer au lieu de ralentir.
 
@@ -212,3 +212,4 @@ Idées notées en passant, **non décidées**, à reprendre seulement si besoin.
 5. **Assets** : réutilise-t-on les modèles, terrains et sons de `ProjetPFH/media` ? Leurs droits sont-ils clairs (par exemple le modèle EF-111 Raven) ?
 6. **Nom et univers** : « Ikki » fait référence au chevalier Phénix. Est-ce juste un nom de code, ou un thème (phénix, renaissance) pour l'univers et les avions ?
 7. **Hébergement** : faut-il un serveur dédié ? Prévoit-on un dépôt Git pour ce projet, séparé de FPR ?
+8. **Touche R (étape caméra)** : R maintenu redresse l'avion en mode libre ; dans le jeu de référence, redresser et vue arrière étaient la même touche (redresser = passer en vue arrière). Garder une seule touche ou en séparer deux ? À décider à l'étape 4.

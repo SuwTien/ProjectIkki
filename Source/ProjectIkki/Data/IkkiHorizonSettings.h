@@ -19,5 +19,5 @@ struct PROJECTIKKI_API FIkkiHorizonSettings
 
 	/** En mode libre, vitesse de redressement pendant que R est maintenu, en degrés/s. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Horizon")
-	float RelevelRollRate = 90.f;
+	float RelevelRollRate = 225.f;
 };
