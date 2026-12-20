@@ -2,7 +2,8 @@
 
 #include "Core/IkkiVisualLibrary.h"
 
-UIkkiTerrainComponent::UIkkiTerrainComponent()
+UIkkiTerrainComponent::UIkkiTerrainComponent(const FObjectInitializer& ObjectInitializer)
+	: Super(ObjectInitializer)
 {
 	SetCollisionProfileName(TEXT("BlockAll"));
 	bUseComplexAsSimpleCollision = true;

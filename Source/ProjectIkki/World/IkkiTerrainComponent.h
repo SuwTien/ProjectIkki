@@ -15,7 +15,7 @@ class PROJECTIKKI_API UIkkiTerrainComponent : public UProceduralMeshComponent
 	GENERATED_BODY()
 
 public:
-	UIkkiTerrainComponent();
+	UIkkiTerrainComponent(const FObjectInitializer& ObjectInitializer);
 
 	/** Construit le maillage et sa collision (en une fois, avant de poser le reste). */
 	void BuildTerrain();
