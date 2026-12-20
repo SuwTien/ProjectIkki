@@ -89,6 +89,8 @@ Clavier **AZERTY, touches ZQSD** (pas les flèches). Confirmé par Ced : Q/D = s
 - Rien de tout cela n'existe dans l'ancien code.
 - **Zone de visée (précisé par Ced le 20/12/2026)** : un cercle au centre de l'écran marque la zone de visée. Un ennemi à portée dans cette zone est touché par le canon ; un missile tiré quand il y est le verrouille et le suit. **Chaque arme a son propre angle de visée** (chaque canon, chaque missile), donc sa propre taille de cercle. Les missiles multi-cibles sont un cas à part, à définir.
 - **Grand cercle (Ced, 20/12/2026)** : c'est la zone où se déplace le curseur de la souris, grande (de la moitié aux trois quarts de la hauteur de l'écran). Visible au début, à terme plutôt invisible. Un ennemi dans ce cercle (champ de vision) porte un **carré**. Hors du cercle, une **petite flèche** au bord indique sa direction ; s'il nous cible, la flèche est **grosse**.
+- **Visée très arcade (Ced, 20/12/2026)** : le cercle de visée reste **au centre de l'écran** ; l'avion doit donner l'impression de viser le centre. Si un ennemi est dans ce cercle et à portée, le cercle passe **au rouge** et le canon **touche à coup sûr** : aucun calcul de trajectoire des balles.
+- **Jauges** : vie, skill, bouclier, boost en jauges plus tard ; pour l'instant le texte suffit.
 
 ### Classes d'avions (point de départ, 19/12/2026)
 
@@ -155,7 +157,7 @@ Chaque étape est petite. Ced la teste sur son PC avant de passer à la suivante
 2. **Horizon et boucles** : on doit pouvoir faire une **boucle complète** (aujourd'hui le nez est bloqué à 80°), même avec l'horizon automatique, qui ne remet l'avion à plat qu'une fois la manœuvre finie. X pour le mode libre, R maintenu pour remettre à plat en mode libre.
 3. **Esquives et vitesse** (strafe Q/D fait le 19/12 ; le reste codé le 20/12) : tonneau au double appui avec temps de recharge réglable, boost sur Espace avec réserve, bonus de vitesse en rase-mottes.
 4. **Caméra** (codée le 20/12) : R maintenu = vue arrière très rapide (caméra devant l'avion), la souris tourne la caméra sur 360°, l'avion va tout droit, et se remet à plat en mode libre. R relâché = retour en vue normale.
-5. **HUD** (UMG) : réticule du canon, cercle de verrouillage, vitesse, boost. **Deux cercles** (demande de Ced) : un grand cercle où se déplace le curseur de la souris, et un cercle central de visée dont la taille dépend de l'arme (voir section 4).
+5. **HUD** : grand cercle de la souris, cercle de visée central (rouge si un ennemi est visé), carré et flèches sur les ennemis, jauge de boost. **Deux cercles** (demande de Ced) : un grand cercle où se déplace le curseur de la souris, et un cercle central de visée dont la taille dépend de l'arme (voir section 4).
 6. **Canon** au clic gauche, avec quelques cibles.
 7. **Missiles** au clic droit, avec le verrouillage.
 8. **Course** à points de passage, comme dans l'ancien jeu.
