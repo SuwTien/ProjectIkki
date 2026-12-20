@@ -10,7 +10,7 @@
 #include "UI/Kit/IkkiUiStyle.h"
 #include "UI/Menu/SIkkiJoinPage.h"
 #include "UI/Menu/SIkkiMainPage.h"
-#include "UI/Menu/SIkkiSettingsPage.h"
+#include "UI/Menu/Settings/SIkkiSettingsPage.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SWidgetSwitcher.h"
 

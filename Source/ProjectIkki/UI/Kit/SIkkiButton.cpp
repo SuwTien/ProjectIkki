@@ -8,15 +8,17 @@
 void SIkkiButton::Construct(const FArguments& InArgs)
 {
 	OnClicked = InArgs._OnClicked;
+	IsSelected = InArgs._IsSelected;
+	bInGroup = InArgs._IsSelected.IsBound();
 
 	ChildSlot
 	[
 		SNew(SBox)
-		.WidthOverride(IkkiUiStyle::ButtonWidth)
+		.WidthOverride(InArgs._Width > 0.f ? InArgs._Width : IkkiUiStyle::ButtonWidth)
 		.HeightOverride(IkkiUiStyle::ButtonHeight)
 		[
 			SNew(SButton)
-			.ButtonColorAndOpacity(IkkiUiStyle::Accent())
+			.ButtonColorAndOpacity(this, &SIkkiButton::GetColor)
 			.HAlign(HAlign_Center)
 			.VAlign(VAlign_Center)
 			.OnClicked(this, &SIkkiButton::HandleClicked)
@@ -28,6 +30,12 @@ void SIkkiButton::Construct(const FArguments& InArgs)
 			]
 		]
 	];
+}
+
+FSlateColor SIkkiButton::GetColor() const
+{
+	const bool bDimmed = bInGroup && !IsSelected.Get();
+	return FSlateColor(bDimmed ? IkkiUiStyle::Accent() * FLinearColor(0.45f, 0.45f, 0.45f, 1.f) : IkkiUiStyle::Accent());
 }
 
 FReply SIkkiButton::HandleClicked()

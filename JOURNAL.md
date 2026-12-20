@@ -131,3 +131,4 @@
 - Steam : `UIkkiOnlineSessions` crée une partie visible des amis, liste les amis connectés, rejoint la partie d'un ami (ou une invitation Steam). « Rejoindre par IP » reste pour tester seul sur un PC.
 - Réglages : sensibilité de la souris, gardée d'une partie à l'autre.
 - Dans l'éditeur, Play à plusieurs joueurs saute le menu ; Play à un joueur montre le menu (« Jouer seul » pour voler).
+- Ced : réglages en onglets comme dans tous les jeux. Graphismes (qualité, plein écran), Gameplay (souris), Touches (liste ; modifiables plus tard). Les touches sont maintenant dans une seule table de `UIkkiInputSetup`, lue aussi par l'onglet.

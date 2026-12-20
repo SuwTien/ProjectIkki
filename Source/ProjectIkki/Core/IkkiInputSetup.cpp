@@ -11,36 +11,55 @@ UInputAction* UIkkiInputSetup::MakeAction(const TCHAR* Name, EInputActionValueTy
 	return Action;
 }
 
+namespace
+{
+	/** Une touche : action, nom, type, touche, et ce qu'affiche l'onglet « Touches » des réglages. */
+	struct FIkkiKeyRow
+	{
+		TObjectPtr<UInputAction> UIkkiInputSetup::* Action;
+		const TCHAR* Name;
+		EInputActionValueType Type;
+		FKey Key;
+		const TCHAR* Label;
+	};
+
+	/** Seule liste des touches du jeu. Les touches lettres suivent la disposition du clavier (EKeys::Z = Z en AZERTY). */
+	const TArray<FIkkiKeyRow>& GetKeyRows()
+	{
+		static const TArray<FIkkiKeyRow> Rows = {
+			{ &UIkkiInputSetup::Steer, TEXT("IA_Steer"), EInputActionValueType::Axis2D, EKeys::Mouse2D, TEXT("Diriger l'avion") },
+			{ &UIkkiInputSetup::Fast, TEXT("IA_Fast"), EInputActionValueType::Boolean, EKeys::Z, TEXT("Vitesse rapide") },
+			{ &UIkkiInputSetup::Slow, TEXT("IA_Slow"), EInputActionValueType::Boolean, EKeys::S, TEXT("Vitesse lente") },
+			{ &UIkkiInputSetup::StrafeLeft, TEXT("IA_StrafeLeft"), EInputActionValueType::Boolean, EKeys::Q, TEXT("Glisser \u00E0 gauche (double appui : tonneau)") },
+			{ &UIkkiInputSetup::StrafeRight, TEXT("IA_StrafeRight"), EInputActionValueType::Boolean, EKeys::D, TEXT("Glisser \u00E0 droite (double appui : tonneau)") },
+			{ &UIkkiInputSetup::Boost, TEXT("IA_Boost"), EInputActionValueType::Boolean, EKeys::SpaceBar, TEXT("Boost") },
+			{ &UIkkiInputSetup::ToggleHorizon, TEXT("IA_ToggleHorizon"), EInputActionValueType::Boolean, EKeys::X, TEXT("Horizon auto / mode libre") },
+			{ &UIkkiInputSetup::Relevel, TEXT("IA_Relevel"), EInputActionValueType::Boolean, EKeys::R, TEXT("Vue arri\u00E8re, remise \u00E0 plat") },
+			{ &UIkkiInputSetup::Zoom, TEXT("IA_Zoom"), EInputActionValueType::Axis1D, EKeys::MouseWheelAxis, TEXT("Zoom (pendant la vue arri\u00E8re)") },
+			{ &UIkkiInputSetup::Lock, TEXT("IA_Lock"), EInputActionValueType::Boolean, EKeys::LeftShift, TEXT("Cibler") },
+			{ &UIkkiInputSetup::Fire, TEXT("IA_Fire"), EInputActionValueType::Boolean, EKeys::LeftMouseButton, TEXT("Canon") },
+			{ &UIkkiInputSetup::Missile, TEXT("IA_Missile"), EInputActionValueType::Boolean, EKeys::RightMouseButton, TEXT("Missile") },
+			{ &UIkkiInputSetup::Quit, TEXT("IA_Quit"), EInputActionValueType::Boolean, EKeys::Escape, TEXT("Quitter") },
+		};
+		return Rows;
+	}
+}
+
+void UIkkiInputSetup::GetKeyHelp(TArray<TPair<FText, FText>>& OutRows)
+{
+	for (const FIkkiKeyRow& Row : GetKeyRows())
+	{
+		OutRows.Emplace(FText::FromString(Row.Label), Row.Key.GetDisplayName());
+	}
+}
+
 void UIkkiInputSetup::Build()
 {
 	Context = NewObject<UInputMappingContext>(this, TEXT("IMC_Ikki"));
-
-	Steer = MakeAction(TEXT("IA_Steer"), EInputActionValueType::Axis2D);
-	Fast = MakeAction(TEXT("IA_Fast"), EInputActionValueType::Boolean);
-	Slow = MakeAction(TEXT("IA_Slow"), EInputActionValueType::Boolean);
-	StrafeLeft = MakeAction(TEXT("IA_StrafeLeft"), EInputActionValueType::Boolean);
-	StrafeRight = MakeAction(TEXT("IA_StrafeRight"), EInputActionValueType::Boolean);
-	Boost = MakeAction(TEXT("IA_Boost"), EInputActionValueType::Boolean);
-	ToggleHorizon = MakeAction(TEXT("IA_ToggleHorizon"), EInputActionValueType::Boolean);
-	Relevel = MakeAction(TEXT("IA_Relevel"), EInputActionValueType::Boolean);
-	Zoom = MakeAction(TEXT("IA_Zoom"), EInputActionValueType::Axis1D);
-	Lock = MakeAction(TEXT("IA_Lock"), EInputActionValueType::Boolean);
-	Fire = MakeAction(TEXT("IA_Fire"), EInputActionValueType::Boolean);
-	Missile = MakeAction(TEXT("IA_Missile"), EInputActionValueType::Boolean);
-	Quit = MakeAction(TEXT("IA_Quit"), EInputActionValueType::Boolean);
-
-	// Les touches lettres suivent la disposition du clavier : EKeys::Z est la touche Z en AZERTY.
-	Context->MapKey(Steer, EKeys::Mouse2D);
-	Context->MapKey(Fast, EKeys::Z);
-	Context->MapKey(Slow, EKeys::S);
-	Context->MapKey(StrafeLeft, EKeys::Q);
-	Context->MapKey(StrafeRight, EKeys::D);
-	Context->MapKey(Boost, EKeys::SpaceBar);
-	Context->MapKey(ToggleHorizon, EKeys::X);
-	Context->MapKey(Relevel, EKeys::R);
-	Context->MapKey(Zoom, EKeys::MouseWheelAxis);
-	Context->MapKey(Lock, EKeys::LeftShift);
-	Context->MapKey(Fire, EKeys::LeftMouseButton);
-	Context->MapKey(Missile, EKeys::RightMouseButton);
-	Context->MapKey(Quit, EKeys::Escape);
+	for (const FIkkiKeyRow& Row : GetKeyRows())
+	{
+		UInputAction* Action = MakeAction(Row.Name, Row.Type);
+		this->*Row.Action = Action;
+		Context->MapKey(Action, Row.Key);
+	}
 }

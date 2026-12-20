@@ -20,6 +20,9 @@ class PROJECTIKKI_API UIkkiInputSetup : public UObject
 public:
 	void Build();
 
+	/** Pour l'onglet « Touches » : (ce que fait la touche, nom de la touche), dans l'ordre. */
+	static void GetKeyHelp(TArray<TPair<FText, FText>>& OutRows);
+
 	UPROPERTY()
 	TObjectPtr<UInputMappingContext> Context;
 

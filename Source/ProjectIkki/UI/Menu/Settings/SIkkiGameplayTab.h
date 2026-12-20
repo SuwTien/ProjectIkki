@@ -6,12 +6,11 @@
 
 class UIkkiUserSettings;
 
-/** Page Réglages : sensibilité de la souris (d'autres réglages viendront ici). Enregistre en quittant la page. */
-class PROJECTIKKI_API SIkkiSettingsPage : public SCompoundWidget
+/** Onglet Gameplay : sensibilité de la souris (enregistrée dès qu'on lâche le curseur). */
+class PROJECTIKKI_API SIkkiGameplayTab : public SCompoundWidget
 {
 public:
-	SLATE_BEGIN_ARGS(SIkkiSettingsPage) {}
-		SLATE_EVENT(FSimpleDelegate, OnBack)
+	SLATE_BEGIN_ARGS(SIkkiGameplayTab) {}
 	SLATE_END_ARGS()
 
 	void Construct(const FArguments& InArgs);
@@ -19,9 +18,8 @@ public:
 private:
 	float GetSliderValue() const;
 	void OnSliderChanged(float Value);
+	void Save();
 	FText GetSensitivityText() const;
-	void SaveAndBack();
 
 	TStrongObjectPtr<UIkkiUserSettings> Settings;
-	FSimpleDelegate OnBack;
 };
