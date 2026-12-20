@@ -27,3 +27,4 @@
 - `UIkkiHorizonComponent` : automatique par défaut, X = mode libre, R (mode libre) = redressement de 45° par pression.
 - Retour de Ced : « excellent », mais R doit redresser en continu tant qu'il est maintenu, pas par pressions. Changé : R maintenu = redressement progressif à 90°/s (`RelevelRollRate`).
 - Retour de Ced : trop lent, passé à 225°/s. Pour l'étape caméra : dans le jeu qu'il connaît, redresser et vue arrière étaient la même touche (décision reportée).
+- Validé par Ced le 20/12/2026 : boucles, horizon automatique, X, R maintenu à 225°/s. Fusionné dans `main`.
