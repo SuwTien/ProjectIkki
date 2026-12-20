@@ -88,6 +88,7 @@ Clavier **AZERTY, touches ZQSD** (pas les flèches). Confirmé par Ced : Q/D = s
 - **Canon** (**clic gauche**) : visée manuelle avec un petit réticule qu'il faut amener sur l'avion ennemi.
 - Rien de tout cela n'existe dans l'ancien code.
 - **Zone de visée (précisé par Ced le 20/12/2026)** : un cercle au centre de l'écran marque la zone de visée. Un ennemi à portée dans cette zone est touché par le canon ; un missile tiré quand il y est le verrouille et le suit. **Chaque arme a son propre angle de visée** (chaque canon, chaque missile), donc sa propre taille de cercle. Les missiles multi-cibles sont un cas à part, à définir.
+- **Grand cercle (Ced, 20/12/2026)** : c'est la zone où se déplace le curseur de la souris, grande (de la moitié aux trois quarts de la hauteur de l'écran). Visible au début, à terme plutôt invisible. Un ennemi dans ce cercle (champ de vision) porte un **carré**. Hors du cercle, une **petite flèche** au bord indique sa direction ; s'il nous cible, la flèche est **grosse**.
 
 ### Classes d'avions (point de départ, 19/12/2026)
 
