@@ -47,5 +47,6 @@
 ## Correctif : horizon automatique en montée (20/12/2026, branche correctif-horizon-auto)
 - Retour de Ced : en horizon automatique, en montant, l'avion se décale sur le côté et on ne peut pas boucler.
 - Cause : la correction de roulis restait forte (jusqu'à 220°/s) même nez vers le ciel, et retournait l'avion en haut de la boucle.
-- Correctif (accord de Ced) : vitesse maximale 90°/s ; aucune correction tant que la souris commande le tangage (`ManeuverPitchInput`) ; correction plus douce quand le nez est loin de l'horizontale. R (mode libre) inchangé.
+- Correctif (accord de Ced) : vitesse maximale 90°/s ; aucune correction tant que la souris commande le tangage ; correction plus douce quand le nez est loin de l'horizontale. R (mode libre) inchangé.
 - Échap quitte le jeu (dans la version empaquetée, il ne faisait rien).
+- Retour de Ced : mieux, mais long délai avant la remise à plat (le curseur devait revenir presque au centre). Réglé : l'horizon cède progressivement entre 0,15 et 0,5 de commande de tangage (`ManeuverStartInput`/`ManeuverFullInput`), vitesse max 115°/s (Ced : ne pas trop accélérer), correction moins réduite nez incliné.

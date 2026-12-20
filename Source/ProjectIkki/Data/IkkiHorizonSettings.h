@@ -15,14 +15,15 @@ struct PROJECTIKKI_API FIkkiHorizonSettings
 
 	/** Mode automatique : vitesse de roulis maximale pour se remettre à plat, en degrés/s. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Horizon")
-	float MaxLevelRollRate = 90.f;
+	float MaxLevelRollRate = 115.f;
 
-	/**
-	 * Mode automatique : au-delà de cette commande de tangage (0 à 1, après la zone morte),
-	 * le joueur est en manœuvre (montée, boucle) et l'horizon ne corrige plus.
-	 */
+	/** Mode automatique : commande de tangage (0 à 1, après la zone morte) où l'horizon commence à céder. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Horizon")
-	float ManeuverPitchInput = 0.15f;
+	float ManeuverStartInput = 0.15f;
+
+	/** Mode automatique : commande de tangage au-delà de laquelle l'horizon ne corrige plus (montée, boucle). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Horizon")
+	float ManeuverFullInput = 0.5f;
 
 	/** En mode libre, vitesse de redressement pendant que R est maintenu, en degrés/s. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Horizon")
