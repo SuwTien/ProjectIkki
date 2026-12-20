@@ -4,8 +4,10 @@
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
 #include "Engine/LocalPlayer.h"
+#include "Flight/IkkiBoostComponent.h"
 #include "Flight/IkkiFlightComponent.h"
 #include "Flight/IkkiHorizonComponent.h"
+#include "Flight/IkkiRollComponent.h"
 #include "Flight/IkkiStrafeComponent.h"
 #include "GameFramework/Pawn.h"
 #include "InputActionValue.h"
@@ -54,6 +56,8 @@ void AIkkiPlayerController::SetupInputComponent()
 	Input->BindAction(InputSetup->StrafeLeft, ETriggerEvent::Completed, this, &AIkkiPlayerController::OnStrafeLeftReleased);
 	Input->BindAction(InputSetup->StrafeRight, ETriggerEvent::Started, this, &AIkkiPlayerController::OnStrafeRightPressed);
 	Input->BindAction(InputSetup->StrafeRight, ETriggerEvent::Completed, this, &AIkkiPlayerController::OnStrafeRightReleased);
+	Input->BindAction(InputSetup->Boost, ETriggerEvent::Started, this, &AIkkiPlayerController::OnBoostPressed);
+	Input->BindAction(InputSetup->Boost, ETriggerEvent::Completed, this, &AIkkiPlayerController::OnBoostReleased);
 	Input->BindAction(InputSetup->ToggleHorizon, ETriggerEvent::Started, this, &AIkkiPlayerController::OnToggleHorizon);
 	Input->BindAction(InputSetup->Relevel, ETriggerEvent::Started, this, &AIkkiPlayerController::OnRelevelPressed);
 	Input->BindAction(InputSetup->Relevel, ETriggerEvent::Completed, this, &AIkkiPlayerController::OnRelevelReleased);
@@ -93,9 +97,9 @@ void AIkkiPlayerController::PushThrottle()
 	Flight->SetThrottle(Throttle);
 }
 
-void AIkkiPlayerController::OnStrafeLeftPressed()   { bStrafeLeftHeld = true;   PushStrafe(); }
+void AIkkiPlayerController::OnStrafeLeftPressed()   { bStrafeLeftHeld = true;   PushStrafe(); NotifySideTap(-1.f); }
 void AIkkiPlayerController::OnStrafeLeftReleased()  { bStrafeLeftHeld = false;  PushStrafe(); }
-void AIkkiPlayerController::OnStrafeRightPressed()  { bStrafeRightHeld = true;  PushStrafe(); }
+void AIkkiPlayerController::OnStrafeRightPressed()  { bStrafeRightHeld = true;  PushStrafe(); NotifySideTap(1.f); }
 void AIkkiPlayerController::OnStrafeRightReleased() { bStrafeRightHeld = false; PushStrafe(); }
 
 void AIkkiPlayerController::PushStrafe()
@@ -104,6 +108,30 @@ void AIkkiPlayerController::PushStrafe()
 	{
 		// Q et D en même temps s'annulent.
 		Strafe->SetStrafeInput((bStrafeRightHeld ? 1.f : 0.f) - (bStrafeLeftHeld ? 1.f : 0.f));
+	}
+}
+
+void AIkkiPlayerController::NotifySideTap(float Direction)
+{
+	if (UIkkiRollComponent* Roll = GetPawnComponent<UIkkiRollComponent>())
+	{
+		Roll->NotifySideTap(Direction);
+	}
+}
+
+void AIkkiPlayerController::OnBoostPressed()
+{
+	if (UIkkiBoostComponent* Boost = GetPawnComponent<UIkkiBoostComponent>())
+	{
+		Boost->SetBoostHeld(true);
+	}
+}
+
+void AIkkiPlayerController::OnBoostReleased()
+{
+	if (UIkkiBoostComponent* Boost = GetPawnComponent<UIkkiBoostComponent>())
+	{
+		Boost->SetBoostHeld(false);
 	}
 }
 

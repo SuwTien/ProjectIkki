@@ -151,7 +151,7 @@ Chaque étape est petite. Ced la teste sur son PC avant de passer à la suivante
 0. **Projet vide** : projet Unreal C++ « ProjectIkki » (modèle Blank), qui compile et s'ouvre dans l'éditeur.
 1. **Vol de base** : un avion en forme simple au-dessus d'un sol ; souris pour diriger, inclinaison dans les virages ; Z / S / rien pour les trois vitesses (Enhanced Input).
 2. **Horizon et boucles** : on doit pouvoir faire une **boucle complète** (aujourd'hui le nez est bloqué à 80°), même avec l'horizon automatique, qui ne remet l'avion à plat qu'une fois la manœuvre finie. X pour le mode libre, R maintenu pour remettre à plat en mode libre.
-3. **Esquives** (strafe Q/D déjà fait le 19/12) : strafe Q/D, tonneau au double appui avec temps de recharge réglable, boost sur Espace avec jauge.
+3. **Esquives et vitesse** (strafe Q/D fait le 19/12 ; le reste codé le 20/12) : tonneau au double appui avec temps de recharge réglable, boost sur Espace avec réserve, bonus de vitesse en rase-mottes.
 4. **Caméra** : vue arrière avec R tapé, rotation à 360° avec R maintenu.
 5. **HUD** (UMG) : réticule du canon, cercle de verrouillage, vitesse, boost. **Deux cercles** (demande de Ced) : un grand cercle où se déplace le curseur de la souris, et un petit réticule central pour viser.
 6. **Canon** au clic gauche, avec quelques cibles.

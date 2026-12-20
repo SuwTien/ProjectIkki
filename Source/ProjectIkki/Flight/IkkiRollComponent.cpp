@@ -1,0 +1,74 @@
+#include "Flight/IkkiRollComponent.h"
+
+#include "Engine/World.h"
+
+UIkkiRollComponent::UIkkiRollComponent()
+{
+	PrimaryComponentTick.bCanEverTick = true;
+}
+
+void UIkkiRollComponent::NotifySideTap(float Direction)
+{
+	const float Now = GetWorld()->GetTimeSeconds();
+	const bool bDoubleTap = Direction == LastTapDirection && (Now - LastTapTime) <= Settings.DoubleTapWindow;
+	LastTapDirection = Direction;
+	LastTapTime = Now;
+
+	if (bDoubleTap && !IsRolling() && CooldownLeft <= 0.f)
+	{
+		StartRoll(Direction);
+		// Un troisième appui ne doit pas compter comme un nouveau double appui.
+		LastTapDirection = 0.f;
+	}
+}
+
+void UIkkiRollComponent::StartRoll(float Direction)
+{
+	RollDirection = FMath::Sign(Direction);
+	RollElapsed = 0.f;
+}
+
+float UIkkiRollComponent::GetLateralSpeed() const
+{
+	if (!IsRolling())
+	{
+		return 0.f;
+	}
+	// Écart fort au début, qui retombe à la fin du tour.
+	const float Progress = RollElapsed / FMath::Max(Settings.RollDuration, KINDA_SMALL_NUMBER);
+	return RollDirection * Settings.RollLateralSpeed * FMath::Sin(Progress * UE_PI);
+}
+
+float UIkkiRollComponent::GetVisualRoll() const
+{
+	if (!IsRolling())
+	{
+		return 0.f;
+	}
+	const float Progress = RollElapsed / FMath::Max(Settings.RollDuration, KINDA_SMALL_NUMBER);
+	return RollDirection * 360.f * Progress;
+}
+
+void UIkkiRollComponent::ResetRoll()
+{
+	RollDirection = 0.f;
+	RollElapsed = 0.f;
+}
+
+void UIkkiRollComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
+{
+	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
+
+	CooldownLeft = FMath::Max(0.f, CooldownLeft - DeltaTime);
+	if (!IsRolling())
+	{
+		return;
+	}
+
+	RollElapsed += DeltaTime;
+	if (RollElapsed >= Settings.RollDuration)
+	{
+		ResetRoll();
+		CooldownLeft = Settings.Cooldown;
+	}
+}

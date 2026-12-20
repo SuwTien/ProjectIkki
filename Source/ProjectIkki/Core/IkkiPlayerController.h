@@ -44,6 +44,10 @@ private:
 	void OnStrafeRightPressed();
 	void OnStrafeRightReleased();
 	void PushStrafe();
+	void NotifySideTap(float Direction);
+
+	void OnBoostPressed();
+	void OnBoostReleased();
 
 	void OnToggleHorizon();
 	void OnRelevelPressed();

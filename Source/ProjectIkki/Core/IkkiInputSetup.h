@@ -34,13 +34,17 @@ public:
 	UPROPERTY()
 	TObjectPtr<UInputAction> Slow;
 
-	/** Q maintenu : strafe à gauche. */
+	/** Q maintenu : strafe à gauche ; double appui = tonneau. */
 	UPROPERTY()
 	TObjectPtr<UInputAction> StrafeLeft;
 
-	/** D maintenu : strafe à droite. */
+	/** D maintenu : strafe à droite ; double appui = tonneau. */
 	UPROPERTY()
 	TObjectPtr<UInputAction> StrafeRight;
+
+	/** Espace maintenu : boost. */
+	UPROPERTY()
+	TObjectPtr<UInputAction> Boost;
 
 	/** X : horizon automatique / mode libre. */
 	UPROPERTY()

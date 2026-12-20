@@ -1,8 +1,11 @@
 #include "UI/IkkiHUD.h"
 
 #include "Engine/Canvas.h"
+#include "Flight/IkkiBoostComponent.h"
 #include "Flight/IkkiFlightComponent.h"
+#include "Flight/IkkiGroundSkimComponent.h"
 #include "Flight/IkkiHorizonComponent.h"
+#include "Flight/IkkiRollComponent.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 
@@ -38,6 +41,31 @@ void AIkkiHUD::DrawHUD()
 	{
 		const FString Mode = Horizon->IsAutoHorizon() ? TEXT("Horizon automatique (X)") : TEXT("Mode libre (X) - R maintenu pour se remettre a plat");
 		DrawText(Mode, FLinearColor::White, 40.f, 75.f, nullptr, 1.2f);
+	}
+
+	if (const UIkkiBoostComponent* Boost = ViewedPawn->FindComponentByClass<UIkkiBoostComponent>())
+	{
+		const FString BoostText = FString::Printf(TEXT("Boost (Espace) : %d %%"), FMath::RoundToInt(Boost->GetReserveRatio() * 100.f));
+		DrawText(BoostText, Boost->IsBoosting() ? FLinearColor(0.3f, 0.8f, 1.f) : FLinearColor::White, 40.f, 105.f, nullptr, 1.2f);
+	}
+
+	if (const UIkkiRollComponent* Roll = ViewedPawn->FindComponentByClass<UIkkiRollComponent>())
+	{
+		const float Left = Roll->GetCooldownLeft();
+		const FString RollText = Left > 0.f
+			? FString::Printf(TEXT("Tonneau (double Q/D) : recharge %.1f s"), Left)
+			: FString(TEXT("Tonneau (double Q/D) : pret"));
+		DrawText(RollText, FLinearColor::White, 40.f, 135.f, nullptr, 1.2f);
+	}
+
+	if (const UIkkiGroundSkimComponent* Skim = ViewedPawn->FindComponentByClass<UIkkiGroundSkimComponent>())
+	{
+		const float Bonus = Skim->GetSpeedBonus();
+		if (Bonus > 0.f)
+		{
+			const FString SkimText = FString::Printf(TEXT("Rase-mottes : +%d km/h"), FMath::RoundToInt(Bonus * 0.036f));
+			DrawText(SkimText, FLinearColor(1.f, 0.85f, 0.2f), 40.f, 165.f, nullptr, 1.2f);
+		}
 	}
 }
 

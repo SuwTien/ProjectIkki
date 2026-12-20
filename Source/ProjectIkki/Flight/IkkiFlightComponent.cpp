@@ -2,7 +2,10 @@
 
 #include "Components/SceneComponent.h"
 #include "Core/IkkiFlightMath.h"
+#include "Flight/IkkiBoostComponent.h"
+#include "Flight/IkkiGroundSkimComponent.h"
 #include "Flight/IkkiHorizonComponent.h"
+#include "Flight/IkkiRollComponent.h"
 #include "Flight/IkkiStrafeComponent.h"
 #include "GameFramework/Actor.h"
 
@@ -40,6 +43,14 @@ void UIkkiFlightComponent::ResetState(const FVector& Location, float NewYaw)
 	{
 		StrafeComponent->ResetStrafe();
 	}
+	if (UIkkiRollComponent* RollComponent = Roll.Get())
+	{
+		RollComponent->ResetRoll();
+	}
+	if (UIkkiBoostComponent* BoostComponent = Boost.Get())
+	{
+		BoostComponent->ResetBoost();
+	}
 
 	GetOwner()->SetActorLocationAndRotation(Location, Orientation);
 	if (USceneComponent* Visual = VisualRoot.Get())
@@ -56,10 +67,17 @@ void UIkkiFlightComponent::BeginPlay()
 	Speed = Settings.NormalSpeed;
 	Horizon = GetOwner()->FindComponentByClass<UIkkiHorizonComponent>();
 	Strafe = GetOwner()->FindComponentByClass<UIkkiStrafeComponent>();
-	if (Strafe.IsValid())
+	Roll = GetOwner()->FindComponentByClass<UIkkiRollComponent>();
+	Boost = GetOwner()->FindComponentByClass<UIkkiBoostComponent>();
+	GroundSkim = GetOwner()->FindComponentByClass<UIkkiGroundSkimComponent>();
+
+	// Ces composants se mettent à jour avant que le vol ne déplace l'avion.
+	for (UActorComponent* Helper : TArray<UActorComponent*>{ Strafe.Get(), Roll.Get(), Boost.Get(), GroundSkim.Get() })
 	{
-		// Le strafe calcule sa glissade avant que le vol ne déplace l'avion.
-		AddTickPrerequisiteComponent(Strafe.Get());
+		if (Helper)
+		{
+			AddTickPrerequisiteComponent(Helper);
+		}
 	}
 }
 
@@ -74,12 +92,27 @@ void UIkkiFlightComponent::TickComponent(float DeltaTime, ELevelTick TickType, F
 
 float UIkkiFlightComponent::GetTargetSpeed() const
 {
-	switch (Throttle)
+	float Target = Settings.NormalSpeed;
+	if (Boost.IsValid() && Boost->IsBoosting())
 	{
-	case EIkkiThrottle::Slow: return Settings.SlowSpeed;
-	case EIkkiThrottle::Fast: return Settings.FastSpeed;
-	default:                  return Settings.NormalSpeed;
+		Target = Boost->Settings.BoostSpeed;
 	}
+	else if (Throttle == EIkkiThrottle::Slow)
+	{
+		Target = Settings.SlowSpeed;
+	}
+	else if (Throttle == EIkkiThrottle::Fast)
+	{
+		Target = Settings.FastSpeed;
+	}
+
+	// Au ras du sol, la vitesse possible est plus haute.
+	return Target + (GroundSkim.IsValid() ? GroundSkim->GetSpeedBonus() : 0.f);
+}
+
+float UIkkiFlightComponent::GetAcceleration() const
+{
+	return (Boost.IsValid() && Boost->IsBoosting()) ? Boost->Settings.BoostAcceleration : Settings.Acceleration;
 }
 
 FVector2D UIkkiFlightComponent::GetEffectiveSteer() const
@@ -95,7 +128,7 @@ FVector2D UIkkiFlightComponent::GetEffectiveSteer() const
 
 void UIkkiFlightComponent::UpdateSpeed(float DeltaTime)
 {
-	Speed = FMath::FInterpConstantTo(Speed, GetTargetSpeed(), DeltaTime, Settings.Acceleration);
+	Speed = FMath::FInterpConstantTo(Speed, GetTargetSpeed(), DeltaTime, GetAcceleration());
 }
 
 void UIkkiFlightComponent::UpdateRotation(float DeltaTime)
@@ -120,14 +153,16 @@ void UIkkiFlightComponent::UpdateRotation(float DeltaTime)
 	GetOwner()->SetActorRotation(Orientation);
 	if (USceneComponent* Visual = VisualRoot.Get())
 	{
-		Visual->SetRelativeRotation(FRotator(0.f, 0.f, Bank));
+		const float RollAngle = Roll.IsValid() ? Roll->GetVisualRoll() : 0.f;
+		Visual->SetRelativeRotation(FRotator(0.f, 0.f, Bank + RollAngle));
 	}
 }
 
 void UIkkiFlightComponent::Move(float DeltaTime)
 {
 	AActor* OwningActor = GetOwner();
-	const float LateralSpeed = Strafe.IsValid() ? Strafe->GetLateralSpeed() : 0.f;
+	const float LateralSpeed = (Strafe.IsValid() ? Strafe->GetLateralSpeed() : 0.f)
+		+ (Roll.IsValid() ? Roll->GetLateralSpeed() : 0.f);
 	const FVector Velocity = OwningActor->GetActorForwardVector() * Speed + OwningActor->GetActorRightVector() * LateralSpeed;
 	const FVector Delta = Velocity * DeltaTime;
 

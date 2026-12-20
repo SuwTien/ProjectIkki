@@ -6,7 +6,10 @@
 #include "Flight/IkkiThrottle.h"
 #include "IkkiFlightComponent.generated.h"
 
+class UIkkiBoostComponent;
+class UIkkiGroundSkimComponent;
 class UIkkiHorizonComponent;
+class UIkkiRollComponent;
 class UIkkiStrafeComponent;
 
 /**
@@ -14,7 +17,8 @@ class UIkkiStrafeComponent;
  *
  * La souris déplace un curseur virtuel dans un cercle (-1 à 1 sur chaque axe).
  * Plus le curseur est loin du centre, plus l'avion tourne vite ; il reste là où on le laisse.
- * C'est le seul composant qui déplace l'avion : il ajoute la glissade du strafe et gère les chocs.
+ * C'est le seul composant qui déplace l'avion : il ajoute la glissade du strafe et du tonneau,
+ * le boost et le bonus du rase-mottes, et gère les chocs.
  * L'orientation est un quaternion libre : boucles complètes et vol sur le dos possibles.
  * Tangage et lacet tournent autour des axes de l'avion ; l'horizon (s'il existe) corrige le roulis.
  * L'inclinaison des virages et du strafe n'est appliquée qu'au visuel.
@@ -55,6 +59,7 @@ protected:
 
 private:
 	float GetTargetSpeed() const;
+	float GetAcceleration() const;
 	FVector2D GetEffectiveSteer() const;
 
 	void UpdateSpeed(float DeltaTime);
@@ -69,6 +74,11 @@ private:
 
 	/** Horizon facultatif : s'il existe, il corrige le roulis. */
 	TWeakObjectPtr<UIkkiHorizonComponent> Horizon;
+
+	/** Tonneau, boost et rase-mottes facultatifs. */
+	TWeakObjectPtr<UIkkiRollComponent> Roll;
+	TWeakObjectPtr<UIkkiBoostComponent> Boost;
+	TWeakObjectPtr<UIkkiGroundSkimComponent> GroundSkim;
 
 	FVector2D SteerCursor = FVector2D::ZeroVector;
 	EIkkiThrottle Throttle = EIkkiThrottle::Normal;

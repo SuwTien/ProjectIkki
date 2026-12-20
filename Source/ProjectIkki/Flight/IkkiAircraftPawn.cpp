@@ -5,9 +5,12 @@
 #include "Components/StaticMeshComponent.h"
 #include "Core/IkkiVisualLibrary.h"
 #include "Engine/CollisionProfile.h"
+#include "Flight/IkkiBoostComponent.h"
 #include "Flight/IkkiFlightComponent.h"
+#include "Flight/IkkiGroundSkimComponent.h"
 #include "Flight/IkkiHorizonComponent.h"
 #include "Flight/IkkiRecoveryComponent.h"
+#include "Flight/IkkiRollComponent.h"
 #include "Flight/IkkiStrafeComponent.h"
 #include "GameFramework/SpringArmComponent.h"
 
@@ -45,6 +48,9 @@ AIkkiAircraftPawn::AIkkiAircraftPawn()
 	Strafe = CreateDefaultSubobject<UIkkiStrafeComponent>(TEXT("Strafe"));
 	Horizon = CreateDefaultSubobject<UIkkiHorizonComponent>(TEXT("Horizon"));
 	Recovery = CreateDefaultSubobject<UIkkiRecoveryComponent>(TEXT("Recovery"));
+	Roll = CreateDefaultSubobject<UIkkiRollComponent>(TEXT("Roll"));
+	Boost = CreateDefaultSubobject<UIkkiBoostComponent>(TEXT("Boost"));
+	GroundSkim = CreateDefaultSubobject<UIkkiGroundSkimComponent>(TEXT("GroundSkim"));
 }
 
 UStaticMeshComponent* AIkkiAircraftPawn::CreateBlock(const TCHAR* Name, const FVector& Location, const FVector& Scale)

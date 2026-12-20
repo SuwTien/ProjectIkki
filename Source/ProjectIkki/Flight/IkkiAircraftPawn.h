@@ -8,9 +8,12 @@ class UCameraComponent;
 class USphereComponent;
 class USpringArmComponent;
 class UStaticMeshComponent;
+class UIkkiBoostComponent;
 class UIkkiFlightComponent;
+class UIkkiGroundSkimComponent;
 class UIkkiHorizonComponent;
 class UIkkiRecoveryComponent;
+class UIkkiRollComponent;
 class UIkkiStrafeComponent;
 
 /**
@@ -60,4 +63,13 @@ private:
 
 	UPROPERTY(VisibleAnywhere, Category = "Ikki")
 	TObjectPtr<UIkkiRecoveryComponent> Recovery;
+
+	UPROPERTY(VisibleAnywhere, Category = "Ikki")
+	TObjectPtr<UIkkiRollComponent> Roll;
+
+	UPROPERTY(VisibleAnywhere, Category = "Ikki")
+	TObjectPtr<UIkkiBoostComponent> Boost;
+
+	UPROPERTY(VisibleAnywhere, Category = "Ikki")
+	TObjectPtr<UIkkiGroundSkimComponent> GroundSkim;
 };

@@ -20,6 +20,7 @@ void UIkkiInputSetup::Build()
 	Slow = MakeAction(TEXT("IA_Slow"), false);
 	StrafeLeft = MakeAction(TEXT("IA_StrafeLeft"), false);
 	StrafeRight = MakeAction(TEXT("IA_StrafeRight"), false);
+	Boost = MakeAction(TEXT("IA_Boost"), false);
 	ToggleHorizon = MakeAction(TEXT("IA_ToggleHorizon"), false);
 	Relevel = MakeAction(TEXT("IA_Relevel"), false);
 
@@ -29,6 +30,7 @@ void UIkkiInputSetup::Build()
 	Context->MapKey(Slow, EKeys::S);
 	Context->MapKey(StrafeLeft, EKeys::Q);
 	Context->MapKey(StrafeRight, EKeys::D);
+	Context->MapKey(Boost, EKeys::SpaceBar);
 	Context->MapKey(ToggleHorizon, EKeys::X);
 	Context->MapKey(Relevel, EKeys::R);
 }

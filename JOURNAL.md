@@ -28,3 +28,10 @@
 - Retour de Ced : « excellent », mais R doit redresser en continu tant qu'il est maintenu, pas par pressions. Changé : R maintenu = redressement progressif à 90°/s (`RelevelRollRate`).
 - Retour de Ced : trop lent, passé à 225°/s. Pour l'étape caméra : dans le jeu qu'il connaît, redresser et vue arrière étaient la même touche (décision reportée).
 - Validé par Ced le 20/12/2026 : boucles, horizon automatique, X, R maintenu à 225°/s. Fusionné dans `main`.
+
+## Étape 3 : tonneau, boost, rase-mottes (20/12/2026, branche etape-3-tonneau-boost)
+- Feu vert de Ced le 20/12.
+- `UIkkiRollComponent` : double appui Q ou D (0,3 s) = tonneau d'un tour en 0,5 s avec écart sur le côté, recharge 1,5 s.
+- `UIkkiBoostComponent` : Espace maintenu = 14000 cm/s, réserve de 3 s, recharge 0,4 s/s après 1 s sans boost.
+- `UIkkiGroundSkimComponent` : jusqu'à +4000 cm/s sous 15 m de hauteur, plus rien au-dessus de 80 m.
+- HUD : réserve de boost, recharge du tonneau, bonus de rase-mottes.
