@@ -2,6 +2,9 @@
 #include "World/IkkiRaceCourse.h"
 #include "World/IkkiTerrainComponent.h"
 #include "World/IkkiTrainingTarget.h"
+#include "World/IkkiWarpPortal.h"
+#include "World/IkkiZoneCatalog.h"
+#include "Net/UnrealNetwork.h"
 
 #include "Components/DirectionalLightComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
@@ -36,14 +39,56 @@ void AIkkiTestArena::BeginPlay()
 {
 	Super::BeginPlay();
 
-	// Le relief d'abord : piliers, cibles et anneaux se posent dessus.
+	// Le relief de la zone d'abord : piliers, cibles, anneaux et portails se posent dessus.
+	const FIkkiZoneSettings& Zone = IkkiZones::Get(ZoneIndex);
+	Terrain->Settings.Seed = Zone.Seed;
+	Terrain->Settings.MaxHeight = Zone.MaxHeight;
+	Terrain->Settings.GroundColor = Zone.GroundColor;
 	Terrain->BuildTerrain();
 	UIkkiVisualLibrary::ApplyColor(Pillars, FLinearColor(0.55f, 0.55f, 0.6f));
 
 	BuildPillars();
 	EnsureLighting();
 	SpawnTrainingTargets();
+	SpawnPortals();
 	GetWorld()->SpawnActor<AIkkiRaceCourse>();
+}
+
+void AIkkiTestArena::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	DOREPLIFETIME(AIkkiTestArena, ZoneIndex);
+}
+
+FString AIkkiTestArena::GetZoneName() const
+{
+	return IkkiZones::Get(ZoneIndex).Name;
+}
+
+void AIkkiTestArena::SpawnPortals()
+{
+	// Devant le départ : à gauche vers la zone suivante (violet), à droite vers la ville (doré).
+	struct FPortalSpot
+	{
+		FVector2D Position;
+		int32 Destination;
+	};
+	const FPortalSpot Spots[] = {
+		{ FVector2D(45000.f, -25000.f), (ZoneIndex + 1) % IkkiZones::GetCount() },
+		{ FVector2D(45000.f, 25000.f), IkkiZones::Town },
+	};
+
+	for (const FPortalSpot& Spot : Spots)
+	{
+		const float Ground = Terrain->GetMaxHeightAround(Spot.Position.X, Spot.Position.Y, AIkkiWarpPortal::Radius * 1.5f);
+		const FVector Location(Spot.Position.X, Spot.Position.Y, Ground + AIkkiWarpPortal::Radius + 3000.f);
+		RemovePillarsNear(Location, AIkkiWarpPortal::Radius * 2.f);
+
+		const FTransform Transform(FRotator(0.f, 180.f, 0.f), Location);
+		AIkkiWarpPortal* Portal = GetWorld()->SpawnActorDeferred<AIkkiWarpPortal>(AIkkiWarpPortal::StaticClass(), Transform);
+		Portal->SetDestination(Spot.Destination);
+		Portal->FinishSpawning(Transform);
+	}
 }
 
 float AIkkiTestArena::GetHalfSize() const

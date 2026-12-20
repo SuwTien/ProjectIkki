@@ -93,5 +93,5 @@ void UIkkiTerrainComponent::BuildTerrain()
 	}
 
 	CreateMeshSection(0, Vertices, Triangles, Normals, UVs, TArray<FColor>(), TArray<FProcMeshTangent>(), true);
-	UIkkiVisualLibrary::ApplyColor(this, FLinearColor(0.18f, 0.32f, 0.16f));
+	UIkkiVisualLibrary::ApplyColor(this, Settings.GroundColor);
 }

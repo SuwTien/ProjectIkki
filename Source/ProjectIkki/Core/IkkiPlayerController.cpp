@@ -18,7 +18,13 @@
 #include "GameFramework/Pawn.h"
 #include "InputActionValue.h"
 #include "Kismet/KismetSystemLibrary.h"
+#include "Network/IkkiWarpComponent.h"
 #include "UI/Menu/IkkiMenuScreen.h"
+
+AIkkiPlayerController::AIkkiPlayerController()
+{
+	Warp = CreateDefaultSubobject<UIkkiWarpComponent>(TEXT("Warp"));
+}
 
 void AIkkiPlayerController::BeginPlay()
 {

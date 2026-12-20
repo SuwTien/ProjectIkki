@@ -137,3 +137,9 @@
 - Ced : test Steam reporté (son frère n'est pas dispo). Hangar en petite étape : bouton Hangar dans le menu ; vaisseau qui tourne au centre ; équipement à gauche (provisoire) ; boutiques à droite (pages vides) ; Décoller (vol seul pour l'instant) et Retour.
 - La silhouette de l'avion est partagée entre l'avion et le hangar (`CreatePlaceholderShip`).
 - Testé par Ced le 20/12/2026 : fonctionne. Mais le hub sera plutôt une ville simple où l'on marche, avec des boutiques ; on ne peaufine pas cette page. À faire plus tard : un inventaire en fenêtre à cases avec des icônes à déplacer.
+
+## Étape 12 : portails (warp) entre zones (20/12/2026, branche etape-12-portails)
+- Demande de Ced : un grand cercle qu'on traverse pour passer d'une zone à l'autre ou revenir en ville, avec un petit chargement.
+- Deux zones (Vallée verte, Canyon rouge : autre relief, plus haut, sol ocre). Deux portails devant le départ : violet vers l'autre zone, doré vers la ville (= menu pour l'instant). Écran « Chargement : ... ». Nom de la zone dans le HUD.
+- En ligne : le serveur emmène tout le groupe (ServerTravel). Le portail doré fait quitter la partie à celui qui le prend.
+- Partagé : anneau de blocs (`CreateRing`) et passage d'un disque (`SegmentCrossesDisc`) servent aux anneaux de course et aux portails.

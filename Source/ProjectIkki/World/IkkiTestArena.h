@@ -24,6 +24,13 @@ public:
 
 	UIkkiTerrainComponent* GetTerrain() const;
 
+	/** Zone à construire (index de IkkiZones). À appeler avant la fin de l'apparition ; recopié aux joueurs. */
+	void SetZone(int32 InZoneIndex) { ZoneIndex = InZoneIndex; }
+	int32 GetZone() const { return ZoneIndex; }
+	FString GetZoneName() const;
+
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+
 	/** Retire les piliers dont le pied est à moins de Radius (à plat) de Location (anneaux de course). */
 	void RemovePillarsNear(const FVector& Location, float Radius);
 
@@ -34,6 +41,10 @@ private:
 	void BuildPillars();
 	void EnsureLighting();
 	void SpawnTrainingTargets();
+	void SpawnPortals();
+
+	UPROPERTY(Replicated)
+	int32 ZoneIndex = 0;
 
 	/** Espacement des piliers, en cm. */
 	UPROPERTY(EditAnywhere, Category = "Ikki")

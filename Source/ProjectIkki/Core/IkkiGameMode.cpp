@@ -18,6 +18,7 @@ AIkkiGameMode::AIkkiGameMode()
 void AIkkiGameMode::InitGame(const FString& MapName, const FString& Options, FString& ErrorMessage)
 {
 	Super::InitGame(MapName, Options, ErrorMessage);
+	ZoneIndex = UGameplayStatics::GetIntOption(Options, TEXT("zone"), 0);
 	bMenuRequested = !UGameplayStatics::HasOption(Options, TEXT("solo")) && !UGameplayStatics::HasOption(Options, TEXT("listen"));
 }
 
@@ -37,7 +38,9 @@ void AIkkiGameMode::StartPlay()
 	// Ajoute le terrain d'essai avant le démarrage des acteurs (BeginPlay).
 	if (!TActorIterator<AIkkiTestArena>(GetWorld()))
 	{
-		GetWorld()->SpawnActor<AIkkiTestArena>();
+		AIkkiTestArena* Arena = GetWorld()->SpawnActorDeferred<AIkkiTestArena>(AIkkiTestArena::StaticClass(), FTransform::Identity);
+		Arena->SetZone(ZoneIndex);
+		Arena->FinishSpawning(FTransform::Identity);
 	}
 
 	Super::StartPlay();

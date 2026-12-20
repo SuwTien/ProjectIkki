@@ -15,11 +15,15 @@ class UIkkiInputSetup;
  * Ne contient aucune logique de jeu.
  */
 class UIkkiMenuScreen;
+class UIkkiWarpComponent;
 
 UCLASS()
 class PROJECTIKKI_API AIkkiPlayerController : public APlayerController
 {
 	GENERATED_BODY()
+
+public:
+	AIkkiPlayerController();
 
 protected:
 	virtual void BeginPlay() override;
@@ -63,6 +67,10 @@ private:
 	void OnFireReleased();
 	void OnMissile();
 	void OnQuit();
+
+	/** Voyages par les portails. */
+	UPROPERTY(VisibleAnywhere, Category = "Ikki")
+	TObjectPtr<UIkkiWarpComponent> Warp;
 
 	/** Menu d'accueil, s'il est affiché (mode menu du Game Mode). */
 	UPROPERTY()

@@ -11,6 +11,7 @@
 #include "GameFramework/Pawn.h"
 #include "UI/IkkiHUDColors.h"
 #include "World/IkkiRaceCourse.h"
+#include "World/IkkiTestArena.h"
 #include "EngineUtils.h"
 
 // Textes d'état, jauges et panneau de course.
@@ -64,6 +65,12 @@ void AIkkiHUD::DrawStatusTexts(const APawn& ViewedPawn, const UIkkiFlightCompone
 	{
 		const FString HealthText = FString::Printf(TEXT("Vie : %d %%"), FMath::RoundToInt(Health->GetHealthRatio() * 100.f));
 		DrawText(HealthText, Health->GetHealthRatio() < 0.3f ? IkkiHudColors::Red : FLinearColor::White, 40.f, 255.f, nullptr, 1.2f);
+	}
+
+	// Zone actuelle (changée par les portails).
+	if (const AIkkiTestArena* Arena = TActorIterator<AIkkiTestArena>(GetWorld()) ? *TActorIterator<AIkkiTestArena>(GetWorld()) : nullptr)
+	{
+		DrawText(FString::Printf(TEXT("Zone : %s"), *Arena->GetZoneName()), FLinearColor::White, 40.f, 285.f, nullptr, 1.2f);
 	}
 }
 

@@ -11,7 +11,7 @@
 ### Core/
 | Classe | Rôle |
 |---|---|
-| `AIkkiGameMode` | Mode menu (`IsMenuMode`) : partie seule lancée sans `?solo` ni `?listen` = pas d'avion, le menu d'accueil s'affiche. Désigne l'avion, le contrôleur et le HUD. Ajoute `AIkkiTestArena` au démarrage si le niveau n'en a pas (serveur seulement ; l'arène est répliquée). Place chaque nouveau joueur à 30 m du précédent. |
+| `AIkkiGameMode` | Lit `?zone=N` et la passe à l'arène (répliquée). Mode menu (`IsMenuMode`) : partie seule lancée sans `?solo` ni `?listen` = pas d'avion, le menu d'accueil s'affiche. Désigne l'avion, le contrôleur et le HUD. Ajoute `AIkkiTestArena` au démarrage si le niveau n'en a pas (serveur seulement ; l'arène est répliquée). Place chaque nouveau joueur à 30 m du précédent. |
 | `AIkkiPlayerController` | Reçoit les touches et les transmet aux composants de l'avion possédé (`GetPawnComponent<T>()`). Aucune logique de jeu. |
 | `UIkkiInputSetup` | **Seul endroit** où les actions Enhanced Input et leurs touches sont créées (une seule table : action, touche, libellé). `GetKeyHelp` sert l'onglet Touches. |
 | `IkkiFlightMath` | Partagé : `GetRollToLevel` (roulis pour remettre à plat), `RollAroundNose`. |
@@ -67,6 +67,8 @@
 | Classe | Rôle |
 |---|---|
 | `AIkkiTestArena` | Terrain d'essai : sol de 20 km avec relief (`UIkkiTerrainComponent`), piliers (instances) posés sur le relief, lumière + ciel si absents. `GetHalfSize` donne la limite de la zone. Place cinq cibles d'entraînement et la course. |
+| `AIkkiWarpPortal` | Portail (grand anneau, violet vers une zone, doré vers la ville). L'avion local qui le traverse appelle `UIkkiWarpComponent::RequestWarp`. |
+| `IkkiZones` (`IkkiZoneCatalog`) | Liste des zones (`FIkkiZoneSettings` : nom, graine, hauteur, couleur du sol). `IkkiZones::Town` = la ville. |
 | `AIkkiShipPreview` | Vaisseau du hangar : silhouette de l'avion qui tourne lentement. |
 | `UIkkiTerrainComponent` | Sol avec relief généré par le code (bruit de Perlin sur 3 tailles, plaines plates, départ plat). Même réglages = même terrain sur toutes les machines. `GetHeightAt(X, Y)`. Collision BlockAll. Réglages : `FIkkiTerrainSettings`. |
 
@@ -77,6 +79,7 @@
 | `SIkkiButton` | Bouton à la charte (Slate). |
 | `SIkkiPanel` | Panneau centré avec titre ; chaque page de menu en est un. |
 | `SIkkiTabs` | Onglets (rangée de boutons + une page visible). |
+| `SIkkiLoadingScreen` | Écran de chargement (fond sombre, texte au centre). |
 
 ### UI/Menu/
 | Classe | Rôle |
@@ -98,6 +101,7 @@ Souris / Z / S / Q / D / X / R → `UIkkiInputSetup` (actions) → `AIkkiPlayerC
 ### Network/
 | Classe | Rôle |
 |---|---|
+| `UIkkiWarpComponent` | Sur le contrôleur : voyage de zone. Seul = `OpenLevel(Entry?solo?zone=N)` ; hôte = `ServerTravel` (tout le groupe) ; client = demande au serveur. Ville = retour au menu. Affiche `SIkkiLoadingScreen`. |
 | `UIkkiOnlineSessions` | Sous-système du Game Instance, seul endroit qui parle au service en ligne (Steam, ou NULL sans Steam) : `HostGame` (crée la partie visible des amis puis ouvre `Entry?listen`), `RefreshFriends`/`GetFriends`, `JoinFriend` (trouve et rejoint la partie d'un ami, marquée `IKKI`), `JoinAddress` (IP, tests), invitations Steam acceptées. |
 | `FIkkiNetState` | État compact d'un avion : heure d'envoi, position, vitesse, orientation, inclinaison visuelle. |
 | `UIkkiNetSyncComponent` | Sur l'avion. Pilote : envoie son état 30 fois/s (RPC serveur non fiable ; l'hôte publie directement). Serveur : relaie (`ReplicatedState`, sauf au pilote). Autres machines : affichent l'avion 0,1 s dans le passé en glissant entre deux états (prolongé 0,25 s au plus si rien n'arrive, téléporté si saut > 100 m). Réglages : `FIkkiNetSettings`. |

@@ -12,6 +12,9 @@ namespace IkkiFlightMath
 	 */
 	PROJECTIKKI_API float GetRollToLevel(const FQuat& Orientation);
 
+	/** Vrai si le segment From → To traverse le disque (centre, axe normal, rayon) : passage d'anneau ou de portail. */
+	PROJECTIKKI_API bool SegmentCrossesDisc(const FVector& Center, const FVector& Axis, float Radius, const FVector& From, const FVector& To);
+
 	/** Tourne une orientation autour de son propre nez, en degrés. */
 	PROJECTIKKI_API FQuat RollAroundNose(const FQuat& Orientation, float Degrees);
 }

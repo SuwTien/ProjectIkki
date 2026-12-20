@@ -48,4 +48,8 @@ struct PROJECTIKKI_API FIkkiTerrainSettings
 	/** Change ce nombre pour obtenir un autre terrain. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Terrain")
 	int32 Seed = 7;
+
+	/** Couleur du sol. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Terrain")
+	FLinearColor GroundColor = FLinearColor(0.18f, 0.32f, 0.16f);
 };

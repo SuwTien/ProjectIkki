@@ -22,3 +22,17 @@ FQuat IkkiFlightMath::RollAroundNose(const FQuat& Orientation, float Degrees)
 {
 	return FQuat(Orientation.GetForwardVector(), FMath::DegreesToRadians(Degrees)) * Orientation;
 }
+
+bool IkkiFlightMath::SegmentCrossesDisc(const FVector& Center, const FVector& Axis, float Radius, const FVector& From, const FVector& To)
+{
+	const float DistFrom = FVector::DotProduct(From - Center, Axis);
+	const float DistTo = FVector::DotProduct(To - Center, Axis);
+	if (DistFrom * DistTo > 0.f || FMath::IsNearlyEqual(DistFrom, DistTo))
+	{
+		return false;
+	}
+
+	// Point où le segment coupe le plan du disque : il doit être dedans.
+	const FVector Crossing = From + (To - From) * (DistFrom / (DistFrom - DistTo));
+	return FVector::DistSquared(Crossing, Center) <= FMath::Square(Radius);
+}

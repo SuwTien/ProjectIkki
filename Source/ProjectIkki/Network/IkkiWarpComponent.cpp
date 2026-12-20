@@ -1,0 +1,83 @@
+#include "Network/IkkiWarpComponent.h"
+
+#include "Engine/GameViewportClient.h"
+#include "Engine/World.h"
+#include "GameFramework/PlayerController.h"
+#include "Kismet/GameplayStatics.h"
+#include "TimerManager.h"
+#include "UI/Kit/SIkkiLoadingScreen.h"
+#include "World/IkkiZoneCatalog.h"
+
+namespace
+{
+	const TCHAR* const GameMap = TEXT("/Engine/Maps/Entry");
+
+	/** Petit délai pour que l'écran de chargement s'affiche avant que le jeu ne se fige pendant le chargement. */
+	constexpr float LoadingScreenDelay = 0.1f;
+}
+
+UIkkiWarpComponent::UIkkiWarpComponent()
+{
+	SetIsReplicatedByDefault(true);
+}
+
+void UIkkiWarpComponent::RequestWarp(int32 Destination)
+{
+	if (Destination == IkkiZones::Town)
+	{
+		// Pour l'instant la ville = le menu (hangar). En ligne, on quitte la partie.
+		ShowLoading(FText::FromString(TEXT("Retour en ville...")));
+		PendingUrl = GameMap;
+		bPendingServerTravel = false;
+	}
+	else if (GetNetMode() == NM_Standalone)
+	{
+		ShowLoading(FText::FromString(FString::Printf(TEXT("Chargement : %s"), *IkkiZones::Get(Destination).Name)));
+		PendingUrl = FString::Printf(TEXT("%s?solo?zone=%d"), GameMap, Destination);
+		bPendingServerTravel = false;
+	}
+	else if (GetOwner()->HasAuthority())
+	{
+		ShowLoading(FText::FromString(FString::Printf(TEXT("Chargement : %s"), *IkkiZones::Get(Destination).Name)));
+		PendingUrl = FString::Printf(TEXT("%s?listen?zone=%d"), GameMap, Destination);
+		bPendingServerTravel = true;
+	}
+	else
+	{
+		ShowLoading(FText::FromString(FString::Printf(TEXT("Chargement : %s"), *IkkiZones::Get(Destination).Name)));
+		ServerRequestWarp(Destination);
+		return;
+	}
+
+	GetWorld()->GetTimerManager().SetTimer(TravelTimer, this, &UIkkiWarpComponent::TravelNow, LoadingScreenDelay, false);
+}
+
+void UIkkiWarpComponent::ServerRequestWarp_Implementation(int32 Destination)
+{
+	// Un joueur a passé un portail : le serveur emmène tout le groupe.
+	if (Destination != IkkiZones::Town && !GetWorld()->IsInSeamlessTravel())
+	{
+		GetWorld()->ServerTravel(FString::Printf(TEXT("%s?listen?zone=%d"), GameMap, FMath::Clamp(Destination, 0, IkkiZones::GetCount() - 1)));
+	}
+}
+
+void UIkkiWarpComponent::TravelNow()
+{
+	if (bPendingServerTravel)
+	{
+		GetWorld()->ServerTravel(PendingUrl);
+		return;
+	}
+	const int32 OptionsStart = PendingUrl.Find(TEXT("?"));
+	const FString Map = OptionsStart == INDEX_NONE ? PendingUrl : PendingUrl.Left(OptionsStart);
+	const FString Options = OptionsStart == INDEX_NONE ? FString() : PendingUrl.Mid(OptionsStart + 1);
+	UGameplayStatics::OpenLevel(this, FName(*Map), true, Options);
+}
+
+void UIkkiWarpComponent::ShowLoading(const FText& Text)
+{
+	if (UGameViewportClient* Viewport = GetWorld()->GetGameViewport())
+	{
+		Viewport->AddViewportWidgetContent(SNew(SIkkiLoadingScreen).Text(Text), 100);
+	}
+}

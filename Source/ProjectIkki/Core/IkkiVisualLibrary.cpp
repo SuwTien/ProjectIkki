@@ -59,3 +59,22 @@ void UIkkiVisualLibrary::CreatePlaceholderShip(UObject* Owner, USceneComponent* 
 	OutBlocks.Add(CreateBlock(Owner, Parent, TEXT("Tailplane"), FVector(-130.f, 0.f, 0.f), FVector(0.5f, 1.6f, 0.06f), false));
 	OutBlocks.Add(CreateBlock(Owner, Parent, TEXT("Fin"), FVector(-130.f, 0.f, 45.f), FVector(0.5f, 0.06f, 0.8f), false));
 }
+
+void UIkkiVisualLibrary::CreateRing(UObject* Owner, USceneComponent* Parent, float Radius, float Thickness, int32 SegmentCount,
+	TArray<TObjectPtr<UStaticMeshComponent>>& OutSegments)
+{
+	// Chaque bloc est posé le long de la tangente du cercle.
+	const float SegmentLength = 2.f * UE_PI * Radius / SegmentCount;
+	for (int32 Index = 0; Index < SegmentCount; ++Index)
+	{
+		const float Angle = 2.f * UE_PI * Index / SegmentCount;
+		const FVector Location(0.f, Radius * FMath::Cos(Angle), Radius * FMath::Sin(Angle));
+		const FVector Tangent(0.f, -FMath::Sin(Angle), FMath::Cos(Angle));
+
+		const FString Name = FString::Printf(TEXT("Segment%d"), Index);
+		UStaticMeshComponent* Segment = CreateBlock(Owner, Parent, *Name, Location,
+			FVector(Thickness / 100.f, SegmentLength / 100.f, Thickness / 100.f), false);
+		Segment->SetRelativeRotation(FRotationMatrix::MakeFromXY(FVector::ForwardVector, Tangent).Rotator());
+		OutSegments.Add(Segment);
+	}
+}

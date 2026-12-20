@@ -35,6 +35,13 @@ public:
 	/** Silhouette provisoire de l'avion en blocs (axe X = avant), sans collision. Avion du joueur et hangar. À appeler dans un constructeur. */
 	static void CreatePlaceholderShip(UObject* Owner, USceneComponent* Parent, TArray<TObjectPtr<UStaticMeshComponent>>& OutBlocks);
 
+	/**
+	 * Anneau de blocs dans le plan YZ (son axe est l'avant de Parent), sans collision : anneaux de course, portails.
+	 * Thickness = épaisseur des blocs, en cm. À appeler dans un constructeur.
+	 */
+	static void CreateRing(UObject* Owner, USceneComponent* Parent, float Radius, float Thickness, int32 SegmentCount,
+		TArray<TObjectPtr<UStaticMeshComponent>>& OutSegments);
+
 	/** Couleur de la silhouette provisoire. */
 	static FLinearColor GetShipColor() { return FLinearColor(0.75f, 0.12f, 0.08f); }
 };

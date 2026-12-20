@@ -34,4 +34,7 @@ private:
 
 	int32 SpawnedPlayers = 0;
 	bool bMenuRequested = false;
+
+	/** Zone demandée par l'adresse (« ?zone=N »), index de IkkiZones. */
+	int32 ZoneIndex = 0;
 };

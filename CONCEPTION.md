@@ -174,7 +174,8 @@ Chaque étape est petite. Ced la teste sur son PC avant de passer à la suivante
 
 10. **Menu d'accueil et Steam** (demande de Ced, 20/12) : Héberger, Rejoindre (liste d'amis Steam, on rejoint un ami), Jouer seul, Réglages (sensibilité de la souris), Quitter. Interface en C++ avec une charte graphique réutilisable (`UI/Kit`), base de tous les futurs écrans.
 11. **Hangar** (fait le 20/12) : page de menu avec le vaisseau au centre, équipement et boutiques. Ced (20/12, après test) : on ne peaufine pas cette interface, car le vrai hub sera une **ville simple où l'on marche** avec des boutiques (MMO très simple, sans systèmes compliqués). Ce qui compte côté interface : un **inventaire en fenêtre à cases**, avec des icônes qu'on déplace (l'équipement de gauche du hangar deviendra cette fenêtre).
-12. **Portails** pour passer d'une carte à l'autre (idée de Ced).
+12. **Portails (warp)** (Ced, 20/12) : un grand cercle ; on passe dedans et on arrive, après un petit chargement, dans une autre zone ou en ville. Effets spéciaux plus tard. Deux zones pour commencer (Vallée verte, Canyon rouge), un portail violet vers l'autre zone et un portail doré vers la ville (pour l'instant le menu). En ligne, le groupe voyage ensemble (un seul hôte).
+13. **Inventaire** (Ced, 20/12) : fenêtre à cases ouverte par une touche (V ou I, à décider), icônes à glisser-déposer, copier-coller ; une interface soignée.
 
 Ensuite : vrais modèles 3D, classes d'avions.
 
