@@ -14,11 +14,26 @@ namespace
 
 	/** Petit délai pour que l'écran de chargement s'affiche avant que le jeu ne se fige pendant le chargement. */
 	constexpr float LoadingScreenDelay = 0.1f;
+
+	/** Écran de chargement affiché, par fenêtre de jeu (plusieurs fenêtres en test dans l'éditeur). */
+	TMap<TWeakObjectPtr<UGameViewportClient>, TSharedPtr<SWidget>> WarpLoadingScreens;
 }
 
 UIkkiWarpComponent::UIkkiWarpComponent()
 {
 	SetIsReplicatedByDefault(true);
+}
+
+void UIkkiWarpComponent::BeginPlay()
+{
+	Super::BeginPlay();
+
+	// Nouveau contrôleur = nouvelle map chargée : le voyage est fini.
+	const APlayerController* Controller = Cast<APlayerController>(GetOwner());
+	if (Controller && Controller->IsLocalController())
+	{
+		HideLoading();
+	}
 }
 
 void UIkkiWarpComponent::RequestWarp(int32 Destination)
@@ -78,6 +93,19 @@ void UIkkiWarpComponent::ShowLoading(const FText& Text)
 {
 	if (UGameViewportClient* Viewport = GetWorld()->GetGameViewport())
 	{
-		Viewport->AddViewportWidgetContent(SNew(SIkkiLoadingScreen).Text(Text), 100);
+		HideLoading();
+		const TSharedRef<SWidget> Screen = SNew(SIkkiLoadingScreen).Text(Text);
+		Viewport->AddViewportWidgetContent(Screen, 100);
+		WarpLoadingScreens.Add(Viewport, Screen);
+	}
+}
+
+void UIkkiWarpComponent::HideLoading()
+{
+	UGameViewportClient* Viewport = GetWorld()->GetGameViewport();
+	TSharedPtr<SWidget> Screen;
+	if (Viewport && WarpLoadingScreens.RemoveAndCopyValue(Viewport, Screen) && Screen.IsValid())
+	{
+		Viewport->RemoveViewportWidgetContent(Screen.ToSharedRef());
 	}
 }

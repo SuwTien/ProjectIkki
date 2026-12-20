@@ -20,11 +20,16 @@ public:
 	/** Zone d'arrivée (index de IkkiZones) ou IkkiZones::Town. */
 	void RequestWarp(int32 Destination);
 
+protected:
+	virtual void BeginPlay() override;
+
 private:
 	UFUNCTION(Server, Reliable)
 	void ServerRequestWarp(int32 Destination);
 
 	void ShowLoading(const FText& Text);
+	/** L'écran de chargement survit au changement de map : on le retire à l'arrivée. */
+	void HideLoading();
 	void TravelNow();
 
 	FString PendingUrl;
