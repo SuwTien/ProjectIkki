@@ -136,3 +136,4 @@
 ## Étape 11 : hangar du hub (20/12/2026, branche etape-11-hangar, empilée sur etape-10-menu)
 - Ced : test Steam reporté (son frère n'est pas dispo). Hangar en petite étape : bouton Hangar dans le menu ; vaisseau qui tourne au centre ; équipement à gauche (provisoire) ; boutiques à droite (pages vides) ; Décoller (vol seul pour l'instant) et Retour.
 - La silhouette de l'avion est partagée entre l'avion et le hangar (`CreatePlaceholderShip`).
+- Testé par Ced le 20/12/2026 : fonctionne. Mais le hub sera plutôt une ville simple où l'on marche, avec des boutiques ; on ne peaufine pas cette page. À faire plus tard : un inventaire en fenêtre à cases avec des icônes à déplacer.
