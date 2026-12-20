@@ -124,3 +124,10 @@
 - Le canon touche comme avant (cible verrouillée dans le cercle = touché) ; ce que le tireur voit fait foi, le serveur vérifie seulement la portée (avec une marge pour le retard), applique les dégâts et montre la rafale aux autres joueurs.
 - Avion abattu : il réapparaît au départ avec toute sa vie. Le HUD affiche sa propre vie.
 - Missiles en ligne : étape suivante.
+
+## Étape 10 : menu d'accueil et Steam (20/12/2026, branche etape-10-menu, empilée sur etape-9b-combat)
+- Ced : l'étape 9b n'a pas pu être bien testée (avion sous le terrain), à reprendre plus tard ; on passe au menu. Steam choisi directement (pas d'IP à taper, pas de ports à ouvrir), avec la liste d'amis dans « Rejoindre ».
+- Menu au lancement du jeu (mode menu du Game Mode), terrain en décor : Héberger, Rejoindre, Jouer seul, Réglages, Quitter. Charte graphique réutilisable dans `UI/Kit` (couleurs, polices, bouton, panneau).
+- Steam : `UIkkiOnlineSessions` crée une partie visible des amis, liste les amis connectés, rejoint la partie d'un ami (ou une invitation Steam). « Rejoindre par IP » reste pour tester seul sur un PC.
+- Réglages : sensibilité de la souris, gardée d'une partie à l'autre.
+- Dans l'éditeur, Play à plusieurs joueurs saute le menu ; Play à un joueur montre le menu (« Jouer seul » pour voler).

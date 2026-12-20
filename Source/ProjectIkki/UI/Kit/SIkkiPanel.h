@@ -1,0 +1,16 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Widgets/SCompoundWidget.h"
+
+/** Panneau centré avec un titre, à la charte (IkkiUiStyle). Chaque page de menu en est un. */
+class PROJECTIKKI_API SIkkiPanel : public SCompoundWidget
+{
+public:
+	SLATE_BEGIN_ARGS(SIkkiPanel) {}
+		SLATE_ARGUMENT(FText, Title)
+		SLATE_DEFAULT_SLOT(FArguments, Content)
+	SLATE_END_ARGS()
+
+	void Construct(const FArguments& InArgs);
+};

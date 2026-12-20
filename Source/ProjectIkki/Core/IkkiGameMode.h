@@ -16,7 +16,15 @@ class PROJECTIKKI_API AIkkiGameMode : public AGameModeBase
 public:
 	AIkkiGameMode();
 
+	virtual void InitGame(const FString& MapName, const FString& Options, FString& ErrorMessage) override;
 	virtual void StartPlay() override;
+	virtual bool PlayerCanRestart_Implementation(APlayerController* Player) override;
+
+	/**
+	 * Menu d'accueil : partie seule lancée sans « ?solo » (démarrage du jeu, retour au menu).
+	 * Pas d'avion, le terrain sert de décor. Une partie en ligne ou « ?solo » joue directement.
+	 */
+	bool IsMenuMode() const;
 	virtual APawn* SpawnDefaultPawnFor_Implementation(AController* NewPlayer, AActor* StartSpot) override;
 
 private:
@@ -25,4 +33,5 @@ private:
 	float SpawnSpacing = 3000.f;
 
 	int32 SpawnedPlayers = 0;
+	bool bMenuRequested = false;
 };

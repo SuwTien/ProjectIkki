@@ -16,7 +16,14 @@ public class ProjectIkki : ModuleRules
 			"Engine",
 			"InputCore",
 			"EnhancedInput",
-			"ProceduralMeshComponent"
+			"ProceduralMeshComponent",
+			"Slate",
+			"SlateCore",
+			"OnlineSubsystem",
+			"OnlineSubsystemUtils"
 		});
+
+		// Steam est chargé par le moteur selon Config/DefaultEngine.ini.
+		DynamicallyLoadedModuleNames.Add("OnlineSubsystemSteam");
 	}
 }

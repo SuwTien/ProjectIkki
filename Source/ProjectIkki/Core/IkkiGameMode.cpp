@@ -2,6 +2,7 @@
 
 #include "Core/IkkiPlayerController.h"
 #include "Engine/World.h"
+#include "Kismet/GameplayStatics.h"
 #include "EngineUtils.h"
 #include "Flight/IkkiAircraftPawn.h"
 #include "UI/IkkiHUD.h"
@@ -12,6 +13,23 @@ AIkkiGameMode::AIkkiGameMode()
 	DefaultPawnClass = AIkkiAircraftPawn::StaticClass();
 	PlayerControllerClass = AIkkiPlayerController::StaticClass();
 	HUDClass = AIkkiHUD::StaticClass();
+}
+
+void AIkkiGameMode::InitGame(const FString& MapName, const FString& Options, FString& ErrorMessage)
+{
+	Super::InitGame(MapName, Options, ErrorMessage);
+	bMenuRequested = !UGameplayStatics::HasOption(Options, TEXT("solo")) && !UGameplayStatics::HasOption(Options, TEXT("listen"));
+}
+
+bool AIkkiGameMode::IsMenuMode() const
+{
+	// Dans l'éditeur à plusieurs joueurs (hôte), le mode réseau n'est pas « seul » : on joue directement.
+	return bMenuRequested && GetNetMode() == NM_Standalone;
+}
+
+bool AIkkiGameMode::PlayerCanRestart_Implementation(APlayerController* Player)
+{
+	return !IsMenuMode() && Super::PlayerCanRestart_Implementation(Player);
 }
 
 void AIkkiGameMode::StartPlay()

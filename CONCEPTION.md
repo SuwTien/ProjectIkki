@@ -172,6 +172,9 @@ Chaque étape est petite. Ced la teste sur son PC avant de passer à la suivante
    - 9c. **Deux PC** : héberger ou rejoindre une partie depuis le jeu empaqueté, puis une release à donner.
    - 9d. **Contrôles du serveur** : refuser les vitesses et téléportations impossibles (anti-triche de base).
 
+10. **Menu d'accueil et Steam** (demande de Ced, 20/12) : Héberger, Rejoindre (liste d'amis Steam, on rejoint un ami), Jouer seul, Réglages (sensibilité de la souris), Quitter. Interface en C++ avec une charte graphique réutilisable (`UI/Kit`), base de tous les futurs écrans.
+11. **Hub d'une nation et portails** (idée de Ced, après le menu) : d'abord un hub en menu (pas de ville où l'on marche) ; des portails pour passer d'une carte à l'autre.
+
 Ensuite : vrais modèles 3D, classes d'avions.
 
 ## 9. Organisation du code
@@ -217,6 +220,8 @@ Idées notées en passant, **non décidées**, à reprendre seulement si besoin.
 
 - **Options** : réglage de la sensibilité de la souris dans le jeu (Ced la trouve un peu lente).
 - Évasion : la chance d'esquive de l'armure pourrait augmenter un peu après chaque coup reçu.
+- Hub : une page avec son vaisseau au centre, ses équipements, et des boutons vers les boutiques (sous-pages).
+- Hub en ville où l'on se balade (personnages, vue 3D isométrique), plus tard.
 
 ## 11. Questions ouvertes
 

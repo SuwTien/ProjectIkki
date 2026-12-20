@@ -11,11 +11,12 @@
 ### Core/
 | Classe | Rôle |
 |---|---|
-| `AIkkiGameMode` | Désigne l'avion, le contrôleur et le HUD. Ajoute `AIkkiTestArena` au démarrage si le niveau n'en a pas (serveur seulement ; l'arène est répliquée). Place chaque nouveau joueur à 30 m du précédent. |
+| `AIkkiGameMode` | Mode menu (`IsMenuMode`) : partie seule lancée sans `?solo` ni `?listen` = pas d'avion, le menu d'accueil s'affiche. Désigne l'avion, le contrôleur et le HUD. Ajoute `AIkkiTestArena` au démarrage si le niveau n'en a pas (serveur seulement ; l'arène est répliquée). Place chaque nouveau joueur à 30 m du précédent. |
 | `AIkkiPlayerController` | Reçoit les touches et les transmet aux composants de l'avion possédé (`GetPawnComponent<T>()`). Aucune logique de jeu. |
 | `UIkkiInputSetup` | **Seul endroit** où les actions Enhanced Input et leurs touches sont créées (dans le code, sans .uasset). |
 | `IkkiFlightMath` | Partagé : `GetRollToLevel` (roulis pour remettre à plat), `RollAroundNose`. |
 | `IkkiNet` (`IkkiNetLibrary`) | Partagé : `IsLocallySimulated(Actor)`, vrai si cette machine pilote cet avion. Le vol et la réapparition ne tournent que là. |
+| `UIkkiUserSettings` | Réglages du joueur gardés sur son PC (SaveGame `IkkiSettings`) : sensibilité de la souris (x0,25 à x3), appliquée par le contrôleur. |
 | `UIkkiVisualLibrary` | Partagé : formes de base du moteur (`GetBasicShape`), couleur unie (`ApplyColor`), bloc de silhouette provisoire (`CreateBlock`). |
 
 ### Flight/
@@ -68,6 +69,21 @@
 | `AIkkiTestArena` | Terrain d'essai : sol de 20 km avec relief (`UIkkiTerrainComponent`), piliers (instances) posés sur le relief, lumière + ciel si absents. `GetHalfSize` donne la limite de la zone. Place cinq cibles d'entraînement et la course. |
 | `UIkkiTerrainComponent` | Sol avec relief généré par le code (bruit de Perlin sur 3 tailles, plaines plates, départ plat). Même réglages = même terrain sur toutes les machines. `GetHeightAt(X, Y)`. Collision BlockAll. Réglages : `FIkkiTerrainSettings`. |
 
+### UI/Kit/ (charte graphique, réutilisable)
+| Classe | Rôle |
+|---|---|
+| `IkkiUiStyle` | **Seul endroit** des couleurs, polices et tailles des menus. |
+| `SIkkiButton` | Bouton à la charte (Slate). |
+| `SIkkiPanel` | Panneau centré avec titre ; chaque page de menu en est un. |
+
+### UI/Menu/
+| Classe | Rôle |
+|---|---|
+| `UIkkiMenuScreen` | Affiche le menu par-dessus le terrain, passe d'une page à l'autre, branche les boutons sur `UIkkiOnlineSessions`. Créé par le contrôleur en mode menu. |
+| `SIkkiMainPage` | Accueil : Héberger, Rejoindre, Jouer seul, Réglages, Quitter. |
+| `SIkkiJoinPage` | Amis Steam connectés (Rejoindre si l'ami joue), Actualiser, Rejoindre par IP (tests). |
+| `SIkkiSettingsPage` | Sensibilité de la souris ; enregistre en revenant. |
+
 ## Flux des touches
 Souris / Z / S / Q / D / X / R → `UIkkiInputSetup` (actions) → `AIkkiPlayerController` → `UIkkiFlightComponent` du pawn → `AIkkiHUD` lit l'état pour l'affichage.
 
@@ -78,6 +94,7 @@ Souris / Z / S / Q / D / X / R → `UIkkiInputSetup` (actions) → `AIkkiPlayerC
 ### Network/
 | Classe | Rôle |
 |---|---|
+| `UIkkiOnlineSessions` | Sous-système du Game Instance, seul endroit qui parle au service en ligne (Steam, ou NULL sans Steam) : `HostGame` (crée la partie visible des amis puis ouvre `Entry?listen`), `RefreshFriends`/`GetFriends`, `JoinFriend` (trouve et rejoint la partie d'un ami, marquée `IKKI`), `JoinAddress` (IP, tests), invitations Steam acceptées. |
 | `FIkkiNetState` | État compact d'un avion : heure d'envoi, position, vitesse, orientation, inclinaison visuelle. |
 | `UIkkiNetSyncComponent` | Sur l'avion. Pilote : envoie son état 30 fois/s (RPC serveur non fiable ; l'hôte publie directement). Serveur : relaie (`ReplicatedState`, sauf au pilote). Autres machines : affichent l'avion 0,1 s dans le passé en glissant entre deux états (prolongé 0,25 s au plus si rien n'arrive, téléporté si saut > 100 m). Réglages : `FIkkiNetSettings`. |
 

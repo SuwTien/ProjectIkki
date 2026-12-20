@@ -14,6 +14,8 @@ class UIkkiInputSetup;
  * Reçoit les touches (Enhanced Input) et les transmet aux composants de l'avion possédé.
  * Ne contient aucune logique de jeu.
  */
+class UIkkiMenuScreen;
+
 UCLASS()
 class PROJECTIKKI_API AIkkiPlayerController : public APlayerController
 {
@@ -21,6 +23,7 @@ class PROJECTIKKI_API AIkkiPlayerController : public APlayerController
 
 protected:
 	virtual void BeginPlay() override;
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 	virtual void SetupInputComponent() override;
 
 private:
@@ -60,6 +63,13 @@ private:
 	void OnFireReleased();
 	void OnMissile();
 	void OnQuit();
+
+	/** Menu d'accueil, s'il est affiché (mode menu du Game Mode). */
+	UPROPERTY()
+	TObjectPtr<UIkkiMenuScreen> MenuScreen;
+
+	/** Multiplicateur de la souris choisi dans le menu Réglages. */
+	float MouseSensitivity = 1.f;
 
 	UPROPERTY()
 	TObjectPtr<UIkkiInputSetup> InputSetup;

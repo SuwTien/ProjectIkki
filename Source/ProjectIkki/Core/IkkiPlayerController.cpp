@@ -4,7 +4,9 @@
 #include "Combat/IkkiAimComponent.h"
 #include "Combat/IkkiCannonComponent.h"
 #include "Combat/IkkiMissileLauncherComponent.h"
+#include "Core/IkkiGameMode.h"
 #include "Core/IkkiInputSetup.h"
+#include "Core/IkkiUserSettings.h"
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
 #include "Engine/LocalPlayer.h"
@@ -16,6 +18,7 @@
 #include "GameFramework/Pawn.h"
 #include "InputActionValue.h"
 #include "Kismet/KismetSystemLibrary.h"
+#include "UI/Menu/IkkiMenuScreen.h"
 
 void AIkkiPlayerController::BeginPlay()
 {
@@ -23,6 +26,19 @@ void AIkkiPlayerController::BeginPlay()
 
 	if (!IsLocalController() || !InputSetup)
 	{
+		return;
+	}
+
+	MouseSensitivity = UIkkiUserSettings::Load()->MouseSensitivity;
+
+	// Menu d'accueil : vue sur le terrain depuis le ciel, souris libre pour cliquer.
+	const AIkkiGameMode* GameMode = GetWorld()->GetAuthGameMode<AIkkiGameMode>();
+	if (GameMode && GameMode->IsMenuMode())
+	{
+		SetActorLocation(FVector(-60000.f, -20000.f, 30000.f));
+		SetControlRotation(FRotator(-12.f, 15.f, 0.f));
+		MenuScreen = NewObject<UIkkiMenuScreen>(this);
+		MenuScreen->Show(this);
 		return;
 	}
 
@@ -34,6 +50,15 @@ void AIkkiPlayerController::BeginPlay()
 
 	SetInputMode(FInputModeGameOnly());
 	bShowMouseCursor = false;
+}
+
+void AIkkiPlayerController::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	if (MenuScreen)
+	{
+		MenuScreen->Hide();
+	}
+	Super::EndPlay(EndPlayReason);
 }
 
 void AIkkiPlayerController::SetupInputComponent()
@@ -86,7 +111,7 @@ void AIkkiPlayerController::OnSteer(const FInputActionValue& Value)
 
 	if (UIkkiFlightComponent* Flight = GetPawnComponent<UIkkiFlightComponent>())
 	{
-		Flight->AddSteerInput(Value.Get<FVector2D>());
+		Flight->AddSteerInput(Value.Get<FVector2D>() * MouseSensitivity);
 	}
 }
 
