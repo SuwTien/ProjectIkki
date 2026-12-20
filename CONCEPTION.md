@@ -222,6 +222,7 @@ Idées notées en passant, **non décidées**, à reprendre seulement si besoin.
 - Évasion : la chance d'esquive de l'armure pourrait augmenter un peu après chaque coup reçu.
 - Hub : une page avec son vaisseau au centre, ses équipements, et des boutons vers les boutiques (sous-pages).
 - Hub en ville où l'on se balade (personnages, vue 3D isométrique), plus tard.
+- Caméra pilotée par la tête : TrackIR, ou OpenTrack (gratuit, avec une webcam).
 
 ## 11. Questions ouvertes
 
