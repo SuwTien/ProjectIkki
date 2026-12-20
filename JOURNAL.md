@@ -132,3 +132,7 @@
 - Réglages : sensibilité de la souris, gardée d'une partie à l'autre.
 - Dans l'éditeur, Play à plusieurs joueurs saute le menu ; Play à un joueur montre le menu (« Jouer seul » pour voler).
 - Ced : réglages en onglets comme dans tous les jeux. Graphismes (qualité, plein écran), Gameplay (souris), Touches (liste ; modifiables plus tard). Les touches sont maintenant dans une seule table de `UIkkiInputSetup`, lue aussi par l'onglet.
+
+## Étape 11 : hangar du hub (20/12/2026, branche etape-11-hangar, empilée sur etape-10-menu)
+- Ced : test Steam reporté (son frère n'est pas dispo). Hangar en petite étape : bouton Hangar dans le menu ; vaisseau qui tourne au centre ; équipement à gauche (provisoire) ; boutiques à droite (pages vides) ; Décoller (vol seul pour l'instant) et Retour.
+- La silhouette de l'avion est partagée entre l'avion et le hangar (`CreatePlaceholderShip`).

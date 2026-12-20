@@ -31,4 +31,10 @@ public:
 	 */
 	static UStaticMeshComponent* CreateBlock(UObject* Owner, USceneComponent* Parent, const TCHAR* Name,
 		const FVector& Location, const FVector& Scale, bool bBlocksCollision);
+
+	/** Silhouette provisoire de l'avion en blocs (axe X = avant), sans collision. Avion du joueur et hangar. À appeler dans un constructeur. */
+	static void CreatePlaceholderShip(UObject* Owner, USceneComponent* Parent, TArray<TObjectPtr<UStaticMeshComponent>>& OutBlocks);
+
+	/** Couleur de la silhouette provisoire. */
+	static FLinearColor GetShipColor() { return FLinearColor(0.75f, 0.12f, 0.08f); }
 };

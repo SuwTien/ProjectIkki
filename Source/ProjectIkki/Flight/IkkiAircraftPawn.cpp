@@ -39,11 +39,7 @@ AIkkiAircraftPawn::AIkkiAircraftPawn()
 	VisualRoot = CreateDefaultSubobject<USceneComponent>(TEXT("VisualRoot"));
 	VisualRoot->SetupAttachment(Collision);
 
-	// Avion provisoire en blocs (axe X = avant). Le cube de base fait 100 cm de côté.
-	CreateBlock(TEXT("Fuselage"), FVector(0.f, 0.f, 0.f), FVector(3.0f, 0.6f, 0.5f));
-	CreateBlock(TEXT("Wings"), FVector(-20.f, 0.f, 0.f), FVector(0.9f, 4.5f, 0.08f));
-	CreateBlock(TEXT("Tailplane"), FVector(-130.f, 0.f, 0.f), FVector(0.5f, 1.6f, 0.06f));
-	CreateBlock(TEXT("Fin"), FVector(-130.f, 0.f, 45.f), FVector(0.5f, 0.06f, 0.8f));
+	UIkkiVisualLibrary::CreatePlaceholderShip(this, VisualRoot, Blocks);
 
 	CameraArm = CreateDefaultSubobject<USpringArmComponent>(TEXT("CameraArm"));
 	CameraArm->SetupAttachment(Collision);
@@ -78,13 +74,6 @@ AIkkiAircraftPawn::AIkkiAircraftPawn()
 	Targetable = CreateDefaultSubobject<UIkkiTargetableComponent>(TEXT("Targetable"));
 }
 
-UStaticMeshComponent* AIkkiAircraftPawn::CreateBlock(const TCHAR* Name, const FVector& Location, const FVector& Scale)
-{
-	UStaticMeshComponent* Block = UIkkiVisualLibrary::CreateBlock(this, VisualRoot, Name, Location, Scale, false);
-	Blocks.Add(Block);
-	return Block;
-}
-
 void AIkkiAircraftPawn::BeginPlay()
 {
 	Super::BeginPlay();
@@ -94,6 +83,6 @@ void AIkkiAircraftPawn::BeginPlay()
 
 	for (UStaticMeshComponent* Block : Blocks)
 	{
-		UIkkiVisualLibrary::ApplyColor(Block, FLinearColor(0.75f, 0.12f, 0.08f));
+		UIkkiVisualLibrary::ApplyColor(Block, UIkkiVisualLibrary::GetShipColor());
 	}
 }

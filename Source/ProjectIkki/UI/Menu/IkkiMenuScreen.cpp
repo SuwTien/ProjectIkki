@@ -8,15 +8,22 @@
 #include "Kismet/KismetSystemLibrary.h"
 #include "Network/IkkiOnlineSessions.h"
 #include "UI/Kit/IkkiUiStyle.h"
+#include "UI/Menu/Hub/SIkkiHangarPage.h"
+#include "UI/Menu/Hub/SIkkiShopPage.h"
 #include "UI/Menu/SIkkiJoinPage.h"
 #include "UI/Menu/SIkkiMainPage.h"
 #include "UI/Menu/Settings/SIkkiSettingsPage.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SWidgetSwitcher.h"
+#include "World/IkkiShipPreview.h"
+#include "Camera/PlayerCameraManager.h"
 
 namespace
 {
-	enum EPage : int32 { MainPage = 0, JoinPageIndex = 1, SettingsPage = 2 };
+	enum EPage : int32 { MainPage = 0, JoinPageIndex = 1, SettingsPage = 2, HangarPage = 3, ShopPage = 4 };
+
+	/** Le vaisseau du hangar : devant la caméra du menu, à cette distance (cm). */
+	constexpr float PreviewDistance = 1400.f;
 }
 
 void UIkkiMenuScreen::Show(APlayerController* Controller)
@@ -36,6 +43,7 @@ void UIkkiMenuScreen::Show(APlayerController* Controller)
 		.OnHost(FSimpleDelegate::CreateUObject(this, &UIkkiMenuScreen::Host))
 		.OnJoin(FSimpleDelegate::CreateUObject(this, &UIkkiMenuScreen::OpenJoin))
 		.OnSolo(FSimpleDelegate::CreateUObject(this, &UIkkiMenuScreen::Solo))
+		.OnHangar(FSimpleDelegate::CreateUObject(this, &UIkkiMenuScreen::OpenHangar))
 		.OnSettings(FSimpleDelegate::CreateUObject(this, &UIkkiMenuScreen::ShowPage, int32(SettingsPage)))
 		.OnQuit(FSimpleDelegate::CreateUObject(this, &UIkkiMenuScreen::Quit))
 	]
@@ -49,6 +57,19 @@ void UIkkiMenuScreen::Show(APlayerController* Controller)
 	[
 		SNew(SIkkiSettingsPage)
 		.OnBack(FSimpleDelegate::CreateUObject(this, &UIkkiMenuScreen::ShowPage, int32(MainPage)))
+	]
+	+ SWidgetSwitcher::Slot()
+	[
+		SNew(SIkkiHangarPage)
+		.OnOpenShop(FIkkiOnOpenShop::CreateUObject(this, &UIkkiMenuScreen::OpenShop))
+		.OnLaunch(FSimpleDelegate::CreateUObject(this, &UIkkiMenuScreen::Solo))
+		.OnBack(FSimpleDelegate::CreateUObject(this, &UIkkiMenuScreen::LeaveHangar))
+	]
+	+ SWidgetSwitcher::Slot()
+	[
+		SNew(SIkkiShopPage)
+		.ShopName_Lambda([this]() { return CurrentShop; })
+		.OnBack(FSimpleDelegate::CreateUObject(this, &UIkkiMenuScreen::ShowPage, int32(HangarPage)))
 	];
 
 	Root = SNew(SBorder)
@@ -74,6 +95,7 @@ void UIkkiMenuScreen::Hide()
 	{
 		Viewport->RemoveViewportWidgetContent(Root.ToSharedRef());
 	}
+	ShowShipPreview(false);
 	Root.Reset();
 	Pages.Reset();
 	JoinPage.Reset();
@@ -104,6 +126,47 @@ void UIkkiMenuScreen::Solo()
 	{
 		UGameplayStatics::OpenLevel(Controller, FName(TEXT("/Engine/Maps/Entry")), true, TEXT("solo"));
 	}
+}
+
+void UIkkiMenuScreen::OpenHangar()
+{
+	ShowShipPreview(true);
+	ShowPage(HangarPage);
+}
+
+void UIkkiMenuScreen::LeaveHangar()
+{
+	ShowShipPreview(false);
+	ShowPage(MainPage);
+}
+
+void UIkkiMenuScreen::OpenShop(const FText& ShopName)
+{
+	CurrentShop = ShopName;
+	ShowPage(ShopPage);
+}
+
+void UIkkiMenuScreen::ShowShipPreview(bool bShow)
+{
+	if (!bShow)
+	{
+		if (AIkkiShipPreview* Preview = ShipPreview.Get())
+		{
+			Preview->Destroy();
+		}
+		ShipPreview.Reset();
+		return;
+	}
+
+	APlayerController* Controller = Owner.Get();
+	if (ShipPreview.IsValid() || !Controller || !Controller->PlayerCameraManager)
+	{
+		return;
+	}
+	const FVector CameraLocation = Controller->PlayerCameraManager->GetCameraLocation();
+	const FRotator CameraRotation = Controller->PlayerCameraManager->GetCameraRotation();
+	const FVector Location = CameraLocation + CameraRotation.Vector() * PreviewDistance;
+	ShipPreview = Controller->GetWorld()->SpawnActor<AIkkiShipPreview>(Location, FRotator(0.f, CameraRotation.Yaw + 150.f, 0.f));
 }
 
 void UIkkiMenuScreen::Quit()

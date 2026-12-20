@@ -17,7 +17,7 @@
 | `IkkiFlightMath` | Partagé : `GetRollToLevel` (roulis pour remettre à plat), `RollAroundNose`. |
 | `IkkiNet` (`IkkiNetLibrary`) | Partagé : `IsLocallySimulated(Actor)`, vrai si cette machine pilote cet avion. Le vol et la réapparition ne tournent que là. |
 | `UIkkiUserSettings` | Réglages du joueur gardés sur son PC (SaveGame `IkkiSettings`) : sensibilité de la souris (x0,25 à x3), appliquée par le contrôleur. |
-| `UIkkiVisualLibrary` | Partagé : formes de base du moteur (`GetBasicShape`), couleur unie (`ApplyColor`), bloc de silhouette provisoire (`CreateBlock`). |
+| `UIkkiVisualLibrary` | Partagé : formes de base du moteur (`GetBasicShape`), couleur unie (`ApplyColor`), bloc de silhouette provisoire (`CreateBlock`), silhouette de l'avion (`CreatePlaceholderShip`, partagée par l'avion et le hangar). |
 
 ### Flight/
 | Classe | Rôle |
@@ -67,6 +67,7 @@
 | Classe | Rôle |
 |---|---|
 | `AIkkiTestArena` | Terrain d'essai : sol de 20 km avec relief (`UIkkiTerrainComponent`), piliers (instances) posés sur le relief, lumière + ciel si absents. `GetHalfSize` donne la limite de la zone. Place cinq cibles d'entraînement et la course. |
+| `AIkkiShipPreview` | Vaisseau du hangar : silhouette de l'avion qui tourne lentement. |
 | `UIkkiTerrainComponent` | Sol avec relief généré par le code (bruit de Perlin sur 3 tailles, plaines plates, départ plat). Même réglages = même terrain sur toutes les machines. `GetHeightAt(X, Y)`. Collision BlockAll. Réglages : `FIkkiTerrainSettings`. |
 
 ### UI/Kit/ (charte graphique, réutilisable)
@@ -80,8 +81,10 @@
 ### UI/Menu/
 | Classe | Rôle |
 |---|---|
-| `UIkkiMenuScreen` | Affiche le menu par-dessus le terrain, passe d'une page à l'autre, branche les boutons sur `UIkkiOnlineSessions`. Créé par le contrôleur en mode menu. |
-| `SIkkiMainPage` | Accueil : Héberger, Rejoindre, Jouer seul, Réglages, Quitter. |
+| `UIkkiMenuScreen` | Affiche le menu par-dessus le terrain, passe d'une page à l'autre, branche les boutons sur `UIkkiOnlineSessions`. Place le vaisseau du hangar (`AIkkiShipPreview`) devant la caméra. Créé par le contrôleur en mode menu. |
+| `SIkkiMainPage` | Accueil : Héberger, Rejoindre, Jouer seul, Hangar, Réglages, Quitter. |
+| `SIkkiHangarPage` (`Hub/`) | Hangar : équipement monté à gauche (provisoire), boutiques à droite, centre libre pour voir le vaisseau ; Décoller, Retour. |
+| `SIkkiShopPage` (`Hub/`) | Page d'une boutique (vide pour l'instant). |
 | `SIkkiJoinPage` | Amis Steam connectés (Rejoindre si l'ami joue), Actualiser, Rejoindre par IP (tests). |
 | `SIkkiSettingsPage` (`Settings/`) | Onglets Graphismes (`SIkkiGraphicsTab` : qualité Bas à Épique, plein écran ou fenêtre), Gameplay (`SIkkiGameplayTab` : sensibilité de la souris), Touches (`SIkkiKeysTab` : liste lue dans `UIkkiInputSetup::GetKeyHelp`). |
 

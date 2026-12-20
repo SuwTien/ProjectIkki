@@ -1,0 +1,26 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Widgets/SCompoundWidget.h"
+
+DECLARE_DELEGATE_OneParam(FIkkiOnOpenShop, const FText& /*ShopName*/);
+
+/**
+ * Hangar du hub : équipements à gauche, boutiques à droite, le centre reste libre
+ * pour voir le vaisseau (AIkkiShipPreview, placé dans le décor). Décoller et Retour en bas.
+ */
+class PROJECTIKKI_API SIkkiHangarPage : public SCompoundWidget
+{
+public:
+	SLATE_BEGIN_ARGS(SIkkiHangarPage) {}
+		SLATE_EVENT(FIkkiOnOpenShop, OnOpenShop)
+		SLATE_EVENT(FSimpleDelegate, OnLaunch)
+		SLATE_EVENT(FSimpleDelegate, OnBack)
+	SLATE_END_ARGS()
+
+	void Construct(const FArguments& InArgs);
+
+private:
+	TSharedRef<SWidget> MakeEquipmentList() const;
+	TSharedRef<SWidget> MakeShopList(const FIkkiOnOpenShop& OnOpenShop) const;
+};

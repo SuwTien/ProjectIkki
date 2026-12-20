@@ -50,3 +50,12 @@ UStaticMeshComponent* UIkkiVisualLibrary::CreateBlock(UObject* Owner, USceneComp
 	}
 	return Block;
 }
+
+void UIkkiVisualLibrary::CreatePlaceholderShip(UObject* Owner, USceneComponent* Parent, TArray<TObjectPtr<UStaticMeshComponent>>& OutBlocks)
+{
+	// Le cube de base fait 100 cm de côté.
+	OutBlocks.Add(CreateBlock(Owner, Parent, TEXT("Fuselage"), FVector(0.f, 0.f, 0.f), FVector(3.0f, 0.6f, 0.5f), false));
+	OutBlocks.Add(CreateBlock(Owner, Parent, TEXT("Wings"), FVector(-20.f, 0.f, 0.f), FVector(0.9f, 4.5f, 0.08f), false));
+	OutBlocks.Add(CreateBlock(Owner, Parent, TEXT("Tailplane"), FVector(-130.f, 0.f, 0.f), FVector(0.5f, 1.6f, 0.06f), false));
+	OutBlocks.Add(CreateBlock(Owner, Parent, TEXT("Fin"), FVector(-130.f, 0.f, 45.f), FVector(0.5f, 0.06f, 0.8f), false));
+}

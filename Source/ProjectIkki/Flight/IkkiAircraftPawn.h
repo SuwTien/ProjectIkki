@@ -41,8 +41,6 @@ protected:
 	virtual void BeginPlay() override;
 
 private:
-	UStaticMeshComponent* CreateBlock(const TCHAR* Name, const FVector& Location, const FVector& Scale);
-
 	UPROPERTY(VisibleAnywhere, Category = "Ikki")
 	TObjectPtr<USphereComponent> Collision;
 

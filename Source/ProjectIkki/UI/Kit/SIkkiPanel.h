@@ -8,7 +8,7 @@ class PROJECTIKKI_API SIkkiPanel : public SCompoundWidget
 {
 public:
 	SLATE_BEGIN_ARGS(SIkkiPanel) {}
-		SLATE_ARGUMENT(FText, Title)
+		SLATE_ATTRIBUTE(FText, Title)
 		SLATE_DEFAULT_SLOT(FArguments, Content)
 	SLATE_END_ARGS()
 
