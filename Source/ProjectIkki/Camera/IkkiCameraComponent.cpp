@@ -17,11 +17,17 @@ void UIkkiCameraComponent::BeginPlay()
 void UIkkiCameraComponent::SetLookBackHeld(bool bHeld)
 {
 	bLookBackHeld = bHeld;
+	if (USpringArmComponent* SpringArm = Arm.Get(); SpringArm && bHeld)
+	{
+		SpringArm->bEnableCameraLag = false;
+		SpringArm->bEnableCameraRotationLag = false;
+	}
 	if (bHeld)
 	{
 		// Le bras tourné de 180° place la caméra devant l'avion, qui regarde derrière lui.
-		TargetYaw = 180.f;
-		TargetPitch = 0.f;
+		// Passage instantané (demande de Ced) ; le retour en vue normale reste progressif.
+		TargetYaw = CurrentYaw = 180.f;
+		TargetPitch = CurrentPitch = 0.f;
 		return;
 	}
 
@@ -55,8 +61,9 @@ void UIkkiCameraComponent::TickComponent(float DeltaTime, ELevelTick TickType, F
 	CurrentPitch = FMath::FInterpTo(CurrentPitch, TargetPitch, DeltaTime, Settings.TransitionSpeed);
 	SpringArm->SetRelativeRotation(FRotator(CurrentPitch, CurrentYaw, 0.f));
 
-	// Le retard de rotation ralentirait le passage en vue arrière : seulement en vue normale.
+	// Les retards de la caméra ralentiraient la vue arrière : seulement en vue normale.
 	const bool bNormalView = !bLookBackHeld && FMath::Abs(CurrentYaw) < 1.f && FMath::Abs(CurrentPitch) < 1.f;
 	SpringArm->bEnableCameraRotationLag = bNormalView;
+	SpringArm->bEnableCameraLag = bNormalView;
 	SpringArm->CameraRotationLagSpeed = Settings.FollowRotationLagSpeed;
 }

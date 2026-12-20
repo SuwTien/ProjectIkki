@@ -56,3 +56,4 @@
 ## Étape 4 : caméra (20/12/2026, branche etape-4-camera)
 - Plan confirmé par Ced : R maintenu = vue arrière (caméra devant l'avion, passage très rapide mais pas instantané), souris = caméra sur 360° haut/bas, avion tout droit sans pouvoir tourner, remise à plat en mode libre. R relâché = vue normale, la direction reprend où le curseur était.
 - `UIkkiCameraComponent` (nouveau dossier `Camera/`) tourne le bras de caméra ; `UIkkiFlightComponent::SetSteerSuspended` ; le contrôleur fait tout le geste R dans `SetLookBackHeld`.
+- Retour de Ced : caméra vraiment bien, retour en vue normale parfait ; le passage en vue arrière doit être instantané. Fait (retards de caméra coupés pendant la vue arrière).
