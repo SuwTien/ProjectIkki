@@ -72,3 +72,4 @@
 - Cinq cibles d'entraînement immobiles ; carré si dans le grand cercle, flèche au bord sinon.
 - Jauge de boost. `CreateBlock` déplacé dans `UIkkiVisualLibrary` (partagé par l'avion et les cibles).
 - Retour de Ced : bien. Collisions entre avions retirées (l'avion ignore le canal Pawn, les cibles sont des Pawn) ; décor et sol inchangés.
+- Validé par Ced le 20/12/2026. Fusionné dans `main`.
