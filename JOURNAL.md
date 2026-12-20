@@ -62,3 +62,4 @@
 - Ced : en vue arrière la caméra est trop près. Bras de caméra 2600 cm en vue arrière (`LookBackArmLength`), 1400 en vue normale.
 - Ced : en vue arrière la caméra tournait autour d'un point resté derrière l'avion (retard de suivi). Retard de suivi presque nul pendant R (`LookBackLocationLagSpeed` 80), avec retour en douceur au relâchement. Bras ramené à 1800 cm en vue arrière (sans retard, la caméra n'est plus rapprochée).
 - Validé par Ced le 20/12/2026 (haut/bas inversé gardé). Fusionné dans `main`.
+- Complément demandé par Ced : molette = zoom de la caméra pendant R (200 cm par cran, de 7 à 50 m), distance gardée d'une fois sur l'autre.

@@ -12,6 +12,7 @@ void UIkkiCameraComponent::BeginPlay()
 {
 	Super::BeginPlay();
 	Arm = GetOwner()->FindComponentByClass<USpringArmComponent>();
+	LookBackDistance = Settings.LookBackArmLength;
 	if (Arm.IsValid())
 	{
 		NormalArmLength = Arm->TargetArmLength;
@@ -42,6 +43,15 @@ void UIkkiCameraComponent::SetLookBackHeld(bool bHeld)
 	TargetPitch = 0.f;
 }
 
+void UIkkiCameraComponent::AddZoomInput(float WheelDelta)
+{
+	if (!bLookBackHeld)
+	{
+		return;
+	}
+	LookBackDistance = FMath::Clamp(LookBackDistance - WheelDelta * Settings.ZoomStep, Settings.MinZoomDistance, Settings.MaxZoomDistance);
+}
+
 void UIkkiCameraComponent::AddOrbitInput(const FVector2D& MouseDelta)
 {
 	if (!bLookBackHeld)
@@ -68,7 +78,7 @@ void UIkkiCameraComponent::TickComponent(float DeltaTime, ELevelTick TickType, F
 	CurrentPitch = FMath::FInterpTo(CurrentPitch, TargetPitch, DeltaTime, Speed);
 	SpringArm->SetRelativeRotation(FRotator(CurrentPitch, CurrentYaw, 0.f));
 
-	const float TargetLength = bLookBackHeld ? Settings.LookBackArmLength : NormalArmLength;
+	const float TargetLength = bLookBackHeld ? LookBackDistance : NormalArmLength;
 	SpringArm->TargetArmLength = FMath::FInterpTo(SpringArm->TargetArmLength, TargetLength, DeltaTime, Speed);
 
 	// Retard de suivi : presque nul en vue arrière (la caméra tourne autour de l'avion),

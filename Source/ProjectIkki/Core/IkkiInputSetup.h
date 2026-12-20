@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "InputActionValue.h"
 #include "UObject/Object.h"
 #include "IkkiInputSetup.generated.h"
 
@@ -54,10 +55,14 @@ public:
 	UPROPERTY()
 	TObjectPtr<UInputAction> Relevel;
 
+	/** Molette : zoom de la caméra pendant la vue arrière (R maintenu). */
+	UPROPERTY()
+	TObjectPtr<UInputAction> Zoom;
+
 	/** Échap : quitter le jeu. */
 	UPROPERTY()
 	TObjectPtr<UInputAction> Quit;
 
 private:
-	UInputAction* MakeAction(const TCHAR* Name, bool bIsAxis2D);
+	UInputAction* MakeAction(const TCHAR* Name, EInputActionValueType ValueType);
 };

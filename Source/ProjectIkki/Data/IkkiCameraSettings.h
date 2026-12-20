@@ -25,12 +25,20 @@ struct PROJECTIKKI_API FIkkiCameraSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Camera")
 	bool bInvertOrbitPitch = true;
 
-	/**
-	 * Longueur du bras de caméra en vue arrière, en cm (vue normale : 1400). Plus grande, car devant
-	 * l'avion le retard de suivi rapproche la caméra au lieu de l'éloigner.
-	 */
+	/** Distance de départ de la caméra en vue arrière, en cm (vue normale : 1400). La molette la change. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Camera")
 	float LookBackArmLength = 1800.f;
+
+	/** Distance gagnée ou perdue par cran de molette en vue arrière, en cm. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Camera")
+	float ZoomStep = 200.f;
+
+	/** Distances minimale et maximale du zoom en vue arrière, en cm. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Camera")
+	float MinZoomDistance = 700.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Camera")
+	float MaxZoomDistance = 5000.f;
 
 	/**
 	 * Retard de suivi (position) en vue arrière : très faible, pour que la caméra tourne autour

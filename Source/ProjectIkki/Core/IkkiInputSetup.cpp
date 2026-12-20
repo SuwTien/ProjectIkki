@@ -4,10 +4,10 @@
 #include "InputCoreTypes.h"
 #include "InputMappingContext.h"
 
-UInputAction* UIkkiInputSetup::MakeAction(const TCHAR* Name, bool bIsAxis2D)
+UInputAction* UIkkiInputSetup::MakeAction(const TCHAR* Name, EInputActionValueType ValueType)
 {
 	UInputAction* Action = NewObject<UInputAction>(this, Name);
-	Action->ValueType = bIsAxis2D ? EInputActionValueType::Axis2D : EInputActionValueType::Boolean;
+	Action->ValueType = ValueType;
 	return Action;
 }
 
@@ -15,15 +15,16 @@ void UIkkiInputSetup::Build()
 {
 	Context = NewObject<UInputMappingContext>(this, TEXT("IMC_Ikki"));
 
-	Steer = MakeAction(TEXT("IA_Steer"), true);
-	Fast = MakeAction(TEXT("IA_Fast"), false);
-	Slow = MakeAction(TEXT("IA_Slow"), false);
-	StrafeLeft = MakeAction(TEXT("IA_StrafeLeft"), false);
-	StrafeRight = MakeAction(TEXT("IA_StrafeRight"), false);
-	Boost = MakeAction(TEXT("IA_Boost"), false);
-	ToggleHorizon = MakeAction(TEXT("IA_ToggleHorizon"), false);
-	Relevel = MakeAction(TEXT("IA_Relevel"), false);
-	Quit = MakeAction(TEXT("IA_Quit"), false);
+	Steer = MakeAction(TEXT("IA_Steer"), EInputActionValueType::Axis2D);
+	Fast = MakeAction(TEXT("IA_Fast"), EInputActionValueType::Boolean);
+	Slow = MakeAction(TEXT("IA_Slow"), EInputActionValueType::Boolean);
+	StrafeLeft = MakeAction(TEXT("IA_StrafeLeft"), EInputActionValueType::Boolean);
+	StrafeRight = MakeAction(TEXT("IA_StrafeRight"), EInputActionValueType::Boolean);
+	Boost = MakeAction(TEXT("IA_Boost"), EInputActionValueType::Boolean);
+	ToggleHorizon = MakeAction(TEXT("IA_ToggleHorizon"), EInputActionValueType::Boolean);
+	Relevel = MakeAction(TEXT("IA_Relevel"), EInputActionValueType::Boolean);
+	Zoom = MakeAction(TEXT("IA_Zoom"), EInputActionValueType::Axis1D);
+	Quit = MakeAction(TEXT("IA_Quit"), EInputActionValueType::Boolean);
 
 	// Les touches lettres suivent la disposition du clavier : EKeys::Z est la touche Z en AZERTY.
 	Context->MapKey(Steer, EKeys::Mouse2D);
@@ -34,5 +35,6 @@ void UIkkiInputSetup::Build()
 	Context->MapKey(Boost, EKeys::SpaceBar);
 	Context->MapKey(ToggleHorizon, EKeys::X);
 	Context->MapKey(Relevel, EKeys::R);
+	Context->MapKey(Zoom, EKeys::MouseWheelAxis);
 	Context->MapKey(Quit, EKeys::Escape);
 }

@@ -28,6 +28,9 @@ public:
 
 	bool IsLookBackHeld() const { return bLookBackHeld; }
 
+	/** Molette, utilisée seulement pendant la vue arrière : positif = rapprocher. */
+	void AddZoomInput(float WheelDelta);
+
 	/** Mouvement brut de la souris, utilisé seulement pendant la vue arrière. */
 	void AddOrbitInput(const FVector2D& MouseDelta);
 
@@ -42,6 +45,9 @@ private:
 
 	/** Longueur du bras en vue normale, lue sur l'avion au démarrage. */
 	float NormalArmLength = 0.f;
+
+	/** Distance de la caméra en vue arrière ; la molette la change, elle est gardée d'une fois sur l'autre. */
+	float LookBackDistance = 0.f;
 
 	/** Retard de suivi en vue normale, lu sur l'avion au démarrage. */
 	float NormalLocationLagSpeed = 8.f;

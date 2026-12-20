@@ -63,6 +63,7 @@ void AIkkiPlayerController::SetupInputComponent()
 	Input->BindAction(InputSetup->ToggleHorizon, ETriggerEvent::Started, this, &AIkkiPlayerController::OnToggleHorizon);
 	Input->BindAction(InputSetup->Relevel, ETriggerEvent::Started, this, &AIkkiPlayerController::OnRelevelPressed);
 	Input->BindAction(InputSetup->Relevel, ETriggerEvent::Completed, this, &AIkkiPlayerController::OnRelevelReleased);
+	Input->BindAction(InputSetup->Zoom, ETriggerEvent::Triggered, this, &AIkkiPlayerController::OnZoom);
 	Input->BindAction(InputSetup->Quit, ETriggerEvent::Started, this, &AIkkiPlayerController::OnQuit);
 }
 
@@ -172,6 +173,14 @@ void AIkkiPlayerController::SetLookBackHeld(bool bHeld)
 	if (UIkkiFlightComponent* Flight = GetPawnComponent<UIkkiFlightComponent>())
 	{
 		Flight->SetSteerSuspended(bHeld);
+	}
+}
+
+void AIkkiPlayerController::OnZoom(const FInputActionValue& Value)
+{
+	if (UIkkiCameraComponent* CameraControl = GetPawnComponent<UIkkiCameraComponent>())
+	{
+		CameraControl->AddZoomInput(Value.Get<float>());
 	}
 }
 

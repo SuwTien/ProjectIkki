@@ -54,6 +54,7 @@ private:
 	void OnRelevelReleased();
 	void SetLookBackHeld(bool bHeld);
 
+	void OnZoom(const FInputActionValue& Value);
 	void OnQuit();
 
 	UPROPERTY()
