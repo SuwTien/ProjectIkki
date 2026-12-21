@@ -5,6 +5,7 @@
 #include "UI/Kit/IkkiUiStyle.h"
 #include "UI/Kit/SIkkiButton.h"
 #include "UI/Kit/SIkkiPanel.h"
+#include "UI/Menu/Hub/SIkkiArmorPicker.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/Text/STextBlock.h"
 
@@ -27,7 +28,7 @@ void SIkkiHangarPage::Construct(const FArguments& InArgs)
 				SNew(SVerticalBox)
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, IkkiUiStyle::Spacing)
 				[
-					SNew(SIkkiPanel).Title(FText::FromString(TEXT("AVION")))[ MakeClassPicker(InArgs._Inventory) ]
+					SNew(SIkkiPanel).Title(FText::FromString(TEXT("ARMURE")))[ SNew(SIkkiArmorPicker).Inventory(InArgs._Inventory).Width(SideWidth) ]
 				]
 				+ SVerticalBox::Slot().AutoHeight()
 				[
@@ -54,40 +55,6 @@ void SIkkiHangarPage::Construct(const FArguments& InArgs)
 			]
 		]
 	];
-}
-
-TSharedRef<SWidget> SIkkiHangarPage::MakeClassPicker(UIkkiInventory* Inventory) const
-{
-	// Une lettre par classe ; la classe choisie est en couleur pleine. Les objets des autres classes ne se montent pas.
-	const TWeakObjectPtr<UIkkiInventory> WeakInventory = Inventory;
-	TSharedRef<SHorizontalBox> Letters = SNew(SHorizontalBox);
-	for (const TCHAR Class : IkkiAircraftClass::All)
-	{
-		Letters->AddSlot().AutoWidth().Padding(2.f, 0.f)
-		[
-			SNew(SIkkiButton)
-			.Text(FText::FromString(FString::Chr(Class)))
-			.Width(SideWidth / 4.f - 4.f)
-			.IsSelected_Lambda([WeakInventory, Class]() { return WeakInventory.IsValid() && WeakInventory->GetAircraftClass() == Class; })
-			.OnClicked(FSimpleDelegate::CreateLambda([WeakInventory, Class]()
-			{
-				if (WeakInventory.IsValid())
-				{
-					WeakInventory->SetAircraftClass(Class);
-				}
-			}))
-		];
-	}
-	auto GetClassName = [WeakInventory]()
-	{
-		return FText::FromString(WeakInventory.IsValid() ? IkkiAircraftClass::GetName(WeakInventory->GetAircraftClass()) : FString());
-	};
-	return SNew(SVerticalBox)
-		+ SVerticalBox::Slot().AutoHeight()[ Letters ]
-		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, IkkiUiStyle::Spacing * 0.5f, 0.f, 0.f)
-		[
-			SNew(STextBlock).Text_Lambda(GetClassName).Font(IkkiUiStyle::ButtonFont()).ColorAndOpacity(IkkiUiStyle::Text())
-		];
 }
 
 TSharedRef<SWidget> SIkkiHangarPage::MakeEquipmentList(UIkkiInventory* Inventory) const

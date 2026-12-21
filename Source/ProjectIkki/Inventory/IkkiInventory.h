@@ -34,19 +34,28 @@ public:
 	/** Objet de cette case, ou nullptr si elle est vide. */
 	const FIkkiItemDefinition* GetItem(const FIkkiSlotRef& Slot) const;
 
-	/** Classe de l'avion du joueur (C, B, S, T), choisie au hangar. */
-	TCHAR GetAircraftClass() const { return AircraftClass; }
+	/** Classe de l'avion (C, B, S, T) : celle de l'armure montée ; 0 sans armure. */
+	TCHAR GetAircraftClass() const;
 
-	/** Change de classe : l'équipement qui ne convient plus retourne dans le sac (s'il y a de la place). Enregistre. */
-	void SetAircraftClass(TCHAR NewClass);
+	/** Vrai si l'objet peut être monté avec l'armure actuelle (une armure va toujours). */
+	bool FitsAircraft(const FIkkiItemDefinition& Item) const;
+
+	/** Armures possédées : la montée d'abord, puis celles du sac. */
+	TArray<const FIkkiItemDefinition*> GetOwnedArmors() const;
+
+	/**
+	 * Monte cette armure du sac (au hangar seulement : en vol, la case armure est bloquée).
+	 * L'ancienne va dans le sac ; le moteur et l'électronique d'une autre classe aussi. Enregistre.
+	 */
+	void EquipArmor(FName ArmorId);
 
 	/** Identifiants montés, une case par type (None = vide). */
 	const TArray<FName>& GetEquippedIds() const { return Equipped; }
 
-	/** Vrai si l'objet peut aller dans cette case (une case d'équipement n'accepte que son type et sa classe). */
+	/** Vrai si l'objet peut aller dans cette case (une case d'équipement n'accepte que son type et la classe de l'armure). */
 	bool CanPlace(const FIkkiItemDefinition* Item, const FIkkiSlotRef& Slot) const;
 
-	/** Déplace (ou échange) le contenu de deux cases si c'est permis. Enregistre. */
+	/** Déplace (ou échange) le contenu de deux cases si c'est permis (jamais la case armure). Enregistre. */
 	bool Move(const FIkkiSlotRef& From, const FIkkiSlotRef& To);
 
 	FIkkiOnInventoryChanged OnChanged;
@@ -58,10 +67,14 @@ private:
 	/** Provisoire, en attendant l'achat en boutique (étape 14b) : met dans le sac les objets du jeu qu'on n'a pas encore. */
 	void AddMissingCatalogItems();
 	int32 FindEmptyBagSlot() const;
+	const FIkkiItemDefinition* GetEquipped(EIkkiItemType Type) const;
+	/** Démonte vers le sac ce qui ne va pas avec l'armure (sac plein = reste monté, sans effet). */
+	void UnequipUnfitItems();
+	/** Une armure est toujours montée : sinon, prend une du sac (de préférence de cette classe). */
+	void EnsureArmorMounted(TCHAR PreferredClass);
 	void Load();
 	void Save() const;
 
 	TArray<FName> Bag;
 	TArray<FName> Equipped;
-	TCHAR AircraftClass = IkkiAircraftClass::Default;
 };

@@ -64,7 +64,7 @@ void UIkkiLoadoutComponent::BeginPlay()
 	}
 
 	// L'équipement a pu arriver du serveur avant BeginPlay.
-	if (Loadout.AircraftClass != 0)
+	if (Loadout.Equipped.Num() > 0)
 	{
 		ApplyLoadout();
 	}
@@ -107,25 +107,32 @@ void UIkkiLoadoutComponent::SendLocalLoadout()
 	{
 		return;
 	}
-	FIkkiLoadout Requested;
-	Requested.AircraftClass = static_cast<uint8>(Inventory->GetAircraftClass());
+	FIkkiLoadout Requested; // La classe sera déduite de l'armure par le serveur.
 	Requested.Equipped = Inventory->GetEquippedIds();
 	ServerSetLoadout(Requested);
 }
 
 void UIkkiLoadoutComponent::ServerSetLoadout_Implementation(const FIkkiLoadout& Requested)
 {
-	const TCHAR Class = static_cast<TCHAR>(Requested.AircraftClass);
 	const UIkkiItemCatalog* Catalog = GetLoadoutSubsystem<UIkkiItemCatalog>(*this);
-
-	// Le serveur ne garde que ce qui est permis.
-	FIkkiLoadout Checked;
-	Checked.AircraftClass = static_cast<uint8>(IkkiAircraftClass::IsValid(Class) ? Class : IkkiAircraftClass::Default);
-	Checked.Equipped.Init(NAME_None, static_cast<int32>(EIkkiItemType::Count));
-	for (int32 Type = 0; Type < FMath::Min(Requested.Equipped.Num(), Checked.Equipped.Num()); ++Type)
+	constexpr int32 SlotCount = static_cast<int32>(EIkkiItemType::Count);
+	auto FindInSlot = [Catalog, &Requested](int32 Type) -> const FIkkiItemDefinition*
 	{
-		const FIkkiItemDefinition* Item = Catalog ? Catalog->Find(Requested.Equipped[Type]) : nullptr;
-		if (Item && static_cast<int32>(Item->Type) == Type && Item->FitsClass(static_cast<TCHAR>(Checked.AircraftClass)))
+		const FIkkiItemDefinition* Item = Catalog && Requested.Equipped.IsValidIndex(Type) ? Catalog->Find(Requested.Equipped[Type]) : nullptr;
+		return Item && static_cast<int32>(Item->Type) == Type ? Item : nullptr;
+	};
+
+	// Le serveur ne garde que ce qui est permis : la classe vient de l'armure, le reste doit aller avec.
+	const FIkkiItemDefinition* Armor = FindInSlot(static_cast<int32>(EIkkiItemType::Armor));
+	const TCHAR Class = Armor ? IkkiAircraftClass::FromArmor(*Armor) : 0;
+
+	FIkkiLoadout Checked;
+	Checked.AircraftClass = static_cast<uint8>(Class);
+	Checked.Equipped.Init(NAME_None, SlotCount);
+	for (int32 Type = 0; Type < SlotCount; ++Type)
+	{
+		const FIkkiItemDefinition* Item = FindInSlot(Type);
+		if (Item && (Item == Armor || Item->FitsClass(Class)))
 		{
 			Checked.Equipped[Type] = Item->Id;
 		}

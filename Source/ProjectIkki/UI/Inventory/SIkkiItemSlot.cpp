@@ -96,7 +96,7 @@ FSlateColor SIkkiItemSlot::GetIconColor() const
 bool SIkkiItemSlot::FitsAircraft(const FIkkiItemDefinition& Item) const
 {
 	const UIkkiInventory* Owner = Inventory.Get();
-	return !Owner || Item.FitsClass(Owner->GetAircraftClass());
+	return !Owner || Owner->FitsAircraft(Item);
 }
 
 FText SIkkiItemSlot::GetShortName() const
@@ -113,7 +113,15 @@ FText SIkkiItemSlot::GetTooltip() const
 		return FText::GetEmpty();
 	}
 	const FString ForClass = IkkiAircraftClass::DescribeClasses(Item->AircraftClasses);
-	const FString Warning = FitsAircraft(*Item) ? FString() : FString(TEXT("\nPas pour ton avion : change de classe au hangar"));
+	FString Warning;
+	if (Item->Type == EIkkiItemType::Armor)
+	{
+		Warning = TEXT("\nL'armure donne la classe : elle se change au hangar");
+	}
+	else if (!FitsAircraft(*Item))
+	{
+		Warning = TEXT("\nPas pour ton armure : change d'armure au hangar");
+	}
 	return FText::FromString(FString::Printf(TEXT("%s\n%s niveau %d - avion : %s\n%s - Prix %d\n%s%s"),
 		*Item->Name, *UIkkiItemCatalog::GetTypeName(Item->Type), Item->Level, *ForClass,
 		*IkkiItemEffects::GetEffectText(*Item), Item->Price, *Item->Description, *Warning));

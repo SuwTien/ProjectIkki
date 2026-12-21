@@ -11,7 +11,7 @@ struct FIkkiLoadout
 {
 	GENERATED_BODY()
 
-	/** Lettre de la classe (C, B, S, T). */
+	/** Lettre de la classe (C, B, S, T), déduite de l'armure par le serveur ; 0 sans armure. */
 	UPROPERTY()
 	uint8 AircraftClass = 0;
 
@@ -21,8 +21,9 @@ struct FIkkiLoadout
 };
 
 /**
- * Équipement de l'avion : le joueur qui pilote envoie sa classe et ses objets montés (inventaire)
- * au serveur, qui vérifie (l'objet existe, va dans cette case, convient à la classe) et recopie
+ * Équipement de l'avion : le joueur qui pilote envoie ses objets montés (inventaire) au serveur,
+ * qui en déduit la classe (celle de l'armure), vérifie le reste (existe, va dans cette case, convient
+ * à la classe) et recopie
  * le résultat à tous. Chaque machine applique alors les mêmes effets (IkkiItemEffects) aux
  * composants : vitesses, vie, dégâts du canon et des missiles, portée de verrouillage.
  */

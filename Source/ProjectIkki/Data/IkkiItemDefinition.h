@@ -69,6 +69,19 @@ namespace IkkiAircraftClass
 		}
 	}
 
+	/** Classe donnée par une armure : sa première lettre reconnue (0 si l'armure va à tous). */
+	inline TCHAR FromArmor(const FIkkiItemDefinition& Armor)
+	{
+		for (const TCHAR Class : Armor.AircraftClasses)
+		{
+			if (IsValid(Class))
+			{
+				return Class;
+			}
+		}
+		return 0;
+	}
+
 	/** Pour qui est un objet, en clair : « tous », « Tank », « Chasseur, Bombardier, Support ». */
 	inline FString DescribeClasses(const FString& Classes)
 	{

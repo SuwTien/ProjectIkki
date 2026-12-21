@@ -101,7 +101,7 @@ Clavier **AZERTY, touches ZQSD** (pas les flèches). Confirmé par Ced : Q/D = s
 
 Quatre classes comme esprit de départ : **chasseur**, **bombardier**, **support** et **tank**. Lettres provisoires : **C** chasseur, **B** bombardier, **S** support, **T** tank (pas prioritaire).
 
-**L'armure (la coque) donne la classe** (Ced, 21/12) : armure de tank = avion tank, avec les skills de tank ; armure de bombardier = skills de bombardier, etc. Le moteur et l'électronique doivent être de la même classe. Canon et missile sont les mêmes pour tous ; le tank se distingue par ses skills. À confirmer : on ne change de coque qu'au hangar (pas en vol) ; une armure toujours montée (coque de départ).
+**L'armure (la coque) donne la classe** (Ced, 21/12) : armure de tank = avion tank, avec les skills de tank ; armure de bombardier = skills de bombardier, etc. Le moteur et l'électronique doivent être de la même classe. Canon et missile sont les mêmes pour tous ; le tank se distingue par ses skills. On ne change de coque qu'au hangar (pas en vol), et une armure est toujours montée (accord de Ced, 21/12).
 
 **Classes non figées** : on n'est pas enfermé dans le type choisi au départ. En **changeant de coque**, le joueur peut changer le type de son avion et **redistribuer ses points** dans ce nouveau type.
 
@@ -189,7 +189,7 @@ Chaque étape est petite. Ced la teste sur son PC avant de passer à la suivante
 13. **Inventaire et objets** (Ced, 20/12) : fenêtre à cases ouverte par **I**, icônes à glisser-déposer (copier-coller plus tard), une case d'équipement par type. Objets rangés **une liste par type** (Canons, Missiles, Moteurs, Blindages, Électronique), fichiers Excel dans `Data/Objets/` : colonnes Id, Nom, Classe (C, B, S, T, ou * pour tous), Niveau, Valeur, Prix, Couleur, Description. Pour commencer, un objet par classe dans chaque liste (plusieurs niveaux ensuite). Missiles : un missile commun à tous sauf le tank, qui a son canon et ses missiles à lui. Chaque boutique du hub vend une liste (boutique Moteurs = les moteurs...).
 
 14. **Objets utiles** (Ced, 21/12) : blindage, moteur et électronique = un par classe ; canon et missile = un seul modèle pour tous, le tank se distinguera par ses skills. Colonne Classe : une ou plusieurs lettres (« CBS ») ou *.
-   - 14a. **Classe et effets** : classe choisie au hangar ; objets d'une autre classe grisés et refusés ; la Valeur change l'avion (dégâts, vitesse, vie, portée).
+   - 14a. **Classe et effets** : l'armure montée donne la classe (changée au hangar) ; objets d'une autre classe grisés et refusés ; la Valeur change l'avion (dégâts, vitesse, vie, portée).
    - 14b. **Crédits, drops et achat** : crédits de départ ; une cible abattue lâche des crédits et parfois un objet, ramassé en passant dessus ; achat en boutique. Les mobs utiliseront les mêmes drops.
 
 Ensuite (ordre proposé, à confirmer avec Ced) : deux zones bien différentes (relief, couleurs, décor), mobs simples qui se baladent et qu'on abat, ville où l'on marche avec les boutiques. Pas d'objectifs ni de missions pour l'instant : on construit et on teste. Puis vrais modèles 3D.

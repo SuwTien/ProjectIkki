@@ -158,3 +158,4 @@
 - En ligne : le serveur vérifie l'équipement envoyé par le pilote et le recopie à tous (`UIkkiLoadoutComponent`).
 - HUD : vie en points (« Vie : 280 / 280 ») et classe de l'avion.
 - Provisoire jusqu'à l'achat : les objets ajoutés aux listes arrivent dans le sac au lancement.
+- Discussion avec Ced (21/12) : **l'armure donne la classe**. Les boutons C, B, S, T du hangar sont remplacés par le choix de l'armure (`SIkkiArmorPicker`) ; une armure est toujours montée ; en vol (touche I) la case armure est bloquée. Changer d'armure démonte vers le sac le moteur et l'électronique qui ne vont plus. Le serveur déduit la classe de l'armure. Une ancienne sauvegarde monte une armure de la classe choisie avant.

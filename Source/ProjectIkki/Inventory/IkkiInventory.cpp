@@ -44,32 +44,88 @@ bool UIkkiInventory::CanPlace(const FIkkiItemDefinition* Item, const FIkkiSlotRe
 	{
 		return true; // Une case vide va partout.
 	}
-	return !Slot.bEquipment || (static_cast<int32>(Item->Type) == Slot.Index && Item->FitsClass(AircraftClass));
+	return !Slot.bEquipment || (static_cast<int32>(Item->Type) == Slot.Index && FitsAircraft(*Item));
 }
 
-void UIkkiInventory::SetAircraftClass(TCHAR NewClass)
+const FIkkiItemDefinition* UIkkiInventory::GetEquipped(EIkkiItemType Type) const
 {
-	if (!IkkiAircraftClass::IsValid(NewClass) || NewClass == AircraftClass)
+	FIkkiSlotRef Ref;
+	Ref.bEquipment = true;
+	Ref.Index = static_cast<int32>(Type);
+	return GetItem(Ref);
+}
+
+TCHAR UIkkiInventory::GetAircraftClass() const
+{
+	const FIkkiItemDefinition* Armor = GetEquipped(EIkkiItemType::Armor);
+	return Armor ? IkkiAircraftClass::FromArmor(*Armor) : 0;
+}
+
+bool UIkkiInventory::FitsAircraft(const FIkkiItemDefinition& Item) const
+{
+	return Item.Type == EIkkiItemType::Armor || Item.FitsClass(GetAircraftClass());
+}
+
+TArray<const FIkkiItemDefinition*> UIkkiInventory::GetOwnedArmors() const
+{
+	TArray<const FIkkiItemDefinition*> Armors;
+	if (const FIkkiItemDefinition* Mounted = GetEquipped(EIkkiItemType::Armor))
+	{
+		Armors.Add(Mounted);
+	}
+	for (int32 Index = 0; Index < BagSize; ++Index)
+	{
+		const FIkkiItemDefinition* Item = GetItem({ false, Index });
+		if (Item && Item->Type == EIkkiItemType::Armor)
+		{
+			Armors.Add(Item);
+		}
+	}
+	return Armors;
+}
+
+void UIkkiInventory::EquipArmor(FName ArmorId)
+{
+	const int32 BagIndex = Bag.IndexOfByKey(ArmorId);
+	const FIkkiItemDefinition* Armor = BagIndex == INDEX_NONE ? nullptr : GetItem({ false, BagIndex });
+	if (!Armor || Armor->Type != EIkkiItemType::Armor)
 	{
 		return;
 	}
-	AircraftClass = NewClass;
+	Swap(Bag[BagIndex], Equipped[static_cast<int32>(EIkkiItemType::Armor)]);
+	UnequipUnfitItems();
+	Save();
+	OnChanged.Broadcast();
+}
 
-	// L'équipement d'une autre classe est démonté vers le sac ; sac plein = il reste monté mais sans effet.
+void UIkkiInventory::UnequipUnfitItems()
+{
 	for (int32 Type = 0; Type < EquipmentCount; ++Type)
 	{
-		FIkkiSlotRef Ref;
-		Ref.bEquipment = true;
-		Ref.Index = Type;
-		const FIkkiItemDefinition* Item = GetItem(Ref);
+		const FIkkiItemDefinition* Item = GetItem({ true, Type });
 		const int32 FreeSlot = FindEmptyBagSlot();
-		if (Item && !Item->FitsClass(AircraftClass) && FreeSlot != INDEX_NONE)
+		if (Item && !FitsAircraft(*Item) && FreeSlot != INDEX_NONE)
 		{
 			Swap(Equipped[Type], Bag[FreeSlot]);
 		}
 	}
-	Save();
-	OnChanged.Broadcast();
+}
+
+void UIkkiInventory::EnsureArmorMounted(TCHAR PreferredClass)
+{
+	if (GetEquipped(EIkkiItemType::Armor))
+	{
+		return;
+	}
+	const TArray<const FIkkiItemDefinition*> Armors = GetOwnedArmors();
+	const FIkkiItemDefinition* const* Preferred = Armors.FindByPredicate([PreferredClass](const FIkkiItemDefinition* Armor)
+	{
+		return IkkiAircraftClass::FromArmor(*Armor) == PreferredClass;
+	});
+	if (Preferred || Armors.Num() > 0)
+	{
+		EquipArmor((Preferred ? *Preferred : Armors[0])->Id);
+	}
 }
 
 int32 UIkkiInventory::FindEmptyBagSlot() const
@@ -82,6 +138,13 @@ bool UIkkiInventory::Move(const FIkkiSlotRef& From, const FIkkiSlotRef& To)
 	const TArray<FName>& FromList = From.bEquipment ? Equipped : Bag;
 	const TArray<FName>& ToList = To.bEquipment ? Equipped : Bag;
 	if (!FromList.IsValidIndex(From.Index) || !ToList.IsValidIndex(To.Index) || (From.bEquipment == To.bEquipment && From.Index == To.Index))
+	{
+		return false;
+	}
+
+	// L'armure donne la classe : elle ne se change qu'au hangar (EquipArmor), jamais en vol.
+	constexpr int32 ArmorSlot = static_cast<int32>(EIkkiItemType::Armor);
+	if ((From.bEquipment && From.Index == ArmorSlot) || (To.bEquipment && To.Index == ArmorSlot))
 	{
 		return false;
 	}
@@ -133,11 +196,8 @@ void UIkkiInventory::Load()
 	if (!Saved)
 	{
 		FillWithStarterItems();
+		EnsureArmorMounted(IkkiAircraftClass::Default);
 		return;
-	}
-	if (!Saved->AircraftClass.IsEmpty() && IkkiAircraftClass::IsValid(Saved->AircraftClass[0]))
-	{
-		AircraftClass = Saved->AircraftClass[0];
 	}
 	for (int32 Index = 0; Index < FMath::Min(BagSize, Saved->Bag.Num()); ++Index)
 	{
@@ -161,6 +221,10 @@ void UIkkiInventory::Load()
 		}
 	}
 	AddMissingCatalogItems();
+
+	// Ancienne sauvegarde (classe choisie par bouton) : on monte une armure de cette classe.
+	const TCHAR OldClass = Saved->AircraftClass.IsEmpty() ? IkkiAircraftClass::Default : Saved->AircraftClass[0];
+	EnsureArmorMounted(OldClass);
 }
 
 void UIkkiInventory::Save() const
@@ -168,6 +232,5 @@ void UIkkiInventory::Save() const
 	UIkkiInventorySave* Saved = Cast<UIkkiInventorySave>(UGameplayStatics::CreateSaveGameObject(UIkkiInventorySave::StaticClass()));
 	Saved->Bag = Bag;
 	Saved->Equipped = Equipped;
-	Saved->AircraftClass = FString::Chr(AircraftClass);
 	UGameplayStatics::SaveGameToSlot(Saved, InventorySlotName, 0);
 }

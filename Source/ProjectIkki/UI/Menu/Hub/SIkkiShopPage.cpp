@@ -58,8 +58,8 @@ void SIkkiShopPage::ShowType(int32 ItemType)
 			continue;
 		}
 		const FString ForClass = IkkiAircraftClass::DescribeClasses(Item.AircraftClasses);
-		// Objet d'une autre classe que son avion : grisé.
-		const bool bFits = !Inventory.IsValid() || Item.FitsClass(Inventory->GetAircraftClass());
+		// Objet qui ne va pas avec l'armure montée : grisé.
+		const bool bFits = !Inventory.IsValid() || Inventory->FitsAircraft(Item);
 		const FLinearColor Dim(1.f, 1.f, 1.f, bFits ? 1.f : 0.35f);
 		ItemList->AddSlot().AutoHeight().Padding(0.f, 3.f)
 		[
