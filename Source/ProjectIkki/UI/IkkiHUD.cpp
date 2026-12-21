@@ -96,8 +96,8 @@ void AIkkiHUD::DrawTargetMarkers(const APawn& ViewedPawn)
 			{
 				// Reste bien visible longtemps, puis s'efface vite sur la fin (courbe au cube).
 				const float Fade = 1.f - FMath::Pow(FMath::GetRangePct(MarkerRange, DotRange, FMath::Sqrt(DistSq)), 3.f);
-				// Reste tout petit (1,5 px) presque tout le temps ; ne grossit qu'en arrivant près de MarkerRange (Ced).
-				const float Size = FMath::Lerp(1.5f, FarDotSize, FMath::Pow(Fade, 6.f));
+				// Reste tout petit (1 px au plus loin) presque tout le temps ; ne grossit qu'en arrivant près de MarkerRange (Ced).
+				const float Size = FMath::Lerp(1.f, FarDotSize, FMath::Pow(Fade, 6.f));
 				FLinearColor DotColor = Target->GetMarkerColor();
 				DotColor.A = Fade;
 				DrawRect(DotColor, FarOnScreen.X - Size * 0.5f, FarOnScreen.Y - Size * 0.5f, Size, Size);
