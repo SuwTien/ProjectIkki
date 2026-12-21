@@ -100,6 +100,8 @@ Clavier **AZERTY, touches ZQSD** (pas les flèches). Confirmé par Ced : Q/D = s
 
 Quatre classes comme esprit de départ : **chasseur**, **bombardier**, **support** et **tank**. Lettres provisoires : **C** chasseur, **B** bombardier, **S** support, **T** tank (pas prioritaire).
 
+**Le blindage (la coque) définit les skills** utilisables (Ced, 21/12) ; canon et missile sont les mêmes pour tous, le tank se distingue par ses skills.
+
 **Classes non figées** : on n'est pas enfermé dans le type choisi au départ. En **changeant de coque**, le joueur peut changer le type de son avion et **redistribuer ses points** dans ce nouveau type.
 
 **Obtenir une coque** : les trois façons à la fois. On la **trouve**, on l'**achète** ou on la **débloque en progressant**. Par exemple, tous les 10 niveaux, on débloque une nouvelle coque, une amélioration de sa coque ou un nouveau type de coque. L'équilibrage et le système de stats seront les nôtres, à discuter plus tard.
