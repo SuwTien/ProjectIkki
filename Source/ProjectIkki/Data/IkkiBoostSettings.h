@@ -28,4 +28,8 @@ struct PROJECTIKKI_API FIkkiBoostSettings
 	/** Attente après un boost avant que la réserve ne se recharge, en secondes. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Boost")
 	float RechargeDelay = 0.f;
+
+	/** Réserve vidée, touche toujours enfoncée : le boost repart tout seul dès que la réserve atteint ce seuil, en secondes de boost. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Boost")
+	float RestartReserve = 0.5f;
 };

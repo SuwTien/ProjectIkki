@@ -50,4 +50,9 @@ void UIkkiBoostComponent::TickComponent(float DeltaTime, ELevelTick TickType, FA
 	{
 		Reserve = FMath::Min(Settings.MaxReserve, Reserve + Settings.RechargeRate * DeltaTime);
 	}
+	// Pas besoin d'attendre la réserve pleine ni de relâcher : le boost repart dès qu'il y a de quoi.
+	if (bExhausted && Reserve >= FMath::Min(Settings.RestartReserve, Settings.MaxReserve))
+	{
+		bExhausted = false;
+	}
 }
