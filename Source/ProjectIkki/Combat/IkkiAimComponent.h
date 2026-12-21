@@ -34,8 +34,14 @@ public:
 
 	UIkkiTargetableComponent* GetLockedTarget() const { return LockedTarget.Get(); }
 
-	/** Vrai si la cible ciblée est en ce moment dans le cercle de visée et à portée : le canon touche. */
+	/** Vrai si la cible ciblée est en ce moment dans le cercle de visée et à portée de verrouillage. */
 	bool IsLockedTargetInAim() const;
+
+	/** Vrai si la cible ciblée est dans le cercle et à moins de Range (cm) : portée d'une arme (canon, missiles). */
+	bool IsLockedTargetInAimWithin(float Range) const;
+
+	/** Vrai si la cible est à portée de verrouillage (Maj). */
+	bool IsInLockRange(const UIkkiTargetableComponent& Target) const;
 
 	/** Point de vue du joueur (caméra) : origine et direction du centre de l'écran. */
 	void GetView(FVector& OutLocation, FVector& OutDirection) const;

@@ -24,6 +24,9 @@ public:
 
 	void Fire();
 
+	/** Vrai si un missile tiré maintenant suivrait la cible verrouillée (dans le cercle et à portée des missiles). */
+	bool CanGuideToLockedTarget() const;
+
 	/** Recharge restante, en secondes (0 = prêt). */
 	float GetCooldownLeft() const { return CooldownLeft; }
 

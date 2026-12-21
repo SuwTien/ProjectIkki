@@ -27,11 +27,11 @@ void UIkkiAimComponent::GetView(FVector& OutLocation, FVector& OutDirection) con
 
 bool UIkkiAimComponent::IsInAim(const UIkkiTargetableComponent& Target, const FVector& ViewLocation, const FVector& ViewDirection) const
 {
-	const FVector TargetLocation = Target.GetTargetLocation();
-	if (FVector::Dist(GetOwner()->GetActorLocation(), TargetLocation) > Settings.Range)
+	if (!IsInLockRange(Target))
 	{
 		return false;
 	}
+	const FVector TargetLocation = Target.GetTargetLocation();
 	const float MinCos = FMath::Cos(FMath::DegreesToRadians(Settings.AimHalfAngle));
 	return FVector::DotProduct((TargetLocation - ViewLocation).GetSafeNormal(), ViewDirection) >= MinCos;
 }
@@ -87,8 +87,20 @@ void UIkkiAimComponent::TickComponent(float DeltaTime, ELevelTick TickType, FAct
 
 	// La cible ciblée est perdue si elle disparaît ou sort de portée.
 	const UIkkiTargetableComponent* Target = LockedTarget.Get();
-	if (Target && (!Target->IsAvailable() || FVector::Dist(GetOwner()->GetActorLocation(), Target->GetTargetLocation()) > Settings.Range))
+	if (Target && (!Target->IsAvailable() || !IsInLockRange(*Target)))
 	{
 		LockedTarget.Reset();
 	}
+}
+
+bool UIkkiAimComponent::IsInLockRange(const UIkkiTargetableComponent& Target) const
+{
+	return FVector::DistSquared(GetOwner()->GetActorLocation(), Target.GetTargetLocation()) <= FMath::Square(Settings.Range);
+}
+
+bool UIkkiAimComponent::IsLockedTargetInAimWithin(float Range) const
+{
+	const UIkkiTargetableComponent* Target = LockedTarget.Get();
+	return Target && IsLockedTargetInAim()
+		&& FVector::DistSquared(GetOwner()->GetActorLocation(), Target->GetTargetLocation()) <= FMath::Square(Range);
 }

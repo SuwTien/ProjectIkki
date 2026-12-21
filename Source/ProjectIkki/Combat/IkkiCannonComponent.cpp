@@ -140,8 +140,5 @@ void UIkkiCannonComponent::MulticastShot_Implementation(AActor* HitActor, FVecto
 
 bool UIkkiCannonComponent::CanHitLockedTarget() const
 {
-	const UIkkiAimComponent* AimComponent = Aim.Get();
-	const UIkkiTargetableComponent* Target = AimComponent ? AimComponent->GetLockedTarget() : nullptr;
-	return Target && AimComponent->IsLockedTargetInAim()
-		&& FVector::DistSquared(GetOwner()->GetActorLocation(), Target->GetTargetLocation()) <= FMath::Square(Settings.Range);
+	return Aim.IsValid() && Aim->IsLockedTargetInAimWithin(Settings.Range);
 }
