@@ -197,6 +197,8 @@ Chaque étape est petite. Ced la teste sur son PC avant de passer à la suivante
    - 15b. **Mob volant** : une vingtaine par zone (réglable), balade au-dessus du relief, ciblable, abattu puis réapparition. Ne tire pas encore.
    - 15c. **Mob au sol** (qui roule ou marche), sur la même base.
 
+Plus tard (Ced, 21/12) : **une base de mobs à décliner**. Une fiche par type de mob (comme les listes d'objets) : nom, silhouette, volant ou au sol, vitesse, virage maximal, vie, dégâts, skills, butin ; chaque zone liste ses mobs. On pourra les équiper comme les avions.
+
 Ensuite (ordre proposé, à confirmer avec Ced) : 14b, deux zones bien différentes (relief, couleurs, décor), ville où l'on marche avec les boutiques. Pas d'objectifs ni de missions pour l'instant : on construit et on teste. Puis vrais modèles 3D.
 
 ## 9. Organisation du code
