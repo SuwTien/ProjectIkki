@@ -73,5 +73,5 @@ private:
 
 	/** Taille du petit point, en pixels. */
 	UPROPERTY(EditAnywhere, Category = "Ikki")
-	float FarDotSize = 5.f;
+	float FarDotSize = 3.f;
 };
