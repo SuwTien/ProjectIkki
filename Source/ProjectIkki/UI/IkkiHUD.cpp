@@ -89,11 +89,16 @@ void AIkkiHUD::DrawTargetMarkers(const APawn& ViewedPawn)
 		const float DistSq = FVector::DistSquared(Target->GetTargetLocation(), ViewedPawn.GetActorLocation());
 		if (!bImportant && DistSq > FMath::Square(MarkerRange))
 		{
-			// Loin : un petit point de sa couleur, pour voir où sont les mobs (Ced).
+			// Loin : un petit point de sa couleur, pour voir où sont les mobs (Ced). Il rapetisse et s'efface
+			// en douceur avec la distance, jusqu'à disparaître à DotRange.
 			FVector2D FarOnScreen;
 			if (DistSq <= FMath::Square(DotRange) && ProjectIfInFront(Target->GetTargetLocation(), FarOnScreen))
 			{
-				DrawRect(Target->GetMarkerColor(), FarOnScreen.X - FarDotSize * 0.5f, FarOnScreen.Y - FarDotSize * 0.5f, FarDotSize, FarDotSize);
+				const float Fade = 1.f - FMath::GetRangePct(MarkerRange, DotRange, FMath::Sqrt(DistSq));
+				const float Size = FMath::Lerp(1.f, FarDotSize, Fade);
+				FLinearColor DotColor = Target->GetMarkerColor();
+				DotColor.A = Fade;
+				DrawRect(DotColor, FarOnScreen.X - Size * 0.5f, FarOnScreen.Y - Size * 0.5f, Size, Size);
 			}
 			continue;
 		}
