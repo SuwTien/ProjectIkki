@@ -58,6 +58,10 @@ private:
 	UPROPERTY(Replicated)
 	FLinearColor Color = FLinearColor::White;
 
+	/** Taille de la fiche, recopiée aux joueurs. */
+	UPROPERTY(Replicated)
+	float MobScale = 1.f;
+
 	/** Vie maximale, recopiée aux joueurs (pour la jauge de la cible). */
 	UPROPERTY(Replicated)
 	float MaxHealth = 150.f;

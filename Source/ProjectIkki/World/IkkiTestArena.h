@@ -1,7 +1,6 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "Data/IkkiMobSettings.h"
 #include "GameFramework/Actor.h"
 #include "IkkiTestArena.generated.h"
 
@@ -71,8 +70,4 @@ private:
 	/** Murs invisibles et plafond aux bords de la zone. */
 	UPROPERTY(VisibleAnywhere, Category = "Ikki")
 	TObjectPtr<UIkkiZoneBoundsComponent> Bounds;
-
-	/** Mobs volants de la zone (nombre, vitesse, vie...). */
-	UPROPERTY(EditAnywhere, Category = "Ikki")
-	FIkkiMobSettings FlyingMobs;
 };

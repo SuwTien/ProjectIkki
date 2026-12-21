@@ -191,3 +191,9 @@
 - HUD (Ced) : carré jaune = cible trop loin pour la verrouiller, rouge = verrouillable (Maj), triangle = verrouillée. Rond central : orange quand la cible verrouillée est dans le cercle à portée des missiles, rouge à portée du canon, blanc sinon.
 - Vente (Ced) : boutique Vendre au hangar, clic droit sur un objet du sac = vendu à moitié prix ; liste des objets vendus (20 derniers, vidée en quittant) avec Récupérer au prix de vente. Double-clic sur un objet du sac = monté dans sa case s'il convient (l'armure seulement au hangar).
 - Validé par Ced le 21/12 à 23h30 (craft, vente, 200 mobs, portées, boost) ; fusionné dans main, release 0.7.
+
+## Étape 17 : fiches de mobs (21/12/2026, branche etape-17-fiches-mobs)
+- Feu vert de Ced le 21/12 23h32 (« allez, je suis chaud »).
+- `Data/Mobs.csv` : une ligne par mob (Id;Nom;Vie;Vitesse m/s;Balade m;HauteurMin m;HauteurExtra m;Reapparition s;Couleur;Taille;Butin). Trois mobs : Guêpe (petite, rapide, fragile, jaune), Rôdeur (l'ancien mob violet), Cuirassé (gros, lent, costaud, rouge, meilleur butin).
+- `Data/Peuplement.csv` (Zone;Mob;Nombre) : zone 1 = 120 guêpes, 60 rôdeurs, 20 cuirassés ; zone 2 = 60, 100, 40. Toujours 200 par zone.
+- Butin : nouvelles tables MOB_PETIT et MOB_GROS. Les réglages de mobs en dur sur l'arène sont supprimés.

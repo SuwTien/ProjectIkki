@@ -58,6 +58,7 @@ void AIkkiFlyingMob::Setup(const FIkkiMobSettings& InSettings, UIkkiTerrainCompo
 	Random.Initialize(Seed);
 	Color = Settings.Color;
 	MaxHealth = Settings.MaxHealth;
+	MobScale = Settings.Scale;
 }
 
 void AIkkiFlyingMob::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
@@ -67,12 +68,14 @@ void AIkkiFlyingMob::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLi
 	DOREPLIFETIME(AIkkiFlyingMob, bDown);
 	DOREPLIFETIME(AIkkiFlyingMob, Color);
 	DOREPLIFETIME(AIkkiFlyingMob, MaxHealth);
+	DOREPLIFETIME(AIkkiFlyingMob, MobScale);
 }
 
 void AIkkiFlyingMob::BeginPlay()
 {
 	// Avant Super::BeginPlay : la vie démarre au maximum du mob.
 	Health->MaxHealth = MaxHealth;
+	SetActorScale3D(FVector(MobScale));
 	Super::BeginPlay();
 
 	for (UStaticMeshComponent* Block : Blocks)

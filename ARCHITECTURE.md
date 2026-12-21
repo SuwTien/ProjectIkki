@@ -47,7 +47,8 @@
 | `FIkkiCannonSettings` | Canon : cadence, dégâts, durée des traînées. |
 | `FIkkiAimSettings` | Visée d'une arme : demi-angle du cercle central, portée. |
 | `FIkkiNetSettings` | Réseau : envois par seconde, retard d'affichage des autres, prolongation max, distance de téléportation. |
-| `FIkkiMobSettings` | Mobs volants d'une zone : nombre (200), vitesse, distance de balade, hauteur au-dessus du relief, marge au bord, vie, réapparition, couleur. Réglés sur l'arène. |
+| `FIkkiMobSettings` | Fiche d'un type de mob volant (Id, nom, vie, vitesse, balade, hauteurs, réapparition, couleur, taille, butin), lue dans `Data/Mobs.csv`. |
+| `UIkkiMobCatalog` (`Mobs/`) | Sous-système : fiches `Data/Mobs.csv` et peuplement `Data/Peuplement.csv` (Zone;Mob;Nombre). L'arène fait apparaître le peuplement de sa zone. |
 | `FIkkiTerrainSettings` | Relief : taille, finesse de la grille, hauteur max, tailles des collines, part de plaines, zone plate du départ, graine. |
 | `FIkkiCameraSettings` | Caméra : rapidité du passage, sensibilité de rotation, angle haut/bas maximal, retard en vue normale. |
 

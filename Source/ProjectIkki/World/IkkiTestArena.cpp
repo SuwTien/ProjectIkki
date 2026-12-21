@@ -1,4 +1,6 @@
 #include "World/IkkiTestArena.h"
+
+#include "Mobs/IkkiMobCatalog.h"
 #include "World/IkkiRaceCourse.h"
 #include "World/IkkiTerrainComponent.h"
 #include "World/IkkiTrainingTarget.h"
@@ -70,12 +72,17 @@ void AIkkiTestArena::SpawnMobs()
 	// Même graine que le relief : les mobs partent des mêmes endroits à chaque visite de la zone.
 	FRandomStream Random(IkkiZones::Get(ZoneIndex).Seed + 7);
 	const float PlayableHalfSize = Bounds->GetInnerHalfSize();
-	for (int32 Index = 0; Index < FlyingMobs.Count; ++Index)
+	// Qui peuple la zone : Data/Peuplement.csv, fiches dans Data/Mobs.csv.
+	const UIkkiMobCatalog* Catalog = GetGameInstance()->GetSubsystem<UIkkiMobCatalog>();
+	for (const FIkkiMobGroup& Group : Catalog->GetPopulation(ZoneIndex))
 	{
-		const FTransform Transform(FRotator(0.f, Random.FRandRange(0.f, 360.f), 0.f), IkkiMobWander::PickSpawnPoint(*Terrain, FlyingMobs, PlayableHalfSize, Random));
-		AIkkiFlyingMob* Mob = GetWorld()->SpawnActorDeferred<AIkkiFlyingMob>(AIkkiFlyingMob::StaticClass(), Transform);
-		Mob->Setup(FlyingMobs, Terrain, PlayableHalfSize, Random.RandHelper(MAX_int32));
-		Mob->FinishSpawning(Transform);
+		for (int32 Index = 0; Index < Group.Count; ++Index)
+		{
+			const FTransform Transform(FRotator(0.f, Random.FRandRange(0.f, 360.f), 0.f), IkkiMobWander::PickSpawnPoint(*Terrain, *Group.Mob, PlayableHalfSize, Random));
+			AIkkiFlyingMob* Mob = GetWorld()->SpawnActorDeferred<AIkkiFlyingMob>(AIkkiFlyingMob::StaticClass(), Transform);
+			Mob->Setup(*Group.Mob, Terrain, PlayableHalfSize, Random.RandHelper(MAX_int32));
+			Mob->FinishSpawning(Transform);
+		}
 	}
 }
 

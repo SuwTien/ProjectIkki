@@ -3,15 +3,23 @@
 #include "CoreMinimal.h"
 #include "IkkiMobSettings.generated.h"
 
-/** Réglages des mobs volants d'une zone. Unités : cm, s. */
+/** Fiche d'un type de mob volant, lue dans Data/Mobs.csv (UIkkiMobCatalog). Unités : cm, s. */
 USTRUCT(BlueprintType)
 struct PROJECTIKKI_API FIkkiMobSettings
 {
 	GENERATED_BODY()
 
-	/** Nombre de mobs volants dans la zone, posés au hasard sur toute sa surface (Ced : 200). */
+	/** Identifiant de la fiche (colonne Id de Mobs.csv). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Mob")
-	int32 Count = 200;
+	FName Id;
+
+	/** Nom affiché. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Mob")
+	FString Name;
+
+	/** Taille : 1 = mob moyen, 2 = deux fois plus grand. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Mob")
+	float Scale = 1.f;
 
 	/** Vitesse de balade, en cm/s (l'avion vole à 5000 en vitesse normale). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Mob")
