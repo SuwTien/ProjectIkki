@@ -28,6 +28,9 @@ public:
 	/** Réserve restante, de 0 (vide) à 1 (pleine). */
 	float GetReserveRatio() const;
 
+	/** Vrai pendant la recharge forcée qui suit une réserve vidée (jauge en rouge). */
+	bool IsExhausted() const { return bExhausted; }
+
 	/** Réserve pleine (réapparition). */
 	void ResetBoost();
 
@@ -38,7 +41,7 @@ protected:
 private:
 	bool bHeld = false;
 
-	/** Réserve vidée pendant l'appui : plus de boost avant d'avoir relâché la touche. */
+	/** Réserve vidée à zéro : plus de boost avant le seuil de reprise (Settings.RestartFraction). */
 	bool bExhausted = false;
 	float Reserve = 0.f;
 	float TimeSinceBoost = 0.f;

@@ -111,7 +111,8 @@ void AIkkiHUD::DrawBoostGauge(const APawn& ViewedPawn, float Top)
 	const float Height = 14.f;
 	DrawText(TEXT("Boost (Espace)"), FLinearColor::White, Left, Top, nullptr, 1.2f);
 	DrawRect(FLinearColor(0.f, 0.f, 0.f, 0.5f), Left, Top + 28.f, Width, Height);
-	DrawRect(Boost->IsBoosting() ? IkkiHudColors::Blue : FLinearColor::White, Left, Top + 28.f, Width * Boost->GetReserveRatio(), Height);
+	const FLinearColor GaugeColor = Boost->IsExhausted() ? IkkiHudColors::Red : (Boost->IsBoosting() ? IkkiHudColors::Blue : FLinearColor::White);
+	DrawRect(GaugeColor, Left, Top + 28.f, Width * Boost->GetReserveRatio(), Height);
 }
 
 namespace
