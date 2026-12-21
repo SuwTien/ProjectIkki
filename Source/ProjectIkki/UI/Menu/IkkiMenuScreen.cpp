@@ -15,6 +15,7 @@
 #include "UI/Menu/SIkkiJoinPage.h"
 #include "UI/Menu/SIkkiMainPage.h"
 #include "UI/Menu/Settings/SIkkiSettingsPage.h"
+#include "Framework/Application/SlateApplication.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SWidgetSwitcher.h"
 #include "World/IkkiShipPreview.h"
@@ -62,7 +63,7 @@ void UIkkiMenuScreen::Show(APlayerController* Controller)
 	]
 	+ SWidgetSwitcher::Slot()
 	[
-		SNew(SIkkiHangarPage)
+		SAssignNew(HangarPageWidget, SIkkiHangarPage)
 		.Inventory(Controller->GetGameInstance()->GetSubsystem<UIkkiInventory>())
 		.OnOpenShop(FIkkiOnOpenShop::CreateUObject(this, &UIkkiMenuScreen::OpenShop))
 		.OnLaunch(FSimpleDelegate::CreateUObject(this, &UIkkiMenuScreen::Solo))
@@ -73,7 +74,7 @@ void UIkkiMenuScreen::Show(APlayerController* Controller)
 		SAssignNew(ShopPageWidget, SIkkiShopPage)
 		.Catalog(Controller->GetGameInstance()->GetSubsystem<UIkkiItemCatalog>())
 		.Inventory(Controller->GetGameInstance()->GetSubsystem<UIkkiInventory>())
-		.OnBack(FSimpleDelegate::CreateUObject(this, &UIkkiMenuScreen::ShowPage, int32(HangarPage)))
+		.OnBack(FSimpleDelegate::CreateUObject(this, &UIkkiMenuScreen::OpenHangar))
 	];
 
 	Root = SNew(SBorder)
@@ -104,6 +105,7 @@ void UIkkiMenuScreen::Hide()
 	Pages.Reset();
 	JoinPage.Reset();
 	ShopPageWidget.Reset();
+	HangarPageWidget.Reset();
 }
 
 void UIkkiMenuScreen::ShowPage(int32 Index)
@@ -137,6 +139,8 @@ void UIkkiMenuScreen::OpenHangar()
 {
 	ShowShipPreview(true);
 	ShowPage(HangarPage);
+	// Le hangar reçoit les touches (I pour l'inventaire).
+	FSlateApplication::Get().SetKeyboardFocus(StaticCastSharedPtr<SWidget>(HangarPageWidget));
 }
 
 void UIkkiMenuScreen::LeaveHangar()

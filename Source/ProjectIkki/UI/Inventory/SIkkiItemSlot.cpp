@@ -46,6 +46,7 @@ void SIkkiItemSlot::Construct(const FArguments& InArgs)
 {
 	Inventory = InArgs._Inventory;
 	SlotRef = InArgs._SlotRef;
+	bAllowArmorChange = InArgs._AllowArmorChange;
 
 	ChildSlot
 	[
@@ -116,7 +117,7 @@ FText SIkkiItemSlot::GetTooltip() const
 	FString Warning;
 	if (Item->Type == EIkkiItemType::Armor)
 	{
-		Warning = TEXT("\nL'armure donne la classe : elle se change au hangar");
+		Warning = TEXT("\nL'armure donne la classe : elle se change au hangar, pas en vol");
 	}
 	else if (!FitsAircraft(*Item))
 	{
@@ -150,6 +151,6 @@ FReply SIkkiItemSlot::OnDrop(const FGeometry& MyGeometry, const FDragDropEvent& 
 	{
 		return FReply::Unhandled();
 	}
-	Owner->Move(Operation->Source, SlotRef); // Refusé si le type ne va pas : l'objet reste à sa place.
+	Owner->Move(Operation->Source, SlotRef, bAllowArmorChange); // Refusé si ça ne va pas : l'objet reste à sa place.
 	return FReply::Handled();
 }

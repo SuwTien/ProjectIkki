@@ -9,8 +9,10 @@ class UIkkiInventory;
 class PROJECTIKKI_API SIkkiInventoryWindow : public SCompoundWidget
 {
 public:
-	SLATE_BEGIN_ARGS(SIkkiInventoryWindow) {}
+	SLATE_BEGIN_ARGS(SIkkiInventoryWindow) : _AllowArmorChange(false) {}
 		SLATE_ARGUMENT(UIkkiInventory*, Inventory)
+		/** Vrai au hangar : l'armure (la classe) peut être changée. En vol, sa case est bloquée. */
+		SLATE_ARGUMENT(bool, AllowArmorChange)
 	SLATE_END_ARGS()
 
 	void Construct(const FArguments& InArgs);
@@ -18,4 +20,6 @@ public:
 private:
 	TSharedRef<SWidget> MakeEquipment(UIkkiInventory* Inventory) const;
 	TSharedRef<SWidget> MakeBag(UIkkiInventory* Inventory) const;
+
+	bool bAllowArmorChange = false;
 };

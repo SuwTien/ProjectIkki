@@ -26,9 +26,11 @@ public:
 class PROJECTIKKI_API SIkkiItemSlot : public SCompoundWidget
 {
 public:
-	SLATE_BEGIN_ARGS(SIkkiItemSlot) {}
+	SLATE_BEGIN_ARGS(SIkkiItemSlot) : _AllowArmorChange(false) {}
 		SLATE_ARGUMENT(UIkkiInventory*, Inventory)
 		SLATE_ARGUMENT(FIkkiSlotRef, SlotRef)
+		/** Vrai au hangar : l'armure peut y être changée (jamais en vol). */
+		SLATE_ARGUMENT(bool, AllowArmorChange)
 	SLATE_END_ARGS()
 
 	void Construct(const FArguments& InArgs);
@@ -52,4 +54,5 @@ private:
 
 	TWeakObjectPtr<UIkkiInventory> Inventory;
 	FIkkiSlotRef SlotRef;
+	bool bAllowArmorChange = false;
 };

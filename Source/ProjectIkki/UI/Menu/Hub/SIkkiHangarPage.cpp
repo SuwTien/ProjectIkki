@@ -5,7 +5,8 @@
 #include "UI/Kit/IkkiUiStyle.h"
 #include "UI/Kit/SIkkiButton.h"
 #include "UI/Kit/SIkkiPanel.h"
-#include "UI/Menu/Hub/SIkkiArmorPicker.h"
+#include "UI/Inventory/SIkkiInventoryWindow.h"
+#include "Widgets/Layout/SBox.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/Text/STextBlock.h"
 
@@ -28,15 +29,22 @@ void SIkkiHangarPage::Construct(const FArguments& InArgs)
 				SNew(SVerticalBox)
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, IkkiUiStyle::Spacing)
 				[
-					SNew(SIkkiPanel).Title(FText::FromString(TEXT("ARMURE")))[ SNew(SIkkiArmorPicker).Inventory(InArgs._Inventory).Width(SideWidth) ]
+					SNew(SIkkiPanel).Title(FText::FromString(TEXT("AVION")))[ MakeClassText(InArgs._Inventory) ]
 				]
 				+ SVerticalBox::Slot().AutoHeight()
 				[
 					SNew(SIkkiPanel).Title(FText::FromString(TEXT("\u00C9QUIPEMENT")))[ MakeEquipmentList(InArgs._Inventory) ]
 				]
 			]
-			// Centre libre : on y voit le vaisseau qui tourne.
-			+ SHorizontalBox::Slot().FillWidth(1.f)
+			// Centre libre : on y voit le vaisseau qui tourne, ou l'inventaire quand il est ouvert.
+			+ SHorizontalBox::Slot().FillWidth(1.f).HAlign(HAlign_Center).VAlign(VAlign_Center)
+			[
+				SNew(SBox)
+				.Visibility(this, &SIkkiHangarPage::GetInventoryVisibility)
+				[
+					SNew(SIkkiInventoryWindow).Inventory(InArgs._Inventory).AllowArmorChange(true)
+				]
+			]
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
 			[
 				SNew(SIkkiPanel).Title(FText::FromString(TEXT("BOUTIQUES")))[ MakeShopList(InArgs._OnOpenShop) ]
@@ -47,6 +55,10 @@ void SIkkiHangarPage::Construct(const FArguments& InArgs)
 			SNew(SHorizontalBox)
 			+ SHorizontalBox::Slot().AutoWidth().Padding(IkkiUiStyle::Spacing, 0.f)
 			[
+				SNew(SIkkiButton).Text(FText::FromString(TEXT("Inventaire (I)"))).OnClicked(FSimpleDelegate::CreateSP(this, &SIkkiHangarPage::ToggleInventory))
+			]
+			+ SHorizontalBox::Slot().AutoWidth().Padding(IkkiUiStyle::Spacing, 0.f)
+			[
 				SNew(SIkkiButton).Text(FText::FromString(TEXT("D\u00E9coller"))).OnClicked(InArgs._OnLaunch)
 			]
 			+ SHorizontalBox::Slot().AutoWidth().Padding(IkkiUiStyle::Spacing, 0.f)
@@ -55,6 +67,32 @@ void SIkkiHangarPage::Construct(const FArguments& InArgs)
 			]
 		]
 	];
+}
+
+FReply SIkkiHangarPage::OnKeyDown(const FGeometry& MyGeometry, const FKeyEvent& InKeyEvent)
+{
+	// Même touche qu'en vol (voir UIkkiInputSetup) : ici les menus reçoivent les touches eux-mêmes.
+	if (InKeyEvent.GetKey() == EKeys::I)
+	{
+		ToggleInventory();
+		return FReply::Handled();
+	}
+	return SCompoundWidget::OnKeyDown(MyGeometry, InKeyEvent);
+}
+
+TSharedRef<SWidget> SIkkiHangarPage::MakeClassText(UIkkiInventory* Inventory) const
+{
+	// La classe vient de l'armure montée : on la change en glissant une autre armure dans sa case (inventaire).
+	const TWeakObjectPtr<UIkkiInventory> WeakInventory = Inventory;
+	auto GetClassText = [WeakInventory]()
+	{
+		const TCHAR Class = WeakInventory.IsValid() ? WeakInventory->GetAircraftClass() : 0;
+		return FText::FromString(Class ? FString::Printf(TEXT("Classe : %s"), *IkkiAircraftClass::GetName(Class)) : FString(TEXT("Aucune armure")));
+	};
+	return SNew(SBox).WidthOverride(SideWidth)
+		[
+			SNew(STextBlock).Text_Lambda(GetClassText).Font(IkkiUiStyle::ButtonFont()).ColorAndOpacity(IkkiUiStyle::Text())
+		];
 }
 
 TSharedRef<SWidget> SIkkiHangarPage::MakeEquipmentList(UIkkiInventory* Inventory) const

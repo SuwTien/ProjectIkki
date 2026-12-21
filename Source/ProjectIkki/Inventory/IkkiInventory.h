@@ -40,14 +40,6 @@ public:
 	/** Vrai si l'objet peut être monté avec l'armure actuelle (une armure va toujours). */
 	bool FitsAircraft(const FIkkiItemDefinition& Item) const;
 
-	/** Armures possédées : la montée d'abord, puis celles du sac. */
-	TArray<const FIkkiItemDefinition*> GetOwnedArmors() const;
-
-	/**
-	 * Monte cette armure du sac (au hangar seulement : en vol, la case armure est bloquée).
-	 * L'ancienne va dans le sac ; le moteur et l'électronique d'une autre classe aussi. Enregistre.
-	 */
-	void EquipArmor(FName ArmorId);
 
 	/** Identifiants montés, une case par type (None = vide). */
 	const TArray<FName>& GetEquippedIds() const { return Equipped; }
@@ -55,8 +47,13 @@ public:
 	/** Vrai si l'objet peut aller dans cette case (une case d'équipement n'accepte que son type et la classe de l'armure). */
 	bool CanPlace(const FIkkiItemDefinition* Item, const FIkkiSlotRef& Slot) const;
 
-	/** Déplace (ou échange) le contenu de deux cases si c'est permis (jamais la case armure). Enregistre. */
-	bool Move(const FIkkiSlotRef& From, const FIkkiSlotRef& To);
+	/**
+	 * Déplace (ou échange) le contenu de deux cases si c'est permis. Enregistre.
+	 * La case armure (qui donne la classe) ne change qu'au hangar (bArmorChangeAllowed), et seulement
+	 * contre une autre armure : il y en a toujours une. Le moteur et l'électronique qui ne vont plus
+	 * avec la nouvelle armure retournent dans le sac.
+	 */
+	bool Move(const FIkkiSlotRef& From, const FIkkiSlotRef& To, bool bArmorChangeAllowed);
 
 	FIkkiOnInventoryChanged OnChanged;
 
@@ -72,6 +69,7 @@ private:
 	void UnequipUnfitItems();
 	/** Une armure est toujours montée : sinon, prend une du sac (de préférence de cette classe). */
 	void EnsureArmorMounted(TCHAR PreferredClass);
+	static bool IsArmorSlot(const FIkkiSlotRef& Slot);
 	void Load();
 	void Save() const;
 

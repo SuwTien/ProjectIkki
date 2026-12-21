@@ -10,6 +10,7 @@ class SWidgetSwitcher;
 class SIkkiJoinPage;
 class AIkkiShipPreview;
 class SIkkiShopPage;
+class SIkkiHangarPage;
 
 /**
  * Menu d'accueil affiché par-dessus le terrain : enchaîne les pages (accueil, rejoindre, réglages)
@@ -43,4 +44,5 @@ private:
 	/** Vaisseau exposé au centre du hangar (dans le décor, devant la caméra du menu). */
 	TWeakObjectPtr<AIkkiShipPreview> ShipPreview;
 	TSharedPtr<SIkkiShopPage> ShopPageWidget;
+	TSharedPtr<SIkkiHangarPage> HangarPageWidget;
 };

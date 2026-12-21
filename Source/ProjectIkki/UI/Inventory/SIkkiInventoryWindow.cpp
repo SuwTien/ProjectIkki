@@ -11,6 +11,7 @@
 
 void SIkkiInventoryWindow::Construct(const FArguments& InArgs)
 {
+	bAllowArmorChange = InArgs._AllowArmorChange;
 	ChildSlot
 	[
 		SNew(SIkkiPanel)
@@ -45,7 +46,7 @@ TSharedRef<SWidget> SIkkiInventoryWindow::MakeEquipment(UIkkiInventory* Inventor
 		Column->AddSlot().AutoHeight().Padding(0.f, 2.f)
 		[
 			SNew(SHorizontalBox)
-			+ SHorizontalBox::Slot().AutoWidth()[ SNew(SIkkiItemSlot).Inventory(Inventory).SlotRef(Ref) ]
+			+ SHorizontalBox::Slot().AutoWidth()[ SNew(SIkkiItemSlot).Inventory(Inventory).SlotRef(Ref).AllowArmorChange(bAllowArmorChange) ]
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(IkkiUiStyle::Spacing, 0.f, 0.f, 0.f)
 			[
 				SNew(STextBlock)
@@ -67,7 +68,7 @@ TSharedRef<SWidget> SIkkiInventoryWindow::MakeBag(UIkkiInventory* Inventory) con
 		Ref.Index = Index;
 		Grid->AddSlot(Index % UIkkiInventory::BagColumns, Index / UIkkiInventory::BagColumns)
 		[
-			SNew(SIkkiItemSlot).Inventory(Inventory).SlotRef(Ref)
+			SNew(SIkkiItemSlot).Inventory(Inventory).SlotRef(Ref).AllowArmorChange(bAllowArmorChange)
 		];
 	}
 	return Grid;
