@@ -59,6 +59,10 @@ void SIkkiHangarPage::Construct(const FArguments& InArgs)
 			]
 			+ SHorizontalBox::Slot().AutoWidth().Padding(IkkiUiStyle::Spacing, 0.f)
 			[
+				SNew(SIkkiButton).Text(FText::FromString(TEXT("Atelier"))).OnClicked(InArgs._OnOpenWorkshop)
+			]
+			+ SHorizontalBox::Slot().AutoWidth().Padding(IkkiUiStyle::Spacing, 0.f)
+			[
 				SNew(SIkkiButton).Text(FText::FromString(TEXT("D\u00E9coller"))).OnClicked(InArgs._OnLaunch)
 			]
 			+ SHorizontalBox::Slot().AutoWidth().Padding(IkkiUiStyle::Spacing, 0.f)
@@ -102,7 +106,7 @@ TSharedRef<SWidget> SIkkiHangarPage::MakeEquipmentList(UIkkiInventory* Inventory
 	// L'équipement monté, lu dans l'inventaire (on le change dans la fenêtre d'inventaire, touche I en vol).
 	TSharedRef<SVerticalBox> List = SNew(SVerticalBox);
 	const TWeakObjectPtr<UIkkiInventory> WeakInventory = Inventory;
-	for (int32 Type = 0; Type < static_cast<int32>(EIkkiItemType::Count); ++Type)
+	for (int32 Type = 0; Type < IkkiEquipmentSlotCount; ++Type)
 	{
 		auto GetPartName = [WeakInventory, Type]()
 		{

@@ -10,8 +10,13 @@ enum class EIkkiItemType : uint8
 	Engine,
 	Armor,
 	Electronics,
+	/** Matériau de fabrication (atelier) : ne se monte pas, s'empile dans le sac. Toujours après les types montables. */
+	Material,
 	Count
 };
+
+/** Nombre de cases d'équipement : une par type montable (tous les types avant Material). */
+inline constexpr int32 IkkiEquipmentSlotCount = static_cast<int32>(EIkkiItemType::Material);
 
 /** Un objet du jeu, tel que décrit par une ligne d'une liste de Data/Objets/ (une liste par type). */
 struct FIkkiItemDefinition

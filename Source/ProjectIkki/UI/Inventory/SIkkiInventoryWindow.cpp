@@ -48,7 +48,7 @@ void SIkkiInventoryWindow::Construct(const FArguments& InArgs)
 TSharedRef<SWidget> SIkkiInventoryWindow::MakeEquipment(UIkkiInventory* Inventory) const
 {
 	TSharedRef<SVerticalBox> Column = SNew(SVerticalBox);
-	for (int32 Index = 0; Index < static_cast<int32>(EIkkiItemType::Count); ++Index)
+	for (int32 Index = 0; Index < IkkiEquipmentSlotCount; ++Index)
 	{
 		FIkkiSlotRef Ref;
 		Ref.bEquipment = true;

@@ -178,3 +178,10 @@
 - Fin du provisoire de la 14a : les objets ne sont plus ajoutés au sac au lancement.
 - Lecture des CSV partagée (`IkkiCsv`) entre objets et butin.
 - Validé par Ced le 21/12/2026 (« ça fonctionne bien, j'aime bien » ; graphismes à peaufiner plus tard). Fusionné dans `main`.
+
+## Étape 16 : craft (21/12/2026, branche etape-16-craft)
+- Feu vert de Ced le 21/12 (« garder l'esprit modulaire, pour modifier et enrichir »).
+- Nouveau type d'objet Matériau (`Data/Objets/Materiaux.csv`) : Ferraille, Circuit, Cristal d'énergie. Ne se monte pas ; s'empile jusqu'à 99 par case (nombre sur l'icône) ; glisser une pile sur une autre du même matériau les réunit. Une boutique Matériaux en plus.
+- Butin : les mobs lâchent de la ferraille (60 %), des circuits (30 %), parfois un cristal (8 %) ; les cibles un peu de ferraille. Message « 3 x Ferraille ».
+- Recettes dans `Data/Recettes.csv` (6 pour commencer) ; page Atelier (bouton au hangar) : ce qu'on a / ce qu'il faut, Fabriquer.
+- Code : piles dans `IkkiInventoryStacks.cpp`, recettes `UIkkiRecipeCatalog`, fabrication `IkkiCrafting`, page `SIkkiWorkshopPage`.

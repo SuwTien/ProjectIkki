@@ -46,6 +46,7 @@ FString IkkiItemEffects::GetEffectText(const FIkkiItemDefinition& Item)
 	case EIkkiItemType::Armor: return FString::Printf(TEXT("Vie +%g"), Item.Value);
 	case EIkkiItemType::Electronics:
 		return IsRadar(Item) ? FString::Printf(TEXT("Port\u00E9e de verrouillage +%g %%"), Item.Value) : FString(TEXT("Effet \u00E0 venir"));
+	case EIkkiItemType::Material: return TEXT("Mat\u00E9riau de fabrication (atelier)");
 	default: return FString();
 	}
 }

@@ -45,8 +45,23 @@ public:
 	int32 GetCredits() const { return Credits; }
 	void AddCredits(int32 Amount);
 
-	/** Range un objet dans la première case libre du sac. Faux si le sac est plein. */
-	bool AddItem(FName ItemId);
+	/** Nombre d'objets d'une case (un matériau s'empile ; tout autre objet compte 1 ; case vide = 0). */
+	int32 GetCount(const FIkkiSlotRef& Slot) const;
+
+	/** Nombre total de cet objet dans le sac. */
+	int32 CountOf(FName ItemId) const;
+
+	/** Range des objets dans le sac (matériaux empilés jusqu'à MaxStack). Faux s'il n'y a pas eu la place pour tout. */
+	bool AddItem(FName ItemId, int32 Quantity = 1);
+
+	/** Vrai si Quantity exemplaires de cet objet peuvent entrer dans le sac. */
+	bool HasRoomFor(FName ItemId, int32 Quantity) const;
+
+	/** Retire des objets du sac (rien si on n'en a pas assez). */
+	bool RemoveItems(FName ItemId, int32 Quantity);
+
+	/** Taille maximale d'une pile de matériaux. */
+	static constexpr int32 MaxStack = 99;
 
 	enum class EBuyResult : uint8 { Bought, NotEnoughCredits, BagFull };
 
@@ -72,6 +87,10 @@ public:
 private:
 	FName& At(const FIkkiSlotRef& Slot);
 	FName Get(const FIkkiSlotRef& Slot) const;
+	/** Échange le contenu de deux cases (identifiant et nombre). */
+	void SwapSlots(const FIkkiSlotRef& A, const FIkkiSlotRef& B);
+	void SetCount(const FIkkiSlotRef& Slot, int32 Count);
+	bool IsStackable(FName ItemId) const;
 	void FillWithStarterItems();
 	int32 FindEmptyBagSlot() const;
 	const FIkkiItemDefinition* GetEquipped(EIkkiItemType Type) const;
@@ -84,6 +103,8 @@ private:
 	void Save() const;
 
 	TArray<FName> Bag;
+	/** Nombre d'objets de chaque case du sac (> 1 seulement pour les matériaux). */
+	TArray<int32> BagCounts;
 	TArray<FName> Equipped;
 	int32 Credits = 0;
 };

@@ -5,6 +5,7 @@
 #include "UI/Kit/IkkiUiStyle.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
+#include "Widgets/SOverlay.h"
 #include "Widgets/Text/STextBlock.h"
 
 namespace
@@ -57,9 +58,25 @@ void SIkkiItemSlot::Construct(const FArguments& InArgs)
 		.Padding(2.f)
 		.ToolTipText(this, &SIkkiItemSlot::GetTooltip)
 		[
-			MakeIcon(TAttribute<FSlateColor>(this, &SIkkiItemSlot::GetIconColor), TAttribute<FText>(this, &SIkkiItemSlot::GetShortName))
+			SNew(SOverlay)
+			+ SOverlay::Slot()
+			[
+				MakeIcon(TAttribute<FSlateColor>(this, &SIkkiItemSlot::GetIconColor), TAttribute<FText>(this, &SIkkiItemSlot::GetShortName))
+			]
+			// Nombre d'une pile de matériaux, en bas à droite.
+			+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(0.f, 0.f, 3.f, 1.f)
+			[
+				SNew(STextBlock).Text(this, &SIkkiItemSlot::GetCountText).Font(IkkiUiStyle::BodyFont()).ColorAndOpacity(FLinearColor::Black)
+			]
 		]
 	];
+}
+
+FText SIkkiItemSlot::GetCountText() const
+{
+	const UIkkiInventory* Owner = Inventory.Get();
+	const int32 Count = Owner ? Owner->GetCount(SlotRef) : 0;
+	return Count > 1 ? FText::AsNumber(Count) : FText::GetEmpty();
 }
 
 FText SIkkiItemSlot::MakeShortName(const FString& Name)

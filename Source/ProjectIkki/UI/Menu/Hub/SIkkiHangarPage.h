@@ -18,6 +18,7 @@ public:
 	SLATE_BEGIN_ARGS(SIkkiHangarPage) {}
 		SLATE_ARGUMENT(UIkkiInventory*, Inventory)
 		SLATE_EVENT(FIkkiOnOpenShop, OnOpenShop)
+		SLATE_EVENT(FSimpleDelegate, OnOpenWorkshop)
 		SLATE_EVENT(FSimpleDelegate, OnLaunch)
 		SLATE_EVENT(FSimpleDelegate, OnBack)
 	SLATE_END_ARGS()

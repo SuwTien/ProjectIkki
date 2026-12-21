@@ -98,6 +98,7 @@
 | `UIkkiMenuScreen` | Affiche le menu par-dessus le terrain, passe d'une page à l'autre, branche les boutons sur `UIkkiOnlineSessions`. Place le vaisseau du hangar (`AIkkiShipPreview`) devant la caméra. Créé par le contrôleur en mode menu. |
 | `SIkkiMainPage` | Accueil : Héberger, Rejoindre, Jouer seul, Hangar, Réglages, Quitter. |
 | `SIkkiHangarPage` (`Hub/`) | Hangar : classe (donnée par l'armure) et équipement monté à gauche ; Inventaire (I ou bouton) ouvre la fenêtre à cases au centre, seul endroit où l'armure peut changer (lu dans l'inventaire), une boutique par type d'objet à droite, centre libre pour voir le vaisseau ; Décoller, Retour. |
+| `SIkkiWorkshopPage` (`Hub/`) | Atelier : une ligne par recette (ce qu'on a / ce qu'il faut), bouton Fabriquer, crédits et résultat. Bouton Atelier du hangar. |
 | `SIkkiShopPage` (`Hub/`) | Boutique d'un type d'objet : liste des objets de ce type (prix, classe, niveau, effet), grisés s'ils ne vont pas à la classe. Bouton Acheter, crédits et résultat de l'achat. |
 | `SIkkiJoinPage` | Amis Steam connectés (Rejoindre si l'ami joue), Actualiser, Rejoindre par IP (tests). |
 | `SIkkiSettingsPage` (`Settings/`) | Onglets Graphismes (`SIkkiGraphicsTab` : qualité Bas à Épique, plein écran ou fenêtre), Gameplay (`SIkkiGameplayTab` : sensibilité de la souris), Touches (`SIkkiKeysTab` : liste lue dans `UIkkiInputSetup::GetKeyHelp`). |
@@ -105,10 +106,13 @@
 ### Inventory/
 | Classe | Rôle |
 |---|---|
-| `FIkkiItemDefinition` (`Data/`) | Un objet : id, nom, classes d'avion (une ou plusieurs lettres C/B/S/T, ou *), type (`EIkkiItemType` : Canon, Missile, Moteur, Blindage, Électronique), niveau, valeur, prix, couleur d'icône, description. |
+| `FIkkiItemDefinition` (`Data/`) | Un objet : id, nom, classes d'avion (une ou plusieurs lettres C/B/S/T, ou *), type (`EIkkiItemType` : Canon, Missile, Moteur, Blindage, Électronique, Matériau ; les types avant Matériau ont une case d'équipement, `IkkiEquipmentSlotCount`), niveau, valeur, prix, couleur d'icône, description. |
 | `UIkkiItemCatalog` | Sous-système : lit au démarrage les listes `Data/Objets/*.csv` (une par type, éditables dans Excel, « ; » ou « , », CSV UTF-8). `Find`, `GetAll`, `GetTypeName`. |
 | `UIkkiInventory` | Sous-système : crédits (1 000 au départ), `AddItem`, `Buy` ; sac de 30 cases + une case d'équipement par type ; la classe de l'avion est celle de l'armure montée (`GetAircraftClass`, `FitsAircraft`) ; `Move` (échange, refusé si le type ou la classe ne va pas, jamais sur la case armure) ; la case armure ne change qu'au hangar (`Move(..., bArmorChangeAllowed)`), contre une autre armure, et ce qui ne va plus retourne au sac ; une armure est toujours montée ; enregistré sur le PC (`UIkkiInventorySave`). Au premier lancement, un exemplaire de chaque objet. |
 | `IkkiAircraftClass` (`Data/IkkiItemDefinition.h`) | Les quatre classes (`All`, `IsValid`, `GetName`, `DescribeClasses`, `FromArmor`). `FIkkiItemDefinition::FitsClass`. |
+| `IkkiInventoryStacks.cpp` | Suite de `UIkkiInventory` : nombre par case, piles de matériaux (99 max), `CountOf`, `HasRoomFor`, `AddItem(Id, Quantité)`, `RemoveItems`. |
+| `UIkkiRecipeCatalog` | Sous-système : recettes lues dans `Data/Recettes.csv` (Resultat;Credits;Ingredient1;Quantite1;... autant de paires que voulu). |
+| `IkkiCrafting` | Fabrication : `Check` (ce qui manque), `Craft` (retire ingrédients et crédits, range le résultat). |
 | `UIkkiLootCatalog` | Sous-système : tables de butin lues dans `Data/Butin.csv` (Source;Objet;Chance;Min;Max ; Objet = CREDITS ou un id d'objet). `Roll(Source)` tire le contenu d'une caisse. |
 | `UIkkiLootReceiverComponent` | Sur l'avion : `ClientReceiveLoot` range crédits et objets dans l'inventaire du joueur ; dernier message pour le HUD. |
 | `IkkiItemEffects` | **Seul endroit** qui dit ce que fait la Valeur d'un objet : canon/missile = dégâts, moteur = vitesse en %, blindage = vie en plus, radar du chasseur = portée de verrouillage en plus en %. `GetEffectText` pour les infobulles et boutiques. |

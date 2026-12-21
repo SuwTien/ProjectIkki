@@ -10,7 +10,7 @@ namespace
 	enum EColumn : int32 { Id, Name, Class, Level, Value, Price, Color, Description, ColumnCount };
 
 	/** Fichier de chaque type, dans l'ordre de EIkkiItemType. */
-	const TCHAR* const TypeFiles[] = { TEXT("Canons.csv"), TEXT("Missiles.csv"), TEXT("Moteurs.csv"), TEXT("Blindages.csv"), TEXT("Electronique.csv") };
+	const TCHAR* const TypeFiles[] = { TEXT("Canons.csv"), TEXT("Missiles.csv"), TEXT("Moteurs.csv"), TEXT("Blindages.csv"), TEXT("Electronique.csv"), TEXT("Materiaux.csv") };
 	static_assert(UE_ARRAY_COUNT(TypeFiles) == static_cast<int32>(EIkkiItemType::Count), "Un fichier par type d'objet");
 
 	/** Colonne Classe : « * » (ou vide) = tous, sinon les lettres C, B, S, T reconnues (« CBS », « C B S », « c,b,s »). */
@@ -52,6 +52,7 @@ FString UIkkiItemCatalog::GetTypeName(EIkkiItemType Type)
 	case EIkkiItemType::Engine: return TEXT("Moteur");
 	case EIkkiItemType::Armor: return TEXT("Blindage");
 	case EIkkiItemType::Electronics: return TEXT("\u00C9lectronique");
+	case EIkkiItemType::Material: return TEXT("Mat\u00E9riaux");
 	default: return FString();
 	}
 }

@@ -7,7 +7,7 @@
 namespace
 {
 	const TCHAR* const InventorySlotName = TEXT("IkkiInventory");
-	constexpr int32 EquipmentCount = static_cast<int32>(EIkkiItemType::Count);
+	constexpr int32 EquipmentCount = IkkiEquipmentSlotCount;
 	constexpr int32 InventoryStartingCredits = 1000;
 }
 
@@ -17,6 +17,7 @@ void UIkkiInventory::Initialize(FSubsystemCollectionBase& Collection)
 	Super::Initialize(Collection);
 
 	Bag.Init(NAME_None, BagSize);
+	BagCounts.Init(0, BagSize);
 	Equipped.Init(NAME_None, EquipmentCount);
 	Load();
 }
@@ -80,7 +81,7 @@ void UIkkiInventory::UnequipUnfitItems()
 		const int32 FreeSlot = FindEmptyBagSlot();
 		if (Item && !FitsAircraft(*Item) && FreeSlot != INDEX_NONE)
 		{
-			Swap(Equipped[Type], Bag[FreeSlot]);
+			SwapSlots({ true, Type }, { false, FreeSlot });
 		}
 	}
 }
@@ -111,7 +112,7 @@ void UIkkiInventory::EnsureArmorMounted(TCHAR PreferredClass)
 	}
 	if (Chosen != INDEX_NONE)
 	{
-		Swap(Bag[Chosen], Equipped[static_cast<int32>(EIkkiItemType::Armor)]);
+		SwapSlots({ false, Chosen }, { true, static_cast<int32>(EIkkiItemType::Armor) });
 		UnequipUnfitItems();
 		Save();
 	}
@@ -143,7 +144,17 @@ bool UIkkiInventory::Move(const FIkkiSlotRef& From, const FIkkiSlotRef& To, bool
 	{
 		return false;
 	}
-	Swap(At(From), At(To));
+	// Deux piles du même matériau : on les réunit (jusqu'à MaxStack).
+	if (!From.bEquipment && !To.bEquipment && Get(From) == Get(To) && IsStackable(Get(From)))
+	{
+		const int32 Moved = FMath::Min(GetCount(From), MaxStack - GetCount(To));
+		SetCount(To, GetCount(To) + Moved);
+		SetCount(From, GetCount(From) - Moved);
+	}
+	else
+	{
+		SwapSlots(From, To);
+	}
 	if (bArmorChange)
 	{
 		UnequipUnfitItems();
@@ -163,6 +174,7 @@ void UIkkiInventory::FillWithStarterItems()
 		{
 			break;
 		}
+		BagCounts[Index] = 1;
 		Bag[Index++] = Item.Id;
 	}
 }
@@ -174,26 +186,13 @@ void UIkkiInventory::AddCredits(int32 Amount)
 	OnChanged.Broadcast();
 }
 
-bool UIkkiInventory::AddItem(FName ItemId)
-{
-	const int32 FreeSlot = FindEmptyBagSlot();
-	if (FreeSlot == INDEX_NONE || !GetGameInstance()->GetSubsystem<UIkkiItemCatalog>()->Find(ItemId))
-	{
-		return false;
-	}
-	Bag[FreeSlot] = ItemId;
-	Save();
-	OnChanged.Broadcast();
-	return true;
-}
-
 UIkkiInventory::EBuyResult UIkkiInventory::Buy(const FIkkiItemDefinition& Item)
 {
 	if (Credits < Item.Price)
 	{
 		return EBuyResult::NotEnoughCredits;
 	}
-	if (FindEmptyBagSlot() == INDEX_NONE)
+	if (!HasRoomFor(Item.Id, 1))
 	{
 		return EBuyResult::BagFull;
 	}
@@ -215,6 +214,7 @@ void UIkkiInventory::Load()
 	for (int32 Index = 0; Index < FMath::Min(BagSize, Saved->Bag.Num()); ++Index)
 	{
 		Bag[Index] = Saved->Bag[Index];
+		BagCounts[Index] = Saved->BagCounts.IsValidIndex(Index) ? Saved->BagCounts[Index] : 1;
 	}
 	for (int32 Index = 0; Index < FMath::Min(EquipmentCount, Saved->Equipped.Num()); ++Index)
 	{
@@ -244,6 +244,7 @@ void UIkkiInventory::Save() const
 {
 	UIkkiInventorySave* Saved = Cast<UIkkiInventorySave>(UGameplayStatics::CreateSaveGameObject(UIkkiInventorySave::StaticClass()));
 	Saved->Bag = Bag;
+	Saved->BagCounts = BagCounts;
 	Saved->Equipped = Equipped;
 	Saved->Credits = Credits;
 	UGameplayStatics::SaveGameToSlot(Saved, InventorySlotName, 0);

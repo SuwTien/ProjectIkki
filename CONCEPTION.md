@@ -197,6 +197,8 @@ Chaque étape est petite. Ced la teste sur son PC avant de passer à la suivante
    - 15b. **Mob volant** : une vingtaine par zone (réglable), balade au-dessus du relief, ciblable, abattu puis réapparition. Ne tire pas encore.
    - 15c. **Mob au sol** (qui roule ou marche), sur la même base.
 
+16. **Craft** (Ced, 21/12) : matériaux (`Data/Objets/Materiaux.csv`, non montables, empilés jusqu'à 99 dans le sac), lâchés par les mobs et les cibles (`Butin.csv`) ; recettes dans `Data/Recettes.csv` (résultat, crédits, ingrédients) ; page Atelier au hangar. Tout s'enrichit dans Excel, sans toucher au code.
+
 Plus tard (Ced, 21/12) : **une base de mobs à décliner**. Une fiche par type de mob (comme les listes d'objets) : nom, silhouette, volant ou au sol, vitesse, virage maximal, vie, dégâts, skills, butin ; chaque zone liste ses mobs. On pourra les équiper comme les avions.
 
 Ensuite (ordre proposé, à confirmer avec Ced) : 14b, deux zones bien différentes (relief, couleurs, décor), ville où l'on marche avec les boutiques. Pas d'objectifs ni de missions pour l'instant : on construit et on teste. Puis vrais modèles 3D.

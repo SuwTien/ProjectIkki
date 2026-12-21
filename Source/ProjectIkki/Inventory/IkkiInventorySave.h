@@ -14,6 +14,10 @@ public:
 	UPROPERTY()
 	TArray<FName> Bag;
 
+	/** Nombre d'objets par case du sac (absent dans les anciennes sauvegardes = 1). */
+	UPROPERTY()
+	TArray<int32> BagCounts;
+
 	UPROPERTY()
 	TArray<FName> Equipped;
 

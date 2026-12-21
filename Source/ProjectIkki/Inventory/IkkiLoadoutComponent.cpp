@@ -115,7 +115,7 @@ void UIkkiLoadoutComponent::SendLocalLoadout()
 void UIkkiLoadoutComponent::ServerSetLoadout_Implementation(const FIkkiLoadout& Requested)
 {
 	const UIkkiItemCatalog* Catalog = GetLoadoutSubsystem<UIkkiItemCatalog>(*this);
-	constexpr int32 SlotCount = static_cast<int32>(EIkkiItemType::Count);
+	constexpr int32 SlotCount = IkkiEquipmentSlotCount;
 	auto FindInSlot = [Catalog, &Requested](int32 Type) -> const FIkkiItemDefinition*
 	{
 		const FIkkiItemDefinition* Item = Catalog && Requested.Equipped.IsValidIndex(Type) ? Catalog->Find(Requested.Equipped[Type]) : nullptr;
