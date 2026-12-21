@@ -69,7 +69,7 @@ private:
 
 	/** Au-delà de MarkerRange et jusqu'à cette distance (cm) : un petit point de la couleur de la cible. */
 	UPROPERTY(EditAnywhere, Category = "Ikki")
-	float DotRange = 500000.f;
+	float DotRange = 700000.f;
 
 	/** Taille du petit point, en pixels. */
 	UPROPERTY(EditAnywhere, Category = "Ikki")

@@ -94,8 +94,9 @@ void AIkkiHUD::DrawTargetMarkers(const APawn& ViewedPawn)
 			FVector2D FarOnScreen;
 			if (DistSq <= FMath::Square(DotRange) && ProjectIfInFront(Target->GetTargetLocation(), FarOnScreen))
 			{
-				const float Fade = 1.f - FMath::GetRangePct(MarkerRange, DotRange, FMath::Sqrt(DistSq));
-				const float Size = FMath::Lerp(1.f, FarDotSize, Fade);
+				// Reste bien visible longtemps, puis s'efface vite sur la fin (courbe au cube).
+				const float Fade = 1.f - FMath::Pow(FMath::GetRangePct(MarkerRange, DotRange, FMath::Sqrt(DistSq)), 3.f);
+				const float Size = FMath::Lerp(2.f, FarDotSize, Fade);
 				FLinearColor DotColor = Target->GetMarkerColor();
 				DotColor.A = Fade;
 				DrawRect(DotColor, FarOnScreen.X - Size * 0.5f, FarOnScreen.Y - Size * 0.5f, Size, Size);
