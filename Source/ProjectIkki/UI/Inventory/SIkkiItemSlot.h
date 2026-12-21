@@ -48,6 +48,7 @@ private:
 	FSlateColor GetIconColor() const;
 	FText GetShortName() const;
 	FText GetTooltip() const;
+	bool FitsAircraft(const FIkkiItemDefinition& Item) const;
 
 	TWeakObjectPtr<UIkkiInventory> Inventory;
 	FIkkiSlotRef SlotRef;

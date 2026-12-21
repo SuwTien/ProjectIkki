@@ -6,7 +6,7 @@
 #include "IkkiItemCatalog.generated.h"
 
 /**
- * Tous les objets du jeu, lus au démarrage dans Content/Data/Objets/ : une liste par type
+ * Tous les objets du jeu, lus au démarrage dans Data/Objets/ (racine du projet) : une liste par type
  * (Canons.csv, Missiles.csv, Moteurs.csv, Blindages.csv, Electronique.csv), éditables dans Excel
  * (séparateur « ; » ou « , », enregistrer en « CSV UTF-8 »). Une ligne = un objet.
  */

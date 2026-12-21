@@ -1,3 +1,5 @@
 ﻿Id;Nom;Classe;Niveau;Valeur;Prix;Couleur;Description
-MISSILE_1;Missile standard;*;1;70;400;F0F0F0;Pour tous les avions sauf le tank
+MISSILE_C1;Missile de chasse;C;1;60;400;F0F0F0;Rapide à recharger, dégâts moyens
+MISSILE_B1;Missile lourd;B;1;80;450;D8D8D8;Lent mais qui fait mal
+MISSILE_S1;Missile léger;S;1;50;350;E8F0FF;Faible, le support aide les autres
 MISSILE_T1;Missile de tank;T;1;90;600;A0A0A0;Part tout droit, très puissant

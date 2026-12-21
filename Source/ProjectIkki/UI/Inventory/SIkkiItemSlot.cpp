@@ -1,6 +1,7 @@
 #include "UI/Inventory/SIkkiItemSlot.h"
 
 #include "Inventory/IkkiItemCatalog.h"
+#include "Inventory/IkkiItemEffects.h"
 #include "UI/Kit/IkkiUiStyle.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
@@ -84,7 +85,18 @@ const FIkkiItemDefinition* SIkkiItemSlot::GetItem() const
 FSlateColor SIkkiItemSlot::GetIconColor() const
 {
 	const FIkkiItemDefinition* Item = GetItem();
-	return Item ? FSlateColor(Item->Color) : FSlateColor(FLinearColor(1.f, 1.f, 1.f, 0.06f));
+	if (!Item)
+	{
+		return FSlateColor(FLinearColor(1.f, 1.f, 1.f, 0.06f));
+	}
+	// Objet d'une autre classe : grisé (on ne peut pas le monter).
+	return FSlateColor(FitsAircraft(*Item) ? Item->Color : Item->Color.Desaturate(0.8f) * FLinearColor(0.5f, 0.5f, 0.5f, 0.5f));
+}
+
+bool SIkkiItemSlot::FitsAircraft(const FIkkiItemDefinition& Item) const
+{
+	const UIkkiInventory* Owner = Inventory.Get();
+	return !Owner || Item.FitsClass(Owner->GetAircraftClass());
 }
 
 FText SIkkiItemSlot::GetShortName() const
@@ -100,9 +112,11 @@ FText SIkkiItemSlot::GetTooltip() const
 	{
 		return FText::GetEmpty();
 	}
-	const FString ForClass = Item->AircraftClass == TEXT('*') ? FString(TEXT("tous")) : FString::Chr(Item->AircraftClass);
-	return FText::FromString(FString::Printf(TEXT("%s\n%s niveau %d - avion : %s\nValeur %g - Prix %d\n%s"),
-		*Item->Name, *UIkkiItemCatalog::GetTypeName(Item->Type), Item->Level, *ForClass, Item->Value, Item->Price, *Item->Description));
+	const FString ForClass = Item->AircraftClass == TEXT('*') ? FString(TEXT("tous")) : IkkiAircraftClass::GetName(Item->AircraftClass);
+	const FString Warning = FitsAircraft(*Item) ? FString() : FString(TEXT("\nPas pour ton avion : change de classe au hangar"));
+	return FText::FromString(FString::Printf(TEXT("%s\n%s niveau %d - avion : %s\n%s - Prix %d\n%s%s"),
+		*Item->Name, *UIkkiItemCatalog::GetTypeName(Item->Type), Item->Level, *ForClass,
+		*IkkiItemEffects::GetEffectText(*Item), Item->Price, *Item->Description, *Warning));
 }
 
 FReply SIkkiItemSlot::OnMouseButtonDown(const FGeometry& MyGeometry, const FPointerEvent& MouseEvent)

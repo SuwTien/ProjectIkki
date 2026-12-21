@@ -37,3 +37,14 @@ void UIkkiHealthComponent::ApplyDamage(float Amount)
 		OnDeath.Broadcast(GetOwner());
 	}
 }
+
+void UIkkiHealthComponent::SetMaxHealth(float NewMax)
+{
+	const float Ratio = GetHealthRatio();
+	MaxHealth = FMath::Max(1.f, NewMax);
+	// Avant BeginPlay (vie à 0) ou mort : rien à ajuster, la réapparition remettra le plein.
+	if (GetOwner()->HasAuthority() && !IsDead())
+	{
+		Health = FMath::Max(1.f, Ratio * MaxHealth);
+	}
+}

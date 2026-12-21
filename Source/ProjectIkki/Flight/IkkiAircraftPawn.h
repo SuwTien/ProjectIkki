@@ -22,6 +22,7 @@ class UIkkiStrafeComponent;
 class UIkkiNetSyncComponent;
 class UIkkiHealthComponent;
 class UIkkiTargetableComponent;
+class UIkkiLoadoutComponent;
 
 /**
  * Avion du joueur. Il ne fait qu'assembler ses composants :
@@ -98,4 +99,7 @@ private:
 
 	UPROPERTY(VisibleAnywhere, Category = "Ikki")
 	TObjectPtr<UIkkiTargetableComponent> Targetable;
+
+	UPROPERTY(VisibleAnywhere, Category = "Ikki")
+	TObjectPtr<UIkkiLoadoutComponent> Loadout;
 };

@@ -44,7 +44,37 @@ bool UIkkiInventory::CanPlace(const FIkkiItemDefinition* Item, const FIkkiSlotRe
 	{
 		return true; // Une case vide va partout.
 	}
-	return !Slot.bEquipment || static_cast<int32>(Item->Type) == Slot.Index;
+	return !Slot.bEquipment || (static_cast<int32>(Item->Type) == Slot.Index && Item->FitsClass(AircraftClass));
+}
+
+void UIkkiInventory::SetAircraftClass(TCHAR NewClass)
+{
+	if (!IkkiAircraftClass::IsValid(NewClass) || NewClass == AircraftClass)
+	{
+		return;
+	}
+	AircraftClass = NewClass;
+
+	// L'équipement d'une autre classe est démonté vers le sac ; sac plein = il reste monté mais sans effet.
+	for (int32 Type = 0; Type < EquipmentCount; ++Type)
+	{
+		FIkkiSlotRef Ref;
+		Ref.bEquipment = true;
+		Ref.Index = Type;
+		const FIkkiItemDefinition* Item = GetItem(Ref);
+		const int32 FreeSlot = FindEmptyBagSlot();
+		if (Item && !Item->FitsClass(AircraftClass) && FreeSlot != INDEX_NONE)
+		{
+			Swap(Equipped[Type], Bag[FreeSlot]);
+		}
+	}
+	Save();
+	OnChanged.Broadcast();
+}
+
+int32 UIkkiInventory::FindEmptyBagSlot() const
+{
+	return Bag.IndexOfByKey(NAME_None);
 }
 
 bool UIkkiInventory::Move(const FIkkiSlotRef& From, const FIkkiSlotRef& To)
@@ -81,6 +111,22 @@ void UIkkiInventory::FillWithStarterItems()
 	}
 }
 
+void UIkkiInventory::AddMissingCatalogItems()
+{
+	for (const FIkkiItemDefinition& Item : GetGameInstance()->GetSubsystem<UIkkiItemCatalog>()->GetAll())
+	{
+		const int32 FreeSlot = FindEmptyBagSlot();
+		if (FreeSlot == INDEX_NONE)
+		{
+			return;
+		}
+		if (!Bag.Contains(Item.Id) && !Equipped.Contains(Item.Id))
+		{
+			Bag[FreeSlot] = Item.Id;
+		}
+	}
+}
+
 void UIkkiInventory::Load()
 {
 	const UIkkiInventorySave* Saved = Cast<UIkkiInventorySave>(UGameplayStatics::LoadGameFromSlot(InventorySlotName, 0));
@@ -88,6 +134,10 @@ void UIkkiInventory::Load()
 	{
 		FillWithStarterItems();
 		return;
+	}
+	if (!Saved->AircraftClass.IsEmpty() && IkkiAircraftClass::IsValid(Saved->AircraftClass[0]))
+	{
+		AircraftClass = Saved->AircraftClass[0];
 	}
 	for (int32 Index = 0; Index < FMath::Min(BagSize, Saved->Bag.Num()); ++Index)
 	{
@@ -97,6 +147,20 @@ void UIkkiInventory::Load()
 	{
 		Equipped[Index] = Saved->Equipped[Index];
 	}
+
+	// Objets retirés des listes : leur case se vide.
+	const UIkkiItemCatalog* Catalog = GetGameInstance()->GetSubsystem<UIkkiItemCatalog>();
+	for (TArray<FName>* List : { &Bag, &Equipped })
+	{
+		for (FName& Id : *List)
+		{
+			if (!Id.IsNone() && !Catalog->Find(Id))
+			{
+				Id = NAME_None;
+			}
+		}
+	}
+	AddMissingCatalogItems();
 }
 
 void UIkkiInventory::Save() const
@@ -104,5 +168,6 @@ void UIkkiInventory::Save() const
 	UIkkiInventorySave* Saved = Cast<UIkkiInventorySave>(UGameplayStatics::CreateSaveGameObject(UIkkiInventorySave::StaticClass()));
 	Saved->Bag = Bag;
 	Saved->Equipped = Equipped;
+	Saved->AircraftClass = FString::Chr(AircraftClass);
 	UGameplayStatics::SaveGameToSlot(Saved, InventorySlotName, 0);
 }

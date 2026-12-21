@@ -72,6 +72,7 @@ void UIkkiMenuScreen::Show(APlayerController* Controller)
 	[
 		SAssignNew(ShopPageWidget, SIkkiShopPage)
 		.Catalog(Controller->GetGameInstance()->GetSubsystem<UIkkiItemCatalog>())
+		.Inventory(Controller->GetGameInstance()->GetSubsystem<UIkkiInventory>())
 		.OnBack(FSimpleDelegate::CreateUObject(this, &UIkkiMenuScreen::ShowPage, int32(HangarPage)))
 	];
 

@@ -9,6 +9,7 @@
 #include "Combat/IkkiHealthComponent.h"
 #include "Combat/IkkiMissileLauncherComponent.h"
 #include "GameFramework/Pawn.h"
+#include "Inventory/IkkiLoadoutComponent.h"
 #include "UI/IkkiHUDColors.h"
 #include "World/IkkiRaceCourse.h"
 #include "World/IkkiTestArena.h"
@@ -63,7 +64,7 @@ void AIkkiHUD::DrawStatusTexts(const APawn& ViewedPawn, const UIkkiFlightCompone
 	// Vie de son propre avion (utile en ligne : les autres joueurs peuvent tirer).
 	if (const UIkkiHealthComponent* Health = ViewedPawn.FindComponentByClass<UIkkiHealthComponent>())
 	{
-		const FString HealthText = FString::Printf(TEXT("Vie : %d %%"), FMath::RoundToInt(Health->GetHealthRatio() * 100.f));
+		const FString HealthText = FString::Printf(TEXT("Vie : %d / %d"), FMath::RoundToInt(Health->GetHealth()), FMath::RoundToInt(Health->MaxHealth));
 		DrawText(HealthText, Health->GetHealthRatio() < 0.3f ? IkkiHudColors::Red : FLinearColor::White, 40.f, 255.f, nullptr, 1.2f);
 	}
 
@@ -71,6 +72,13 @@ void AIkkiHUD::DrawStatusTexts(const APawn& ViewedPawn, const UIkkiFlightCompone
 	if (const AIkkiTestArena* Arena = TActorIterator<AIkkiTestArena>(GetWorld()) ? *TActorIterator<AIkkiTestArena>(GetWorld()) : nullptr)
 	{
 		DrawText(FString::Printf(TEXT("Zone : %s"), *Arena->GetZoneName()), FLinearColor::White, 40.f, 285.f, nullptr, 1.2f);
+	}
+
+	// Classe de l'avion (choisie au hangar) : seuls les objets de cette classe ont un effet.
+	const UIkkiLoadoutComponent* Loadout = ViewedPawn.FindComponentByClass<UIkkiLoadoutComponent>();
+	if (Loadout && Loadout->GetAircraftClass() != 0)
+	{
+		DrawText(FString::Printf(TEXT("Avion : %s"), *IkkiAircraftClass::GetName(Loadout->GetAircraftClass())), FLinearColor::White, 40.f, 315.f, nullptr, 1.2f);
 	}
 }
 

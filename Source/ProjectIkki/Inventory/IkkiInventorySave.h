@@ -16,4 +16,8 @@ public:
 
 	UPROPERTY()
 	TArray<FName> Equipped;
+
+	/** Classe de l'avion (une lettre : C, B, S ou T). */
+	UPROPERTY()
+	FString AircraftClass;
 };

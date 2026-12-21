@@ -13,7 +13,7 @@ enum class EIkkiItemType : uint8
 	Count
 };
 
-/** Un objet du jeu, tel que décrit par une ligne d'une liste de Content/Data/Objets/ (une liste par type). */
+/** Un objet du jeu, tel que décrit par une ligne d'une liste de Data/Objets/ (une liste par type). */
 struct FIkkiItemDefinition
 {
 	FName Id;
@@ -29,4 +29,39 @@ struct FIkkiItemDefinition
 	/** Couleur de l'icône provisoire. */
 	FLinearColor Color = FLinearColor::White;
 	FString Description;
+
+	/** Vrai si un avion de cette classe peut monter l'objet. */
+	bool FitsClass(TCHAR Class) const { return AircraftClass == TEXT('*') || AircraftClass == Class; }
 };
+
+/** Classes d'avions : C chasseur, B bombardier, S support, T tank (CONCEPTION.md section 4). */
+namespace IkkiAircraftClass
+{
+	inline constexpr TCHAR All[] = { TEXT('C'), TEXT('B'), TEXT('S'), TEXT('T') };
+	inline constexpr TCHAR Default = TEXT('C');
+
+	inline bool IsValid(TCHAR Class)
+	{
+		for (TCHAR Known : All)
+		{
+			if (Known == Class)
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Nom affiché d'une classe (« chasseur »...). */
+	inline FString GetName(TCHAR Class)
+	{
+		switch (Class)
+		{
+		case TEXT('C'): return TEXT("Chasseur");
+		case TEXT('B'): return TEXT("Bombardier");
+		case TEXT('S'): return TEXT("Support");
+		case TEXT('T'): return TEXT("Tank");
+		default: return FString();
+		}
+	}
+}

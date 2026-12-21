@@ -24,6 +24,10 @@ public:
 	void ApplyDamage(float Amount);
 	void ResetHealth();
 
+	/** Change le maximum (blindage monté) en gardant la même part de vie. Appelé sur toutes les machines. */
+	void SetMaxHealth(float NewMax);
+	float GetHealth() const { return Health; }
+
 	bool IsDead() const { return Health <= 0.f; }
 	float GetHealthRatio() const { return MaxHealth > 0.f ? Health / MaxHealth : 0.f; }
 

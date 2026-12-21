@@ -34,7 +34,16 @@ public:
 	/** Objet de cette case, ou nullptr si elle est vide. */
 	const FIkkiItemDefinition* GetItem(const FIkkiSlotRef& Slot) const;
 
-	/** Vrai si l'objet peut aller dans cette case (une case d'équipement n'accepte que son type). */
+	/** Classe de l'avion du joueur (C, B, S, T), choisie au hangar. */
+	TCHAR GetAircraftClass() const { return AircraftClass; }
+
+	/** Change de classe : l'équipement qui ne convient plus retourne dans le sac (s'il y a de la place). Enregistre. */
+	void SetAircraftClass(TCHAR NewClass);
+
+	/** Identifiants montés, une case par type (None = vide). */
+	const TArray<FName>& GetEquippedIds() const { return Equipped; }
+
+	/** Vrai si l'objet peut aller dans cette case (une case d'équipement n'accepte que son type et sa classe). */
 	bool CanPlace(const FIkkiItemDefinition* Item, const FIkkiSlotRef& Slot) const;
 
 	/** Déplace (ou échange) le contenu de deux cases si c'est permis. Enregistre. */
@@ -46,9 +55,13 @@ private:
 	FName& At(const FIkkiSlotRef& Slot);
 	FName Get(const FIkkiSlotRef& Slot) const;
 	void FillWithStarterItems();
+	/** Provisoire, en attendant l'achat en boutique (étape 14b) : met dans le sac les objets du jeu qu'on n'a pas encore. */
+	void AddMissingCatalogItems();
+	int32 FindEmptyBagSlot() const;
 	void Load();
 	void Save() const;
 
 	TArray<FName> Bag;
 	TArray<FName> Equipped;
+	TCHAR AircraftClass = IkkiAircraftClass::Default;
 };

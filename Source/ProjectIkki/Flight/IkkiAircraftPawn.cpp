@@ -19,6 +19,7 @@
 #include "Flight/IkkiRollComponent.h"
 #include "Flight/IkkiStrafeComponent.h"
 #include "GameFramework/SpringArmComponent.h"
+#include "Inventory/IkkiLoadoutComponent.h"
 #include "Network/IkkiNetSyncComponent.h"
 
 AIkkiAircraftPawn::AIkkiAircraftPawn()
@@ -72,6 +73,9 @@ AIkkiAircraftPawn::AIkkiAircraftPawn()
 	// Les autres joueurs peuvent cibler et abattre cet avion.
 	Health = CreateDefaultSubobject<UIkkiHealthComponent>(TEXT("Health"));
 	Targetable = CreateDefaultSubobject<UIkkiTargetableComponent>(TEXT("Targetable"));
+
+	// Classe et équipement monté (inventaire) : changent vitesses, vie, dégâts et portée.
+	Loadout = CreateDefaultSubobject<UIkkiLoadoutComponent>(TEXT("Loadout"));
 }
 
 void AIkkiAircraftPawn::BeginPlay()
