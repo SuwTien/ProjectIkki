@@ -76,3 +76,24 @@ FIkkiMobLeg IkkiMobWander::PickLeg(const UWorld& World, const UIkkiTerrainCompon
 	// Rien de libre autour (piliers) : monter un peu, puis réessayer.
 	return MakeLeg(From, From + FVector(0.f, 0.f, Settings.MinClearance), Settings.Speed, Now);
 }
+
+FIkkiMobLeg IkkiMobWander::PickGroundLeg(const UIkkiTerrainComponent& Terrain, const FIkkiMobSettings& Settings,
+	float ZoneHalfSize, const FVector& From, float Now, FRandomStream& Random)
+{
+	const float Limit = FMath::Max(0.f, ZoneHalfSize - Settings.EdgeMargin);
+	const FVector2D Offset = FVector2D(Random.FRandRange(-1.f, 1.f), Random.FRandRange(-1.f, 1.f)).GetSafeNormal() * Random.FRandRange(0.3f, 1.f) * Settings.WanderDistance;
+	FVector To(FMath::Clamp(From.X + Offset.X, -Limit, Limit), FMath::Clamp(From.Y + Offset.Y, -Limit, Limit), 0.f);
+	To.Z = Terrain.GetHeightAt(To.X, To.Y);
+	// Durée selon la distance vue du ciel : le relief ne ralentit pas le mob.
+	FIkkiMobLeg Leg = MakeLeg(From, To, Settings.Speed, Now);
+	Leg.Duration = FMath::Max(1.f, FVector::Dist2D(From, To) / FMath::Max(1.f, Settings.Speed));
+	return Leg;
+}
+
+FVector IkkiMobWander::PickGroundSpawnPoint(const UIkkiTerrainComponent& Terrain, const FIkkiMobSettings& Settings, float ZoneHalfSize, FRandomStream& Random)
+{
+	const float Limit = FMath::Max(0.f, ZoneHalfSize - Settings.EdgeMargin);
+	const float X = Random.FRandRange(-Limit, Limit);
+	const float Y = Random.FRandRange(-Limit, Limit);
+	return FVector(X, Y, Terrain.GetHeightAt(X, Y));
+}

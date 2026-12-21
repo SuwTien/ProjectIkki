@@ -7,7 +7,7 @@ DEFINE_LOG_CATEGORY_STATIC(LogIkkiMobs, Log, All);
 namespace
 {
 	/** Colonnes de Mobs.csv, dans cet ordre. */
-	enum EMobColumn : int32 { MobColId, MobColName, MobColHealth, MobColSpeed, MobColWander, MobColMinHeight, MobColExtraHeight, MobColRespawn, MobColColor, MobColScale, MobColLoot, MobColumnCount };
+	enum EMobColumn : int32 { MobColId, MobColName, MobColType, MobColHealth, MobColSpeed, MobColWander, MobColMinHeight, MobColExtraHeight, MobColRespawn, MobColColor, MobColScale, MobColLoot, MobColumnCount };
 
 	/** Colonnes de Peuplement.csv, dans cet ordre. */
 	enum EPopulationColumn : int32 { PopColZone, PopColMob, PopColCount, PopColumnCount };
@@ -37,6 +37,7 @@ void UIkkiMobCatalog::ReadMobs()
 		FIkkiMobSettings Mob;
 		Mob.Id = FName(*Fields[MobColId].ToUpper());
 		Mob.Name = Fields[MobColName];
+		Mob.Movement = Fields[MobColType].ToUpper() == TEXT("SOL") ? EIkkiMobMovement::Ground : EIkkiMobMovement::Flying;
 		Mob.MaxHealth = FMath::Max(1.f, IkkiCsv::ParseFloat(Fields[MobColHealth]));
 		Mob.Speed = FMath::Max(1.f, IkkiCsv::ParseFloat(Fields[MobColSpeed]) * MobCsvMetersToCm);
 		Mob.WanderDistance = FMath::Max(100.f, IkkiCsv::ParseFloat(Fields[MobColWander]) * MobCsvMetersToCm);

@@ -3,7 +3,15 @@
 #include "CoreMinimal.h"
 #include "IkkiMobSettings.generated.h"
 
-/** Fiche d'un type de mob volant, lue dans Data/Mobs.csv (UIkkiMobCatalog). Unités : cm, s. */
+/** Façon de bouger d'un mob (colonne Type de Mobs.csv : VOLANT ou SOL). */
+UENUM(BlueprintType)
+enum class EIkkiMobMovement : uint8
+{
+	Flying,
+	Ground
+};
+
+/** Fiche d'un type de mob, lue dans Data/Mobs.csv (UIkkiMobCatalog). Unités : cm, s. */
 USTRUCT(BlueprintType)
 struct PROJECTIKKI_API FIkkiMobSettings
 {
@@ -16,6 +24,10 @@ struct PROJECTIKKI_API FIkkiMobSettings
 	/** Nom affiché. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Mob")
 	FString Name;
+
+	/** Volant ou au sol. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Mob")
+	EIkkiMobMovement Movement = EIkkiMobMovement::Flying;
 
 	/** Taille : 1 = mob moyen, 2 = deux fois plus grand. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Mob")

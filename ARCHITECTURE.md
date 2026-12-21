@@ -80,7 +80,9 @@
 ### Mobs/
 | Classe | Rôle |
 |---|---|
-| `AIkkiFlyingMob` | Mob volant : se balade sans tirer, ciblable (Maj), 150 PV, réapparaît ailleurs après 20 s. Serveur : choisit les chemins, décide de la mort. Chaque machine calcule la position à partir du chemin recopié. |
+| `AIkkiMob` | Base des mobs (abstraite) : se balade sans tirer, ciblable (Maj), vie, couleur et taille de sa fiche, butin et réapparition. Serveur : choisit les chemins, décide de la mort. Chaque machine calcule la position à partir du chemin recopié. |
+| `AIkkiFlyingMob` | Mob volant (Type VOLANT) : silhouette d'avion, au-dessus du relief. |
+| `AIkkiGroundMob` | Mob au sol (Type SOL) : bête trapue posée sur le relief (reconstruit chez chacun), suit la pente. |
 | `FIkkiMobLeg` | Un bout de chemin (départ, arrivée, heure de départ du serveur, durée) ; `GetLocation(Now)` avec départ et arrivée en douceur. Seul ce bout passe par le réseau. |
 | `IkkiMobWander` | Choix du prochain bout (serveur) : arrivée dans la zone loin du bord, chemin au-dessus du plus haut relief rencontré (sinon d'abord monter), sans traverser le décor fixe. Point de réapparition. |
 

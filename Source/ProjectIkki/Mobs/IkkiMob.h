@@ -1,0 +1,101 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Math/RandomStream.h"
+#include "Data/IkkiMobSettings.h"
+#include "GameFramework/Actor.h"
+#include "Mobs/IkkiMobLeg.h"
+#include "IkkiMob.generated.h"
+
+class UStaticMeshComponent;
+class UIkkiHealthComponent;
+class UIkkiTargetableComponent;
+class UIkkiTerrainComponent;
+
+/**
+ * Base des mobs : se balade de point en point, sans tirer. On peut le cibler et l'abattre ; il lâche son butin
+ * et réapparaît ailleurs après un délai. Les variantes (volant, au sol) donnent la silhouette et la façon de bouger.
+ * En ligne : le serveur choisit les chemins et décide de la vie et de la mort ; chaque machine calcule
+ * la position à partir du chemin recopié (FIkkiMobLeg).
+ */
+UCLASS(Abstract)
+class PROJECTIKKI_API AIkkiMob : public AActor
+{
+	GENERATED_BODY()
+
+public:
+	AIkkiMob();
+
+	/** Serveur, avant FinishSpawning : fiche, relief de la zone et graine du hasard. */
+	void Setup(const FIkkiMobSettings& InSettings, UIkkiTerrainComponent* InTerrain, float InZoneHalfSize, int32 Seed);
+
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+
+protected:
+	virtual void BeginPlay() override;
+	virtual void Tick(float DeltaSeconds) override;
+
+	/** Variante (serveur) : prochain bout de chemin depuis From. */
+	virtual FIkkiMobLeg PickNextLeg(const UIkkiTerrainComponent& Ground, const FVector& From, float Now) PURE_VIRTUAL(AIkkiMob::PickNextLeg, return FIkkiMobLeg(););
+
+	/** Variante (serveur) : point de réapparition au hasard dans la zone. */
+	virtual FVector PickSpawnPoint(const UIkkiTerrainComponent& Ground) PURE_VIRTUAL(AIkkiMob::PickSpawnPoint, return FVector::ZeroVector;);
+
+	/** Variante : position à cet instant (par défaut : le long du chemin). */
+	virtual FVector GetLocationAt(float Now) const { return Leg.GetLocation(Now); }
+
+	/** Variante : orientation voulue (par défaut : vers la fin du chemin, nez peu levé). */
+	virtual FRotator GetWantedRotation() const;
+
+	/** Pour les constructeurs des variantes : un bloc de la silhouette. */
+	UStaticMeshComponent* CreateBlock(const TCHAR* Name, const FVector& Location, const FVector& Scale);
+
+	/** Relief de la zone : donné par le serveur, retrouvé par les joueurs (relief reconstruit chez chacun). */
+	const UIkkiTerrainComponent* GetTerrain() const;
+
+	/** Chemin en cours, choisi par le serveur. */
+	UPROPERTY(Replicated)
+	FIkkiMobLeg Leg;
+
+	FIkkiMobSettings Settings;
+	float ZoneHalfSize = 0.f;
+	FRandomStream Random;
+
+private:
+	float GetNetTime() const;
+	void StartNextLeg();
+	void HandleDeath(AActor* DeadActor);
+	void Reappear();
+	void ApplyDown();
+
+	UFUNCTION()
+	void OnRep_Down() { ApplyDown(); }
+
+	/** Abattu, en attente de réapparition. */
+	UPROPERTY(ReplicatedUsing = OnRep_Down)
+	bool bDown = false;
+
+	/** Couleur, recopiée aux joueurs (la fiche reste sur le serveur). */
+	UPROPERTY(Replicated)
+	FLinearColor Color = FLinearColor::White;
+
+	/** Taille de la fiche, recopiée aux joueurs. */
+	UPROPERTY(Replicated)
+	float MobScale = 1.f;
+
+	/** Vie maximale, recopiée aux joueurs (pour la jauge de la cible). */
+	UPROPERTY(Replicated)
+	float MaxHealth = 150.f;
+
+	mutable TWeakObjectPtr<UIkkiTerrainComponent> Terrain;
+	FTimerHandle RespawnTimer;
+
+	UPROPERTY(VisibleAnywhere, Category = "Ikki")
+	TArray<TObjectPtr<UStaticMeshComponent>> Blocks;
+
+	UPROPERTY(VisibleAnywhere, Category = "Ikki")
+	TObjectPtr<UIkkiTargetableComponent> Targetable;
+
+	UPROPERTY(VisibleAnywhere, Category = "Ikki")
+	TObjectPtr<UIkkiHealthComponent> Health;
+};

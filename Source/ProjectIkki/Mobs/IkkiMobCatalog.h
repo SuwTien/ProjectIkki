@@ -14,10 +14,10 @@ struct FIkkiMobGroup
 
 /**
  * Fiches de mobs, lues au démarrage dans Data (éditable dans Excel) :
- * - Mobs.csv : Id;Nom;Vie;Vitesse;Balade;HauteurMin;HauteurExtra;Reapparition;Couleur;Taille;Butin
- *   (vitesse en m/s, distances en m, réapparition en s, Butin = colonne Source de Butin.csv) ;
+ * - Mobs.csv : Id;Nom;Type;Vie;Vitesse;Balade;HauteurMin;HauteurExtra;Reapparition;Couleur;Taille;Butin
+ *   (Type = VOLANT ou SOL, vitesse en m/s, distances en m, réapparition en s, Butin = colonne Source de Butin.csv) ;
  * - Peuplement.csv : Zone;Mob;Nombre (Zone = numéro de la zone, 1 = la première).
- * Plus tard la même fiche portera le mob au sol (colonne Type) et les compétences.
+ * Plus tard la même fiche portera les compétences.
  */
 UCLASS()
 class PROJECTIKKI_API UIkkiMobCatalog : public UGameInstanceSubsystem

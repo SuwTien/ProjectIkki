@@ -8,6 +8,7 @@
 #include "World/IkkiZoneBoundsComponent.h"
 #include "World/IkkiZoneCatalog.h"
 #include "Mobs/IkkiFlyingMob.h"
+#include "Mobs/IkkiGroundMob.h"
 #include "Mobs/IkkiMobWander.h"
 #include "Net/UnrealNetwork.h"
 
@@ -78,8 +79,12 @@ void AIkkiTestArena::SpawnMobs()
 	{
 		for (int32 Index = 0; Index < Group.Count; ++Index)
 		{
-			const FTransform Transform(FRotator(0.f, Random.FRandRange(0.f, 360.f), 0.f), IkkiMobWander::PickSpawnPoint(*Terrain, *Group.Mob, PlayableHalfSize, Random));
-			AIkkiFlyingMob* Mob = GetWorld()->SpawnActorDeferred<AIkkiFlyingMob>(AIkkiFlyingMob::StaticClass(), Transform);
+			const bool bGround = Group.Mob->Movement == EIkkiMobMovement::Ground;
+			const FVector Spot = bGround ? IkkiMobWander::PickGroundSpawnPoint(*Terrain, *Group.Mob, PlayableHalfSize, Random)
+				: IkkiMobWander::PickSpawnPoint(*Terrain, *Group.Mob, PlayableHalfSize, Random);
+			const FTransform Transform(FRotator(0.f, Random.FRandRange(0.f, 360.f), 0.f), Spot);
+			UClass* MobClass = bGround ? AIkkiGroundMob::StaticClass() : AIkkiFlyingMob::StaticClass();
+			AIkkiMob* Mob = GetWorld()->SpawnActorDeferred<AIkkiMob>(MobClass, Transform);
 			Mob->Setup(*Group.Mob, Terrain, PlayableHalfSize, Random.RandHelper(MAX_int32));
 			Mob->FinishSpawning(Transform);
 		}

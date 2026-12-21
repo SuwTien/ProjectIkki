@@ -9,7 +9,7 @@ class UIkkiTerrainComponent;
 class UWorld;
 
 /**
- * Balade des mobs volants (serveur seulement) : choisit le prochain bout de chemin. Le point d'arrivée
+ * Balade des mobs (serveur seulement). Volants : choisit le prochain bout de chemin. Le point d'arrivée
  * reste dans la zone (loin du bord), le chemin passe au-dessus du relief et ne traverse pas le décor.
  */
 namespace IkkiMobWander
@@ -19,4 +19,11 @@ namespace IkkiMobWander
 
 	/** Point de départ au hasard dans la zone, au-dessus du relief. */
 	PROJECTIKKI_API FVector PickSpawnPoint(const UIkkiTerrainComponent& Terrain, const FIkkiMobSettings& Settings, float ZoneHalfSize, FRandomStream& Random);
+
+	/** Mob au sol : prochain point au hasard dans la zone, posé sur le relief (le chemin suit le sol, vu du ciel en ligne droite). */
+	PROJECTIKKI_API FIkkiMobLeg PickGroundLeg(const UIkkiTerrainComponent& Terrain, const FIkkiMobSettings& Settings,
+		float ZoneHalfSize, const FVector& From, float Now, FRandomStream& Random);
+
+	/** Mob au sol : point de départ au hasard dans la zone, sur le relief. */
+	PROJECTIKKI_API FVector PickGroundSpawnPoint(const UIkkiTerrainComponent& Terrain, const FIkkiMobSettings& Settings, float ZoneHalfSize, FRandomStream& Random);
 }
