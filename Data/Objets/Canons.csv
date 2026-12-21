@@ -1,3 +1,2 @@
 ﻿Id;Nom;Classe;Niveau;Valeur;Prix;Couleur;Description
-CANON_1;Canon standard;CBS;1;10;400;D94A2B;Canon de tous les avions sauf le tank
-CANON_T1;Canon de tank;T;1;20;650;C03828;Cible automatiquement, puissant
+CANON_1;Canon standard;*;1;10;400;D94A2B;Canon de tous les avions

@@ -153,7 +153,7 @@
 ## Étape 14a : classe de l'avion et effets des objets (21/12/2026, branche etape-14a-objets)
 - Feu vert de Ced le 21/12 (nouveau fil). Plan : 14a classe + effets, 14b crédits, drops et achat.
 - Classe de l'avion choisie au hangar (C chasseur, B bombardier, S support, T tank), gardée sur le PC. Les objets d'une autre classe sont grisés (inventaire, boutiques) et ne se montent pas ; changer de classe démonte vers le sac ce qui ne va plus.
-- Après test (Ced, 21/12) : blindage, moteur et électronique = un par classe ; canon et missile = un modèle commun aux avions C, B, S et un modèle du tank. La colonne Classe accepte plusieurs lettres (« CBS »).
+- Après test (Ced, 21/12) : blindage, moteur et électronique = un par classe ; canon et missile = un seul modèle pour tous (le tank se distinguera par ses skills). La colonne Classe accepte aussi plusieurs lettres (« CBS »).
 - Effet de la Valeur (`IkkiItemEffects`) : canon et missile = dégâts, moteur = vitesse en % de la normale, blindage = vie en plus (base 200), radar du chasseur = portée de verrouillage en plus en %. Les autres électroniques (viseur, soins, bouclier) : effet plus tard. Case vide = valeur de base.
 - En ligne : le serveur vérifie l'équipement envoyé par le pilote et le recopie à tous (`UIkkiLoadoutComponent`).
 - HUD : vie en points (« Vie : 280 / 280 ») et classe de l'avion.
