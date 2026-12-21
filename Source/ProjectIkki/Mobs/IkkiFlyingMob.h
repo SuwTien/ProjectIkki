@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Math/RandomStream.h"
 #include "Data/IkkiMobSettings.h"
 #include "GameFramework/Actor.h"
 #include "Mobs/IkkiMobLeg.h"

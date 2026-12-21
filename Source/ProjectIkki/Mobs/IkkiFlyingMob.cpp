@@ -90,7 +90,7 @@ float AIkkiFlyingMob::GetNetTime() const
 {
 	// Heure du serveur, connue aussi des joueurs : tous calculent la même position.
 	const AGameStateBase* GameState = GetWorld()->GetGameState();
-	return GameState ? GameState->GetServerWorldTimeSeconds() : GetWorld()->GetTimeSeconds();
+	return static_cast<float>(GameState ? GameState->GetServerWorldTimeSeconds() : GetWorld()->GetTimeSeconds());
 }
 
 void AIkkiFlyingMob::Tick(float DeltaSeconds)
