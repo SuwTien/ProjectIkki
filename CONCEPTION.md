@@ -192,7 +192,12 @@ Chaque étape est petite. Ced la teste sur son PC avant de passer à la suivante
    - 14a. **Classe et effets** : l'armure montée donne la classe (changée au hangar) ; objets d'une autre classe grisés et refusés ; la Valeur change l'avion (dégâts, vitesse, vie, portée).
    - 14b. **Crédits, drops et achat** : crédits de départ ; une cible abattue lâche des crédits et parfois un objet, ramassé en passant dessus ; achat en boutique. Les mobs utiliseront les mêmes drops.
 
-Ensuite (ordre proposé, à confirmer avec Ced) : deux zones bien différentes (relief, couleurs, décor), mobs simples qui se baladent et qu'on abat, ville où l'on marche avec les boutiques. Pas d'objectifs ni de missions pour l'instant : on construit et on teste. Puis vrais modèles 3D.
+15. **Bords et mobs** (Ced, 21/12, avant la 14b) :
+   - 15a. **Bords de la map** : murs invisibles et plafond ; l'avion rebondit dessus. Les mobs ne sortent pas et ne traversent pas le sol.
+   - 15b. **Mob volant** : une vingtaine par zone (réglable), balade au-dessus du relief, ciblable, abattu puis réapparition. Ne tire pas encore.
+   - 15c. **Mob au sol** (qui roule ou marche), sur la même base.
+
+Ensuite (ordre proposé, à confirmer avec Ced) : 14b, deux zones bien différentes (relief, couleurs, décor), ville où l'on marche avec les boutiques. Pas d'objectifs ni de missions pour l'instant : on construit et on teste. Puis vrais modèles 3D.
 
 ## 9. Organisation du code
 

@@ -161,3 +161,9 @@
 - Discussion avec Ced (21/12) : **l'armure donne la classe**. Les boutons C, B, S, T du hangar sont remplacés par le choix de l'armure (`SIkkiArmorPicker`) ; une armure est toujours montée ; en vol (touche I) la case armure est bloquée. Changer d'armure démonte vers le sac le moteur et l'électronique qui ne vont plus. Le serveur déduit la classe de l'armure. Une ancienne sauvegarde monte une armure de la classe choisie avant.
 - Retour de test de Ced (21/12) : pas de boutons d'armure à part. L'inventaire s'ouvre aussi au hangar (I ou bouton « Inventaire (I) ») ; l'armure s'y glisse dans sa case comme les autres objets. En vol (I), on change tout sauf l'armure, bloquée jusqu'au hangar.
 - Validé par Ced le 21/12/2026 (« c'est excellent »). Fusionné dans `main`.
+
+## Étape 15 : bords de la map et mobs volants (21/12/2026, branche etape-15-mobs)
+- Feu vert de Ced le 21/12 : mobs avant les crédits (14b). Mob volant d'abord ; Ced trouvait 8 mobs trop peu : 24 par zone, réglable (`FIkkiMobSettings` sur l'arène).
+- 15a : `UIkkiZoneBoundsComponent`, quatre murs invisibles et un plafond à 4,5 km. L'avion rebondit sur les murs comme sur les piliers ; contre le plafond, le nez redescend. La réapparition hors zone reste en secours.
+- 15b : `AIkkiFlyingMob`, petite silhouette violette ; balade de point en point (`IkkiMobWander`) : arrivée à plus de 300 m du bord (Ced : les mobs ne doivent pas sortir), chemin au moins 80 m au-dessus du plus haut relief rencontré (ils ne traversent pas le sol), sans traverser les piliers. Ciblable et abattable (150 PV), réapparaît ailleurs au bout de 20 s. Ne tire pas.
+- En ligne : le serveur choisit les chemins et décide des dégâts ; seul le chemin passe par le réseau (`FIkkiMobLeg`), chaque machine calcule la position (fluide, très peu de données). Les missiles en ligne restent à faire : depuis un joueur qui rejoint, ils ne blessent pas encore les mobs (le canon, oui).

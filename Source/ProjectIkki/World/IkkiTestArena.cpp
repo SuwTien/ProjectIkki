@@ -3,7 +3,10 @@
 #include "World/IkkiTerrainComponent.h"
 #include "World/IkkiTrainingTarget.h"
 #include "World/IkkiWarpPortal.h"
+#include "World/IkkiZoneBoundsComponent.h"
 #include "World/IkkiZoneCatalog.h"
+#include "Mobs/IkkiFlyingMob.h"
+#include "Mobs/IkkiMobWander.h"
 #include "Net/UnrealNetwork.h"
 
 #include "Components/DirectionalLightComponent.h"
@@ -33,6 +36,9 @@ AIkkiTestArena::AIkkiTestArena()
 	Pillars->SetupAttachment(GetRootComponent());
 	Pillars->SetStaticMesh(UIkkiVisualLibrary::GetBasicShape(TEXT("Cube")));
 	Pillars->SetCollisionProfileName(TEXT("BlockAll"));
+
+	Bounds = CreateDefaultSubobject<UIkkiZoneBoundsComponent>(TEXT("Bounds"));
+	Bounds->SetupAttachment(GetRootComponent());
 }
 
 void AIkkiTestArena::BeginPlay()
@@ -47,11 +53,30 @@ void AIkkiTestArena::BeginPlay()
 	Terrain->BuildTerrain();
 	UIkkiVisualLibrary::ApplyColor(Pillars, FLinearColor(0.55f, 0.55f, 0.6f));
 
+	Bounds->Build(Terrain->GetHalfSize());
 	BuildPillars();
 	EnsureLighting();
 	SpawnTrainingTargets();
 	SpawnPortals();
 	GetWorld()->SpawnActor<AIkkiRaceCourse>();
+	if (HasAuthority())
+	{
+		SpawnMobs();
+	}
+}
+
+void AIkkiTestArena::SpawnMobs()
+{
+	// Même graine que le relief : les mobs partent des mêmes endroits à chaque visite de la zone.
+	FRandomStream Random(IkkiZones::Get(ZoneIndex).Seed + 7);
+	const float PlayableHalfSize = Bounds->GetInnerHalfSize();
+	for (int32 Index = 0; Index < FlyingMobs.Count; ++Index)
+	{
+		const FTransform Transform(FRotator(0.f, Random.FRandRange(0.f, 360.f), 0.f), IkkiMobWander::PickSpawnPoint(*Terrain, FlyingMobs, PlayableHalfSize, Random));
+		AIkkiFlyingMob* Mob = GetWorld()->SpawnActorDeferred<AIkkiFlyingMob>(AIkkiFlyingMob::StaticClass(), Transform);
+		Mob->Setup(FlyingMobs, Terrain, PlayableHalfSize, Random.RandHelper(MAX_int32));
+		Mob->FinishSpawning(Transform);
+	}
 }
 
 void AIkkiTestArena::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const

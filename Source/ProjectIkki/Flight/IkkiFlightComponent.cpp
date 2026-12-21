@@ -226,6 +226,16 @@ void UIkkiFlightComponent::HandleImpact(const FHitResult& Hit)
 		return;
 	}
 
+	// Contre le plafond de la zone : le nez redescend.
+	if (Hit.Normal.Z < -0.5f)
+	{
+		const FRotator Current = Orientation.Rotator();
+		Orientation = FRotator(FMath::Min(Current.Pitch, -Settings.GroundBouncePitch), Current.Yaw, Current.Roll).Quaternion();
+		SteerCursor.Y = FMath::Min(SteerCursor.Y, 0.f);
+		GetOwner()->SetActorRotation(Orientation);
+		return;
+	}
+
 	// Contre un mur ou une colonne, pas trop en rasant : l'avion rebondit, son cap est réfléchi.
 	if (Frontal > Settings.WallBounceMinFrontal)
 	{

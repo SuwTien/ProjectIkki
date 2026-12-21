@@ -46,6 +46,7 @@
 | `FIkkiCannonSettings` | Canon : cadence, dégâts, durée des traînées. |
 | `FIkkiAimSettings` | Visée d'une arme : demi-angle du cercle central, portée. |
 | `FIkkiNetSettings` | Réseau : envois par seconde, retard d'affichage des autres, prolongation max, distance de téléportation. |
+| `FIkkiMobSettings` | Mobs volants d'une zone : nombre (24), vitesse, distance de balade, hauteur au-dessus du relief, marge au bord, vie, réapparition, couleur. Réglés sur l'arène. |
 | `FIkkiTerrainSettings` | Relief : taille, finesse de la grille, hauteur max, tailles des collines, part de plaines, zone plate du départ, graine. |
 | `FIkkiCameraSettings` | Caméra : rapidité du passage, sensibilité de rotation, angle haut/bas maximal, retard en vue normale. |
 
@@ -66,11 +67,19 @@
 ### World/
 | Classe | Rôle |
 |---|---|
-| `AIkkiTestArena` | Terrain d'essai : sol de 20 km avec relief (`UIkkiTerrainComponent`), piliers (instances) posés sur le relief, lumière + ciel si absents. `GetHalfSize` donne la limite de la zone. Place cinq cibles d'entraînement et la course. |
+| `AIkkiTestArena` | Terrain d'essai : sol de 20 km avec relief (`UIkkiTerrainComponent`), bords (`UIkkiZoneBoundsComponent`), piliers (instances) posés sur le relief, lumière + ciel si absents ; le serveur y fait apparaître les mobs volants. `GetHalfSize` donne la limite de la zone. Place cinq cibles d'entraînement et la course. |
 | `AIkkiWarpPortal` | Portail (grand anneau, violet vers une zone, doré vers la ville). L'avion local qui le traverse appelle `UIkkiWarpComponent::RequestWarp`. |
 | `IkkiZones` (`IkkiZoneCatalog`) | Liste des zones (`FIkkiZoneSettings` : nom, graine, hauteur, couleur du sol). `IkkiZones::Town` = la ville. |
 | `AIkkiShipPreview` | Vaisseau du hangar : silhouette de l'avion qui tourne lentement. |
+| `UIkkiZoneBoundsComponent` | Bords de la zone : quatre murs invisibles et un plafond (4,5 km), bloquants comme le décor ; l'avion rebondit dessus (le plafond fait redescendre le nez). Construits sur chaque machine. |
 | `UIkkiTerrainComponent` | Sol avec relief généré par le code (bruit de Perlin sur 3 tailles, plaines plates, départ plat). Même réglages = même terrain sur toutes les machines. `GetHeightAt(X, Y)`. Collision BlockAll. Réglages : `FIkkiTerrainSettings`. |
+
+### Mobs/
+| Classe | Rôle |
+|---|---|
+| `AIkkiFlyingMob` | Mob volant : se balade sans tirer, ciblable (Maj), 150 PV, réapparaît ailleurs après 20 s. Serveur : choisit les chemins, décide de la mort. Chaque machine calcule la position à partir du chemin recopié. |
+| `FIkkiMobLeg` | Un bout de chemin (départ, arrivée, heure de départ du serveur, durée) ; `GetLocation(Now)` avec départ et arrivée en douceur. Seul ce bout passe par le réseau. |
+| `IkkiMobWander` | Choix du prochain bout (serveur) : arrivée dans la zone loin du bord, chemin au-dessus du plus haut relief rencontré (sinon d'abord monter), sans traverser le décor fixe. Point de réapparition. |
 
 ### UI/Kit/ (charte graphique, réutilisable)
 | Classe | Rôle |

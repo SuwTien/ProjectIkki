@@ -1,0 +1,45 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "IkkiMobSettings.generated.h"
+
+/** Réglages des mobs volants d'une zone. Unités : cm, s. */
+USTRUCT(BlueprintType)
+struct PROJECTIKKI_API FIkkiMobSettings
+{
+	GENERATED_BODY()
+
+	/** Nombre de mobs volants dans la zone. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Mob")
+	int32 Count = 24;
+
+	/** Vitesse de balade, en cm/s (l'avion vole à 5000 en vitesse normale). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Mob")
+	float Speed = 2500.f;
+
+	/** Distance maximale d'un point de balade au suivant, en cm. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Mob")
+	float WanderDistance = 60000.f;
+
+	/** Hauteur minimale au-dessus du relief le long du chemin, en cm. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Mob")
+	float MinClearance = 8000.f;
+
+	/** Hauteur supplémentaire tirée au hasard au-dessus du minimum, en cm. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Mob")
+	float ExtraHeight = 25000.f;
+
+	/** Distance minimale entre un point de balade et le bord de la zone, en cm. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Mob")
+	float EdgeMargin = 30000.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Mob")
+	float MaxHealth = 150.f;
+
+	/** Temps avant de réapparaître après avoir été abattu, en secondes. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Mob")
+	float RespawnDelay = 20.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Mob")
+	FLinearColor Color = FLinearColor(0.55f, 0.1f, 0.85f);
+};

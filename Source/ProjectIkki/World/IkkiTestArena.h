@@ -1,11 +1,13 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Data/IkkiMobSettings.h"
 #include "GameFramework/Actor.h"
 #include "IkkiTestArena.generated.h"
 
 class UInstancedStaticMeshComponent;
 class UIkkiTerrainComponent;
+class UIkkiZoneBoundsComponent;
 
 /**
  * Terrain d'essai provisoire : un grand sol avec relief, une forêt de piliers pour sentir la vitesse,
@@ -19,7 +21,7 @@ class PROJECTIKKI_API AIkkiTestArena : public AActor
 public:
 	AIkkiTestArena();
 
-	/** Demi-côté de la zone jouable (le sol), en cm. */
+	/** Demi-côté du sol, en cm (les murs des bords sont un peu à l'intérieur). */
 	float GetHalfSize() const;
 
 	UIkkiTerrainComponent* GetTerrain() const;
@@ -42,6 +44,8 @@ private:
 	void EnsureLighting();
 	void SpawnTrainingTargets();
 	void SpawnPortals();
+	/** Serveur seulement : les mobs sont recopiés aux joueurs. */
+	void SpawnMobs();
 
 	UPROPERTY(Replicated)
 	int32 ZoneIndex = 0;
@@ -63,4 +67,12 @@ private:
 
 	UPROPERTY(VisibleAnywhere, Category = "Ikki")
 	TObjectPtr<UInstancedStaticMeshComponent> Pillars;
+
+	/** Murs invisibles et plafond aux bords de la zone. */
+	UPROPERTY(VisibleAnywhere, Category = "Ikki")
+	TObjectPtr<UIkkiZoneBoundsComponent> Bounds;
+
+	/** Mobs volants de la zone (nombre, vitesse, vie...). */
+	UPROPERTY(EditAnywhere, Category = "Ikki")
+	FIkkiMobSettings FlyingMobs;
 };
