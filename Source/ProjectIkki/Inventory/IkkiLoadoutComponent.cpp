@@ -41,24 +41,24 @@ void UIkkiLoadoutComponent::BeginPlay()
 {
 	Super::BeginPlay();
 
-	const AActor* Owner = GetOwner();
-	if (const UIkkiFlightComponent* Flight = Owner->FindComponentByClass<UIkkiFlightComponent>())
+	const AActor* OwningActor = GetOwner();
+	if (const UIkkiFlightComponent* Flight = OwningActor->FindComponentByClass<UIkkiFlightComponent>())
 	{
 		BaseFlight = Flight->Settings;
 	}
-	if (const UIkkiHealthComponent* Health = Owner->FindComponentByClass<UIkkiHealthComponent>())
+	if (const UIkkiHealthComponent* Health = OwningActor->FindComponentByClass<UIkkiHealthComponent>())
 	{
 		BaseMaxHealth = Health->MaxHealth;
 	}
-	if (const UIkkiCannonComponent* Cannon = Owner->FindComponentByClass<UIkkiCannonComponent>())
+	if (const UIkkiCannonComponent* Cannon = OwningActor->FindComponentByClass<UIkkiCannonComponent>())
 	{
 		BaseCannonDamage = Cannon->Settings.Damage;
 	}
-	if (const UIkkiMissileLauncherComponent* Launcher = Owner->FindComponentByClass<UIkkiMissileLauncherComponent>())
+	if (const UIkkiMissileLauncherComponent* Launcher = OwningActor->FindComponentByClass<UIkkiMissileLauncherComponent>())
 	{
 		BaseMissileDamage = Launcher->Settings.Damage;
 	}
-	if (const UIkkiAimComponent* Aim = Owner->FindComponentByClass<UIkkiAimComponent>())
+	if (const UIkkiAimComponent* Aim = OwningActor->FindComponentByClass<UIkkiAimComponent>())
 	{
 		BaseRange = Aim->Settings.Range;
 	}
@@ -156,26 +156,26 @@ void UIkkiLoadoutComponent::ApplyLoadout()
 		}
 	}
 
-	AActor* Owner = GetOwner();
-	if (UIkkiFlightComponent* Flight = Owner->FindComponentByClass<UIkkiFlightComponent>())
+	AActor* OwningActor = GetOwner();
+	if (UIkkiFlightComponent* Flight = OwningActor->FindComponentByClass<UIkkiFlightComponent>())
 	{
 		Flight->Settings.SlowSpeed = BaseFlight.SlowSpeed * Stats.SpeedFactor;
 		Flight->Settings.NormalSpeed = BaseFlight.NormalSpeed * Stats.SpeedFactor;
 		Flight->Settings.FastSpeed = BaseFlight.FastSpeed * Stats.SpeedFactor;
 	}
-	if (UIkkiHealthComponent* Health = Owner->FindComponentByClass<UIkkiHealthComponent>())
+	if (UIkkiHealthComponent* Health = OwningActor->FindComponentByClass<UIkkiHealthComponent>())
 	{
 		Health->SetMaxHealth(BaseMaxHealth + Stats.BonusHealth);
 	}
-	if (UIkkiCannonComponent* Cannon = Owner->FindComponentByClass<UIkkiCannonComponent>())
+	if (UIkkiCannonComponent* Cannon = OwningActor->FindComponentByClass<UIkkiCannonComponent>())
 	{
 		Cannon->Settings.Damage = Stats.CannonDamage >= 0.f ? Stats.CannonDamage : BaseCannonDamage;
 	}
-	if (UIkkiMissileLauncherComponent* Launcher = Owner->FindComponentByClass<UIkkiMissileLauncherComponent>())
+	if (UIkkiMissileLauncherComponent* Launcher = OwningActor->FindComponentByClass<UIkkiMissileLauncherComponent>())
 	{
 		Launcher->Settings.Damage = Stats.MissileDamage >= 0.f ? Stats.MissileDamage : BaseMissileDamage;
 	}
-	if (UIkkiAimComponent* Aim = Owner->FindComponentByClass<UIkkiAimComponent>())
+	if (UIkkiAimComponent* Aim = OwningActor->FindComponentByClass<UIkkiAimComponent>())
 	{
 		Aim->Settings.Range = BaseRange * Stats.RangeFactor;
 	}

@@ -9,6 +9,7 @@
 #include "Combat/IkkiHealthComponent.h"
 #include "Combat/IkkiMissileLauncherComponent.h"
 #include "GameFramework/Pawn.h"
+#include "Data/IkkiItemDefinition.h"
 #include "Inventory/IkkiLoadoutComponent.h"
 #include "UI/IkkiHUDColors.h"
 #include "World/IkkiRaceCourse.h"
