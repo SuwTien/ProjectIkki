@@ -160,3 +160,4 @@
 - Provisoire jusqu'à l'achat : les objets ajoutés aux listes arrivent dans le sac au lancement.
 - Discussion avec Ced (21/12) : **l'armure donne la classe**. Les boutons C, B, S, T du hangar sont remplacés par le choix de l'armure (`SIkkiArmorPicker`) ; une armure est toujours montée ; en vol (touche I) la case armure est bloquée. Changer d'armure démonte vers le sac le moteur et l'électronique qui ne vont plus. Le serveur déduit la classe de l'armure. Une ancienne sauvegarde monte une armure de la classe choisie avant.
 - Retour de test de Ced (21/12) : pas de boutons d'armure à part. L'inventaire s'ouvre aussi au hangar (I ou bouton « Inventaire (I) ») ; l'armure s'y glisse dans sa case comme les autres objets. En vol (I), on change tout sauf l'armure, bloquée jusqu'au hangar.
+- Validé par Ced le 21/12/2026 (« c'est excellent »). Fusionné dans `main`.
