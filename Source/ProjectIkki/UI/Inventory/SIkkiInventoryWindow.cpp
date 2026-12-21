@@ -11,7 +11,8 @@
 
 void SIkkiInventoryWindow::Construct(const FArguments& InArgs)
 {
-	bAllowArmorChange = InArgs._AllowArmorChange;
+	bAtHangar = InArgs._AtHangar;
+	bAllowSell = InArgs._AllowSell;
 	ChildSlot
 	[
 		SNew(SIkkiPanel)
@@ -37,7 +38,9 @@ void SIkkiInventoryWindow::Construct(const FArguments& InArgs)
 			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, IkkiUiStyle::Spacing * 2.f, 0.f, 0.f)
 			[
 				SNew(STextBlock)
-				.Text(FText::FromString(TEXT("Glisser un objet pour le d\u00E9placer ou l'\u00E9quiper - I pour fermer")))
+				.Text(FText::FromString(bAllowSell
+					? TEXT("Clic droit sur un objet du sac : le vendre (moiti\u00E9 prix)")
+					: TEXT("Glisser un objet pour le d\u00E9placer ou l'\u00E9quiper - I pour fermer")))
 				.Font(IkkiUiStyle::BodyFont())
 				.ColorAndOpacity(IkkiUiStyle::TextDim())
 			]
@@ -56,7 +59,7 @@ TSharedRef<SWidget> SIkkiInventoryWindow::MakeEquipment(UIkkiInventory* Inventor
 		Column->AddSlot().AutoHeight().Padding(0.f, 2.f)
 		[
 			SNew(SHorizontalBox)
-			+ SHorizontalBox::Slot().AutoWidth()[ SNew(SIkkiItemSlot).Inventory(Inventory).SlotRef(Ref).AllowArmorChange(bAllowArmorChange) ]
+			+ SHorizontalBox::Slot().AutoWidth()[ SNew(SIkkiItemSlot).Inventory(Inventory).SlotRef(Ref).AtHangar(bAtHangar).AllowSell(bAllowSell) ]
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(IkkiUiStyle::Spacing, 0.f, 0.f, 0.f)
 			[
 				SNew(STextBlock)
@@ -78,7 +81,7 @@ TSharedRef<SWidget> SIkkiInventoryWindow::MakeBag(UIkkiInventory* Inventory) con
 		Ref.Index = Index;
 		Grid->AddSlot(Index % UIkkiInventory::BagColumns, Index / UIkkiInventory::BagColumns)
 		[
-			SNew(SIkkiItemSlot).Inventory(Inventory).SlotRef(Ref).AllowArmorChange(bAllowArmorChange)
+			SNew(SIkkiItemSlot).Inventory(Inventory).SlotRef(Ref).AtHangar(bAtHangar).AllowSell(bAllowSell)
 		];
 	}
 	return Grid;

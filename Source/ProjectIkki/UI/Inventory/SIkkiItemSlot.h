@@ -26,11 +26,13 @@ public:
 class PROJECTIKKI_API SIkkiItemSlot : public SCompoundWidget
 {
 public:
-	SLATE_BEGIN_ARGS(SIkkiItemSlot) : _AllowArmorChange(false) {}
+	SLATE_BEGIN_ARGS(SIkkiItemSlot) : _AtHangar(false), _AllowSell(false) {}
 		SLATE_ARGUMENT(UIkkiInventory*, Inventory)
 		SLATE_ARGUMENT(FIkkiSlotRef, SlotRef)
 		/** Vrai au hangar : l'armure peut y être changée (jamais en vol). */
-		SLATE_ARGUMENT(bool, AllowArmorChange)
+		SLATE_ARGUMENT(bool, AtHangar)
+		/** Vrai dans la boutique Vendre : clic droit sur une case du sac vend un exemplaire. */
+		SLATE_ARGUMENT(bool, AllowSell)
 	SLATE_END_ARGS()
 
 	void Construct(const FArguments& InArgs);
@@ -42,6 +44,7 @@ public:
 	static FText MakeShortName(const FString& Name);
 
 	virtual FReply OnMouseButtonDown(const FGeometry& MyGeometry, const FPointerEvent& MouseEvent) override;
+	virtual FReply OnMouseButtonDoubleClick(const FGeometry& MyGeometry, const FPointerEvent& MouseEvent) override;
 	virtual FReply OnDragDetected(const FGeometry& MyGeometry, const FPointerEvent& MouseEvent) override;
 	virtual FReply OnDrop(const FGeometry& MyGeometry, const FDragDropEvent& DragDropEvent) override;
 
@@ -55,5 +58,6 @@ private:
 
 	TWeakObjectPtr<UIkkiInventory> Inventory;
 	FIkkiSlotRef SlotRef;
-	bool bAllowArmorChange = false;
+	bool bAtHangar = false;
+	bool bAllowSell = false;
 };

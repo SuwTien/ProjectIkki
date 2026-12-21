@@ -99,6 +99,7 @@
 | `SIkkiMainPage` | Accueil : Héberger, Rejoindre, Jouer seul, Hangar, Réglages, Quitter. |
 | `SIkkiHangarPage` (`Hub/`) | Hangar : classe (donnée par l'armure) et équipement monté à gauche ; Inventaire (I ou bouton) ouvre la fenêtre à cases au centre, seul endroit où l'armure peut changer (lu dans l'inventaire), une boutique par type d'objet à droite, centre libre pour voir le vaisseau ; Décoller, Retour. |
 | `SIkkiWorkshopPage` (`Hub/`) | Atelier : une ligne par recette (ce qu'on a / ce qu'il faut), bouton Fabriquer, crédits et résultat. Bouton Atelier du hangar. |
+| `SIkkiSellPage` (`Hub/`) | Boutique Vendre : inventaire (clic droit sur le sac = vendre) et liste des objets vendus avec Récupérer. Bouton Vendre du hangar. |
 | `SIkkiShopPage` (`Hub/`) | Boutique d'un type d'objet : liste des objets de ce type (prix, classe, niveau, effet), grisés s'ils ne vont pas à la classe. Bouton Acheter, crédits et résultat de l'achat. |
 | `SIkkiJoinPage` | Amis Steam connectés (Rejoindre si l'ami joue), Actualiser, Rejoindre par IP (tests). |
 | `SIkkiSettingsPage` (`Settings/`) | Onglets Graphismes (`SIkkiGraphicsTab` : qualité Bas à Épique, plein écran ou fenêtre), Gameplay (`SIkkiGameplayTab` : sensibilité de la souris), Touches (`SIkkiKeysTab` : liste lue dans `UIkkiInputSetup::GetKeyHelp`). |
@@ -111,6 +112,7 @@
 | `UIkkiInventory` | Sous-système : crédits (1 000 au départ), `AddItem`, `Buy` ; sac de 30 cases + une case d'équipement par type ; la classe de l'avion est celle de l'armure montée (`GetAircraftClass`, `FitsAircraft`) ; `Move` (échange, refusé si le type ou la classe ne va pas, jamais sur la case armure) ; la case armure ne change qu'au hangar (`Move(..., bArmorChangeAllowed)`), contre une autre armure, et ce qui ne va plus retourne au sac ; une armure est toujours montée ; enregistré sur le PC (`UIkkiInventorySave`). Au premier lancement, un exemplaire de chaque objet. |
 | `IkkiAircraftClass` (`Data/IkkiItemDefinition.h`) | Les quatre classes (`All`, `IsValid`, `GetName`, `DescribeClasses`, `FromArmor`). `FIkkiItemDefinition::FitsClass`. |
 | `IkkiInventoryStacks.cpp` | Suite de `UIkkiInventory` : nombre par case, piles de matériaux (99 max), `CountOf`, `HasRoomFor`, `AddItem(Id, Quantité)`, `RemoveItems`. |
+| `IkkiInventorySelling.cpp` | Suite de `UIkkiInventory` : vente (moitié prix, `SellOne`) et objets vendus récupérables au prix de vente (`BuyBack`, 20 max, vidés en quittant). |
 | `UIkkiRecipeCatalog` | Sous-système : recettes lues dans `Data/Recettes.csv` (Resultat;Credits;Ingredient1;Quantite1;... autant de paires que voulu). |
 | `IkkiCrafting` | Fabrication : `Check` (ce qui manque), `Craft` (retire ingrédients et crédits, range le résultat). |
 | `UIkkiLootCatalog` | Sous-système : tables de butin lues dans `Data/Butin.csv` (Source;Objet;Chance;Min;Max ; Objet = CREDITS ou un id d'objet). `Roll(Source)` tire le contenu d'une caisse. |

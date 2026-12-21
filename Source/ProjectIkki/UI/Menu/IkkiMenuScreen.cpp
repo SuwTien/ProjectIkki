@@ -13,6 +13,7 @@
 #include "UI/Menu/Hub/SIkkiHangarPage.h"
 #include "UI/Menu/Hub/SIkkiShopPage.h"
 #include "UI/Menu/Hub/SIkkiWorkshopPage.h"
+#include "UI/Menu/Hub/SIkkiSellPage.h"
 #include "Inventory/IkkiRecipeCatalog.h"
 #include "UI/Menu/SIkkiJoinPage.h"
 #include "UI/Menu/SIkkiMainPage.h"
@@ -25,7 +26,7 @@
 
 namespace
 {
-	enum EPage : int32 { MainPage = 0, JoinPageIndex = 1, SettingsPage = 2, HangarPage = 3, ShopPage = 4, WorkshopPage = 5 };
+	enum EPage : int32 { MainPage = 0, JoinPageIndex = 1, SettingsPage = 2, HangarPage = 3, ShopPage = 4, WorkshopPage = 5, SellPage = 6 };
 
 	/** Le vaisseau du hangar : devant la caméra du menu, à cette distance (cm). */
 	constexpr float PreviewDistance = 1400.f;
@@ -69,6 +70,7 @@ void UIkkiMenuScreen::Show(APlayerController* Controller)
 		.Inventory(Controller->GetGameInstance()->GetSubsystem<UIkkiInventory>())
 		.OnOpenShop(FIkkiOnOpenShop::CreateUObject(this, &UIkkiMenuScreen::OpenShop))
 		.OnOpenWorkshop(FSimpleDelegate::CreateUObject(this, &UIkkiMenuScreen::ShowPage, int32(WorkshopPage)))
+		.OnOpenSell(FSimpleDelegate::CreateUObject(this, &UIkkiMenuScreen::ShowPage, int32(SellPage)))
 		.OnLaunch(FSimpleDelegate::CreateUObject(this, &UIkkiMenuScreen::Solo))
 		.OnBack(FSimpleDelegate::CreateUObject(this, &UIkkiMenuScreen::LeaveHangar))
 	]
@@ -85,6 +87,13 @@ void UIkkiMenuScreen::Show(APlayerController* Controller)
 		.Inventory(Controller->GetGameInstance()->GetSubsystem<UIkkiInventory>())
 		.Catalog(Controller->GetGameInstance()->GetSubsystem<UIkkiItemCatalog>())
 		.Recipes(Controller->GetGameInstance()->GetSubsystem<UIkkiRecipeCatalog>())
+		.OnBack(FSimpleDelegate::CreateUObject(this, &UIkkiMenuScreen::OpenHangar))
+	]
+	+ SWidgetSwitcher::Slot()
+	[
+		SNew(SIkkiSellPage)
+		.Inventory(Controller->GetGameInstance()->GetSubsystem<UIkkiInventory>())
+		.Catalog(Controller->GetGameInstance()->GetSubsystem<UIkkiItemCatalog>())
 		.OnBack(FSimpleDelegate::CreateUObject(this, &UIkkiMenuScreen::OpenHangar))
 	];
 

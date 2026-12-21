@@ -47,7 +47,8 @@ void SIkkiItemSlot::Construct(const FArguments& InArgs)
 {
 	Inventory = InArgs._Inventory;
 	SlotRef = InArgs._SlotRef;
-	bAllowArmorChange = InArgs._AllowArmorChange;
+	bAtHangar = InArgs._AtHangar;
+	bAllowSell = InArgs._AllowSell;
 
 	ChildSlot
 	[
@@ -142,7 +143,8 @@ FText SIkkiItemSlot::GetTooltip() const
 	}
 	return FText::FromString(FString::Printf(TEXT("%s\n%s niveau %d - avion : %s\n%s - Prix %d\n%s%s"),
 		*Item->Name, *UIkkiItemCatalog::GetTypeName(Item->Type), Item->Level, *ForClass,
-		*IkkiItemEffects::GetEffectText(*Item), Item->Price, *Item->Description, *Warning));
+		*IkkiItemEffects::GetEffectText(*Item), Item->Price, *Item->Description,
+		*(bAllowSell && !SlotRef.bEquipment ? FString::Printf(TEXT("\nClic droit : vendre pour %d cr\u00E9dits"), UIkkiInventory::GetSellPrice(*Item)) : Warning)));
 }
 
 FReply SIkkiItemSlot::OnMouseButtonDown(const FGeometry& MyGeometry, const FPointerEvent& MouseEvent)
@@ -151,7 +153,29 @@ FReply SIkkiItemSlot::OnMouseButtonDown(const FGeometry& MyGeometry, const FPoin
 	{
 		return FReply::Handled().DetectDrag(SharedThis(this), EKeys::LeftMouseButton);
 	}
+	if (MouseEvent.GetEffectingButton() == EKeys::RightMouseButton && bAllowSell && !SlotRef.bEquipment && Inventory.IsValid())
+	{
+		Inventory->SellOne(SlotRef);
+		return FReply::Handled();
+	}
 	return FReply::Unhandled();
+}
+
+FReply SIkkiItemSlot::OnMouseButtonDoubleClick(const FGeometry& MyGeometry, const FPointerEvent& MouseEvent)
+{
+	// Double-clic sur un objet du sac : il se monte dans la case de son type (l'objet monté repart à sa place dans le sac).
+	const FIkkiItemDefinition* Item = GetItem();
+	UIkkiInventory* Owner = Inventory.Get();
+	const int32 TypeIndex = Item ? static_cast<int32>(Item->Type) : INDEX_NONE;
+	if (MouseEvent.GetEffectingButton() != EKeys::LeftMouseButton || SlotRef.bEquipment || !Owner || TypeIndex < 0 || TypeIndex >= IkkiEquipmentSlotCount)
+	{
+		return FReply::Unhandled();
+	}
+	FIkkiSlotRef Equipment;
+	Equipment.bEquipment = true;
+	Equipment.Index = TypeIndex;
+	Owner->Move(SlotRef, Equipment, bAtHangar); // Refusé si ça ne va pas (classe, armure en vol).
+	return FReply::Handled();
 }
 
 FReply SIkkiItemSlot::OnDragDetected(const FGeometry& MyGeometry, const FPointerEvent& MouseEvent)
@@ -168,6 +192,6 @@ FReply SIkkiItemSlot::OnDrop(const FGeometry& MyGeometry, const FDragDropEvent& 
 	{
 		return FReply::Unhandled();
 	}
-	Owner->Move(Operation->Source, SlotRef, bAllowArmorChange); // Refusé si ça ne va pas : l'objet reste à sa place.
+	Owner->Move(Operation->Source, SlotRef, bAtHangar); // Refusé si ça ne va pas : l'objet reste à sa place.
 	return FReply::Handled();
 }

@@ -42,7 +42,7 @@ void SIkkiHangarPage::Construct(const FArguments& InArgs)
 				SNew(SBox)
 				.Visibility(this, &SIkkiHangarPage::GetInventoryVisibility)
 				[
-					SNew(SIkkiInventoryWindow).Inventory(InArgs._Inventory).AllowArmorChange(true)
+					SNew(SIkkiInventoryWindow).Inventory(InArgs._Inventory).AtHangar(true)
 				]
 			]
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
@@ -60,6 +60,10 @@ void SIkkiHangarPage::Construct(const FArguments& InArgs)
 			+ SHorizontalBox::Slot().AutoWidth().Padding(IkkiUiStyle::Spacing, 0.f)
 			[
 				SNew(SIkkiButton).Text(FText::FromString(TEXT("Atelier"))).OnClicked(InArgs._OnOpenWorkshop)
+			]
+			+ SHorizontalBox::Slot().AutoWidth().Padding(IkkiUiStyle::Spacing, 0.f)
+			[
+				SNew(SIkkiButton).Text(FText::FromString(TEXT("Vendre"))).OnClicked(InArgs._OnOpenSell)
 			]
 			+ SHorizontalBox::Slot().AutoWidth().Padding(IkkiUiStyle::Spacing, 0.f)
 			[

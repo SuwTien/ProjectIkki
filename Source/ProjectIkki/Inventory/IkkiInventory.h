@@ -68,6 +68,31 @@ public:
 	/** Achète un objet : retire son prix et le range dans le sac. */
 	EBuyResult Buy(const FIkkiItemDefinition& Item);
 
+	/** Part du prix rendue à la revente. */
+	static constexpr float SellPriceFraction = 0.5f;
+
+	/** Prix de revente d'un exemplaire (moitié du prix, au moins 1). */
+	static int32 GetSellPrice(const FIkkiItemDefinition& Item);
+
+	/** Vend un exemplaire d'une case du sac (pas l'équipement) et le note dans les objets vendus. Renvoie les crédits gagnés (0 = rien vendu). */
+	int32 SellOne(const FIkkiSlotRef& Slot);
+
+	/** Objet vendu, récupérable au prix où il a été vendu (la vente est annulée). */
+	struct FSoldItem
+	{
+		FName Id;
+		int32 Price = 0;
+	};
+
+	/** Nombre d'objets vendus gardés pour être récupérés (les plus anciens sortent). */
+	static constexpr int32 MaxSoldItems = 20;
+
+	/** Objets vendus pendant cette partie, le plus récent en premier. Vidé en quittant le jeu. */
+	const TArray<FSoldItem>& GetSoldItems() const { return SoldItems; }
+
+	/** Récupère un objet vendu : rend son prix de vente et le remet dans le sac. */
+	EBuyResult BuyBack(int32 SoldIndex);
+
 	/** Identifiants montés, une case par type (None = vide). */
 	const TArray<FName>& GetEquippedIds() const { return Equipped; }
 
@@ -85,6 +110,8 @@ public:
 	FIkkiOnInventoryChanged OnChanged;
 
 private:
+	TArray<FSoldItem> SoldItems;
+
 	FName& At(const FIkkiSlotRef& Slot);
 	FName Get(const FIkkiSlotRef& Slot) const;
 	/** Échange le contenu de deux cases (identifiant et nombre). */
