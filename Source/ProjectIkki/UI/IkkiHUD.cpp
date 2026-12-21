@@ -58,9 +58,11 @@ void AIkkiHUD::DrawAimCircle(const APawn& ViewedPawn)
 		return;
 	}
 
-	// Rouge : la cible ciblée est dans le cercle (le canon touche). Orange : une cible est dans le cercle, Maj pour la cibler.
-	const bool bOnTarget = Aim->IsLockedTargetInAim();
-	const bool bCanLock = !bOnTarget && Aim->FindAimedTarget() != nullptr;
+	// Rouge : le canon touche (cible verrouillée dans le cercle et à sa portée ; les missiles, eux, la suivent dès qu'elle est dans le cercle).
+	// Orange : une cible est dans le cercle (Maj pour la verrouiller) ou la cible verrouillée y est mais trop loin pour le canon.
+	const UIkkiCannonComponent* Cannon = ViewedPawn.FindComponentByClass<UIkkiCannonComponent>();
+	const bool bOnTarget = Cannon && Cannon->CanHitLockedTarget();
+	const bool bCanLock = !bOnTarget && (Aim->IsLockedTargetInAim() || Aim->FindAimedTarget() != nullptr);
 	const float Radius = AngleToScreenRadius(Aim->Settings.AimHalfAngle);
 	const FLinearColor Color = bOnTarget ? IkkiHudColors::Red : (bCanLock ? IkkiHudColors::Orange : FLinearColor(1.f, 1.f, 1.f, 0.8f));
 	DrawCircle(ScreenCenter, Radius, Color, 32);

@@ -186,3 +186,4 @@
 - Recettes dans `Data/Recettes.csv` (6 pour commencer) ; page Atelier (bouton au hangar) : ce qu'on a / ce qu'il faut, Fabriquer.
 - Code : piles dans `IkkiInventoryStacks.cpp`, recettes `UIkkiRecipeCatalog`, fabrication `IkkiCrafting`, page `SIkkiWorkshopPage`.
 - Après test (Ced : « ça a l'air de marcher ») : 200 mobs volants par zone (au lieu de 24), posés au hasard sur toute la carte. Réseau : un mob n'est vérifié qu'une fois par seconde, chaque changement (nouveau bout de chemin, dégât, abattu) part tout de suite (ForceNetUpdate). HUD : carrés et flèches seulement pour les cibles à moins de 2 km (`MarkerRange`), plus la cible verrouillée et celles qui nous visent.
+- Réglages de Ced en testant : portée de visée et de verrouillage x5 (400 m → 2 km, `FIkkiAimSettings::Range`), le canon garde 400 m (nouveau `FIkkiCannonSettings::Range`, cercle rouge seulement à portée du canon), missiles portée x2 (durée de vie 6 → 12 s).

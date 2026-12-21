@@ -64,8 +64,8 @@ void UIkkiCannonComponent::FireOnce()
 	// Touche assurée si la cible ciblée est dans le cercle et à portée ; sinon la balle se perd vers le centre de l'écran.
 	// Ce que le tireur voit sur son écran fait foi (le serveur vérifie seulement que c'est possible).
 	UIkkiTargetableComponent* Target = AimComponent->GetLockedTarget();
-	AActor* HitActor = (Target && AimComponent->IsLockedTargetInAim()) ? Target->GetOwner() : nullptr;
-	const FVector MissEnd = ViewLocation + ViewDirection * AimComponent->Settings.Range;
+	AActor* HitActor = (Target && CanHitLockedTarget()) ? Target->GetOwner() : nullptr;
+	const FVector MissEnd = ViewLocation + ViewDirection * Settings.Range;
 	AddTracerTo(HitActor, MissEnd);
 
 	// Cible locale (cible d'entraînement, propre à chaque joueur) ou tireur qui est aussi le serveur : dégâts tout de suite.
@@ -114,7 +114,7 @@ bool UIkkiCannonComponent::IsPlausibleHit(const AActor* HitActor) const
 	{
 		return false;
 	}
-	const float MaxRange = AimComponent->Settings.Range * HitRangeTolerance;
+	const float MaxRange = Settings.Range * HitRangeTolerance;
 	return FVector::DistSquared(GetOwner()->GetActorLocation(), HitActor->GetActorLocation()) <= FMath::Square(MaxRange);
 }
 
@@ -136,4 +136,12 @@ void UIkkiCannonComponent::MulticastShot_Implementation(AActor* HitActor, FVecto
 	{
 		AddTracerTo(HitActor, MissEnd); // Le tireur a déjà sa balle.
 	}
+}
+
+bool UIkkiCannonComponent::CanHitLockedTarget() const
+{
+	const UIkkiAimComponent* AimComponent = Aim.Get();
+	const UIkkiTargetableComponent* Target = AimComponent ? AimComponent->GetLockedTarget() : nullptr;
+	return Target && AimComponent->IsLockedTargetInAim()
+		&& FVector::DistSquared(GetOwner()->GetActorLocation(), Target->GetTargetLocation()) <= FMath::Square(Settings.Range);
 }

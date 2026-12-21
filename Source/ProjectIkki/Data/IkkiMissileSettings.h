@@ -38,5 +38,5 @@ struct PROJECTIKKI_API FIkkiMissileSettings
 
 	/** Durée de vie du missile avant de disparaître, en secondes. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Missile")
-	float Lifetime = 6.f;
+	float Lifetime = 12.f;
 };
