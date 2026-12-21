@@ -177,7 +177,7 @@ Chaque étape est petite. Ced la teste sur son PC avant de passer à la suivante
 12. **Portails (warp)** (Ced, 20/12) : un grand cercle ; on passe dedans et on arrive, après un petit chargement, dans une autre zone ou en ville. Effets spéciaux plus tard. Deux zones pour commencer (Vallée verte, Canyon rouge), un portail violet vers l'autre zone et un portail doré vers la ville (pour l'instant le menu). En ligne, le groupe voyage ensemble (un seul hôte).
 13. **Inventaire et objets** (Ced, 20/12) : fenêtre à cases ouverte par **I**, icônes à glisser-déposer (copier-coller plus tard), une case d'équipement par type. Objets rangés **une liste par type** (Canons, Missiles, Moteurs, Blindages, Électronique), fichiers Excel dans `Data/Objets/` : colonnes Id, Nom, Classe (C, B, S, T, ou * pour tous), Niveau, Valeur, Prix, Couleur, Description. Pour commencer, un objet par classe dans chaque liste (plusieurs niveaux ensuite). Missiles : un missile commun à tous sauf le tank, qui a son canon et ses missiles à lui. Chaque boutique du hub vend une liste (boutique Moteurs = les moteurs...).
 
-14. **Objets utiles** (Ced, 21/12) : quatre objets par type, un par classe.
+14. **Objets utiles** (Ced, 21/12) : blindage, moteur et électronique = un par classe ; canon et missile = un commun à C, B, S et un pour le tank. Colonne Classe : une ou plusieurs lettres (« CBS ») ou *.
    - 14a. **Classe et effets** : classe choisie au hangar ; objets d'une autre classe grisés et refusés ; la Valeur change l'avion (dégâts, vitesse, vie, portée).
    - 14b. **Crédits, drops et achat** : crédits de départ ; une cible abattue lâche des crédits et parfois un objet, ramassé en passant dessus ; achat en boutique. Les mobs utiliseront les mêmes drops.
 

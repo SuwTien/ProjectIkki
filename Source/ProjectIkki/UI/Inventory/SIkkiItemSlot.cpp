@@ -112,7 +112,7 @@ FText SIkkiItemSlot::GetTooltip() const
 	{
 		return FText::GetEmpty();
 	}
-	const FString ForClass = Item->AircraftClass == TEXT('*') ? FString(TEXT("tous")) : IkkiAircraftClass::GetName(Item->AircraftClass);
+	const FString ForClass = IkkiAircraftClass::DescribeClasses(Item->AircraftClasses);
 	const FString Warning = FitsAircraft(*Item) ? FString() : FString(TEXT("\nPas pour ton avion : change de classe au hangar"));
 	return FText::FromString(FString::Printf(TEXT("%s\n%s niveau %d - avion : %s\n%s - Prix %d\n%s%s"),
 		*Item->Name, *UIkkiItemCatalog::GetTypeName(Item->Type), Item->Level, *ForClass,

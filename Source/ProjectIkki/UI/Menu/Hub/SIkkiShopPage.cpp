@@ -57,7 +57,7 @@ void SIkkiShopPage::ShowType(int32 ItemType)
 		{
 			continue;
 		}
-		const FString ForClass = Item.AircraftClass == TEXT('*') ? FString(TEXT("tous")) : IkkiAircraftClass::GetName(Item.AircraftClass);
+		const FString ForClass = IkkiAircraftClass::DescribeClasses(Item.AircraftClasses);
 		// Objet d'une autre classe que son avion : grisé.
 		const bool bFits = !Inventory.IsValid() || Item.FitsClass(Inventory->GetAircraftClass());
 		const FLinearColor Dim(1.f, 1.f, 1.f, bFits ? 1.f : 0.35f);

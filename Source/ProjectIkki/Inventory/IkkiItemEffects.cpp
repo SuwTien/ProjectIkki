@@ -5,7 +5,7 @@ namespace
 	/** Électronique qui allonge la portée de verrouillage : le radar du chasseur. */
 	bool IsRadar(const FIkkiItemDefinition& Item)
 	{
-		return Item.Type == EIkkiItemType::Electronics && Item.AircraftClass == TEXT('C');
+		return Item.Type == EIkkiItemType::Electronics && Item.AircraftClasses == TEXT("C");
 	}
 }
 

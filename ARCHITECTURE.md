@@ -94,10 +94,10 @@
 ### Inventory/
 | Classe | Rôle |
 |---|---|
-| `FIkkiItemDefinition` (`Data/`) | Un objet : id, nom, classe d'avion (C/B/S/T ou *), type (`EIkkiItemType` : Canon, Missile, Moteur, Blindage, Électronique), niveau, valeur, prix, couleur d'icône, description. |
+| `FIkkiItemDefinition` (`Data/`) | Un objet : id, nom, classes d'avion (une ou plusieurs lettres C/B/S/T, ou *), type (`EIkkiItemType` : Canon, Missile, Moteur, Blindage, Électronique), niveau, valeur, prix, couleur d'icône, description. |
 | `UIkkiItemCatalog` | Sous-système : lit au démarrage les listes `Data/Objets/*.csv` (une par type, éditables dans Excel, « ; » ou « , », CSV UTF-8). `Find`, `GetAll`, `GetTypeName`. |
 | `UIkkiInventory` | Sous-système : classe de l'avion (C/B/S/T, choisie au hangar), sac de 30 cases + une case d'équipement par type ; `Move` (échange, refusé si le type ou la classe ne va pas) ; `SetAircraftClass` démonte vers le sac ce qui ne va plus ; enregistré sur le PC (`UIkkiInventorySave`). Au premier lancement, un exemplaire de chaque objet ; provisoire (jusqu'à l'achat, 14b) : les objets du jeu absents sont ajoutés au sac. |
-| `IkkiAircraftClass` (`Data/IkkiItemDefinition.h`) | Les quatre classes (`All`, `IsValid`, `GetName`). `FIkkiItemDefinition::FitsClass`. |
+| `IkkiAircraftClass` (`Data/IkkiItemDefinition.h`) | Les quatre classes (`All`, `IsValid`, `GetName`, `DescribeClasses`). `FIkkiItemDefinition::FitsClass`. |
 | `IkkiItemEffects` | **Seul endroit** qui dit ce que fait la Valeur d'un objet : canon/missile = dégâts, moteur = vitesse en %, blindage = vie en plus, radar du chasseur = portée de verrouillage en plus en %. `GetEffectText` pour les infobulles et boutiques. |
 | `UIkkiLoadoutComponent` | Sur l'avion : le pilote envoie sa classe et son équipement au serveur (au départ et à chaque changement d'inventaire), le serveur vérifie et recopie à tous ; chaque machine applique les effets aux composants (vol, vie, canon, missiles, visée) à partir de leurs valeurs de base. |
 

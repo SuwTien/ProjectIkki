@@ -18,8 +18,8 @@ struct FIkkiItemDefinition
 {
 	FName Id;
 	FString Name;
-	/** Classe d'avion à qui l'objet est destiné : C, B, S, T, ou * pour tous. */
-	TCHAR AircraftClass = TEXT('*');
+	/** Classes d'avion à qui l'objet est destiné : une ou plusieurs lettres (« T », « CBS »), ou * pour tous. */
+	FString AircraftClasses = TEXT("*");
 	EIkkiItemType Type = EIkkiItemType::Cannon;
 	/** Niveau de l'objet (1 = de base). */
 	int32 Level = 1;
@@ -31,7 +31,11 @@ struct FIkkiItemDefinition
 	FString Description;
 
 	/** Vrai si un avion de cette classe peut monter l'objet. */
-	bool FitsClass(TCHAR Class) const { return AircraftClass == TEXT('*') || AircraftClass == Class; }
+	bool FitsClass(TCHAR Class) const
+	{
+		int32 Unused;
+		return AircraftClasses == TEXT("*") || AircraftClasses.FindChar(Class, Unused);
+	}
 };
 
 /** Classes d'avions : C chasseur, B bombardier, S support, T tank (CONCEPTION.md section 4). */
@@ -63,5 +67,20 @@ namespace IkkiAircraftClass
 		case TEXT('T'): return TEXT("Tank");
 		default: return FString();
 		}
+	}
+
+	/** Pour qui est un objet, en clair : « tous », « Tank », « Chasseur, Bombardier, Support ». */
+	inline FString DescribeClasses(const FString& Classes)
+	{
+		if (Classes == TEXT("*"))
+		{
+			return TEXT("tous");
+		}
+		TArray<FString> Names;
+		for (const TCHAR Class : Classes)
+		{
+			Names.Add(GetName(Class));
+		}
+		return FString::Join(Names, TEXT(", "));
 	}
 }

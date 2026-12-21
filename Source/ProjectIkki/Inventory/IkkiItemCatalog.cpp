@@ -14,6 +14,20 @@ namespace
 	const TCHAR* const TypeFiles[] = { TEXT("Canons.csv"), TEXT("Missiles.csv"), TEXT("Moteurs.csv"), TEXT("Blindages.csv"), TEXT("Electronique.csv") };
 	static_assert(UE_ARRAY_COUNT(TypeFiles) == static_cast<int32>(EIkkiItemType::Count), "Un fichier par type d'objet");
 
+	/** Colonne Classe : « * » (ou vide) = tous, sinon les lettres C, B, S, T reconnues (« CBS », « C B S », « c,b,s »). */
+	FString ReadClasses(const FString& Field)
+	{
+		FString Classes;
+		for (const TCHAR Char : Field.ToUpper())
+		{
+			if (IkkiAircraftClass::IsValid(Char) && !Classes.Contains(FString::Chr(Char)))
+			{
+				Classes.AppendChar(Char);
+			}
+		}
+		return Classes.IsEmpty() ? FString(TEXT("*")) : Classes;
+	}
+
 	TArray<FString> SplitLine(const FString& Line, TCHAR Separator)
 	{
 		// Découpe simple, avec les guillemets d'Excel (« "texte; avec séparateur" »).
@@ -108,7 +122,7 @@ void UIkkiItemCatalog::LoadFromFile(const FString& Path, EIkkiItemType Type)
 		FIkkiItemDefinition Item;
 		Item.Id = FName(*Fields[Id]);
 		Item.Name = Fields[Name];
-		Item.AircraftClass = Fields[Class].IsEmpty() ? TEXT('*') : FChar::ToUpper(Fields[Class][0]);
+		Item.AircraftClasses = ReadClasses(Fields[Class]);
 		Item.Type = Type;
 		Item.Level = FMath::Max(1, FCString::Atoi(*Fields[Level]));
 		Item.Value = FCString::Atof(*Fields[Value].Replace(TEXT(","), TEXT(".")));
