@@ -198,3 +198,4 @@
 - `Data/Peuplement.csv` (Zone;Mob;Nombre) : zone 1 = 120 guêpes, 60 rôdeurs, 20 cuirassés ; zone 2 = 60, 100, 40. Toujours 200 par zone.
 - Butin : nouvelles tables MOB_PETIT et MOB_GROS. Les réglages de mobs en dur sur l'arène sont supprimés.
 - Butin en groupes (Ced) : une ligne de Butin.csv peut nommer une autre table (groupe). PIECES_NIV1 liste les 12 pièces de niveau 1 une seule fois (la Chance y sert de poids : moteurs 4, électronique 3, blindages 2) ; MOB_VOLANT a 35 % d'en tirer une, MOB_GROS 50 % d'en tirer 1 ou 2.
+- Validé par Ced le 21/12 à 23h53 (il passe au mob au sol) ; fusionné dans main.
