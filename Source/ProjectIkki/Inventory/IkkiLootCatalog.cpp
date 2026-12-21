@@ -8,6 +8,9 @@ namespace
 {
 	/** Colonnes de Butin.csv, dans cet ordre. */
 	enum ELootColumn : int32 { LootSource, LootObject, LootChance, LootMin, LootMax, LootColumnCount };
+
+	/** Un groupe peut en appeler un autre, jusqu'à cette profondeur. */
+	constexpr int32 LootMaxGroupDepth = 4;
 }
 
 FName UIkkiLootCatalog::GetCreditsName()
@@ -48,22 +51,60 @@ FIkkiLoot UIkkiLootCatalog::Roll(FName Source, FRandomStream& Random) const
 	}
 	for (const FLootLine& Line : *Lines)
 	{
-		if (Random.FRandRange(0.f, 100.f) >= Line.Chance)
+		if (Random.FRandRange(0.f, 100.f) < Line.Chance)
 		{
-			continue;
-		}
-		const int32 Quantity = Random.RandRange(Line.Min, Line.Max);
-		if (Line.Object == GetCreditsName())
-		{
-			Loot.Credits += Quantity;
-		}
-		else
-		{
-			for (int32 Copy = 0; Copy < Quantity; ++Copy)
-			{
-				Loot.Items.Add(Line.Object);
-			}
+			AddLine(Line, Random, Loot, 0);
 		}
 	}
 	return Loot;
+}
+
+void UIkkiLootCatalog::AddLine(const FLootLine& Line, FRandomStream& Random, FIkkiLoot& Loot, int32 Depth) const
+{
+	const int32 Quantity = Random.RandRange(Line.Min, Line.Max);
+	if (Line.Object == GetCreditsName())
+	{
+		Loot.Credits += Quantity;
+		return;
+	}
+	const TArray<FLootLine>* Group = Tables.Find(Line.Object);
+	if (!Group)
+	{
+		for (int32 Copy = 0; Copy < Quantity; ++Copy)
+		{
+			Loot.Items.Add(Line.Object);
+		}
+		return;
+	}
+	// Un groupe : autant de tirages que la quantité. Profondeur limitée (un groupe qui s'appelle lui-même).
+	if (Depth >= LootMaxGroupDepth)
+	{
+		return;
+	}
+	for (int32 Draw = 0; Draw < Quantity; ++Draw)
+	{
+		if (const FLootLine* Picked = PickWeighted(*Group, Random))
+		{
+			AddLine(*Picked, Random, Loot, Depth + 1);
+		}
+	}
+}
+
+const UIkkiLootCatalog::FLootLine* UIkkiLootCatalog::PickWeighted(const TArray<FLootLine>& Lines, FRandomStream& Random) const
+{
+	float Total = 0.f;
+	for (const FLootLine& Line : Lines)
+	{
+		Total += Line.Chance;
+	}
+	float Roll = Random.FRandRange(0.f, Total);
+	for (const FLootLine& Line : Lines)
+	{
+		Roll -= Line.Chance;
+		if (Roll <= 0.f && Line.Chance > 0.f)
+		{
+			return &Line;
+		}
+	}
+	return nullptr;
 }
