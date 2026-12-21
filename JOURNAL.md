@@ -190,3 +190,4 @@
 - Boost (Ced) : réserve vidée à zéro = plus de boost jusqu'à la recharge complète (7,5 s), jauge rouge pendant ce temps. Réglage `RestartFraction` (1 = pleine, 0 = sans pénalité). Une réserve pas vidée se réutilise tout de suite.
 - HUD (Ced) : carré jaune = cible trop loin pour la verrouiller, rouge = verrouillable (Maj), triangle = verrouillée. Rond central : orange quand la cible verrouillée est dans le cercle à portée des missiles, rouge à portée du canon, blanc sinon.
 - Vente (Ced) : boutique Vendre au hangar, clic droit sur un objet du sac = vendu à moitié prix ; liste des objets vendus (20 derniers, vidée en quittant) avec Récupérer au prix de vente. Double-clic sur un objet du sac = monté dans sa case s'il convient (l'armure seulement au hangar).
+- Validé par Ced le 21/12 à 23h30 (craft, vente, 200 mobs, portées, boost) ; fusionné dans main, release 0.7.
