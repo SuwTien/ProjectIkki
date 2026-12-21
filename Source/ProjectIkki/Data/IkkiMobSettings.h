@@ -9,9 +9,9 @@ struct PROJECTIKKI_API FIkkiMobSettings
 {
 	GENERATED_BODY()
 
-	/** Nombre de mobs volants dans la zone. */
+	/** Nombre de mobs volants dans la zone, posés au hasard sur toute sa surface (Ced : 200). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Mob")
-	int32 Count = 24;
+	int32 Count = 200;
 
 	/** Vitesse de balade, en cm/s (l'avion vole à 5000 en vitesse normale). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Mob")

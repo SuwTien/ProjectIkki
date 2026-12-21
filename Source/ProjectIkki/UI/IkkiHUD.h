@@ -62,4 +62,8 @@ private:
 	/** Part de la hauteur de l'écran occupée par le grand cercle (diamètre). */
 	UPROPERTY(EditAnywhere, Category = "Ikki")
 	float SteerCircleHeightFraction = 0.66f;
+
+	/** Au-delà de cette distance (cm), pas de carré ni de flèche (sauf cible verrouillée ou qui nous vise) : 200 mobs par zone. */
+	UPROPERTY(EditAnywhere, Category = "Ikki")
+	float MarkerRange = 200000.f;
 };

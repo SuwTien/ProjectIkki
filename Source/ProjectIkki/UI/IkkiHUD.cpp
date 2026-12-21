@@ -83,6 +83,12 @@ void AIkkiHUD::DrawTargetMarkers(const APawn& ViewedPawn)
 		}
 
 		const bool bLocked = Target == Locked;
+		const bool bImportant = Target->IsTargetingPlayer() || bLocked;
+		if (!bImportant && FVector::DistSquared(Target->GetTargetLocation(), ViewedPawn.GetActorLocation()) > FMath::Square(MarkerRange))
+		{
+			continue;
+		}
+
 		FVector2D OnScreen;
 		if (ProjectIfInFront(Target->GetTargetLocation(), OnScreen))
 		{
@@ -102,7 +108,6 @@ void AIkkiHUD::DrawTargetMarkers(const APawn& ViewedPawn)
 		}
 
 		// Sinon : une flèche au bord du grand cercle, dans la direction de la cible.
-		const bool bImportant = Target->IsTargetingPlayer() || bLocked;
 		DrawEdgeArrow(Target->GetTargetLocation(), bImportant ? 26.f : 12.f, bImportant ? IkkiHudColors::Red : IkkiHudColors::Yellow);
 	}
 }

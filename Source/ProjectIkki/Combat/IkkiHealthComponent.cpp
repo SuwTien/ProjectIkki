@@ -32,6 +32,8 @@ void UIkkiHealthComponent::ApplyDamage(float Amount)
 		return;
 	}
 	Health = FMath::Max(0.f, Health - Amount);
+	// Envoyée tout de suite : les mobs ne sont vérifiés qu'une fois par seconde.
+	GetOwner()->ForceNetUpdate();
 	if (IsDead())
 	{
 		OnDeath.Broadcast(GetOwner());

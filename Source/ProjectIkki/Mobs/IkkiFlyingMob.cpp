@@ -33,11 +33,12 @@ AIkkiFlyingMob::AIkkiFlyingMob()
 	Health = CreateDefaultSubobject<UIkkiHealthComponent>(TEXT("Health"));
 
 	// Réseau : la position n'est pas envoyée, seulement le chemin (quelques octets à chaque nouveau bout).
-	// Toujours recopié : une vingtaine de mobs par zone, visibles de loin.
+	// Toujours recopié, visible de loin. Peu de vérifications par seconde (200 mobs par zone) :
+	// chaque changement (nouveau bout, abattu, réapparu) est envoyé tout de suite par ForceNetUpdate.
 	bReplicates = true;
 	SetReplicateMovement(false);
 	bAlwaysRelevant = true;
-	SetNetUpdateFrequency(10.f);
+	SetNetUpdateFrequency(1.f);
 }
 
 UStaticMeshComponent* AIkkiFlyingMob::CreateBlock(const TCHAR* Name, const FVector& Location, const FVector& Scale)
@@ -128,12 +129,14 @@ void AIkkiFlyingMob::StartNextLeg()
 		return;
 	}
 	Leg = IkkiMobWander::PickLeg(*GetWorld(), *Ground, Settings, ZoneHalfSize, FVector(Leg.End), GetNetTime(), Random);
+	ForceNetUpdate();
 }
 
 void AIkkiFlyingMob::HandleDeath(AActor* DeadActor)
 {
 	bDown = true;
 	ApplyDown();
+	ForceNetUpdate();
 	AIkkiLootCrate::Drop(GetWorld(), GetActorLocation(), Settings.LootSource, true);
 	GetWorldTimerManager().SetTimer(RespawnTimer, this, &AIkkiFlyingMob::Reappear, Settings.RespawnDelay, false);
 }
