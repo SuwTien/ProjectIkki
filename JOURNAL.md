@@ -177,3 +177,4 @@
 - Boutiques : bouton Acheter (prix retiré, objet dans le sac ; refus si pas assez de crédits ou sac plein).
 - Fin du provisoire de la 14a : les objets ne sont plus ajoutés au sac au lancement.
 - Lecture des CSV partagée (`IkkiCsv`) entre objets et butin.
+- Validé par Ced le 21/12/2026 (« ça fonctionne bien, j'aime bien » ; graphismes à peaufiner plus tard). Fusionné dans `main`.
