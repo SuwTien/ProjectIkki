@@ -218,3 +218,10 @@
 - `Mobs.csv` : Comportement FUYARD (s'enfuit 8 s, 2,5 fois plus vite, loin du tireur) et colonne Entraide (OUI : tout le groupe réagit au tireur).
 - Réglage de départ : Guêpes fuyardes solidaires (tout l'essaim fuit), Rôdeurs ripostent en groupe, Crabes ripostent seuls, Cuirassés agressifs seuls.
 - HUD (Ced) : de 2 à 7 km, un petit point de la couleur du mob (DotRange), qui rapetisse et s’efface en douceur avec la distance (1 à 3 px) ; il reste aussi sous le carré jusqu’à 300 m ; au-delà, rien (la carte fait 20 km).
+- Les petits points conviennent à Ced (« pas mal du tout »).
+
+## Étape 21 : nouvelles attaques de mobs (22/12/2026, branche etape-21-attaques-mobs, à la suite de la 20)
+- Feu vert de Ced le 22/12 0h53. Deux briques de plus dans `Data/Attaques.csv`, avec une colonne Virage (degrés/s, vide = tout droit) :
+  - MISSILE : fuseau jaune qui vire vers l'avion ; un tonneau à moins de 30 m le fait décrocher (il file tout droit).
+  - KAMIKAZE : le mob fonce lui-même sur l'avion (sa couleur, sa taille) ; il disparaît sans butin puis réapparaît. L'abattre avant qu'il charge.
+- Changer l'arme d'un mob = changer sa case Attaque dans `Mobs.csv`. Cuirassé : MISSILE_LOURD (1 km). Nouveau mob Frelon (orange, agressif, KAMIKAZE), en petits groupes.

@@ -12,7 +12,9 @@ namespace
 		MobColTemper = MobColumnCount, MobColAttack, MobColumnCountWithAttack, MobColPackHelp = MobColumnCountWithAttack };
 
 	/** Colonnes d'Attaques.csv, dans cet ordre. */
-	enum EAttackColumn : int32 { AttackColId, AttackColType, AttackColDamage, AttackColRange, AttackColInterval, AttackColShotSpeed, AttackColumnCount };
+	enum EAttackColumn : int32 { AttackColId, AttackColType, AttackColDamage, AttackColRange, AttackColInterval, AttackColShotSpeed, AttackColumnCount,
+		/** Colonne facultative : virage des tirs à tête chercheuse (degrés/s). */
+		AttackColTurnRate = AttackColumnCount };
 
 	EIkkiMobTemper ParseTemper(const FString& Field)
 	{
@@ -30,7 +32,16 @@ namespace
 
 	EIkkiMobAttackType ParseAttackType(const FString& Field)
 	{
-		return Field.ToUpper() == TEXT("BOULE") ? EIkkiMobAttackType::Orb : EIkkiMobAttackType::None;
+		const FString Upper = Field.ToUpper();
+		if (Upper == TEXT("MISSILE"))
+		{
+			return EIkkiMobAttackType::Missile;
+		}
+		if (Upper == TEXT("KAMIKAZE"))
+		{
+			return EIkkiMobAttackType::Kamikaze;
+		}
+		return Upper == TEXT("BOULE") ? EIkkiMobAttackType::Orb : EIkkiMobAttackType::None;
 	}
 
 	/** Colonnes de Peuplement.csv, dans cet ordre. */
@@ -68,6 +79,10 @@ void UIkkiMobCatalog::ReadAttacks()
 		Attack.Range = FMath::Max(100.f, IkkiCsv::ParseFloat(Fields[AttackColRange]) * MobCsvMetersToCm);
 		Attack.FireInterval = FMath::Max(0.2f, IkkiCsv::ParseFloat(Fields[AttackColInterval]));
 		Attack.ShotSpeed = FMath::Max(100.f, IkkiCsv::ParseFloat(Fields[AttackColShotSpeed]) * MobCsvMetersToCm);
+		if (Fields.Num() > AttackColTurnRate)
+		{
+			Attack.TurnRate = FMath::Max(0.f, IkkiCsv::ParseFloat(Fields[AttackColTurnRate]));
+		}
 		if (Attack.Type == EIkkiMobAttackType::None)
 		{
 			UE_LOG(LogIkkiMobs, Warning, TEXT("Attaques.csv : type inconnu %s pour %s"), *Fields[AttackColType], *Attack.Id.ToString());

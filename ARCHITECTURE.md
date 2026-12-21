@@ -82,7 +82,7 @@
 |---|---|
 | `AIkkiMob` | Base des mobs (abstraite) : se balade sans tirer, ciblable (Maj), vie, couleur et taille de sa fiche, butin et réapparition. Serveur : choisit les chemins, décide de la mort. Chaque machine calcule la position à partir du chemin recopié. |
 | `UIkkiMobAttackComponent` | Sur un mob : comportement (PACIFIQUE, RIPOSTE, AGRESSIF) et attaque (`Data/Attaques.csv`). Serveur : choisit la cible, tire, valide les touches annoncées. Cible recopiée (flèche rouge). |
-| `AIkkiMobShot` (`Combat/`) | Tir de mob (brique BOULE), propre à chaque machine. La machine du joueur visé décide de la touche (tonneau = esquive) et l'annonce. |
+| `AIkkiMobShot` (`Combat/`) | Tir de mob (briques BOULE, MISSILE à tête chercheuse, KAMIKAZE = le mob lui-même), propre à chaque machine. La machine du joueur visé décide de la touche (tonneau = esquive) et l'annonce. |
 | `UIkkiMobShotReceiverComponent` (`Combat/`) | Sur l'avion : annonce au serveur qu'un tir de mob l'a touché. |
 | `FIkkiMobRoam` (`Mobs/`) | Où un mob se balade : autour du point de son groupe (rayon), ou partout ; fuite loin du tireur, plus vite. |
 | `AIkkiFlyingMob` | Mob volant (Type VOLANT) : silhouette d'avion, au-dessus du relief. |

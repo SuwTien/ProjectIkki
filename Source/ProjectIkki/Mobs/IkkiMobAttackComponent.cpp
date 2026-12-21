@@ -6,6 +6,7 @@
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "Flight/IkkiAircraftPawn.h"
+#include "Mobs/IkkiMob.h"
 #include "Net/UnrealNetwork.h"
 
 namespace
@@ -140,6 +141,7 @@ void UIkkiMobAttackComponent::TickComponent(float DeltaTime, ELevelTick TickType
 void UIkkiMobAttackComponent::Fire(APawn& Victim)
 {
 	// Visée arcade : là où sera l'avion s'il garde son cap (une fois), pour qu'on doive virer pour esquiver.
+	// Missile et kamikaze partent pareil, puis virent vers l'avion (AIkkiMobShot).
 	const FVector Here = GetOwner()->GetActorLocation();
 	const FVector VictimLocation = Victim.GetActorLocation();
 	const float TravelTime = FVector::Dist(Here, VictimLocation) / FMath::Max(1.f, Attack.ShotSpeed);
@@ -160,6 +162,13 @@ void UIkkiMobAttackComponent::Fire(APawn& Victim)
 	}
 	MulticastFire(Start, Direction * Attack.ShotSpeed, ShotId, &Victim);
 	GetOwner()->ForceNetUpdate();
+	if (Attack.Type == EIkkiMobAttackType::Kamikaze)
+	{
+		if (AIkkiMob* Mob = Cast<AIkkiMob>(GetOwner()))
+		{
+			Mob->Sacrifice(); // C'est le mob lui-même qui part.
+		}
+	}
 }
 
 void UIkkiMobAttackComponent::MulticastFire_Implementation(FVector_NetQuantize Start, FVector_NetQuantize Velocity, int32 ShotId, APawn* Victim)

@@ -1,6 +1,8 @@
 #include "Combat/IkkiMobShot.h"
 
 #include "Combat/IkkiMobShotReceiverComponent.h"
+#include "Combat/IkkiTargetableComponent.h"
+#include "Mobs/IkkiMobAttackComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Core/IkkiVisualLibrary.h"
 #include "Engine/World.h"
@@ -11,6 +13,10 @@ namespace
 {
 	/** Taille de la boule (cube de base 100 cm), bien visible de loin. */
 	constexpr float MobShotVisualScale = 3.f;
+	/** Un tonneau à moins de cette distance fait décrocher un missile de mob, en cm. */
+	constexpr float MobMissileLoseDistance = 3000.f;
+	/** Missile de mob : fuseau allongé (cube de base 100 cm). */
+	const FVector MobMissileVisualScale(4.f, 1.2f, 1.2f);
 }
 
 AIkkiMobShot::AIkkiMobShot()
@@ -36,11 +42,13 @@ void AIkkiMobShot::Launch(UWorld* World, const FVector& Start, const FVector& In
 	AIkkiMobShot* Shot = World->SpawnActorDeferred<AIkkiMobShot>(AIkkiMobShot::StaticClass(), Transform);
 	Shot->Velocity = InVelocity;
 	Shot->HitRadius = Attack.HitRadius;
+	Shot->TurnRate = Attack.TurnRate;
 	Shot->ShotId = InShotId;
 	Shot->Source = InSource;
 	Shot->Victim = InVictim;
 	Shot->InitialLifeSpan = FMath::Max(0.5f, Attack.GetShotLifetime());
 	Shot->FinishSpawning(Transform);
+	Shot->ApplyLook(Attack.Type);
 }
 
 void AIkkiMobShot::BeginPlay()
@@ -49,9 +57,56 @@ void AIkkiMobShot::BeginPlay()
 	UIkkiVisualLibrary::ApplyColor(Ball, FLinearColor(1.f, 0.35f, 0.05f));
 }
 
+void AIkkiMobShot::ApplyLook(EIkkiMobAttackType Type)
+{
+	if (Type == EIkkiMobAttackType::Missile)
+	{
+		Ball->SetRelativeScale3D(MobMissileVisualScale);
+		UIkkiVisualLibrary::ApplyColor(Ball, FLinearColor(1.f, 0.9f, 0.2f));
+		return;
+	}
+	const AActor* Mob = Source.IsValid() ? Source->GetOwner() : nullptr;
+	if (Type == EIkkiMobAttackType::Kamikaze && Mob)
+	{
+		// Le mob lui-même qui fonce : sa taille et sa couleur, et il touche plus large s'il est gros.
+		const float MobSize = Mob->GetActorScale3D().X;
+		Ball->SetRelativeScale3D(FVector(MobShotVisualScale * MobSize));
+		HitRadius *= FMath::Max(1.f, MobSize);
+		if (const UIkkiTargetableComponent* Targetable = Mob->FindComponentByClass<UIkkiTargetableComponent>())
+		{
+			UIkkiVisualLibrary::ApplyColor(Ball, Targetable->GetMarkerColor());
+		}
+	}
+}
+
+void AIkkiMobShot::Steer(float DeltaSeconds)
+{
+	const APawn* Pawn = Victim.Get();
+	if (TurnRate <= 0.f || bLost || !Pawn || Pawn->IsHidden())
+	{
+		return;
+	}
+	const FVector ToVictim = Pawn->GetActorLocation() - GetActorLocation();
+	const UIkkiRollComponent* Roll = Pawn->FindComponentByClass<UIkkiRollComponent>();
+	if (Roll && Roll->IsRolling() && ToVictim.SizeSquared() < FMath::Square(MobMissileLoseDistance))
+	{
+		bLost = true; // Tonneau au dernier moment : le missile file tout droit.
+		return;
+	}
+	const float Speed = Velocity.Size();
+	const FVector Current = Velocity.GetSafeNormal();
+	const FVector Wanted = ToVictim.GetSafeNormal();
+	const float Angle = FMath::Acos(FMath::Clamp(FVector::DotProduct(Current, Wanted), -1.f, 1.f));
+	const float MaxStep = FMath::DegreesToRadians(TurnRate) * DeltaSeconds;
+	const FVector NewDirection = Angle <= MaxStep ? Wanted : FQuat::Slerp(FQuat::Identity, FQuat::FindBetweenNormals(Current, Wanted), MaxStep / Angle).RotateVector(Current);
+	Velocity = NewDirection * Speed;
+	SetActorRotation(Velocity.Rotation());
+}
+
 void AIkkiMobShot::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
+	Steer(DeltaSeconds);
 	SetActorLocation(GetActorLocation() + Velocity * DeltaSeconds);
 
 	if (HitsVictim())

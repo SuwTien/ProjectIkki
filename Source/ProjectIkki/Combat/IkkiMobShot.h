@@ -10,7 +10,7 @@ class UStaticMeshComponent;
 class UIkkiMobAttackComponent;
 
 /**
- * Tir d'un mob (brique BOULE) : une boule lente et lumineuse qui file en ligne droite. Propre à chaque machine
+ * Tir d'un mob : boule (BOULE) en ligne droite, missile (MISSILE) qui vire vers l'avion, ou le mob lui-même (KAMIKAZE). Propre à chaque machine
  * (pas recopiée) : toutes la font partir au même endroit. Seule la machine du joueur visé regarde si elle le touche :
  * un tonneau à ce moment-là, ou un virage, et elle passe. La touche est annoncée au serveur (UIkkiMobShotReceiverComponent).
  */
@@ -34,11 +34,20 @@ private:
 	/** Machine du joueur visé : vrai si la boule l'atteint (et qu'il n'est pas en plein tonneau). */
 	bool HitsVictim() const;
 
+	/** Tête chercheuse : tourne la vitesse vers l'avion, au plus TurnRate degrés/s ; décroche sur un tonneau tout près. */
+	void Steer(float DeltaSeconds);
+
+	/** Forme et couleur selon la brique (le kamikaze prend celles du mob). */
+	void ApplyLook(EIkkiMobAttackType Type);
+
 	UPROPERTY(VisibleAnywhere, Category = "Ikki")
 	TObjectPtr<UStaticMeshComponent> Ball;
 
 	FVector Velocity = FVector::ZeroVector;
 	float HitRadius = 0.f;
+	float TurnRate = 0.f;
+	/** Le missile a perdu l'avion (tonneau) : il continue tout droit. */
+	bool bLost = false;
 	int32 ShotId = 0;
 	TWeakObjectPtr<UIkkiMobAttackComponent> Source;
 	TWeakObjectPtr<APawn> Victim;

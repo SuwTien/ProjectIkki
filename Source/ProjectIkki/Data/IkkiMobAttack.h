@@ -10,10 +10,14 @@ enum class EIkkiMobAttackType : uint8
 	/** Aucune attaque. */
 	None,
 	/** BOULE : boule lente et bien visible, tirée là où sera la cible ; on l'esquive en virant ou d'un tonneau. */
-	Orb
+	Orb,
+	/** MISSILE : tir à tête chercheuse qui vire vers l'avion (colonne Virage) ; un tonneau près de lui le fait décrocher. */
+	Missile,
+	/** KAMIKAZE : le mob fonce lui-même sur l'avion et explose (il disparaît, sans butin, puis réapparaît). */
+	Kamikaze
 };
 
-/** Une attaque de mob, lue dans Data/Attaques.csv (Id;Type;Degats;Portee;Cadence;VitesseTir). Unités : cm, s. */
+/** Une attaque de mob, lue dans Data/Attaques.csv (Id;Type;Degats;Portee;Cadence;VitesseTir;Virage). Unités : cm, s, degrés. */
 USTRUCT(BlueprintType)
 struct PROJECTIKKI_API FIkkiMobAttack
 {
@@ -44,6 +48,12 @@ struct PROJECTIKKI_API FIkkiMobAttack
 	/** Rayon dans lequel le tir touche l'avion, en cm. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Attaque")
 	float HitRadius = 500.f;
+
+	/** Virage du tir à tête chercheuse, en degrés par seconde (0 = tout droit). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Attaque")
+	float TurnRate = 0.f;
+
+	bool IsHoming() const { return TurnRate > 0.f; }
 
 	/** Durée de vie d'un tir : de quoi parcourir une fois et demie la portée. */
 	float GetShotLifetime() const { return ShotSpeed > 0.f ? 1.5f * Range / ShotSpeed : 0.f; }

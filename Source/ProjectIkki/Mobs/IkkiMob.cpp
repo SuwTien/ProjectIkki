@@ -174,12 +174,25 @@ void AIkkiMob::StartNextLeg(const FVector& From)
 
 void AIkkiMob::HandleDeath(AActor* DeadActor)
 {
+	GoDown();
+	// Caisse un peu au-dessus : celle d'un mob au sol reste attrapable en rase-mottes.
+	AIkkiLootCrate::Drop(GetWorld(), GetActorLocation() + FVector(0.f, 0.f, MobLootDropHeight), Settings.LootSource, true);
+}
+
+void AIkkiMob::Sacrifice()
+{
+	if (!bDown)
+	{
+		GoDown();
+	}
+}
+
+void AIkkiMob::GoDown()
+{
 	bDown = true;
 	ApplyDown();
 	Attack->ClearTarget();
 	ForceNetUpdate();
-	// Caisse un peu au-dessus : celle d'un mob au sol reste attrapable en rase-mottes.
-	AIkkiLootCrate::Drop(GetWorld(), GetActorLocation() + FVector(0.f, 0.f, MobLootDropHeight), Settings.LootSource, true);
 	GetWorldTimerManager().SetTimer(RespawnTimer, this, &AIkkiMob::Reappear, Settings.RespawnDelay, false);
 }
 

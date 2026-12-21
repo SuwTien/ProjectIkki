@@ -31,6 +31,9 @@ public:
 	/** Serveur, avant FinishSpawning : fiche, relief de la zone, coin de balade (groupe) et graine du hasard. */
 	void Setup(const FIkkiMobSettings& InSettings, UIkkiTerrainComponent* InTerrain, float InZoneHalfSize, const FIkkiMobRoam& InRoam, int32 Seed);
 
+	/** Serveur : le mob se jette sur sa cible (brique KAMIKAZE) : il disparaît sans butin, puis réapparaît. */
+	void Sacrifice();
+
 	/** Serveur : les autres mobs du même groupe (entraide). */
 	void SetPackMates(const TArray<AIkkiMob*>& Mates);
 
@@ -72,6 +75,8 @@ private:
 	float GetNetTime() const;
 	void StartNextLeg(const FVector& From);
 	void HandleDeath(AActor* DeadActor);
+	/** Serveur : abattu ou sacrifié, en attente de réapparition. */
+	void GoDown();
 	void HandleDamaged(AActor* DamageInstigator);
 	/** Réaction à un tir sur lui ou sur son groupe : riposte ou fuite selon le comportement. */
 	void ReactToAttacker(AActor* DamageInstigator);
