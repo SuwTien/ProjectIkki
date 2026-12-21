@@ -66,4 +66,12 @@ private:
 	/** Au-delà de cette distance (cm), pas de carré ni de flèche (sauf cible verrouillée ou qui nous vise) : 200 mobs par zone. */
 	UPROPERTY(EditAnywhere, Category = "Ikki")
 	float MarkerRange = 200000.f;
+
+	/** Au-delà de MarkerRange et jusqu'à cette distance (cm) : un petit point de la couleur de la cible. */
+	UPROPERTY(EditAnywhere, Category = "Ikki")
+	float DotRange = 500000.f;
+
+	/** Taille du petit point, en pixels. */
+	UPROPERTY(EditAnywhere, Category = "Ikki")
+	float FarDotSize = 5.f;
 };

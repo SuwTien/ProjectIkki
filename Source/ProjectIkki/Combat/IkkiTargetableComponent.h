@@ -21,6 +21,10 @@ public:
 	/** Mis par le mob, sur chaque machine : vrai s'il vise l'avion de cette machine. */
 	void SetTargetingPlayer(bool bInTargeting) { bTargetingPlayer = bInTargeting; }
 
+	/** Couleur du petit point affiché de loin (celle du mob). */
+	FLinearColor GetMarkerColor() const { return MarkerColor; }
+	void SetMarkerColor(const FLinearColor& InColor) { MarkerColor = InColor; }
+
 	FVector GetTargetLocation() const { return GetOwner()->GetActorLocation(); }
 
 	/** Faux si la cible est détruite ou cachée (en attente de réapparition). */
@@ -31,4 +35,5 @@ public:
 
 private:
 	bool bTargetingPlayer = false;
+	FLinearColor MarkerColor = FLinearColor::Yellow;
 };

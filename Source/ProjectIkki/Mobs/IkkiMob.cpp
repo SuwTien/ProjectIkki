@@ -99,6 +99,7 @@ void AIkkiMob::BeginPlay()
 	{
 		UIkkiVisualLibrary::ApplyColor(Block, Color);
 	}
+	Targetable->SetMarkerColor(Color);
 	if (HasAuthority())
 	{
 		Health->OnDeath.AddUObject(this, &AIkkiMob::HandleDeath);

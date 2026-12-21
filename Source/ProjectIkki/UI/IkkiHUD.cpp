@@ -86,8 +86,15 @@ void AIkkiHUD::DrawTargetMarkers(const APawn& ViewedPawn)
 
 		const bool bLocked = Target == Locked;
 		const bool bImportant = Target->IsTargetingPlayer() || bLocked;
-		if (!bImportant && FVector::DistSquared(Target->GetTargetLocation(), ViewedPawn.GetActorLocation()) > FMath::Square(MarkerRange))
+		const float DistSq = FVector::DistSquared(Target->GetTargetLocation(), ViewedPawn.GetActorLocation());
+		if (!bImportant && DistSq > FMath::Square(MarkerRange))
 		{
+			// Loin : un petit point de sa couleur, pour voir où sont les mobs (Ced).
+			FVector2D FarOnScreen;
+			if (DistSq <= FMath::Square(DotRange) && ProjectIfInFront(Target->GetTargetLocation(), FarOnScreen))
+			{
+				DrawRect(Target->GetMarkerColor(), FarOnScreen.X - FarDotSize * 0.5f, FarOnScreen.Y - FarDotSize * 0.5f, FarDotSize, FarDotSize);
+			}
 			continue;
 		}
 
