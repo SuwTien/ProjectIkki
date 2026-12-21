@@ -71,6 +71,10 @@ private:
 	UPROPERTY(EditAnywhere, Category = "Ikki")
 	float DotRange = 700000.f;
 
+	/** En deçà de MarkerRange, le petit point reste aussi sous le carré jusqu'à cette distance (cm), où le mob devient visible. */
+	UPROPERTY(EditAnywhere, Category = "Ikki")
+	float NearDotRange = 30000.f;
+
 	/** Taille du petit point, en pixels. */
 	UPROPERTY(EditAnywhere, Category = "Ikki")
 	float FarDotSize = 3.f;

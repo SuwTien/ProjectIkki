@@ -108,6 +108,12 @@ void AIkkiHUD::DrawTargetMarkers(const APawn& ViewedPawn)
 		FVector2D OnScreen;
 		if (ProjectIfInFront(Target->GetTargetLocation(), OnScreen))
 		{
+			// Le petit point reste aussi sous le carré tant que le mob est trop loin pour être vu (Ced).
+			if (DistSq > FMath::Square(NearDotRange))
+			{
+				DrawRect(Target->GetMarkerColor(), OnScreen.X - FarDotSize * 0.5f, OnScreen.Y - FarDotSize * 0.5f, FarDotSize, FarDotSize);
+			}
+
 			// La cible ciblée : un gros triangle partout où elle est visible à l'écran.
 			if (bLocked && OnScreen.X >= 0.f && OnScreen.X <= Canvas->ClipX && OnScreen.Y >= 0.f && OnScreen.Y <= Canvas->ClipY)
 			{

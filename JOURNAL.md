@@ -217,4 +217,4 @@
 - Feu vert de Ced le 22/12 0h31. `Peuplement.csv` : Zone;Mob;Groupes;TailleMin;TailleMax;Rayon (m). Chaque groupe a un point au hasard ; ses mobs se baladent dans le rayon et réapparaissent près du point.
 - `Mobs.csv` : Comportement FUYARD (s'enfuit 8 s, 2,5 fois plus vite, loin du tireur) et colonne Entraide (OUI : tout le groupe réagit au tireur).
 - Réglage de départ : Guêpes fuyardes solidaires (tout l'essaim fuit), Rôdeurs ripostent en groupe, Crabes ripostent seuls, Cuirassés agressifs seuls.
-- HUD (Ced) : de 2 à 7 km, un petit point de la couleur du mob (DotRange), qui rapetisse et s’efface en douceur avec la distance ; au-delà, rien (la carte fait 20 km).
+- HUD (Ced) : de 2 à 7 km, un petit point de la couleur du mob (DotRange), qui rapetisse et s’efface en douceur avec la distance (1,5 à 3 px) ; il reste aussi sous le carré jusqu’à 300 m ; au-delà, rien (la carte fait 20 km).
