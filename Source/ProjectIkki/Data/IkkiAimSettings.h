@@ -16,7 +16,7 @@ struct PROJECTIKKI_API FIkkiAimSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Visee")
 	float AimHalfAngle = 4.f;
 
-	/** Portée de visée et de verrouillage (Maj), en cm. Le canon a sa propre portée, plus courte (FIkkiCannonSettings). */
+	/** Portée de verrouillage (Maj), en cm. Plus loin que les missiles et le canon, qui ont leur propre portée. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Visee")
-	float Range = 200000.f;
+	float Range = 120000.f;
 };

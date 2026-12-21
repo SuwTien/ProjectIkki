@@ -13,6 +13,10 @@ struct PROJECTIKKI_API FIkkiMissileSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Missile")
 	float Cooldown = 1.5f;
 
+	/** Portée de tir guidé, en cm : au-delà, le missile part tout droit même si la cible verrouillée est dans le cercle. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Missile")
+	float Range = 80000.f;
+
 	/** Vitesse du missile, en cm/s. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Missile")
 	float Speed = 16000.f;
@@ -38,5 +42,5 @@ struct PROJECTIKKI_API FIkkiMissileSettings
 
 	/** Durée de vie du missile avant de disparaître, en secondes. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Missile")
-	float Lifetime = 12.f;
+	float Lifetime = 6.f;
 };

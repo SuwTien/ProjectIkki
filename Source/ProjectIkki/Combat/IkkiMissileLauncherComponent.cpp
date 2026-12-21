@@ -2,6 +2,7 @@
 
 #include "Combat/IkkiAimComponent.h"
 #include "Combat/IkkiMissile.h"
+#include "Combat/IkkiTargetableComponent.h"
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
 
@@ -43,8 +44,9 @@ void UIkkiMissileLauncherComponent::Fire()
 		return;
 	}
 
-	// Comme le canon : guidé seulement si la cible ciblée est dans le cercle de visée au moment du tir.
-	const bool bGuided = Aim.IsValid() && Aim->IsLockedTargetInAim();
+	// Comme le canon : guidé seulement si la cible verrouillée est dans le cercle et à portée des missiles au moment du tir.
+	const bool bGuided = Aim.IsValid() && Aim->IsLockedTargetInAim()
+		&& FVector::DistSquared(GetOwner()->GetActorLocation(), Aim->GetLockedTarget()->GetTargetLocation()) <= FMath::Square(Settings.Range);
 	Missile->Launch(Settings, bGuided ? Aim->GetLockedTarget() : nullptr, Forward);
 	CooldownLeft = Settings.Cooldown;
 }
