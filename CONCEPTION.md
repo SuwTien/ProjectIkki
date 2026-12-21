@@ -43,6 +43,7 @@ On ne peut pas se battre à la vitesse d'une course. Le document d'origine s'arr
 - Le PvP reste un pilier important : il faudra trouver comment donner envie d'y aller sans l'imposer.
 - **Canaux par map** : chaque map existe en plusieurs canaux (channels). En **canal sûr**, on ne croise pas d'ennemis. En **canal ouvert**, tout le monde se croise et le PvP est possible. Le joueur choisit son canal.
 - **Récompenses : tout est gratifiant.** En PvE, on peut tout gagner. En PvP, même le perdant gagne des récompenses (moins que le gagnant), et le gagnant en gagne beaucoup plus. Le PvP rapporte donc davantage, sans réserver les meilleurs objets à ceux qui le font.
+- **Abondance** (Ced, 21/12) : beaucoup de crédits, d'objets et de diversité ; on drope en quantité, avec des dizaines de façons de farmer. Le joueur est toujours récompensé. L'équilibrage viendra plus tard.
 
 ## 3. Pilotage et contrôles
 
