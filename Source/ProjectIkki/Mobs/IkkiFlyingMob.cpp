@@ -12,10 +12,10 @@ AIkkiFlyingMob::AIkkiFlyingMob()
 
 FIkkiMobLeg AIkkiFlyingMob::PickNextLeg(const UIkkiTerrainComponent& Ground, const FVector& From, float Now)
 {
-	return IkkiMobWander::PickLeg(*GetWorld(), Ground, Settings, ZoneHalfSize, From, Now, Random);
+	return IkkiMobWander::PickLeg(*GetWorld(), Ground, Settings, ZoneHalfSize, Roam, From, Now, Random);
 }
 
 FVector AIkkiFlyingMob::PickSpawnPoint(const UIkkiTerrainComponent& Ground)
 {
-	return IkkiMobWander::PickSpawnPoint(Ground, Settings, ZoneHalfSize, Random);
+	return IkkiMobWander::PickSpawnPoint(Ground, Settings, ZoneHalfSize, Roam, Random);
 }

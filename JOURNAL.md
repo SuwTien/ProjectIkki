@@ -212,3 +212,8 @@
 - Mort du joueur : avion caché 3 s (« Abattu ! Réapparition dans N s »), puis départ de la zone avec toute sa vie. Rien de perdu.
 - Clic droit gardé enfoncé (Ced) : un missile part à chaque fin de recharge.
 - Aimant (Ced) : une caisse de butin file vers l'avion le plus proche à moins de 1,5 km, à 600 km/h (plus vite que le boost).
+
+## Étape 20 : groupes de mobs (22/12/2026, branche etape-20-groupes-mobs, à la suite de la 19)
+- Feu vert de Ced le 22/12 0h31. `Peuplement.csv` : Zone;Mob;Groupes;TailleMin;TailleMax;Rayon (m). Chaque groupe a un point au hasard ; ses mobs se baladent dans le rayon et réapparaissent près du point.
+- `Mobs.csv` : Comportement FUYARD (s'enfuit 8 s, 2,5 fois plus vite, loin du tireur) et colonne Entraide (OUI : tout le groupe réagit au tireur).
+- Réglage de départ : Guêpes fuyardes solidaires (tout l'essaim fuit), Rôdeurs ripostent en groupe, Crabes ripostent seuls, Cuirassés agressifs seuls.

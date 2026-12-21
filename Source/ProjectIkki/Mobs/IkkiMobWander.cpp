@@ -40,25 +40,71 @@ namespace
 		Leg.Duration = FMath::Max(1.f, FVector::Dist(From, To) / FMath::Max(1.f, Speed));
 		return Leg;
 	}
+
+	/** Point au hasard dans un disque. */
+	FVector2D RandomInDisc(const FVector2D& Center, float Radius, FRandomStream& Random)
+	{
+		const float Angle = Random.FRandRange(0.f, 2.f * PI);
+		const float Distance = Radius * FMath::Sqrt(Random.FRand());
+		return Center + FVector2D(FMath::Cos(Angle), FMath::Sin(Angle)) * Distance;
+	}
+
+	/** Prochain point vu du ciel : fuite, autour du point du groupe, ou balade libre. Toujours dans la zone. */
+	FVector2D PickTarget2D(const FVector& From, const FIkkiMobSettings& Settings, float Limit, const FIkkiMobRoam& Roam, FRandomStream& Random)
+	{
+		const FVector2D From2D(From.X, From.Y);
+		FVector2D Target;
+		if (Roam.bFleeing)
+		{
+			FVector2D Away = (From2D - Roam.FleeFrom).GetSafeNormal();
+			if (Away.IsNearlyZero())
+			{
+				Away = FVector2D(1.f, 0.f);
+			}
+			Target = From2D + Away.GetRotated(Random.FRandRange(-30.f, 30.f)) * Settings.WanderDistance;
+		}
+		else if (Roam.Radius > 0.f)
+		{
+			Target = RandomInDisc(Roam.Home, Roam.Radius, Random);
+		}
+		else
+		{
+			Target = From2D + FVector2D(Random.FRandRange(-1.f, 1.f), Random.FRandRange(-1.f, 1.f)).GetSafeNormal() * Random.FRandRange(0.3f, 1.f) * Settings.WanderDistance;
+		}
+		return FVector2D(FMath::Clamp(Target.X, -Limit, Limit), FMath::Clamp(Target.Y, -Limit, Limit));
+	}
+
+	/** Point de départ vu du ciel : près du point du groupe, ou n'importe où dans la zone. */
+	FVector2D PickSpawn2D(float Limit, const FIkkiMobRoam& Roam, FRandomStream& Random)
+	{
+		const FVector2D Spot = Roam.Radius > 0.f ? RandomInDisc(Roam.Home, Roam.Radius, Random)
+			: FVector2D(Random.FRandRange(-Limit, Limit), Random.FRandRange(-Limit, Limit));
+		return FVector2D(FMath::Clamp(Spot.X, -Limit, Limit), FMath::Clamp(Spot.Y, -Limit, Limit));
+	}
+
+	float GetRoamSpeed(const FIkkiMobSettings& Settings, const FIkkiMobRoam& Roam)
+	{
+		return Settings.Speed * (Roam.bFleeing ? FIkkiMobRoam::FleeSpeedFactor : 1.f);
+	}
 }
 
-FVector IkkiMobWander::PickSpawnPoint(const UIkkiTerrainComponent& Terrain, const FIkkiMobSettings& Settings, float ZoneHalfSize, FRandomStream& Random)
+FVector IkkiMobWander::PickSpawnPoint(const UIkkiTerrainComponent& Terrain, const FIkkiMobSettings& Settings, float ZoneHalfSize,
+	const FIkkiMobRoam& Roam, FRandomStream& Random)
 {
-	const float Limit = FMath::Max(0.f, ZoneHalfSize - Settings.EdgeMargin);
-	const float X = Random.FRandRange(-Limit, Limit);
-	const float Y = Random.FRandRange(-Limit, Limit);
-	const float Ground = Terrain.GetMaxHeightAround(X, Y, MobSweepRadius * 4.f);
-	return FVector(X, Y, Ground + Settings.MinClearance + Random.FRandRange(0.f, Settings.ExtraHeight));
+	const FVector2D Spot = PickSpawn2D(FMath::Max(0.f, ZoneHalfSize - Settings.EdgeMargin), Roam, Random);
+	const float Ground = Terrain.GetMaxHeightAround(Spot.X, Spot.Y, MobSweepRadius * 4.f);
+	return FVector(Spot.X, Spot.Y, Ground + Settings.MinClearance + Random.FRandRange(0.f, Settings.ExtraHeight));
 }
 
 FIkkiMobLeg IkkiMobWander::PickLeg(const UWorld& World, const UIkkiTerrainComponent& Terrain, const FIkkiMobSettings& Settings,
-	float ZoneHalfSize, const FVector& From, float Now, FRandomStream& Random)
+	float ZoneHalfSize, const FIkkiMobRoam& Roam, const FVector& From, float Now, FRandomStream& Random)
 {
 	const float Limit = FMath::Max(0.f, ZoneHalfSize - Settings.EdgeMargin);
+	const float Speed = GetRoamSpeed(Settings, Roam);
 	for (int32 Attempt = 0; Attempt < MobLegAttempts; ++Attempt)
 	{
-		const FVector2D Offset = FVector2D(Random.FRandRange(-1.f, 1.f), Random.FRandRange(-1.f, 1.f)).GetSafeNormal() * Random.FRandRange(0.3f, 1.f) * Settings.WanderDistance;
-		FVector To(FMath::Clamp(From.X + Offset.X, -Limit, Limit), FMath::Clamp(From.Y + Offset.Y, -Limit, Limit), 0.f);
+		const FVector2D Target = PickTarget2D(From, Settings, Limit, Roam, Random);
+		FVector To(Target.X, Target.Y, 0.f);
 
 		// Le chemin reste au-dessus du plus haut relief rencontré.
 		const float Floor = GetHighestGroundOnPath(Terrain, From, To) + Settings.MinClearance;
@@ -66,34 +112,32 @@ FIkkiMobLeg IkkiMobWander::PickLeg(const UWorld& World, const UIkkiTerrainCompon
 		if (From.Z < Floor)
 		{
 			// Trop bas pour ce chemin : d'abord monter sur place.
-			return MakeLeg(From, FVector(From.X, From.Y, To.Z), Settings.Speed, Now);
+			return MakeLeg(From, FVector(From.X, From.Y, To.Z), Speed, Now);
 		}
 		if (IsPathClear(World, From, To))
 		{
-			return MakeLeg(From, To, Settings.Speed, Now);
+			return MakeLeg(From, To, Speed, Now);
 		}
 	}
 	// Rien de libre autour (piliers) : monter un peu, puis réessayer.
-	return MakeLeg(From, From + FVector(0.f, 0.f, Settings.MinClearance), Settings.Speed, Now);
+	return MakeLeg(From, From + FVector(0.f, 0.f, Settings.MinClearance), Speed, Now);
 }
 
 FIkkiMobLeg IkkiMobWander::PickGroundLeg(const UIkkiTerrainComponent& Terrain, const FIkkiMobSettings& Settings,
-	float ZoneHalfSize, const FVector& From, float Now, FRandomStream& Random)
+	float ZoneHalfSize, const FIkkiMobRoam& Roam, const FVector& From, float Now, FRandomStream& Random)
 {
-	const float Limit = FMath::Max(0.f, ZoneHalfSize - Settings.EdgeMargin);
-	const FVector2D Offset = FVector2D(Random.FRandRange(-1.f, 1.f), Random.FRandRange(-1.f, 1.f)).GetSafeNormal() * Random.FRandRange(0.3f, 1.f) * Settings.WanderDistance;
-	FVector To(FMath::Clamp(From.X + Offset.X, -Limit, Limit), FMath::Clamp(From.Y + Offset.Y, -Limit, Limit), 0.f);
-	To.Z = Terrain.GetHeightAt(To.X, To.Y);
+	const FVector2D Target = PickTarget2D(From, Settings, FMath::Max(0.f, ZoneHalfSize - Settings.EdgeMargin), Roam, Random);
+	const FVector To(Target.X, Target.Y, Terrain.GetHeightAt(Target.X, Target.Y));
 	// Durée selon la distance vue du ciel : le relief ne ralentit pas le mob.
-	FIkkiMobLeg Leg = MakeLeg(From, To, Settings.Speed, Now);
-	Leg.Duration = FMath::Max(1.f, FVector::Dist2D(From, To) / FMath::Max(1.f, Settings.Speed));
+	const float Speed = GetRoamSpeed(Settings, Roam);
+	FIkkiMobLeg Leg = MakeLeg(From, To, Speed, Now);
+	Leg.Duration = FMath::Max(1.f, FVector::Dist2D(From, To) / FMath::Max(1.f, Speed));
 	return Leg;
 }
 
-FVector IkkiMobWander::PickGroundSpawnPoint(const UIkkiTerrainComponent& Terrain, const FIkkiMobSettings& Settings, float ZoneHalfSize, FRandomStream& Random)
+FVector IkkiMobWander::PickGroundSpawnPoint(const UIkkiTerrainComponent& Terrain, const FIkkiMobSettings& Settings, float ZoneHalfSize,
+	const FIkkiMobRoam& Roam, FRandomStream& Random)
 {
-	const float Limit = FMath::Max(0.f, ZoneHalfSize - Settings.EdgeMargin);
-	const float X = Random.FRandRange(-Limit, Limit);
-	const float Y = Random.FRandRange(-Limit, Limit);
-	return FVector(X, Y, Terrain.GetHeightAt(X, Y));
+	const FVector2D Spot = PickSpawn2D(FMath::Max(0.f, ZoneHalfSize - Settings.EdgeMargin), Roam, Random);
+	return FVector(Spot.X, Spot.Y, Terrain.GetHeightAt(Spot.X, Spot.Y));
 }

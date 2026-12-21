@@ -1,11 +1,13 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Math/RandomStream.h"
 #include "GameFramework/Actor.h"
 #include "IkkiTestArena.generated.h"
 
 class UInstancedStaticMeshComponent;
 class UIkkiTerrainComponent;
+struct FIkkiMobGroup;
 class UIkkiZoneBoundsComponent;
 
 /**
@@ -45,6 +47,8 @@ private:
 	void SpawnPortals();
 	/** Serveur seulement : les mobs sont recopiés aux joueurs. */
 	void SpawnMobs();
+	/** Serveur : un groupe de mobs autour d'un point au hasard. */
+	void SpawnMobPack(const FIkkiMobGroup& Group, float PlayableHalfSize, FRandomStream& Random);
 
 	UPROPERTY(Replicated)
 	int32 ZoneIndex = 0;

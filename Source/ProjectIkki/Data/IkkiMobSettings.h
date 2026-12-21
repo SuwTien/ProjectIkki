@@ -21,7 +21,9 @@ enum class EIkkiMobTemper : uint8
 	/** RIPOSTE : tire sur qui l'a touché. */
 	Retaliate,
 	/** AGRESSIF : tire sur le joueur le plus proche à portée. */
-	Aggressive
+	Aggressive,
+	/** FUYARD : ne tire pas ; touché, il s'enfuit vite loin du tireur. */
+	Flee
 };
 
 /** Fiche d'un type de mob, lue dans Data/Mobs.csv (UIkkiMobCatalog). Unités : cm, s. */
@@ -45,6 +47,10 @@ struct PROJECTIKKI_API FIkkiMobSettings
 	/** Pacifique, riposte ou agressif. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Mob")
 	EIkkiMobTemper Temper = EIkkiMobTemper::Peaceful;
+
+	/** Entraide : touché, tout son groupe prend le tireur pour cible (ou fuit, pour des fuyards). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Mob")
+	bool bPackHelp = false;
 
 	/** Attaque (ligne de Data/Attaques.csv), recopiée ici à la lecture des fiches. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Mob")

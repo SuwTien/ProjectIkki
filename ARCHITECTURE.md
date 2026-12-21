@@ -48,7 +48,7 @@
 | `FIkkiAimSettings` | Visée d'une arme : demi-angle du cercle central, portée. |
 | `FIkkiNetSettings` | Réseau : envois par seconde, retard d'affichage des autres, prolongation max, distance de téléportation. |
 | `FIkkiMobSettings` | Fiche d'un type de mob volant (Id, nom, vie, vitesse, balade, hauteurs, réapparition, couleur, taille, butin), lue dans `Data/Mobs.csv`. |
-| `UIkkiMobCatalog` (`Mobs/`) | Sous-système : fiches `Data/Mobs.csv` et peuplement `Data/Peuplement.csv` (Zone;Mob;Nombre). L'arène fait apparaître le peuplement de sa zone. |
+| `UIkkiMobCatalog` (`Mobs/`) | Sous-système : fiches `Data/Mobs.csv` et peuplement `Data/Peuplement.csv` (Zone;Mob;Groupes;TailleMin;TailleMax;Rayon). L'arène fait apparaître des groupes autour de points au hasard. |
 | `FIkkiTerrainSettings` | Relief : taille, finesse de la grille, hauteur max, tailles des collines, part de plaines, zone plate du départ, graine. |
 | `FIkkiCameraSettings` | Caméra : rapidité du passage, sensibilité de rotation, angle haut/bas maximal, retard en vue normale. |
 
@@ -84,6 +84,7 @@
 | `UIkkiMobAttackComponent` | Sur un mob : comportement (PACIFIQUE, RIPOSTE, AGRESSIF) et attaque (`Data/Attaques.csv`). Serveur : choisit la cible, tire, valide les touches annoncées. Cible recopiée (flèche rouge). |
 | `AIkkiMobShot` (`Combat/`) | Tir de mob (brique BOULE), propre à chaque machine. La machine du joueur visé décide de la touche (tonneau = esquive) et l'annonce. |
 | `UIkkiMobShotReceiverComponent` (`Combat/`) | Sur l'avion : annonce au serveur qu'un tir de mob l'a touché. |
+| `FIkkiMobRoam` (`Mobs/`) | Où un mob se balade : autour du point de son groupe (rayon), ou partout ; fuite loin du tireur, plus vite. |
 | `AIkkiFlyingMob` | Mob volant (Type VOLANT) : silhouette d'avion, au-dessus du relief. |
 | `AIkkiGroundMob` | Mob au sol (Type SOL) : bête trapue posée sur le relief (reconstruit chez chacun), suit la pente. |
 | `FIkkiMobLeg` | Un bout de chemin (départ, arrivée, heure de départ du serveur, durée) ; `GetLocation(Now)` avec départ et arrivée en douceur. Seul ce bout passe par le réseau. |

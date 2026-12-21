@@ -21,6 +21,8 @@ namespace
 	constexpr float MobTurnInterpSpeed = 1.5f;
 	/** Hauteur de la caisse de butin au-dessus du mob abattu, en cm. */
 	constexpr float MobLootDropHeight = 1000.f;
+	/** Durée d'une fuite après un tir, en s. */
+	constexpr float MobFleeDuration = 8.f;
 }
 
 AIkkiMob::AIkkiMob()
@@ -51,9 +53,10 @@ UStaticMeshComponent* AIkkiMob::CreateBlock(const TCHAR* Name, const FVector& Lo
 	return Block;
 }
 
-void AIkkiMob::Setup(const FIkkiMobSettings& InSettings, UIkkiTerrainComponent* InTerrain, float InZoneHalfSize, int32 Seed)
+void AIkkiMob::Setup(const FIkkiMobSettings& InSettings, UIkkiTerrainComponent* InTerrain, float InZoneHalfSize, const FIkkiMobRoam& InRoam, int32 Seed)
 {
 	Settings = InSettings;
+	Roam = InRoam;
 	Terrain = InTerrain;
 	ZoneHalfSize = InZoneHalfSize;
 	Random.Initialize(Seed);
@@ -61,6 +64,18 @@ void AIkkiMob::Setup(const FIkkiMobSettings& InSettings, UIkkiTerrainComponent* 
 	MaxHealth = Settings.MaxHealth;
 	MobScale = Settings.Scale;
 	Attack->Setup(Settings);
+}
+
+void AIkkiMob::SetPackMates(const TArray<AIkkiMob*>& Mates)
+{
+	PackMates.Reset();
+	for (AIkkiMob* Mate : Mates)
+	{
+		if (Mate && Mate != this)
+		{
+			PackMates.Add(Mate);
+		}
+	}
 }
 
 void AIkkiMob::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
@@ -89,7 +104,7 @@ void AIkkiMob::BeginPlay()
 		Health->OnDeath.AddUObject(this, &AIkkiMob::HandleDeath);
 		Health->OnDamaged.AddUObject(this, &AIkkiMob::HandleDamaged);
 		Leg.Start = Leg.End = GetActorLocation();
-		StartNextLeg();
+		StartNextLeg(GetActorLocation());
 	}
 	ApplyDown();
 }
@@ -112,7 +127,7 @@ void AIkkiMob::Tick(float DeltaSeconds)
 	const float Now = GetNetTime();
 	if (HasAuthority() && Leg.IsFinished(Now))
 	{
-		StartNextLeg();
+		StartNextLeg(FVector(Leg.End));
 	}
 
 	SetActorLocation(GetLocationAt(Now));
@@ -145,14 +160,14 @@ const UIkkiTerrainComponent* AIkkiMob::GetTerrain() const
 	return Terrain.Get();
 }
 
-void AIkkiMob::StartNextLeg()
+void AIkkiMob::StartNextLeg(const FVector& From)
 {
 	const UIkkiTerrainComponent* Ground = GetTerrain();
 	if (!Ground)
 	{
 		return;
 	}
-	Leg = PickNextLeg(*Ground, FVector(Leg.End), GetNetTime());
+	Leg = PickNextLeg(*Ground, From, GetNetTime());
 	ForceNetUpdate();
 }
 
@@ -169,7 +184,42 @@ void AIkkiMob::HandleDeath(AActor* DeadActor)
 
 void AIkkiMob::HandleDamaged(AActor* DamageInstigator)
 {
-	Attack->NotifyDamaged(DamageInstigator);
+	ReactToAttacker(DamageInstigator);
+	// Entraide : tout le groupe réagit au tireur.
+	if (Settings.bPackHelp)
+	{
+		for (const TWeakObjectPtr<AIkkiMob>& Mate : PackMates)
+		{
+			if (AIkkiMob* MateMob = Mate.Get(); MateMob && !MateMob->bDown)
+			{
+				MateMob->ReactToAttacker(DamageInstigator);
+			}
+		}
+	}
+}
+
+void AIkkiMob::ReactToAttacker(AActor* DamageInstigator)
+{
+	if (Settings.Temper != EIkkiMobTemper::Flee)
+	{
+		Attack->NotifyDamaged(DamageInstigator);
+		return;
+	}
+	if (!DamageInstigator || bDown)
+	{
+		return;
+	}
+	// Fuite : tout de suite, loin du tireur, plus vite, pendant quelques secondes.
+	Roam.bFleeing = true;
+	Roam.FleeFrom = FVector2D(DamageInstigator->GetActorLocation());
+	StartNextLeg(GetActorLocation());
+	GetWorldTimerManager().SetTimer(FleeTimer, this, &AIkkiMob::StopFleeing, MobFleeDuration, false);
+}
+
+void AIkkiMob::StopFleeing()
+{
+	Roam.bFleeing = false;
+	GetWorldTimerManager().ClearTimer(FleeTimer);
 }
 
 void AIkkiMob::Reappear()
@@ -182,7 +232,8 @@ void AIkkiMob::Reappear()
 		SetActorLocation(Spot);
 	}
 	Health->ResetHealth();
-	StartNextLeg();
+	StopFleeing();
+	StartNextLeg(FVector(Leg.End));
 	bDown = false;
 	ApplyDown();
 }

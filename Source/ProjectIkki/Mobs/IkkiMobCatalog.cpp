@@ -9,7 +9,7 @@ namespace
 	/** Colonnes de Mobs.csv, dans cet ordre. */
 	enum EMobColumn : int32 { MobColId, MobColName, MobColType, MobColHealth, MobColSpeed, MobColWander, MobColMinHeight, MobColExtraHeight, MobColRespawn, MobColColor, MobColScale, MobColLoot, MobColumnCount,
 		/** Colonnes facultatives (une fiche sans elles est pacifique). */
-		MobColTemper = MobColumnCount, MobColAttack, MobColumnCountWithAttack };
+		MobColTemper = MobColumnCount, MobColAttack, MobColumnCountWithAttack, MobColPackHelp = MobColumnCountWithAttack };
 
 	/** Colonnes d'Attaques.csv, dans cet ordre. */
 	enum EAttackColumn : int32 { AttackColId, AttackColType, AttackColDamage, AttackColRange, AttackColInterval, AttackColShotSpeed, AttackColumnCount };
@@ -17,7 +17,15 @@ namespace
 	EIkkiMobTemper ParseTemper(const FString& Field)
 	{
 		const FString Upper = Field.ToUpper();
-		return Upper == TEXT("AGRESSIF") ? EIkkiMobTemper::Aggressive : (Upper == TEXT("RIPOSTE") ? EIkkiMobTemper::Retaliate : EIkkiMobTemper::Peaceful);
+		if (Upper == TEXT("AGRESSIF"))
+		{
+			return EIkkiMobTemper::Aggressive;
+		}
+		if (Upper == TEXT("RIPOSTE"))
+		{
+			return EIkkiMobTemper::Retaliate;
+		}
+		return Upper == TEXT("FUYARD") ? EIkkiMobTemper::Flee : EIkkiMobTemper::Peaceful;
 	}
 
 	EIkkiMobAttackType ParseAttackType(const FString& Field)
@@ -26,7 +34,9 @@ namespace
 	}
 
 	/** Colonnes de Peuplement.csv, dans cet ordre. */
-	enum EPopulationColumn : int32 { PopColZone, PopColMob, PopColCount, PopColumnCount };
+	enum EPopulationColumn : int32 { PopColZone, PopColMob, PopColCount, PopColumnCount,
+		/** Colonnes facultatives : taille des groupes et rayon. */
+		PopColMinSize = PopColumnCount, PopColMaxSize, PopColRadius, PopColumnCountWithGroups };
 
 	constexpr float MobCsvMetersToCm = 100.f;
 	constexpr int32 MobFallbackCount = 200;
@@ -96,11 +106,12 @@ void UIkkiMobCatalog::ReadMobs()
 			{
 				Mob.Attack = *Attack;
 			}
-			else if (Mob.Temper != EIkkiMobTemper::Peaceful)
+			else if (Mob.Temper == EIkkiMobTemper::Retaliate || Mob.Temper == EIkkiMobTemper::Aggressive)
 			{
 				UE_LOG(LogIkkiMobs, Warning, TEXT("Mobs.csv : attaque inconnue %s pour %s"), *Fields[MobColAttack], *Mob.Id.ToString());
 			}
 		}
+		Mob.bPackHelp = Fields.IsValidIndex(MobColPackHelp) && Fields[MobColPackHelp].ToUpper() == TEXT("OUI");
 		Mobs.Add(Mob.Id, Mob);
 	}
 }
@@ -119,6 +130,12 @@ void UIkkiMobCatalog::ReadPopulation()
 		Line.ZoneIndex = FCString::Atoi(*Fields[PopColZone]) - 1;
 		Line.Mob = FName(*Fields[PopColMob].ToUpper());
 		Line.Count = FMath::Max(0, FCString::Atoi(*Fields[PopColCount]));
+		if (Fields.Num() >= PopColumnCountWithGroups)
+		{
+			Line.MinSize = FMath::Max(1, FCString::Atoi(*Fields[PopColMinSize]));
+			Line.MaxSize = FMath::Max(Line.MinSize, FCString::Atoi(*Fields[PopColMaxSize]));
+			Line.Radius = FMath::Max(0.f, IkkiCsv::ParseFloat(Fields[PopColRadius]) * MobCsvMetersToCm);
+		}
 		if (!Mobs.Contains(Line.Mob))
 		{
 			UE_LOG(LogIkkiMobs, Warning, TEXT("Peuplement.csv : mob inconnu %s"), *Line.Mob.ToString());
@@ -135,7 +152,7 @@ TArray<FIkkiMobGroup> UIkkiMobCatalog::GetPopulation(int32 ZoneIndex) const
 	{
 		if (Line.ZoneIndex == ZoneIndex && Line.Count > 0)
 		{
-			Groups.Add({ Mobs.Find(Line.Mob), Line.Count });
+			Groups.Add({ Mobs.Find(Line.Mob), Line.Count, Line.MinSize, Line.MaxSize, Line.Radius });
 		}
 	}
 	if (Population.Num() == 0)

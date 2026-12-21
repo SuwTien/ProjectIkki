@@ -5,6 +5,7 @@
 #include "Data/IkkiMobSettings.h"
 #include "GameFramework/Actor.h"
 #include "Mobs/IkkiMobLeg.h"
+#include "Mobs/IkkiMobRoam.h"
 #include "IkkiMob.generated.h"
 
 class UStaticMeshComponent;
@@ -27,8 +28,11 @@ class PROJECTIKKI_API AIkkiMob : public AActor
 public:
 	AIkkiMob();
 
-	/** Serveur, avant FinishSpawning : fiche, relief de la zone et graine du hasard. */
-	void Setup(const FIkkiMobSettings& InSettings, UIkkiTerrainComponent* InTerrain, float InZoneHalfSize, int32 Seed);
+	/** Serveur, avant FinishSpawning : fiche, relief de la zone, coin de balade (groupe) et graine du hasard. */
+	void Setup(const FIkkiMobSettings& InSettings, UIkkiTerrainComponent* InTerrain, float InZoneHalfSize, const FIkkiMobRoam& InRoam, int32 Seed);
+
+	/** Serveur : les autres mobs du même groupe (entraide). */
+	void SetPackMates(const TArray<AIkkiMob*>& Mates);
 
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
@@ -60,13 +64,18 @@ protected:
 
 	FIkkiMobSettings Settings;
 	float ZoneHalfSize = 0.f;
+	/** Où il se balade (autour du point de son groupe) et s'il fuit. */
+	FIkkiMobRoam Roam;
 	FRandomStream Random;
 
 private:
 	float GetNetTime() const;
-	void StartNextLeg();
+	void StartNextLeg(const FVector& From);
 	void HandleDeath(AActor* DeadActor);
 	void HandleDamaged(AActor* DamageInstigator);
+	/** Réaction à un tir sur lui ou sur son groupe : riposte ou fuite selon le comportement. */
+	void ReactToAttacker(AActor* DamageInstigator);
+	void StopFleeing();
 	void Reappear();
 	void ApplyDown();
 
@@ -91,6 +100,8 @@ private:
 
 	mutable TWeakObjectPtr<UIkkiTerrainComponent> Terrain;
 	FTimerHandle RespawnTimer;
+	FTimerHandle FleeTimer;
+	TArray<TWeakObjectPtr<AIkkiMob>> PackMates;
 
 	UPROPERTY(VisibleAnywhere, Category = "Ikki")
 	TArray<TObjectPtr<UStaticMeshComponent>> Blocks;

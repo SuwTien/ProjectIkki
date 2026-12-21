@@ -77,17 +77,38 @@ void AIkkiTestArena::SpawnMobs()
 	const UIkkiMobCatalog* Catalog = GetGameInstance()->GetSubsystem<UIkkiMobCatalog>();
 	for (const FIkkiMobGroup& Group : Catalog->GetPopulation(ZoneIndex))
 	{
-		for (int32 Index = 0; Index < Group.Count; ++Index)
+		for (int32 PackIndex = 0; PackIndex < Group.Count; ++PackIndex)
 		{
-			const bool bGround = Group.Mob->Movement == EIkkiMobMovement::Ground;
-			const FVector Spot = bGround ? IkkiMobWander::PickGroundSpawnPoint(*Terrain, *Group.Mob, PlayableHalfSize, Random)
-				: IkkiMobWander::PickSpawnPoint(*Terrain, *Group.Mob, PlayableHalfSize, Random);
-			const FTransform Transform(FRotator(0.f, Random.FRandRange(0.f, 360.f), 0.f), Spot);
-			UClass* MobClass = bGround ? AIkkiGroundMob::StaticClass() : AIkkiFlyingMob::StaticClass();
-			AIkkiMob* Mob = GetWorld()->SpawnActorDeferred<AIkkiMob>(MobClass, Transform);
-			Mob->Setup(*Group.Mob, Terrain, PlayableHalfSize, Random.RandHelper(MAX_int32));
-			Mob->FinishSpawning(Transform);
+			SpawnMobPack(Group, PlayableHalfSize, Random);
 		}
+	}
+}
+
+void AIkkiTestArena::SpawnMobPack(const FIkkiMobGroup& Group, float PlayableHalfSize, FRandomStream& Random)
+{
+	// Un groupe : un point au hasard dans la zone, ses mobs se baladent autour (Rayon de Peuplement.csv).
+	const bool bGround = Group.Mob->Movement == EIkkiMobMovement::Ground;
+	const FVector Home = IkkiMobWander::PickSpawnPoint(*Terrain, *Group.Mob, PlayableHalfSize, FIkkiMobRoam(), Random);
+	FIkkiMobRoam Roam;
+	Roam.Home = FVector2D(Home.X, Home.Y);
+	Roam.Radius = Group.Radius;
+
+	TArray<AIkkiMob*> Pack;
+	const int32 Size = Random.RandRange(Group.MinSize, Group.MaxSize);
+	for (int32 Index = 0; Index < Size; ++Index)
+	{
+		const FVector Spot = bGround ? IkkiMobWander::PickGroundSpawnPoint(*Terrain, *Group.Mob, PlayableHalfSize, Roam, Random)
+			: IkkiMobWander::PickSpawnPoint(*Terrain, *Group.Mob, PlayableHalfSize, Roam, Random);
+		const FTransform Transform(FRotator(0.f, Random.FRandRange(0.f, 360.f), 0.f), Spot);
+		UClass* MobClass = bGround ? AIkkiGroundMob::StaticClass() : AIkkiFlyingMob::StaticClass();
+		AIkkiMob* Mob = GetWorld()->SpawnActorDeferred<AIkkiMob>(MobClass, Transform);
+		Mob->Setup(*Group.Mob, Terrain, PlayableHalfSize, Roam, Random.RandHelper(MAX_int32));
+		Mob->FinishSpawning(Transform);
+		Pack.Add(Mob);
+	}
+	for (AIkkiMob* Mob : Pack)
+	{
+		Mob->SetPackMates(Pack);
 	}
 }
 
