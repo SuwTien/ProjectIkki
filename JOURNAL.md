@@ -203,3 +203,4 @@
 ## Étape 18 : mob au sol (21/12/2026, branche etape-18-mob-sol)
 - Feu vert de Ced le 21/12 23h53. Colonne Type dans `Mobs.csv` (VOLANT ou SOL). Premier mob au sol : le Crabe (400 PV, 12 m/s, vert-gris, taille 1,5, butin MOB_SOL), 40 par zone.
 - Code : base commune `AIkkiMob` (vie, mort, butin, réapparition), variantes `AIkkiFlyingMob` et `AIkkiGroundMob`. Le mob au sol est posé sur le relief par chaque machine, le réseau ne recopie que son chemin. Caisse de butin lâchée 10 m au-dessus du mob.
+- Validé par Ced le 21/12 à 23h59 (« pas mal du tout ») ; fusionné dans main.
