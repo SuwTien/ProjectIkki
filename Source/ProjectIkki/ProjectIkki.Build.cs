@@ -29,5 +29,6 @@ public class ProjectIkki : ModuleRules
 		// Listes d'objets (CSV Excel) : hors de Content/ pour que l'éditeur
 		// ne propose pas de les importer ; copiées telles quelles dans la release.
 		RuntimeDependencies.Add("$(ProjectDir)/Data/Objets/*.csv", StagedFileType.NonUFS);
+		RuntimeDependencies.Add("$(ProjectDir)/Data/*.csv", StagedFileType.NonUFS);
 	}
 }

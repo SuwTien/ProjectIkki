@@ -17,6 +17,10 @@ public:
 	UPROPERTY()
 	TArray<FName> Equipped;
 
+	/** Crédits ; -1 = ancienne sauvegarde sans crédits (on donne ceux de départ). */
+	UPROPERTY()
+	int32 Credits = -1;
+
 	/** Ancienne classe choisie par bouton (C, B, S ou T) : lue une fois pour monter une armure de cette classe. La classe vient maintenant de l'armure. */
 	UPROPERTY()
 	FString AircraftClass;

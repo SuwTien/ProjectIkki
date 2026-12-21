@@ -16,6 +16,7 @@
 | `UIkkiInputSetup` | **Seul endroit** où les actions Enhanced Input et leurs touches sont créées (une seule table : action, touche, libellé). `GetKeyHelp` sert l'onglet Touches. |
 | `IkkiFlightMath` | Partagé : `GetRollToLevel` (roulis pour remettre à plat), `RollAroundNose`. |
 | `IkkiNet` (`IkkiNetLibrary`) | Partagé : `IsLocallySimulated(Actor)`, vrai si cette machine pilote cet avion. Le vol et la réapparition ne tournent que là. |
+| `IkkiCsv` | Partagé : lecture des listes Excel de `Data/` (CSV UTF-8, « ; » ou « , »), `GetDataPath`, `ReadRows`, `ParseFloat`. Objets et butin. |
 | `UIkkiUserSettings` | Réglages du joueur gardés sur son PC (SaveGame `IkkiSettings`) : sensibilité de la souris (x0,25 à x3), appliquée par le contrôleur. |
 | `UIkkiVisualLibrary` | Partagé : formes de base du moteur (`GetBasicShape`), couleur unie (`ApplyColor`), bloc de silhouette provisoire (`CreateBlock`), silhouette de l'avion (`CreatePlaceholderShip`, partagée par l'avion et le hangar). |
 
@@ -71,6 +72,7 @@
 | `AIkkiWarpPortal` | Portail (grand anneau, violet vers une zone, doré vers la ville). L'avion local qui le traverse appelle `UIkkiWarpComponent::RequestWarp`. |
 | `IkkiZones` (`IkkiZoneCatalog`) | Liste des zones (`FIkkiZoneSettings` : nom, graine, hauteur, couleur du sol). `IkkiZones::Town` = la ville. |
 | `AIkkiShipPreview` | Vaisseau du hangar : silhouette de l'avion qui tourne lentement. |
+| `AIkkiLootCrate` | Caisse de butin qui tourne là où un mob (caisse partagée, serveur) ou une cible (caisse locale) est tombé ; le premier avion à moins de 30 m la ramasse ; disparaît après 60 s. `Drop(World, Lieu, Source, bShared)`. |
 | `UIkkiZoneBoundsComponent` | Bords de la zone : quatre murs invisibles et un plafond (4,5 km), bloquants comme le décor ; l'avion rebondit dessus (le plafond fait redescendre le nez). Construits sur chaque machine. |
 | `UIkkiTerrainComponent` | Sol avec relief généré par le code (bruit de Perlin sur 3 tailles, plaines plates, départ plat). Même réglages = même terrain sur toutes les machines. `GetHeightAt(X, Y)`. Collision BlockAll. Réglages : `FIkkiTerrainSettings`. |
 
@@ -96,7 +98,7 @@
 | `UIkkiMenuScreen` | Affiche le menu par-dessus le terrain, passe d'une page à l'autre, branche les boutons sur `UIkkiOnlineSessions`. Place le vaisseau du hangar (`AIkkiShipPreview`) devant la caméra. Créé par le contrôleur en mode menu. |
 | `SIkkiMainPage` | Accueil : Héberger, Rejoindre, Jouer seul, Hangar, Réglages, Quitter. |
 | `SIkkiHangarPage` (`Hub/`) | Hangar : classe (donnée par l'armure) et équipement monté à gauche ; Inventaire (I ou bouton) ouvre la fenêtre à cases au centre, seul endroit où l'armure peut changer (lu dans l'inventaire), une boutique par type d'objet à droite, centre libre pour voir le vaisseau ; Décoller, Retour. |
-| `SIkkiShopPage` (`Hub/`) | Boutique d'un type d'objet : liste des objets de ce type (prix, classe, niveau, effet), grisés s'ils ne vont pas à la classe. Achat plus tard. |
+| `SIkkiShopPage` (`Hub/`) | Boutique d'un type d'objet : liste des objets de ce type (prix, classe, niveau, effet), grisés s'ils ne vont pas à la classe. Bouton Acheter, crédits et résultat de l'achat. |
 | `SIkkiJoinPage` | Amis Steam connectés (Rejoindre si l'ami joue), Actualiser, Rejoindre par IP (tests). |
 | `SIkkiSettingsPage` (`Settings/`) | Onglets Graphismes (`SIkkiGraphicsTab` : qualité Bas à Épique, plein écran ou fenêtre), Gameplay (`SIkkiGameplayTab` : sensibilité de la souris), Touches (`SIkkiKeysTab` : liste lue dans `UIkkiInputSetup::GetKeyHelp`). |
 
@@ -105,8 +107,10 @@
 |---|---|
 | `FIkkiItemDefinition` (`Data/`) | Un objet : id, nom, classes d'avion (une ou plusieurs lettres C/B/S/T, ou *), type (`EIkkiItemType` : Canon, Missile, Moteur, Blindage, Électronique), niveau, valeur, prix, couleur d'icône, description. |
 | `UIkkiItemCatalog` | Sous-système : lit au démarrage les listes `Data/Objets/*.csv` (une par type, éditables dans Excel, « ; » ou « , », CSV UTF-8). `Find`, `GetAll`, `GetTypeName`. |
-| `UIkkiInventory` | Sous-système : sac de 30 cases + une case d'équipement par type ; la classe de l'avion est celle de l'armure montée (`GetAircraftClass`, `FitsAircraft`) ; `Move` (échange, refusé si le type ou la classe ne va pas, jamais sur la case armure) ; la case armure ne change qu'au hangar (`Move(..., bArmorChangeAllowed)`), contre une autre armure, et ce qui ne va plus retourne au sac ; une armure est toujours montée ; enregistré sur le PC (`UIkkiInventorySave`). Au premier lancement, un exemplaire de chaque objet ; provisoire (jusqu'à l'achat, 14b) : les objets du jeu absents sont ajoutés au sac. |
+| `UIkkiInventory` | Sous-système : crédits (1 000 au départ), `AddItem`, `Buy` ; sac de 30 cases + une case d'équipement par type ; la classe de l'avion est celle de l'armure montée (`GetAircraftClass`, `FitsAircraft`) ; `Move` (échange, refusé si le type ou la classe ne va pas, jamais sur la case armure) ; la case armure ne change qu'au hangar (`Move(..., bArmorChangeAllowed)`), contre une autre armure, et ce qui ne va plus retourne au sac ; une armure est toujours montée ; enregistré sur le PC (`UIkkiInventorySave`). Au premier lancement, un exemplaire de chaque objet. |
 | `IkkiAircraftClass` (`Data/IkkiItemDefinition.h`) | Les quatre classes (`All`, `IsValid`, `GetName`, `DescribeClasses`, `FromArmor`). `FIkkiItemDefinition::FitsClass`. |
+| `UIkkiLootCatalog` | Sous-système : tables de butin lues dans `Data/Butin.csv` (Source;Objet;Chance;Min;Max ; Objet = CREDITS ou un id d'objet). `Roll(Source)` tire le contenu d'une caisse. |
+| `UIkkiLootReceiverComponent` | Sur l'avion : `ClientReceiveLoot` range crédits et objets dans l'inventaire du joueur ; dernier message pour le HUD. |
 | `IkkiItemEffects` | **Seul endroit** qui dit ce que fait la Valeur d'un objet : canon/missile = dégâts, moteur = vitesse en %, blindage = vie en plus, radar du chasseur = portée de verrouillage en plus en %. `GetEffectText` pour les infobulles et boutiques. |
 | `UIkkiLoadoutComponent` | Sur l'avion : le pilote envoie son équipement au serveur, qui en déduit la classe (armure) (au départ et à chaque changement d'inventaire), le serveur vérifie et recopie à tous ; chaque machine applique les effets aux composants (vol, vie, canon, missiles, visée) à partir de leurs valeurs de base. |
 

@@ -20,6 +20,7 @@
 #include "Flight/IkkiStrafeComponent.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "Inventory/IkkiLoadoutComponent.h"
+#include "Inventory/IkkiLootReceiverComponent.h"
 #include "Network/IkkiNetSyncComponent.h"
 
 AIkkiAircraftPawn::AIkkiAircraftPawn()
@@ -76,6 +77,9 @@ AIkkiAircraftPawn::AIkkiAircraftPawn()
 
 	// Classe et équipement monté (inventaire) : changent vitesses, vie, dégâts et portée.
 	Loadout = CreateDefaultSubobject<UIkkiLoadoutComponent>(TEXT("Loadout"));
+
+	// Butin des caisses ramassées (crédits, objets) vers l'inventaire du joueur.
+	LootReceiver = CreateDefaultSubobject<UIkkiLootReceiverComponent>(TEXT("LootReceiver"));
 }
 
 void AIkkiAircraftPawn::BeginPlay()

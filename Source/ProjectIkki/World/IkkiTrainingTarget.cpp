@@ -7,6 +7,7 @@
 #include "Engine/CollisionProfile.h"
 #include "Engine/World.h"
 #include "TimerManager.h"
+#include "World/IkkiLootCrate.h"
 
 AIkkiTrainingTarget::AIkkiTrainingTarget()
 {
@@ -45,6 +46,8 @@ void AIkkiTrainingTarget::HandleDeath(AActor* DeadActor)
 {
 	SetActorHiddenInGame(true);
 	SetActorEnableCollision(false);
+	// Chaque joueur a ses cibles : la caisse est pour lui seul.
+	AIkkiLootCrate::Drop(GetWorld(), GetActorLocation(), TEXT("CIBLE"), false);
 	GetWorldTimerManager().SetTimer(RespawnTimer, this, &AIkkiTrainingTarget::Reappear, RespawnDelay, false);
 }
 

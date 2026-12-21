@@ -10,6 +10,7 @@
 #include "Mobs/IkkiMobWander.h"
 #include "Net/UnrealNetwork.h"
 #include "TimerManager.h"
+#include "World/IkkiLootCrate.h"
 #include "World/IkkiTerrainComponent.h"
 
 namespace
@@ -133,6 +134,7 @@ void AIkkiFlyingMob::HandleDeath(AActor* DeadActor)
 {
 	bDown = true;
 	ApplyDown();
+	AIkkiLootCrate::Drop(GetWorld(), GetActorLocation(), Settings.LootSource, true);
 	GetWorldTimerManager().SetTimer(RespawnTimer, this, &AIkkiFlyingMob::Reappear, Settings.RespawnDelay, false);
 }
 

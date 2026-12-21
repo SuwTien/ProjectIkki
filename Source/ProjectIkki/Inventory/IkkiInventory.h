@@ -41,6 +41,18 @@ public:
 	bool FitsAircraft(const FIkkiItemDefinition& Item) const;
 
 
+	/** Crédits du joueur (gardés sur le PC). */
+	int32 GetCredits() const { return Credits; }
+	void AddCredits(int32 Amount);
+
+	/** Range un objet dans la première case libre du sac. Faux si le sac est plein. */
+	bool AddItem(FName ItemId);
+
+	enum class EBuyResult : uint8 { Bought, NotEnoughCredits, BagFull };
+
+	/** Achète un objet : retire son prix et le range dans le sac. */
+	EBuyResult Buy(const FIkkiItemDefinition& Item);
+
 	/** Identifiants montés, une case par type (None = vide). */
 	const TArray<FName>& GetEquippedIds() const { return Equipped; }
 
@@ -61,8 +73,6 @@ private:
 	FName& At(const FIkkiSlotRef& Slot);
 	FName Get(const FIkkiSlotRef& Slot) const;
 	void FillWithStarterItems();
-	/** Provisoire, en attendant l'achat en boutique (étape 14b) : met dans le sac les objets du jeu qu'on n'a pas encore. */
-	void AddMissingCatalogItems();
 	int32 FindEmptyBagSlot() const;
 	const FIkkiItemDefinition* GetEquipped(EIkkiItemType Type) const;
 	/** Démonte vers le sac ce qui ne va pas avec l'armure (sac plein = reste monté, sans effet). */
@@ -75,4 +85,5 @@ private:
 
 	TArray<FName> Bag;
 	TArray<FName> Equipped;
+	int32 Credits = 0;
 };

@@ -87,7 +87,9 @@ TSharedRef<SWidget> SIkkiHangarPage::MakeClassText(UIkkiInventory* Inventory) co
 	auto GetClassText = [WeakInventory]()
 	{
 		const TCHAR Class = WeakInventory.IsValid() ? WeakInventory->GetAircraftClass() : 0;
-		return FText::FromString(Class ? FString::Printf(TEXT("Classe : %s"), *IkkiAircraftClass::GetName(Class)) : FString(TEXT("Aucune armure")));
+		const FString ClassText = Class ? FString::Printf(TEXT("Classe : %s"), *IkkiAircraftClass::GetName(Class)) : FString(TEXT("Aucune armure"));
+		const int32 Credits = WeakInventory.IsValid() ? WeakInventory->GetCredits() : 0;
+		return FText::FromString(FString::Printf(TEXT("%s\nCr\u00E9dits : %d"), *ClassText, Credits));
 	};
 	return SNew(SBox).WidthOverride(SideWidth)
 		[

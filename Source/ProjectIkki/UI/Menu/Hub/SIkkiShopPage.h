@@ -7,7 +7,7 @@ class SVerticalBox;
 class UIkkiInventory;
 class UIkkiItemCatalog;
 
-/** Page d'une boutique du hub : les objets d'un type (liste lue dans Data/Objets). Achat plus tard. */
+/** Page d'une boutique du hub : les objets d'un type (liste lue dans Data/Objets). Bouton Acheter : le prix est retiré des crédits, l'objet va dans le sac. */
 class PROJECTIKKI_API SIkkiShopPage : public SCompoundWidget
 {
 public:
@@ -25,9 +25,13 @@ public:
 
 private:
 	FText GetTitle() const { return Title; }
+	FText GetStatusText() const;
+	void BuyItem(FName ItemId);
 
 	TWeakObjectPtr<UIkkiItemCatalog> Catalog;
 	TWeakObjectPtr<UIkkiInventory> Inventory;
 	TSharedPtr<SVerticalBox> ItemList;
 	FText Title;
+	/** Résultat du dernier achat (« Pas assez de crédits »...). */
+	FString LastResult;
 };

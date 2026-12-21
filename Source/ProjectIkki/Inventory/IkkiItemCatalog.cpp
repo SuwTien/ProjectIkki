@@ -1,7 +1,6 @@
 #include "Inventory/IkkiItemCatalog.h"
 
-#include "Misc/FileHelper.h"
-#include "Misc/Paths.h"
+#include "Core/IkkiCsv.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogIkkiItems, Log, All);
 
@@ -27,41 +26,6 @@ namespace
 		}
 		return Classes.IsEmpty() ? FString(TEXT("*")) : Classes;
 	}
-
-	TArray<FString> SplitLine(const FString& Line, TCHAR Separator)
-	{
-		// Découpe simple, avec les guillemets d'Excel (« "texte; avec séparateur" »).
-		TArray<FString> Fields;
-		FString Current;
-		bool bQuoted = false;
-		for (int32 Index = 0; Index < Line.Len(); ++Index)
-		{
-			const TCHAR Char = Line[Index];
-			if (Char == TEXT('"'))
-			{
-				if (bQuoted && Index + 1 < Line.Len() && Line[Index + 1] == TEXT('"'))
-				{
-					Current.AppendChar(TEXT('"'));
-					++Index;
-				}
-				else
-				{
-					bQuoted = !bQuoted;
-				}
-			}
-			else if (Char == Separator && !bQuoted)
-			{
-				Fields.Add(Current.TrimStartAndEnd());
-				Current.Reset();
-			}
-			else
-			{
-				Current.AppendChar(Char);
-			}
-		}
-		Fields.Add(Current.TrimStartAndEnd());
-		return Fields;
-	}
 }
 
 void UIkkiItemCatalog::Initialize(FSubsystemCollectionBase& Collection)
@@ -69,7 +33,7 @@ void UIkkiItemCatalog::Initialize(FSubsystemCollectionBase& Collection)
 	Super::Initialize(Collection);
 	for (int32 Index = 0; Index < static_cast<int32>(EIkkiItemType::Count); ++Index)
 	{
-		LoadFromFile(FPaths::ProjectDir() / TEXT("Data/Objets") / TypeFiles[Index], static_cast<EIkkiItemType>(Index));
+		LoadFromFile(IkkiCsv::GetDataPath(FString(TEXT("Objets/")) + TypeFiles[Index]), static_cast<EIkkiItemType>(Index));
 	}
 }
 
@@ -94,26 +58,11 @@ FString UIkkiItemCatalog::GetTypeName(EIkkiItemType Type)
 
 void UIkkiItemCatalog::LoadFromFile(const FString& Path, EIkkiItemType Type)
 {
-	FString Content;
-	if (!FFileHelper::LoadFileToString(Content, *Path))
+	TArray<TArray<FString>> Rows;
+	IkkiCsv::ReadRows(Path, Rows);
+	for (int32 RowIndex = 0; RowIndex < Rows.Num(); ++RowIndex)
 	{
-		UE_LOG(LogIkkiItems, Warning, TEXT("Fichier des objets introuvable : %s"), *Path);
-		return;
-	}
-
-	TArray<FString> Lines;
-	Content.ParseIntoArrayLines(Lines);
-	if (Lines.Num() < 2)
-	{
-		return;
-	}
-
-	// Excel en français enregistre avec « ; », en anglais avec « , » : on regarde la ligne d'en-tête.
-	const TCHAR Separator = Lines[0].Contains(TEXT(";")) ? TEXT(';') : TEXT(',');
-
-	for (int32 LineIndex = 1; LineIndex < Lines.Num(); ++LineIndex)
-	{
-		const TArray<FString> Fields = SplitLine(Lines[LineIndex], Separator);
+		const TArray<FString>& Fields = Rows[RowIndex];
 		if (Fields.Num() < Description || Fields[Id].IsEmpty())
 		{
 			continue; // Ligne vide ou incomplète.
@@ -125,14 +74,14 @@ void UIkkiItemCatalog::LoadFromFile(const FString& Path, EIkkiItemType Type)
 		Item.AircraftClasses = ReadClasses(Fields[Class]);
 		Item.Type = Type;
 		Item.Level = FMath::Max(1, FCString::Atoi(*Fields[Level]));
-		Item.Value = FCString::Atof(*Fields[Value].Replace(TEXT(","), TEXT(".")));
+		Item.Value = IkkiCsv::ParseFloat(Fields[Value]);
 		Item.Price = FCString::Atoi(*Fields[Price]);
 		Item.Color = FLinearColor::FromSRGBColor(FColor::FromHex(Fields[Color]));
 		Item.Description = Fields.IsValidIndex(Description) ? Fields[Description] : FString();
 
 		if (IndexById.Contains(Item.Id))
 		{
-			UE_LOG(LogIkkiItems, Warning, TEXT("%s ligne %d : identifiant en double %s"), *Path, LineIndex + 1, *Fields[Id]);
+			UE_LOG(LogIkkiItems, Warning, TEXT("%s ligne %d : identifiant en double %s"), *Path, RowIndex + 2, *Fields[Id]);
 			continue;
 		}
 		IndexById.Add(Item.Id, Items.Add(Item));

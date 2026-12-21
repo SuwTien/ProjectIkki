@@ -10,7 +10,10 @@
 #include "Combat/IkkiMissileLauncherComponent.h"
 #include "GameFramework/Pawn.h"
 #include "Data/IkkiItemDefinition.h"
+#include "Engine/GameInstance.h"
+#include "Inventory/IkkiInventory.h"
 #include "Inventory/IkkiLoadoutComponent.h"
+#include "Inventory/IkkiLootReceiverComponent.h"
 #include "UI/IkkiHUDColors.h"
 #include "World/IkkiRaceCourse.h"
 #include "World/IkkiTestArena.h"
@@ -80,6 +83,18 @@ void AIkkiHUD::DrawStatusTexts(const APawn& ViewedPawn, const UIkkiFlightCompone
 	if (Loadout && Loadout->GetAircraftClass() != 0)
 	{
 		DrawText(FString::Printf(TEXT("Avion : %s"), *IkkiAircraftClass::GetName(Loadout->GetAircraftClass())), FLinearColor::White, 40.f, 315.f, nullptr, 1.2f);
+	}
+
+	// Crédits du joueur, et dernier butin ramassé.
+	if (const UIkkiInventory* Inventory = GetGameInstance()->GetSubsystem<UIkkiInventory>())
+	{
+		DrawText(FString::Printf(TEXT("Cr\u00E9dits : %d"), Inventory->GetCredits()), FLinearColor::White, 40.f, 345.f, nullptr, 1.2f);
+	}
+	const UIkkiLootReceiverComponent* Receiver = ViewedPawn.FindComponentByClass<UIkkiLootReceiverComponent>();
+	const FString LootMessage = Receiver ? Receiver->GetRecentMessage() : FString();
+	if (!LootMessage.IsEmpty())
+	{
+		DrawText(LootMessage, IkkiHudColors::Yellow, 40.f, 375.f, nullptr, 1.3f);
 	}
 }
 

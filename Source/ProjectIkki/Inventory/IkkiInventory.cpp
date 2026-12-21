@@ -8,6 +8,7 @@ namespace
 {
 	const TCHAR* const InventorySlotName = TEXT("IkkiInventory");
 	constexpr int32 EquipmentCount = static_cast<int32>(EIkkiItemType::Count);
+	constexpr int32 InventoryStartingCredits = 1000;
 }
 
 void UIkkiInventory::Initialize(FSubsystemCollectionBase& Collection)
@@ -166,20 +167,39 @@ void UIkkiInventory::FillWithStarterItems()
 	}
 }
 
-void UIkkiInventory::AddMissingCatalogItems()
+void UIkkiInventory::AddCredits(int32 Amount)
 {
-	for (const FIkkiItemDefinition& Item : GetGameInstance()->GetSubsystem<UIkkiItemCatalog>()->GetAll())
+	Credits = FMath::Max(0, Credits + Amount);
+	Save();
+	OnChanged.Broadcast();
+}
+
+bool UIkkiInventory::AddItem(FName ItemId)
+{
+	const int32 FreeSlot = FindEmptyBagSlot();
+	if (FreeSlot == INDEX_NONE || !GetGameInstance()->GetSubsystem<UIkkiItemCatalog>()->Find(ItemId))
 	{
-		const int32 FreeSlot = FindEmptyBagSlot();
-		if (FreeSlot == INDEX_NONE)
-		{
-			return;
-		}
-		if (!Bag.Contains(Item.Id) && !Equipped.Contains(Item.Id))
-		{
-			Bag[FreeSlot] = Item.Id;
-		}
+		return false;
 	}
+	Bag[FreeSlot] = ItemId;
+	Save();
+	OnChanged.Broadcast();
+	return true;
+}
+
+UIkkiInventory::EBuyResult UIkkiInventory::Buy(const FIkkiItemDefinition& Item)
+{
+	if (Credits < Item.Price)
+	{
+		return EBuyResult::NotEnoughCredits;
+	}
+	if (FindEmptyBagSlot() == INDEX_NONE)
+	{
+		return EBuyResult::BagFull;
+	}
+	Credits -= Item.Price;
+	AddItem(Item.Id); // Enregistre et prévient.
+	return EBuyResult::Bought;
 }
 
 void UIkkiInventory::Load()
@@ -187,6 +207,7 @@ void UIkkiInventory::Load()
 	const UIkkiInventorySave* Saved = Cast<UIkkiInventorySave>(UGameplayStatics::LoadGameFromSlot(InventorySlotName, 0));
 	if (!Saved)
 	{
+		Credits = InventoryStartingCredits;
 		FillWithStarterItems();
 		EnsureArmorMounted(IkkiAircraftClass::Default);
 		return;
@@ -212,7 +233,7 @@ void UIkkiInventory::Load()
 			}
 		}
 	}
-	AddMissingCatalogItems();
+	Credits = Saved->Credits >= 0 ? Saved->Credits : InventoryStartingCredits;
 
 	// Ancienne sauvegarde (classe choisie par bouton) : on monte une armure de cette classe.
 	const TCHAR OldClass = Saved->AircraftClass.IsEmpty() ? IkkiAircraftClass::Default : Saved->AircraftClass[0];
@@ -224,5 +245,6 @@ void UIkkiInventory::Save() const
 	UIkkiInventorySave* Saved = Cast<UIkkiInventorySave>(UGameplayStatics::CreateSaveGameObject(UIkkiInventorySave::StaticClass()));
 	Saved->Bag = Bag;
 	Saved->Equipped = Equipped;
+	Saved->Credits = Credits;
 	UGameplayStatics::SaveGameToSlot(Saved, InventorySlotName, 0);
 }

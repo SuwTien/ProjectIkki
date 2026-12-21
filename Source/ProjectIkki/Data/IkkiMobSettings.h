@@ -40,6 +40,10 @@ struct PROJECTIKKI_API FIkkiMobSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Mob")
 	float RespawnDelay = 20.f;
 
+	/** Table de butin (Data/Butin.csv, colonne Source) de ces mobs. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Mob")
+	FName LootSource = TEXT("MOB_VOLANT");
+
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Mob")
 	FLinearColor Color = FLinearColor(0.55f, 0.1f, 0.85f);
 };

@@ -190,7 +190,7 @@ Chaque étape est petite. Ced la teste sur son PC avant de passer à la suivante
 
 14. **Objets utiles** (Ced, 21/12) : blindage, moteur et électronique = un par classe ; canon et missile = un seul modèle pour tous, le tank se distinguera par ses skills. Colonne Classe : une ou plusieurs lettres (« CBS ») ou *.
    - 14a. **Classe et effets** : l'armure montée donne la classe (changée au hangar) ; objets d'une autre classe grisés et refusés ; la Valeur change l'avion (dégâts, vitesse, vie, portée).
-   - 14b. **Crédits, drops et achat** : crédits de départ ; une cible abattue lâche des crédits et parfois un objet, ramassé en passant dessus ; achat en boutique. Les mobs utiliseront les mêmes drops.
+   - 14b. **Crédits, drops et achat** : 1 000 crédits de départ ; un mob ou une cible abattu lâche une caisse (crédits, parfois un objet), ramassée en passant dedans ; butin réglé dans `Data/Butin.csv` (plus tard, chaque fiche de mob nommera sa table) ; achat en boutique. Revente plus tard. Craft : plus tard, une chose à la fois (Ced).
 
 15. **Bords et mobs** (Ced, 21/12, avant la 14b) :
    - 15a. **Bords de la map** : murs invisibles et plafond ; l'avion rebondit dessus. Les mobs ne sortent pas et ne traversent pas le sol.

@@ -26,11 +26,15 @@ void SIkkiShopPage::Construct(const FArguments& InArgs)
 			+ SVerticalBox::Slot().AutoHeight()
 			[
 				SNew(SBox)
-				.WidthOverride(620.f)
+				.WidthOverride(760.f)
 				.MaxDesiredHeight(380.f)
 				[
 					SNew(SScrollBox) + SScrollBox::Slot()[ SAssignNew(ItemList, SVerticalBox) ]
 				]
+			]
+			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, IkkiUiStyle::Spacing, 0.f, 0.f)
+			[
+				SNew(STextBlock).Text(this, &SIkkiShopPage::GetStatusText).Font(IkkiUiStyle::BodyFont()).ColorAndOpacity(IkkiUiStyle::Text())
 			]
 			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, IkkiUiStyle::Spacing * 2.f, 0.f, 0.f)
 			[
@@ -40,8 +44,38 @@ void SIkkiShopPage::Construct(const FArguments& InArgs)
 	];
 }
 
+void SIkkiShopPage::BuyItem(FName ItemId)
+{
+	UIkkiInventory* Owner = Inventory.Get();
+	const FIkkiItemDefinition* Item = Catalog.IsValid() ? Catalog->Find(ItemId) : nullptr;
+	if (!Owner || !Item)
+	{
+		return;
+	}
+	switch (Owner->Buy(*Item))
+	{
+	case UIkkiInventory::EBuyResult::Bought:
+		LastResult = FString::Printf(TEXT("%s achet\u00E9, rang\u00E9 dans le sac."), *Item->Name);
+		break;
+	case UIkkiInventory::EBuyResult::NotEnoughCredits:
+		LastResult = TEXT("Pas assez de cr\u00E9dits.");
+		break;
+	case UIkkiInventory::EBuyResult::BagFull:
+		LastResult = TEXT("Le sac est plein.");
+		break;
+	}
+}
+
+FText SIkkiShopPage::GetStatusText() const
+{
+	const UIkkiInventory* Owner = Inventory.Get();
+	const FString Credits = Owner ? FString::Printf(TEXT("Cr\u00E9dits : %d"), Owner->GetCredits()) : FString();
+	return FText::FromString(LastResult.IsEmpty() ? Credits : Credits + TEXT("  -  ") + LastResult);
+}
+
 void SIkkiShopPage::ShowType(int32 ItemType)
 {
+	LastResult.Reset();
 	const EIkkiItemType Type = static_cast<EIkkiItemType>(ItemType);
 	Title = FText::FromString(FString::Printf(TEXT("BOUTIQUE : %s"), *UIkkiItemCatalog::GetTypeName(Type).ToUpper()));
 	ItemList->ClearChildren();
@@ -85,6 +119,13 @@ void SIkkiShopPage::ShowType(int32 ItemType)
 				.Text(FText::FromString(FString::Printf(TEXT("%d cr\u00E9dits"), Item.Price)))
 				.Font(IkkiUiStyle::BodyFont())
 				.ColorAndOpacity(IkkiUiStyle::Accent() * Dim)
+			]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(IkkiUiStyle::Spacing, 0.f, 0.f, 0.f)
+			[
+				SNew(SIkkiButton)
+				.Text(FText::FromString(TEXT("Acheter")))
+				.Width(120.f)
+				.OnClicked(FSimpleDelegate::CreateSP(this, &SIkkiShopPage::BuyItem, Item.Id))
 			]
 		];
 	}

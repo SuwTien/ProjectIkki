@@ -24,6 +24,16 @@ void SIkkiInventoryWindow::Construct(const FArguments& InArgs)
 				+ SHorizontalBox::Slot().AutoWidth().Padding(0.f, 0.f, IkkiUiStyle::PanelPadding, 0.f)[ MakeEquipment(InArgs._Inventory) ]
 				+ SHorizontalBox::Slot().AutoWidth()[ MakeBag(InArgs._Inventory) ]
 			]
+			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, IkkiUiStyle::Spacing, 0.f, 0.f)
+			[
+				SNew(STextBlock)
+				.Text_Lambda([WeakInventory = TWeakObjectPtr<UIkkiInventory>(InArgs._Inventory)]()
+				{
+					return FText::FromString(FString::Printf(TEXT("Cr\u00E9dits : %d"), WeakInventory.IsValid() ? WeakInventory->GetCredits() : 0));
+				})
+				.Font(IkkiUiStyle::ButtonFont())
+				.ColorAndOpacity(IkkiUiStyle::Text())
+			]
 			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, IkkiUiStyle::Spacing * 2.f, 0.f, 0.f)
 			[
 				SNew(STextBlock)

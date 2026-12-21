@@ -168,3 +168,12 @@
 - 15b : `AIkkiFlyingMob`, petite silhouette violette ; balade de point en point (`IkkiMobWander`) : arrivée à plus de 300 m du bord (Ced : les mobs ne doivent pas sortir), chemin au moins 80 m au-dessus du plus haut relief rencontré (ils ne traversent pas le sol), sans traverser les piliers. Ciblable et abattable (150 PV), réapparaît ailleurs au bout de 20 s. Ne tire pas.
 - En ligne : le serveur choisit les chemins et décide des dégâts ; seul le chemin passe par le réseau (`FIkkiMobLeg`), chaque machine calcule la position (fluide, très peu de données). Les missiles en ligne restent à faire : depuis un joueur qui rejoint, ils ne blessent pas encore les mobs (le canon, oui).
 - Validé par Ced le 21/12/2026 (« ça fonctionne, ils sont bien éparpillés »). Fusionné dans `main`.
+
+## Étape 14b : crédits, drops et achat (21/12/2026, branche etape-14b-credits)
+- Feu vert de Ced le 21/12, après les mobs. Craft plus tard (« une chose à la fois »).
+- Crédits : 1 000 au départ, gardés sur le PC ; affichés dans le HUD, l'inventaire, le hangar et les boutiques.
+- Butin dans `Data/Butin.csv` (Source;Objet;Chance;Min;Max) : MOB_VOLANT (40 à 80 crédits, parfois un moteur, une électronique ou un blindage), CIBLE (10 à 20 crédits). Plus tard, chaque fiche de mob nommera sa table (Ced).
+- Caisse dorée qui tourne là où le mob ou la cible est tombé ; le premier avion à moins de 30 m la ramasse (message dans le HUD) ; disparaît après 60 s. En ligne : caisse des mobs décidée par le serveur ; caisse des cibles d'entraînement propre à chaque joueur.
+- Boutiques : bouton Acheter (prix retiré, objet dans le sac ; refus si pas assez de crédits ou sac plein).
+- Fin du provisoire de la 14a : les objets ne sont plus ajoutés au sac au lancement.
+- Lecture des CSV partagée (`IkkiCsv`) entre objets et butin.
