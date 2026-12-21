@@ -100,7 +100,7 @@ Clavier **AZERTY, touches ZQSD** (pas les flèches). Confirmé par Ced : Q/D = s
 
 Quatre classes comme esprit de départ : **chasseur**, **bombardier**, **support** et **tank**. Lettres provisoires : **C** chasseur, **B** bombardier, **S** support, **T** tank (pas prioritaire).
 
-**Le blindage (la coque) définit les skills** utilisables (Ced, 21/12) : armure de tank = skills de tank, qu'on fait progresser ; armure de bombardier = skills de bombardier, etc. ; canon et missile sont les mêmes pour tous, le tank se distingue par ses skills.
+**L'armure (la coque) donne la classe** (Ced, 21/12) : armure de tank = avion tank, avec les skills de tank ; armure de bombardier = skills de bombardier, etc. Le moteur et l'électronique doivent être de la même classe. Canon et missile sont les mêmes pour tous ; le tank se distingue par ses skills. À confirmer : on ne change de coque qu'au hangar (pas en vol) ; une armure toujours montée (coque de départ).
 
 **Classes non figées** : on n'est pas enfermé dans le type choisi au départ. En **changeant de coque**, le joueur peut changer le type de son avion et **redistribuer ses points** dans ce nouveau type.
 
@@ -126,6 +126,14 @@ Le **chasseur** peut enchaîner les tonneaux d'esquive presque sans temps de rec
 - **Équipement** par avion, en 4 emplacements : moteur, fuselage, ailerons, boost. Chacun existe en variantes *lente*, *maniable*, *rapide* et *course*.
 - Types d'avion prévus : chasseur et bombardier.
 - Sauvegarde locale dans `persoSave.cfg`.
+
+### Progression voulue (Ced, 21/12/2026)
+
+- **Barre de skills** sur les touches 1, 2, 3, 4, 5… : personnalisable, défilable, mémorisée pour chaque classe.
+- **Deux sortes de points** : chaque niveau gagné donne des **points de compte** (utilisables avec toutes les classes) et des **points de la classe jouée**. Exemple : 10 niveaux en support puis 10 en tank = 20 points de compte + 10 points support + 10 points tank.
+- **Liberté totale** pour répartir les points (moteur, armure, bouclier, skills...), avec un minimum garanti par l'objet monté.
+- **Redistribuer** ses points : contre des crédits du jeu, ou grâce à des missions.
+- **Jeu gratuit** : on ne paie que le cosmétique et le confort (rangements d'inventaire), jamais ce qui rend plus fort.
 
 ## 6. Contenu technique existant (prototype 2010)
 
