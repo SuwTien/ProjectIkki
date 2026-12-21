@@ -105,7 +105,8 @@ void AIkkiPlayerController::SetupInputComponent()
 	Input->BindAction(InputSetup->Lock, ETriggerEvent::Started, this, &AIkkiPlayerController::OnLock);
 	Input->BindAction(InputSetup->Fire, ETriggerEvent::Started, this, &AIkkiPlayerController::OnFirePressed);
 	Input->BindAction(InputSetup->Fire, ETriggerEvent::Completed, this, &AIkkiPlayerController::OnFireReleased);
-	Input->BindAction(InputSetup->Missile, ETriggerEvent::Started, this, &AIkkiPlayerController::OnMissile);
+	// Clic droit gardé enfoncé : un missile à chaque fin de recharge (Triggered revient à chaque image).
+	Input->BindAction(InputSetup->Missile, ETriggerEvent::Triggered, this, &AIkkiPlayerController::OnMissile);
 	Input->BindAction(InputSetup->Quit, ETriggerEvent::Started, this, &AIkkiPlayerController::OnQuit);
 	Input->BindAction(InputSetup->Inventory, ETriggerEvent::Started, this, &AIkkiPlayerController::OnInventory);
 }

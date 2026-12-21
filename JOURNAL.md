@@ -210,3 +210,4 @@
 - `Data/Attaques.csv` (Id;Type;Degats;Portee m;Cadence s;VitesseTir m/s) ; brique BOULE (boule lente orange, visée là où sera l'avion). `Mobs.csv` : colonnes Comportement (PACIFIQUE, RIPOSTE, AGRESSIF) et Attaque. Guêpe pacifique, Rôdeur et Crabe ripostent, Cuirassé agressif (800 m).
 - Esquive : c'est la machine du joueur visé qui dit si la boule le touche ; en plein tonneau, elle passe. Le serveur vérifie (bon tir, bonne cible, une seule fois).
 - Mort du joueur : avion caché 3 s (« Abattu ! Réapparition dans N s »), puis départ de la zone avec toute sa vie. Rien de perdu.
+- Clic droit gardé enfoncé (Ced) : un missile part à chaque fin de recharge.
