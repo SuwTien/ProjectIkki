@@ -16,6 +16,10 @@ namespace
 	constexpr float CrateLifetime = 60.f;
 	/** Rotation de la caisse, en degrés par seconde (pour la repérer). */
 	constexpr float CrateSpinRate = 90.f;
+	/** Distance à laquelle la caisse file vers l'avion le plus proche (aimant), en cm. */
+	constexpr float CrateAttractRadius = 150000.f;
+	/** Vitesse de la caisse attirée : 600 km/h, plus vite que l'avion en boost, en cm/s. */
+	constexpr float CrateAttractSpeed = 16700.f;
 }
 
 AIkkiLootCrate::AIkkiLootCrate()
@@ -64,6 +68,15 @@ void AIkkiLootCrate::Tick(float DeltaSeconds)
 	Super::Tick(DeltaSeconds);
 	AddActorLocalRotation(FRotator(0.f, CrateSpinRate * DeltaSeconds, 0.f));
 
+	// Aimant : la caisse file vers l'avion le plus proche. Chaque machine la fait bouger elle-même
+	// (les avions sont aux mêmes endroits partout) ; ramasser reste décidé plus bas.
+	if (const APawn* Nearest = FindNearestPlane(CrateAttractRadius))
+	{
+		const FVector ToPlane = Nearest->GetActorLocation() - GetActorLocation();
+		const float Step = FMath::Min(ToPlane.Size(), CrateAttractSpeed * DeltaSeconds);
+		AddActorWorldOffset(ToPlane.GetSafeNormal() * Step);
+	}
+
 	// Seule la machine qui a créé la caisse décide (le serveur pour une caisse partagée).
 	if (!HasAuthority() || Loot.IsEmpty())
 	{
@@ -81,13 +94,23 @@ void AIkkiLootCrate::Tick(float DeltaSeconds)
 
 APawn* AIkkiLootCrate::FindPicker() const
 {
+	return FindNearestPlane(CratePickupRadius);
+}
+
+APawn* AIkkiLootCrate::FindNearestPlane(float Radius) const
+{
+	// Caisse locale (cible d'entraînement) : seulement l'avion de cette machine. Avion abattu (caché) : non.
+	APawn* Best = nullptr;
+	float BestDistSq = FMath::Square(Radius);
 	for (TActorIterator<AIkkiAircraftPawn> It(GetWorld()); It; ++It)
 	{
-		const bool bAllowed = bShared || It->IsLocallyControlled();
-		if (bAllowed && FVector::DistSquared(It->GetActorLocation(), GetActorLocation()) <= FMath::Square(CratePickupRadius))
+		const bool bAllowed = (bShared || It->IsLocallyControlled()) && !It->IsHidden();
+		const float DistSq = FVector::DistSquared(It->GetActorLocation(), GetActorLocation());
+		if (bAllowed && DistSq <= BestDistSq)
 		{
-			return *It;
+			Best = *It;
+			BestDistSq = DistSq;
 		}
 	}
-	return nullptr;
+	return Best;
 }

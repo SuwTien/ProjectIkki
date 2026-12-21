@@ -211,3 +211,4 @@
 - Esquive : c'est la machine du joueur visé qui dit si la boule le touche ; en plein tonneau, elle passe. Le serveur vérifie (bon tir, bonne cible, une seule fois).
 - Mort du joueur : avion caché 3 s (« Abattu ! Réapparition dans N s »), puis départ de la zone avec toute sa vie. Rien de perdu.
 - Clic droit gardé enfoncé (Ced) : un missile part à chaque fin de recharge.
+- Aimant (Ced) : une caisse de butin file vers l'avion le plus proche à moins de 1,5 km, à 600 km/h (plus vite que le boost).

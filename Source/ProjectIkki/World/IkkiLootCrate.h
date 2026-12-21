@@ -32,6 +32,9 @@ private:
 	/** L'avion qui ramasse, ou nullptr. */
 	APawn* FindPicker() const;
 
+	/** L'avion le plus proche à moins de Radius (cm) qui a le droit de prendre la caisse, ou nullptr. */
+	APawn* FindNearestPlane(float Radius) const;
+
 	UPROPERTY(VisibleAnywhere, Category = "Ikki")
 	TObjectPtr<UStaticMeshComponent> Box;
 
