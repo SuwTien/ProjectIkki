@@ -2,6 +2,7 @@
 
 #include "Combat/IkkiHealthComponent.h"
 #include "Combat/IkkiTargetableComponent.h"
+#include "Mobs/IkkiMobAttackComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Core/IkkiVisualLibrary.h"
 #include "Engine/CollisionProfile.h"
@@ -30,6 +31,7 @@ AIkkiMob::AIkkiMob()
 	// Silhouette : dans le constructeur de chaque variante (CreateBlock).
 	Targetable = CreateDefaultSubobject<UIkkiTargetableComponent>(TEXT("Targetable"));
 	Health = CreateDefaultSubobject<UIkkiHealthComponent>(TEXT("Health"));
+	Attack = CreateDefaultSubobject<UIkkiMobAttackComponent>(TEXT("Attack"));
 
 	// Réseau : la position n'est pas envoyée, seulement le chemin (quelques octets à chaque nouveau bout).
 	// Toujours recopié, visible de loin. Peu de vérifications par seconde (200 mobs par zone) :
@@ -58,6 +60,7 @@ void AIkkiMob::Setup(const FIkkiMobSettings& InSettings, UIkkiTerrainComponent* 
 	Color = Settings.Color;
 	MaxHealth = Settings.MaxHealth;
 	MobScale = Settings.Scale;
+	Attack->Setup(Settings);
 }
 
 void AIkkiMob::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
@@ -84,6 +87,7 @@ void AIkkiMob::BeginPlay()
 	if (HasAuthority())
 	{
 		Health->OnDeath.AddUObject(this, &AIkkiMob::HandleDeath);
+		Health->OnDamaged.AddUObject(this, &AIkkiMob::HandleDamaged);
 		Leg.Start = Leg.End = GetActorLocation();
 		StartNextLeg();
 	}
@@ -156,10 +160,16 @@ void AIkkiMob::HandleDeath(AActor* DeadActor)
 {
 	bDown = true;
 	ApplyDown();
+	Attack->ClearTarget();
 	ForceNetUpdate();
 	// Caisse un peu au-dessus : celle d'un mob au sol reste attrapable en rase-mottes.
 	AIkkiLootCrate::Drop(GetWorld(), GetActorLocation() + FVector(0.f, 0.f, MobLootDropHeight), Settings.LootSource, true);
 	GetWorldTimerManager().SetTimer(RespawnTimer, this, &AIkkiMob::Reappear, Settings.RespawnDelay, false);
+}
+
+void AIkkiMob::HandleDamaged(AActor* DamageInstigator)
+{
+	Attack->NotifyDamaged(DamageInstigator);
 }
 
 void AIkkiMob::Reappear()

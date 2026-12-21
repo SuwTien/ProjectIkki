@@ -6,6 +6,8 @@
 #include "Combat/IkkiHealthComponent.h"
 #include "Flight/IkkiFlightComponent.h"
 #include "GameFramework/Actor.h"
+#include "Net/UnrealNetwork.h"
+#include "TimerManager.h"
 #include "World/IkkiTestArena.h"
 
 UIkkiRecoveryComponent::UIkkiRecoveryComponent()
@@ -39,7 +41,7 @@ void UIkkiRecoveryComponent::TickComponent(float DeltaTime, ELevelTick TickType,
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
 
 	// Seule la machine qui pilote cet avion le fait réapparaître (la position suit ensuite par le réseau).
-	if (!IkkiNet::IsLocallySimulated(GetOwner()))
+	if (!IkkiNet::IsLocallySimulated(GetOwner()) || bDowned)
 	{
 		return;
 	}
@@ -84,13 +86,53 @@ bool UIkkiRecoveryComponent::IsStuck(const FVector& Location, float DeltaTime)
 	return StuckTime > StuckDelay;
 }
 
+void UIkkiRecoveryComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	DOREPLIFETIME(UIkkiRecoveryComponent, bDowned);
+}
+
 void UIkkiRecoveryComponent::HandleDeath(AActor* DeadActor)
+{
+	bDowned = true;
+	ApplyDowned();
+	GetOwner()->ForceNetUpdate();
+	GetWorld()->GetTimerManager().SetTimer(DownedTimer, this, &UIkkiRecoveryComponent::FinishDowned, RespawnDelay, false);
+}
+
+void UIkkiRecoveryComponent::FinishDowned()
 {
 	if (UIkkiHealthComponent* Health = GetOwner()->FindComponentByClass<UIkkiHealthComponent>())
 	{
 		Health->ResetHealth();
 	}
+	bDowned = false;
+	ApplyDowned();
+	GetOwner()->ForceNetUpdate();
 	ClientRespawn();
+}
+
+void UIkkiRecoveryComponent::ApplyDowned()
+{
+	GetOwner()->SetActorHiddenInGame(bDowned);
+	GetOwner()->SetActorEnableCollision(!bDowned);
+	if (bDowned)
+	{
+		DownedEndTime = GetWorld()->GetTimeSeconds() + RespawnDelay;
+	}
+	// Chez le pilote : l'avion abattu ne vole plus jusqu'à la réapparition.
+	if (IkkiNet::IsLocallySimulated(GetOwner()))
+	{
+		if (UIkkiFlightComponent* FlightComponent = Flight.Get())
+		{
+			FlightComponent->SetComponentTickEnabled(!bDowned);
+		}
+	}
+}
+
+float UIkkiRecoveryComponent::GetRespawnTimeLeft() const
+{
+	return bDowned ? FMath::Max(0.f, static_cast<float>(DownedEndTime - GetWorld()->GetTimeSeconds())) : 0.f;
 }
 
 void UIkkiRecoveryComponent::ClientRespawn_Implementation()

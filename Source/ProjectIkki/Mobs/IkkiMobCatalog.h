@@ -15,7 +15,10 @@ struct FIkkiMobGroup
 /**
  * Fiches de mobs, lues au démarrage dans Data (éditable dans Excel) :
  * - Mobs.csv : Id;Nom;Type;Vie;Vitesse;Balade;HauteurMin;HauteurExtra;Reapparition;Couleur;Taille;Butin
- *   (Type = VOLANT ou SOL, vitesse en m/s, distances en m, réapparition en s, Butin = colonne Source de Butin.csv) ;
+ *   ;Comportement;Attaque (Type = VOLANT ou SOL, vitesse en m/s, distances en m, réapparition en s,
+ *   Butin = colonne Source de Butin.csv, Comportement = PACIFIQUE, RIPOSTE ou AGRESSIF, Attaque = Id d'Attaques.csv) ;
+ * - Attaques.csv : Id;Type;Degats;Portee;Cadence;VitesseTir (Type = brique programmée : BOULE ; portée en m,
+ *   cadence = secondes entre deux tirs, vitesse du tir en m/s) ;
  * - Peuplement.csv : Zone;Mob;Nombre (Zone = numéro de la zone, 1 = la première).
  * Plus tard la même fiche portera les compétences.
  */
@@ -33,6 +36,7 @@ public:
 	TArray<FIkkiMobGroup> GetPopulation(int32 ZoneIndex) const;
 
 private:
+	void ReadAttacks();
 	void ReadMobs();
 	void ReadPopulation();
 
@@ -43,6 +47,7 @@ private:
 		int32 Count = 0;
 	};
 
+	TMap<FName, FIkkiMobAttack> Attacks;
 	TMap<FName, FIkkiMobSettings> Mobs;
 	TArray<FPopulationLine> Population;
 	/** Fiche de secours si Mobs.csv manque (valeurs du code). */

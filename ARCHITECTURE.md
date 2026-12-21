@@ -81,6 +81,9 @@
 | Classe | Rôle |
 |---|---|
 | `AIkkiMob` | Base des mobs (abstraite) : se balade sans tirer, ciblable (Maj), vie, couleur et taille de sa fiche, butin et réapparition. Serveur : choisit les chemins, décide de la mort. Chaque machine calcule la position à partir du chemin recopié. |
+| `UIkkiMobAttackComponent` | Sur un mob : comportement (PACIFIQUE, RIPOSTE, AGRESSIF) et attaque (`Data/Attaques.csv`). Serveur : choisit la cible, tire, valide les touches annoncées. Cible recopiée (flèche rouge). |
+| `AIkkiMobShot` (`Combat/`) | Tir de mob (brique BOULE), propre à chaque machine. La machine du joueur visé décide de la touche (tonneau = esquive) et l'annonce. |
+| `UIkkiMobShotReceiverComponent` (`Combat/`) | Sur l'avion : annonce au serveur qu'un tir de mob l'a touché. |
 | `AIkkiFlyingMob` | Mob volant (Type VOLANT) : silhouette d'avion, au-dessus du relief. |
 | `AIkkiGroundMob` | Mob au sol (Type SOL) : bête trapue posée sur le relief (reconstruit chez chacun), suit la pente. |
 | `FIkkiMobLeg` | Un bout de chemin (départ, arrivée, heure de départ du serveur, durée) ; `GetLocation(Now)` avec départ et arrivée en douceur. Seul ce bout passe par le réseau. |

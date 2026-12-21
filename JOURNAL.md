@@ -204,3 +204,9 @@
 - Feu vert de Ced le 21/12 23h53. Colonne Type dans `Mobs.csv` (VOLANT ou SOL). Premier mob au sol : le Crabe (400 PV, 12 m/s, vert-gris, taille 1,5, butin MOB_SOL), 40 par zone.
 - Code : base commune `AIkkiMob` (vie, mort, butin, réapparition), variantes `AIkkiFlyingMob` et `AIkkiGroundMob`. Le mob au sol est posé sur le relief par chaque machine, le réseau ne recopie que son chemin. Caisse de butin lâchée 10 m au-dessus du mob.
 - Validé par Ced le 21/12 à 23h59 (« pas mal du tout ») ; fusionné dans main.
+
+## Étape 19 : mobs qui ripostent (22/12/2026, branche etape-19-mobs-ripostent)
+- Feu vert de Ced le 22/12 à 0h. Idée de Ced : des briques de comportement et d'attaque programmées une fois, assemblées dans Excel.
+- `Data/Attaques.csv` (Id;Type;Degats;Portee m;Cadence s;VitesseTir m/s) ; brique BOULE (boule lente orange, visée là où sera l'avion). `Mobs.csv` : colonnes Comportement (PACIFIQUE, RIPOSTE, AGRESSIF) et Attaque. Guêpe pacifique, Rôdeur et Crabe ripostent, Cuirassé agressif (800 m).
+- Esquive : c'est la machine du joueur visé qui dit si la boule le touche ; en plein tonneau, elle passe. Le serveur vérifie (bon tir, bonne cible, une seule fois).
+- Mort du joueur : avion caché 3 s (« Abattu ! Réapparition dans N s »), puis départ de la zone avec toute sa vie. Rien de perdu.

@@ -73,7 +73,7 @@ void UIkkiCannonComponent::FireOnce()
 	{
 		if (UIkkiHealthComponent* Health = HitActor->FindComponentByClass<UIkkiHealthComponent>())
 		{
-			Health->ApplyDamage(Settings.Damage);
+			Health->ApplyDamage(Settings.Damage, GetOwner());
 		}
 	}
 
@@ -124,7 +124,7 @@ void UIkkiCannonComponent::ServerFire_Implementation(AActor* HitActor, FVector_N
 	{
 		if (UIkkiHealthComponent* Health = HitActor->FindComponentByClass<UIkkiHealthComponent>())
 		{
-			Health->ApplyDamage(Settings.Damage);
+			Health->ApplyDamage(Settings.Damage, GetOwner());
 		}
 	}
 	MulticastShot(HitActor, MissEnd);

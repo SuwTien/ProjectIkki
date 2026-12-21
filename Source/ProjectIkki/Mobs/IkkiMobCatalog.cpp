@@ -7,7 +7,23 @@ DEFINE_LOG_CATEGORY_STATIC(LogIkkiMobs, Log, All);
 namespace
 {
 	/** Colonnes de Mobs.csv, dans cet ordre. */
-	enum EMobColumn : int32 { MobColId, MobColName, MobColType, MobColHealth, MobColSpeed, MobColWander, MobColMinHeight, MobColExtraHeight, MobColRespawn, MobColColor, MobColScale, MobColLoot, MobColumnCount };
+	enum EMobColumn : int32 { MobColId, MobColName, MobColType, MobColHealth, MobColSpeed, MobColWander, MobColMinHeight, MobColExtraHeight, MobColRespawn, MobColColor, MobColScale, MobColLoot, MobColumnCount,
+		/** Colonnes facultatives (une fiche sans elles est pacifique). */
+		MobColTemper = MobColumnCount, MobColAttack, MobColumnCountWithAttack };
+
+	/** Colonnes d'Attaques.csv, dans cet ordre. */
+	enum EAttackColumn : int32 { AttackColId, AttackColType, AttackColDamage, AttackColRange, AttackColInterval, AttackColShotSpeed, AttackColumnCount };
+
+	EIkkiMobTemper ParseTemper(const FString& Field)
+	{
+		const FString Upper = Field.ToUpper();
+		return Upper == TEXT("AGRESSIF") ? EIkkiMobTemper::Aggressive : (Upper == TEXT("RIPOSTE") ? EIkkiMobTemper::Retaliate : EIkkiMobTemper::Peaceful);
+	}
+
+	EIkkiMobAttackType ParseAttackType(const FString& Field)
+	{
+		return Field.ToUpper() == TEXT("BOULE") ? EIkkiMobAttackType::Orb : EIkkiMobAttackType::None;
+	}
 
 	/** Colonnes de Peuplement.csv, dans cet ordre. */
 	enum EPopulationColumn : int32 { PopColZone, PopColMob, PopColCount, PopColumnCount };
@@ -19,9 +35,35 @@ namespace
 void UIkkiMobCatalog::Initialize(FSubsystemCollectionBase& Collection)
 {
 	Super::Initialize(Collection);
+	ReadAttacks();
 	ReadMobs();
 	ReadPopulation();
 	UE_LOG(LogIkkiMobs, Log, TEXT("%d fiches de mobs, %d lignes de peuplement"), Mobs.Num(), Population.Num());
+}
+
+void UIkkiMobCatalog::ReadAttacks()
+{
+	TArray<TArray<FString>> Rows;
+	IkkiCsv::ReadRows(IkkiCsv::GetDataPath(TEXT("Attaques.csv")), Rows);
+	for (const TArray<FString>& Fields : Rows)
+	{
+		if (Fields.Num() < AttackColumnCount || Fields[AttackColId].IsEmpty())
+		{
+			continue;
+		}
+		FIkkiMobAttack Attack;
+		Attack.Id = FName(*Fields[AttackColId].ToUpper());
+		Attack.Type = ParseAttackType(Fields[AttackColType]);
+		Attack.Damage = FMath::Max(0.f, IkkiCsv::ParseFloat(Fields[AttackColDamage]));
+		Attack.Range = FMath::Max(100.f, IkkiCsv::ParseFloat(Fields[AttackColRange]) * MobCsvMetersToCm);
+		Attack.FireInterval = FMath::Max(0.2f, IkkiCsv::ParseFloat(Fields[AttackColInterval]));
+		Attack.ShotSpeed = FMath::Max(100.f, IkkiCsv::ParseFloat(Fields[AttackColShotSpeed]) * MobCsvMetersToCm);
+		if (Attack.Type == EIkkiMobAttackType::None)
+		{
+			UE_LOG(LogIkkiMobs, Warning, TEXT("Attaques.csv : type inconnu %s pour %s"), *Fields[AttackColType], *Attack.Id.ToString());
+		}
+		Attacks.Add(Attack.Id, Attack);
+	}
 }
 
 void UIkkiMobCatalog::ReadMobs()
@@ -47,6 +89,18 @@ void UIkkiMobCatalog::ReadMobs()
 		Mob.Color = FLinearColor::FromSRGBColor(FColor::FromHex(Fields[MobColColor]));
 		Mob.Scale = FMath::Clamp(IkkiCsv::ParseFloat(Fields[MobColScale]), 0.2f, 10.f);
 		Mob.LootSource = FName(*Fields[MobColLoot].ToUpper());
+		if (Fields.Num() >= MobColumnCountWithAttack)
+		{
+			Mob.Temper = ParseTemper(Fields[MobColTemper]);
+			if (const FIkkiMobAttack* Attack = Attacks.Find(FName(*Fields[MobColAttack].ToUpper())))
+			{
+				Mob.Attack = *Attack;
+			}
+			else if (Mob.Temper != EIkkiMobTemper::Peaceful)
+			{
+				UE_LOG(LogIkkiMobs, Warning, TEXT("Mobs.csv : attaque inconnue %s pour %s"), *Fields[MobColAttack], *Mob.Id.ToString());
+			}
+		}
 		Mobs.Add(Mob.Id, Mob);
 	}
 }

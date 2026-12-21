@@ -115,7 +115,7 @@ bool AIkkiMissile::CheckTargetHit()
 	}
 	if (UIkkiHealthComponent* Health = TargetComponent->GetOwner()->FindComponentByClass<UIkkiHealthComponent>())
 	{
-		Health->ApplyDamage(Settings.Damage);
+		Health->ApplyDamage(Settings.Damage, GetInstigator());
 	}
 	return true;
 }

@@ -21,6 +21,7 @@
 #include "GameFramework/SpringArmComponent.h"
 #include "Inventory/IkkiLoadoutComponent.h"
 #include "Inventory/IkkiLootReceiverComponent.h"
+#include "Combat/IkkiMobShotReceiverComponent.h"
 #include "Network/IkkiNetSyncComponent.h"
 
 AIkkiAircraftPawn::AIkkiAircraftPawn()
@@ -80,6 +81,7 @@ AIkkiAircraftPawn::AIkkiAircraftPawn()
 
 	// Butin des caisses ramassées (crédits, objets) vers l'inventaire du joueur.
 	LootReceiver = CreateDefaultSubobject<UIkkiLootReceiverComponent>(TEXT("LootReceiver"));
+	MobShotReceiver = CreateDefaultSubobject<UIkkiMobShotReceiverComponent>(TEXT("MobShotReceiver"));
 }
 
 void AIkkiAircraftPawn::BeginPlay()

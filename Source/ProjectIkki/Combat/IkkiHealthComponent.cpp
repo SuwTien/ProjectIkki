@@ -25,7 +25,7 @@ void UIkkiHealthComponent::ResetHealth()
 	Health = MaxHealth;
 }
 
-void UIkkiHealthComponent::ApplyDamage(float Amount)
+void UIkkiHealthComponent::ApplyDamage(float Amount, AActor* DamageInstigator)
 {
 	if (IsDead() || Amount <= 0.f || !GetOwner()->HasAuthority())
 	{
@@ -34,6 +34,7 @@ void UIkkiHealthComponent::ApplyDamage(float Amount)
 	Health = FMath::Max(0.f, Health - Amount);
 	// Envoyée tout de suite : les mobs ne sont vérifiés qu'une fois par seconde.
 	GetOwner()->ForceNetUpdate();
+	OnDamaged.Broadcast(DamageInstigator);
 	if (IsDead())
 	{
 		OnDeath.Broadcast(GetOwner());

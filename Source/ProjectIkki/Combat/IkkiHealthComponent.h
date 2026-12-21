@@ -5,6 +5,7 @@
 #include "IkkiHealthComponent.generated.h"
 
 DECLARE_MULTICAST_DELEGATE_OneParam(FIkkiOnDeath, AActor* /*DeadActor*/);
+DECLARE_MULTICAST_DELEGATE_OneParam(FIkkiOnDamaged, AActor* /*DamageInstigator : qui a tiré, peut être nul*/);
 
 /**
  * Points de vie. Prévient quand ils tombent à zéro ; ce que devient l'acteur est décidé ailleurs.
@@ -21,7 +22,8 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ikki")
 	float MaxHealth = 200.f;
 
-	void ApplyDamage(float Amount);
+	/** Serveur : retire des points. DamageInstigator = l'acteur qui a tiré (un mob qui riposte s'en sert). */
+	void ApplyDamage(float Amount, AActor* DamageInstigator = nullptr);
 	void ResetHealth();
 
 	/** Change le maximum (blindage monté) en gardant la même part de vie. Appelé sur toutes les machines. */
@@ -32,6 +34,7 @@ public:
 	float GetHealthRatio() const { return MaxHealth > 0.f ? Health / MaxHealth : 0.f; }
 
 	FIkkiOnDeath OnDeath;
+	FIkkiOnDamaged OnDamaged;
 
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 

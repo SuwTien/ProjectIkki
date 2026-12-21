@@ -11,6 +11,7 @@ class UStaticMeshComponent;
 class UIkkiHealthComponent;
 class UIkkiTargetableComponent;
 class UIkkiTerrainComponent;
+class UIkkiMobAttackComponent;
 
 /**
  * Base des mobs : se balade de point en point, sans tirer. On peut le cibler et l'abattre ; il lâche son butin
@@ -65,6 +66,7 @@ private:
 	float GetNetTime() const;
 	void StartNextLeg();
 	void HandleDeath(AActor* DeadActor);
+	void HandleDamaged(AActor* DamageInstigator);
 	void Reappear();
 	void ApplyDown();
 
@@ -98,4 +100,8 @@ private:
 
 	UPROPERTY(VisibleAnywhere, Category = "Ikki")
 	TObjectPtr<UIkkiHealthComponent> Health;
+
+	/** Comportement et attaque de la fiche (Data/Attaques.csv). */
+	UPROPERTY(VisibleAnywhere, Category = "Ikki")
+	TObjectPtr<UIkkiMobAttackComponent> Attack;
 };

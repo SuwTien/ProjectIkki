@@ -1,4 +1,5 @@
 #include "UI/IkkiHUD.h"
+#include "Flight/IkkiRecoveryComponent.h"
 
 #include "Engine/Canvas.h"
 #include "Flight/IkkiBoostComponent.h"
@@ -95,6 +96,14 @@ void AIkkiHUD::DrawStatusTexts(const APawn& ViewedPawn, const UIkkiFlightCompone
 	if (!LootMessage.IsEmpty())
 	{
 		DrawText(LootMessage, IkkiHudColors::Yellow, 40.f, 375.f, nullptr, 1.3f);
+	}
+
+	// Abattu : compte à rebours au centre de l'écran.
+	const UIkkiRecoveryComponent* Recovery = ViewedPawn.FindComponentByClass<UIkkiRecoveryComponent>();
+	if (Recovery && Recovery->IsDowned())
+	{
+		const FString DownText = FString::Printf(TEXT("Abattu !  R\u00E9apparition dans %d s"), FMath::CeilToInt(Recovery->GetRespawnTimeLeft()));
+		DrawText(DownText, IkkiHudColors::Red, ScreenCenter.X - 220.f, ScreenCenter.Y - 120.f, nullptr, 2.f);
 	}
 }
 

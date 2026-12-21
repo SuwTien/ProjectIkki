@@ -24,6 +24,7 @@ class UIkkiHealthComponent;
 class UIkkiTargetableComponent;
 class UIkkiLoadoutComponent;
 class UIkkiLootReceiverComponent;
+class UIkkiMobShotReceiverComponent;
 
 /**
  * Avion du joueur. Il ne fait qu'assembler ses composants :
@@ -106,4 +107,7 @@ private:
 
 	UPROPERTY(VisibleAnywhere, Category = "Ikki")
 	TObjectPtr<UIkkiLootReceiverComponent> LootReceiver;
+
+	UPROPERTY(VisibleAnywhere, Category = "Ikki")
+	TObjectPtr<UIkkiMobShotReceiverComponent> MobShotReceiver;
 };

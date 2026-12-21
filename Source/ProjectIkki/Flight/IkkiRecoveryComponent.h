@@ -21,13 +21,40 @@ public:
 	/** Replace l'avion au point de départ, tourné vers le centre. */
 	void Respawn();
 
+	/** Vrai entre la mort et la réapparition (avion caché). */
+	bool IsDowned() const { return bDowned; }
+
+	/** Secondes avant la réapparition (machine du pilote ; 0 si l'avion vole). */
+	float GetRespawnTimeLeft() const;
+
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+
 protected:
 	virtual void BeginPlay() override;
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 
 private:
-	/** Serveur : l'avion est abattu. Remet la vie et demande au pilote de réapparaître. */
+	/** Serveur : l'avion est abattu. Caché quelques secondes, puis réapparaît au départ avec toute sa vie. */
 	void HandleDeath(AActor* DeadActor);
+
+	/** Serveur : fin de l'attente après la mort. */
+	void FinishDowned();
+
+	/** Toutes les machines : cache ou montre l'avion ; chez le pilote, arrête ou relance le vol. */
+	void ApplyDowned();
+
+	UFUNCTION()
+	void OnRep_Downed() { ApplyDowned(); }
+
+	UPROPERTY(ReplicatedUsing = OnRep_Downed)
+	bool bDowned = false;
+
+	/** Attente entre la mort et la réapparition, en s. */
+	UPROPERTY(EditAnywhere, Category = "Ikki")
+	float RespawnDelay = 3.f;
+
+	double DownedEndTime = 0.0;
+	FTimerHandle DownedTimer;
 
 	/** Serveur vers la machine du pilote (c'est elle qui fait voler l'avion). */
 	UFUNCTION(Client, Reliable)

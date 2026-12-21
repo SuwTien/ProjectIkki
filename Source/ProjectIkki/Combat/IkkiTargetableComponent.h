@@ -18,6 +18,9 @@ public:
 	/** Vrai si cette cible nous vise (grosse flèche). Toujours faux pour les cibles d'entraînement. */
 	bool IsTargetingPlayer() const { return bTargetingPlayer; }
 
+	/** Mis par le mob, sur chaque machine : vrai s'il vise l'avion de cette machine. */
+	void SetTargetingPlayer(bool bInTargeting) { bTargetingPlayer = bInTargeting; }
+
 	FVector GetTargetLocation() const { return GetOwner()->GetActorLocation(); }
 
 	/** Faux si la cible est détruite ou cachée (en attente de réapparition). */

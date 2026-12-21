@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Data/IkkiMobAttack.h"
 #include "IkkiMobSettings.generated.h"
 
 /** Façon de bouger d'un mob (colonne Type de Mobs.csv : VOLANT ou SOL). */
@@ -9,6 +10,18 @@ enum class EIkkiMobMovement : uint8
 {
 	Flying,
 	Ground
+};
+
+/** Humeur d'un mob (colonne Comportement de Mobs.csv). */
+UENUM(BlueprintType)
+enum class EIkkiMobTemper : uint8
+{
+	/** PACIFIQUE : ne tire jamais. */
+	Peaceful,
+	/** RIPOSTE : tire sur qui l'a touché. */
+	Retaliate,
+	/** AGRESSIF : tire sur le joueur le plus proche à portée. */
+	Aggressive
 };
 
 /** Fiche d'un type de mob, lue dans Data/Mobs.csv (UIkkiMobCatalog). Unités : cm, s. */
@@ -28,6 +41,14 @@ struct PROJECTIKKI_API FIkkiMobSettings
 	/** Volant ou au sol. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Mob")
 	EIkkiMobMovement Movement = EIkkiMobMovement::Flying;
+
+	/** Pacifique, riposte ou agressif. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Mob")
+	EIkkiMobTemper Temper = EIkkiMobTemper::Peaceful;
+
+	/** Attaque (ligne de Data/Attaques.csv), recopiée ici à la lecture des fiches. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Mob")
+	FIkkiMobAttack Attack;
 
 	/** Taille : 1 = mob moyen, 2 = deux fois plus grand. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Mob")
