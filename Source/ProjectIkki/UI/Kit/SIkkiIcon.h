@@ -5,7 +5,8 @@
 
 /**
  * Icône commune (objets, compétences, et ce qui viendra) : l'image de la colonne Icone (Data/Icones/<nom>.png),
- * teintée de la couleur de la ligne sur fond sombre ; sans image, un carré de couleur avec les initiales.
+ * teintée de la couleur de la ligne sur fond sombre, avec ses lettres en haut à droite ; sans image, un carré de
+ * couleur avec les lettres au centre.
  * Un petit texte en bas (« Niv. 2 » pour une compétence, « 150 » pour une pile d'objets) et un en haut à gauche
  * (touche de la barre). Tout est relu à chaque image (attributs).
  */
@@ -14,7 +15,7 @@ class PROJECTIKKI_API SIkkiIcon : public SCompoundWidget
 public:
 	SLATE_BEGIN_ARGS(SIkkiIcon) : _Size(64.f) {}
 		SLATE_ATTRIBUTE(FSlateColor, Color)
-		/** Initiales, montrées quand il n'y a pas d'image. */
+		/** Lettres : au centre sans image, en petit en haut à droite sur une image. */
 		SLATE_ATTRIBUTE(FText, ShortName)
 		/** Nom de l'image dans Data/Icones (sans .png) ; vide = initiales. */
 		SLATE_ATTRIBUTE(FName, IconName)

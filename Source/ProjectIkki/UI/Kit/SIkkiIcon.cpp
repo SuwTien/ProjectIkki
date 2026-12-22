@@ -58,6 +58,15 @@ void SIkkiIcon::Construct(const FArguments& InArgs)
 				.ColorAndOpacity(FLinearColor::Black)
 				.Visibility_Lambda([this]() { return HasImage() ? EVisibility::Collapsed : EVisibility::HitTestInvisible; })
 			]
+			// Avec une image : les lettres restent, en petit en haut à droite (la touche est en haut à gauche).
+			+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(0.f, 1.f, 3.f, 0.f)
+			[
+				SNew(STextBlock)
+				.Text(InArgs._ShortName)
+				.Font(SmallFont)
+				.ColorAndOpacity(FLinearColor::White)
+				.Visibility_Lambda([this]() { return HasImage() ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
+			]
 			// Petit texte en bas (niveau, quantité), lisible sur tout fond.
 			+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Bottom).Padding(0.f, 0.f, 0.f, 1.f)
 			[

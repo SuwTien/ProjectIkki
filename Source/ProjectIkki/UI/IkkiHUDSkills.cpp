@@ -71,11 +71,16 @@ void AIkkiHUD::DrawSkillBar(const APawn& ViewedPawn)
 			{
 				DrawRect(Skill->Color * FLinearColor(0.22f, 0.22f, 0.22f, 1.f), X, Top, HudSkillSize, HudSkillSize);
 				DrawTexture(Image, X + 3.f, Top + 3.f, HudSkillSize - 6.f, HudSkillSize - 6.f, 0.f, 0.f, 1.f, 1.f, Skill->Color);
+				// Lettres en haut à droite, par-dessus l'image (comme SIkkiIcon).
+				const FString Letters = SIkkiItemSlot::MakeShortName(Skill->Name, Skill->Letters).ToString();
+				float LettersWidth = 0.f, LettersHeight = 0.f;
+				GetTextSize(Letters, LettersWidth, LettersHeight, nullptr, 0.8f);
+				DrawText(Letters, FLinearColor::White, X + HudSkillSize - LettersWidth - 3.f, Top + 1.f, nullptr, 0.8f);
 			}
 			else
 			{
 				DrawRect(Skill->Color, X, Top, HudSkillSize, HudSkillSize);
-				DrawText(SIkkiItemSlot::MakeShortName(Skill->Name).ToString(), FLinearColor::Black, X + 10.f, Top + 14.f, nullptr, 1.1f);
+				DrawText(SIkkiItemSlot::MakeShortName(Skill->Name, Skill->Letters).ToString(), FLinearColor::Black, X + 10.f, Top + 14.f, nullptr, 1.1f);
 			}
 
 			// Pas achetée : case éteinte.

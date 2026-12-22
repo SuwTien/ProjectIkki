@@ -45,8 +45,8 @@ public:
 	static TSharedRef<SWidget> MakeIcon(const TAttribute<FSlateColor>& Color, const TAttribute<FText>& Text,
 		const TAttribute<FName>& IconName = TAttribute<FName>(), const TAttribute<FText>& BottomText = TAttribute<FText>(), const TAttribute<FText>& TopLeftText = TAttribute<FText>());
 
-	/** Initiales d'un nom (« Canon jumelé » -> « CJ »). */
-	static FText MakeShortName(const FString& Name);
+	/** Lettres de l'icône : Letters si rempli (« - » = aucune), sinon initiales du nom (« Canon jumelé » -> « CJ »). */
+	static FText MakeShortName(const FString& Name, const FString& Letters = FString());
 
 	virtual FReply OnMouseButtonDown(const FGeometry& MyGeometry, const FPointerEvent& MouseEvent) override;
 	virtual FReply OnMouseButtonDoubleClick(const FGeometry& MyGeometry, const FPointerEvent& MouseEvent) override;

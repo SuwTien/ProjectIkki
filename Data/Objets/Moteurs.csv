@@ -1,5 +1,5 @@
-﻿Id;Nom;Classe;Niveau;Valeur;Prix;Couleur;Description;Icone
-MOTEUR_C1;Réacteur nerveux;C;1;110;450;E0A030;Accélère vite;turbine
-MOTEUR_B1;Moteur de croisière;B;1;85;400;C08040;Endurant, peu rapide;turbine
-MOTEUR_S1;Moteur équilibré;S;1;95;400;D0A050;Ni rapide ni lent;turbine
-MOTEUR_T1;Moteur de poussée;T;1;75;400;A07030;Lent mais solide;turbine
+﻿Id;Nom;Classe;Niveau;Valeur;Prix;Couleur;Description;Icone;Lettres
+MOTEUR_C1;Réacteur nerveux;C;1;110;450;E0A030;Accélère vite;turbine;
+MOTEUR_B1;Moteur de croisière;B;1;85;400;C08040;Endurant, peu rapide;turbine;
+MOTEUR_S1;Moteur équilibré;S;1;95;400;D0A050;Ni rapide ni lent;turbine;
+MOTEUR_T1;Moteur de poussée;T;1;75;400;A07030;Lent mais solide;turbine;

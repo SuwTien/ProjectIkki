@@ -26,7 +26,7 @@ TSharedRef<FIkkiItemDragOp> FIkkiItemDragOp::New(const FIkkiSlotRef& InSource, c
 	TSharedRef<FIkkiItemDragOp> Operation = MakeShared<FIkkiItemDragOp>();
 	Operation->Source = InSource;
 	Operation->Color = Item.Color;
-	Operation->ShortName = SIkkiItemSlot::MakeShortName(Item.Name);
+	Operation->ShortName = SIkkiItemSlot::MakeShortName(Item.Name, Item.Letters);
 	Operation->IconName = Item.Icon;
 	Operation->Construct();
 	return Operation;
@@ -68,8 +68,12 @@ FText SIkkiItemSlot::GetCountText() const
 	return Count > 1 ? FText::AsNumber(Count) : FText::GetEmpty();
 }
 
-FText SIkkiItemSlot::MakeShortName(const FString& Name)
+FText SIkkiItemSlot::MakeShortName(const FString& Name, const FString& Letters)
 {
+	if (!Letters.IsEmpty())
+	{
+		return Letters == TEXT("-") ? FText::GetEmpty() : FText::FromString(Letters);
+	}
 	TArray<FString> Words;
 	Name.ParseIntoArrayWS(Words);
 	FString Initials;
@@ -109,7 +113,7 @@ bool SIkkiItemSlot::FitsAircraft(const FIkkiItemDefinition& Item) const
 FText SIkkiItemSlot::GetShortName() const
 {
 	const FIkkiItemDefinition* Item = GetItem();
-	return Item ? MakeShortName(Item->Name) : FText::GetEmpty();
+	return Item ? MakeShortName(Item->Name, Item->Letters) : FText::GetEmpty();
 }
 
 FText SIkkiItemSlot::GetTooltip() const

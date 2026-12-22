@@ -56,6 +56,8 @@ struct FIkkiSkillDefinition
 	bool bFree = false;
 	/** Image de l'icône : Data/Icones/<Icon>.png (colonne Icone ; vide = initiales). */
 	FName Icon;
+	/** Lettres écrites sur l'icône (colonne Lettres ; vide = initiales du nom, « - » = aucune). */
+	FString Letters;
 
 	bool FitsClass(TCHAR Class) const { return IkkiClassListFits(AircraftClasses, Class); }
 	/** Vrai si l'effet dure (buff) ; faux s'il est immédiat (réparation). */

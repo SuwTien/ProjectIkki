@@ -43,6 +43,8 @@ struct FIkkiItemDefinition
 	FString Description;
 	/** Image de l'icône : Data/Icones/<Icon>.png (colonne Icone ; vide = initiales). */
 	FName Icon;
+	/** Lettres écrites sur l'icône (colonne Lettres ; vide = initiales du nom, « - » = aucune). */
+	FString Letters;
 
 	/** Vrai si un avion de cette classe peut monter l'objet. */
 	bool FitsClass(TCHAR Class) const { return IkkiClassListFits(AircraftClasses, Class); }

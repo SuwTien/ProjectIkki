@@ -16,7 +16,7 @@ TSharedRef<FIkkiSkillDragOp> FIkkiSkillDragOp::New(const FIkkiSkillDefinition& S
 	Operation->SkillId = Skill.Id;
 	Operation->FromBarIndex = InFromBarIndex;
 	Operation->Color = Skill.Color;
-	Operation->ShortName = SIkkiItemSlot::MakeShortName(Skill.Name);
+	Operation->ShortName = SIkkiItemSlot::MakeShortName(Skill.Name, Skill.Letters);
 	Operation->IconName = Skill.Icon;
 	Operation->Construct();
 	return Operation;
@@ -92,7 +92,7 @@ FSlateColor SIkkiSkillSlot::GetIconColor() const
 FText SIkkiSkillSlot::GetShortName() const
 {
 	const FIkkiSkillDefinition* Skill = GetSkill();
-	return Skill ? SIkkiItemSlot::MakeShortName(Skill->Name) : FText::GetEmpty();
+	return Skill ? SIkkiItemSlot::MakeShortName(Skill->Name, Skill->Letters) : FText::GetEmpty();
 }
 
 FText SIkkiSkillSlot::GetLevelText() const

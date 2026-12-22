@@ -96,7 +96,7 @@
 | `IkkiUiStyle` | **Seul endroit** des couleurs, polices et tailles des menus. |
 | `SIkkiButton` | Bouton à la charte (Slate). |
 | `SIkkiPanel` | Panneau centré avec titre ; chaque page de menu en est un. |
-| `SIkkiIcon`, `IkkiIconLibrary` | Icône commune de toutes les cases (objets, compétences, HUD) : image `Data/Icones/<nom>.png` (colonne Icone des tableaux, blanche, teintée de la couleur de la ligne sur fond sombre ; sans image, carré de couleur et initiales) + petit texte en bas (« Niv. 2 », quantité) et en haut à gauche (touche). Images game-icons.net, CC BY 3.0 : `CREDITS.md`, et une ligne au menu d'accueil. |
+| `SIkkiIcon`, `IkkiIconLibrary` | Icône commune de toutes les cases (objets, compétences, HUD) : image `Data/Icones/<nom>.png` (colonne Icone des tableaux, blanche, teintée de la couleur de la ligne sur fond sombre ; sans image, carré de couleur et initiales) + petit texte en bas (« Niv. 2 », quantité), en haut à gauche (touche) et en haut à droite (lettres, sur une image). Colonne Lettres : vide = initiales du nom, « - » = aucune, sinon le texte écrit. Images game-icons.net, CC BY 3.0 : `CREDITS.md`, et une ligne au menu d'accueil. |
 | `SIkkiTabs` | Onglets (rangée de boutons + une page visible) ; `Select`, `GetActiveIndex`, `OnTabSelected`. |
 | `SIkkiLoadingScreen` | Écran de chargement (fond sombre, texte au centre). |
 

@@ -7,7 +7,7 @@ DEFINE_LOG_CATEGORY_STATIC(LogIkkiSkills, Log, All);
 namespace
 {
 	/** Colonnes de Competences.csv, dans cet ordre. */
-	enum ESkillColumn : int32 { SkillColId, SkillColLevel, SkillColName, SkillColClass, SkillColEffect, SkillColPower, SkillColDuration, SkillColCooldown, SkillColColor, SkillColDescription, SkillColFlux, SkillColGroup, SkillColPrice, SkillColFree, SkillColIcon, SkillColumnCount };
+	enum ESkillColumn : int32 { SkillColId, SkillColLevel, SkillColName, SkillColClass, SkillColEffect, SkillColPower, SkillColDuration, SkillColCooldown, SkillColColor, SkillColDescription, SkillColFlux, SkillColGroup, SkillColPrice, SkillColFree, SkillColIcon, SkillColLetters, SkillColumnCount };
 
 	EIkkiSkillEffect ParseSkillEffect(const FString& Field)
 	{
@@ -66,6 +66,7 @@ void UIkkiSkillCatalog::Initialize(FSubsystemCollectionBase& Collection)
 		Skill.Price = Fields.IsValidIndex(SkillColPrice) ? FMath::Max(0, FCString::Atoi(*Fields[SkillColPrice])) : 0;
 		Skill.bFree = Fields.IsValidIndex(SkillColFree) && Fields[SkillColFree].ToUpper() == TEXT("OUI");
 		Skill.Icon = Fields.IsValidIndex(SkillColIcon) && !Fields[SkillColIcon].IsEmpty() ? FName(*Fields[SkillColIcon]) : NAME_None;
+		Skill.Letters = Fields.IsValidIndex(SkillColLetters) ? Fields[SkillColLetters].TrimStartAndEnd() : FString();
 		if (Fields.IsValidIndex(SkillColGroup))
 		{
 			TArray<FString> Parts;
