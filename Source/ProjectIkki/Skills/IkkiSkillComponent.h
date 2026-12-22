@@ -14,7 +14,7 @@ struct FIkkiBuffStats
 	float DamageTakenFactor = 1.f;
 	/** Chances (0..1) qu'un tir ennemi rate. */
 	float EvasionChance = 0.f;
-	/** Missiles par tir. */
+	/** Salves de missiles par tir (Frénésie : 2 = tac, tac). */
 	int32 MissilesPerShot = 1;
 };
 

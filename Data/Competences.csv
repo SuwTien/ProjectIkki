@@ -1,15 +1,15 @@
 ﻿Id;Niveau;Nom;Classe;Effet;Puissance;Duree;Recharge;Couleur;Description
-ATTAQUE;1;Attaque;*;ATTAQUE;20;10;30;E04030;Tes armes frappent plus fort.
-ATTAQUE;2;Attaque;*;ATTAQUE;30;12;30;E04030;Tes armes frappent plus fort.
-DEFENSE;1;Défense;*;DEFENSE;20;10;30;4080E0;Tu encaisses moins de dégâts.
-DEFENSE;2;Défense;*;DEFENSE;30;12;30;4080E0;Tu encaisses moins de dégâts.
-EVASION;1;Évasion;*;EVASION;20;10;30;E0E040;Les tirs ennemis te ratent plus souvent.
-EVASION;2;Évasion;*;EVASION;30;12;30;E0E040;Les tirs ennemis te ratent plus souvent.
-FRENESIE;1;Frénésie;C;MISSILES;2;8;40;FF8020;Deux missiles à chaque tir.
-FRENESIE;2;Frénésie;C;MISSILES;2;12;35;FF8020;Deux missiles à chaque tir.
-SURCHARGE;1;Surcharge;B;ATTAQUE;50;8;40;C040E0;Armes en surchauffe : dégâts très augmentés.
-SURCHARGE;2;Surcharge;B;ATTAQUE;70;10;40;C040E0;Armes en surchauffe : dégâts très augmentés.
-BOUCLIER;1;Bouclier;T;BOUCLIER;150;12;40;40C0E0;Un bouclier absorbe les dégâts avant ta vie.
-BOUCLIER;2;Bouclier;T;BOUCLIER;250;12;40;40C0E0;Un bouclier absorbe les dégâts avant ta vie.
+ATTAQUE;1;Attaque;*;ATTAQUE;20;30;30;E04030;Tes armes frappent plus fort.
+ATTAQUE;2;Attaque;*;ATTAQUE;30;30;30;E04030;Tes armes frappent plus fort.
+DEFENSE;1;Défense;*;DEFENSE;20;30;30;4080E0;Tu encaisses moins de dégâts.
+DEFENSE;2;Défense;*;DEFENSE;30;30;30;4080E0;Tu encaisses moins de dégâts.
+EVASION;1;Évasion;*;EVASION;20;30;30;E0E040;Les tirs ennemis te ratent plus souvent.
+EVASION;2;Évasion;*;EVASION;30;30;30;E0E040;Les tirs ennemis te ratent plus souvent.
+FRENESIE;1;Frénésie;C;MISSILES;2;40;40;FF8020;Deux missiles à chaque tir.
+FRENESIE;2;Frénésie;C;MISSILES;2;35;35;FF8020;Deux missiles à chaque tir.
+SURCHARGE;1;Surcharge;B;ATTAQUE;50;40;40;C040E0;Armes en surchauffe : dégâts très augmentés.
+SURCHARGE;2;Surcharge;B;ATTAQUE;70;40;40;C040E0;Armes en surchauffe : dégâts très augmentés.
+BOUCLIER;1;Bouclier;T;BOUCLIER;150;40;40;40C0E0;Un bouclier absorbe les dégâts avant ta vie.
+BOUCLIER;2;Bouclier;T;BOUCLIER;250;40;40;40C0E0;Un bouclier absorbe les dégâts avant ta vie.
 SOIN;1;Soin;S;REPARATION;80;0;20;40C060;Répare l'avion tout de suite.
 SOIN;2;Soin;S;REPARATION;120;0;18;40C060;Répare l'avion tout de suite.

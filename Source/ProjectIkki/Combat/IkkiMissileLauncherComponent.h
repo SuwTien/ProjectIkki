@@ -35,6 +35,12 @@ protected:
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 
 private:
+	/** Une salve : ce que l'arme tire en une fois (un missile pour l'instant). */
+	void FireVolley();
+
 	TWeakObjectPtr<UIkkiAimComponent> Aim;
 	float CooldownLeft = 0.f;
+	/** Salves de Frénésie encore à tirer, et temps avant la prochaine. */
+	int32 VolleysLeft = 0;
+	float VolleyDelayLeft = 0.f;
 };

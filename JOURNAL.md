@@ -238,3 +238,4 @@
 - Touche K : fenêtre des compétences de la classe, avec les stats de l’avion (buffs compris) ; on les glisse sur la barre (touches 1 à 0), une barre par classe gardée sur le PC. HUD : barre en bas avec recharge, buff en cours et bouclier.
 - En ligne : le serveur vérifie et lance ; buffs recopiés à tous. L'évasion se tire sur la machine du joueur visé (comme le tonneau).
 - Retour de Ced : en AZERTY, les touches 1 à 0 arrivent comme & é " ' ( … : on écoute les deux ; la touche ' ouvrait l'outil de débogage d'Unreal, déplacé sur / du pavé numérique (Config/DefaultInput.ini).
+- Retours de Ced : un buff dure toute sa recharge (Duree = Recharge dans le tableau ; on pourra le perdre plus tard si un ennemi débuffe). Frénésie = plusieurs salves à une demi-seconde d'écart (tac, tac), chaque salve tire ce que l'arme tire d'habitude.

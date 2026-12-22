@@ -113,7 +113,7 @@ FString UIkkiSkillCatalog::GetEffectText(const FIkkiSkillDefinition& Skill)
 	case EIkkiSkillEffect::DefenseBuff: return FString::Printf(TEXT("-%d %% de d\u00E9g\u00E2ts re\u00E7us pendant %d s"), Power, Duration);
 	case EIkkiSkillEffect::EvasionBuff: return FString::Printf(TEXT("%d %% de chances d'esquiver un tir pendant %d s"), Power, Duration);
 	case EIkkiSkillEffect::Shield: return FString::Printf(TEXT("Bouclier de %d points pendant %d s"), Power, Duration);
-	case EIkkiSkillEffect::MultiMissile: return FString::Printf(TEXT("%d missiles par tir pendant %d s"), Power, Duration);
+	case EIkkiSkillEffect::MultiMissile: return FString::Printf(TEXT("%d salves de missiles par tir pendant %d s"), Power, Duration);
 	default: return FString();
 	}
 }

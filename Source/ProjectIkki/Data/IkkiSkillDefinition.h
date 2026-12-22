@@ -17,7 +17,7 @@ enum class EIkkiSkillEffect : uint8
 	EvasionBuff,
 	/** BOUCLIER : absorbe Puissance points de dégâts pendant Durée. */
 	Shield,
-	/** MISSILES : Puissance missiles par tir pendant Durée (2 = deux fois plus). */
+	/** MISSILES : Puissance salves par tir, à une demi-seconde d'écart, pendant Durée (2 = tac, tac). */
 	MultiMissile
 };
 
