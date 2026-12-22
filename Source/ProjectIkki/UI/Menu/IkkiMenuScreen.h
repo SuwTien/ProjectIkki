@@ -30,6 +30,9 @@ private:
 	void Host();
 	void OpenJoin();
 	void Solo();
+	void TakeOff();
+	/** Lance une partie seule avec ces options d'adresse. */
+	void StartSolo(const FString& Options);
 	void Quit();
 	void OpenHangar();
 	void OpenShop(int32 ItemType);

@@ -87,7 +87,14 @@ struct PROJECTIKKI_API FIkkiPortalSpot
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Zone")
 	FVector2D Position = FVector2D::ZeroVector;
 
-	/** Zone d'arrivée (index), ou IkkiZones::Town. */
+	/** Zone d'arrivée (index), IkkiZones::Town ou IkkiZones::Menu. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Zone")
 	int32 Destination = 0;
+
+	/** Orientation du portail : il regarde vers le centre (au centre même : vers le départ, qui regarde vers +X). */
+	FRotator GetFacing() const
+	{
+		return Position.IsNearlyZero() ? FRotator(0.f, 180.f, 0.f)
+			: FRotator(0.f, FMath::RadiansToDegrees(FMath::Atan2(-Position.Y, -Position.X)), 0.f);
+	}
 };

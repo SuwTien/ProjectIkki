@@ -7,7 +7,7 @@
 /**
  * Voyage d'une zone à l'autre (portails), sur le contrôleur du joueur.
  * Seul : recharge le terrain de la nouvelle zone. En ligne : le serveur emmène tout le groupe
- * (un seul hôte pour l'instant). Ville : retour au menu (la vraie ville viendra plus tard).
+ * (un seul hôte pour l'instant), en ville aussi. Hangar : retour au menu, chacun pour soi.
  */
 UCLASS(ClassGroup = (Ikki))
 class PROJECTIKKI_API UIkkiWarpComponent : public UActorComponent
@@ -17,7 +17,7 @@ class PROJECTIKKI_API UIkkiWarpComponent : public UActorComponent
 public:
 	UIkkiWarpComponent();
 
-	/** Zone d'arrivée (index de IkkiZones) ou IkkiZones::Town. */
+	/** Zone d'arrivée (index de IkkiZones) IkkiZones::Town ou IkkiZones::Menu. */
 	void RequestWarp(int32 Destination);
 
 protected:
@@ -31,8 +31,10 @@ private:
 	/** L'écran de chargement survit au changement de map : on le retire à l'arrivée. */
 	void HideLoading();
 	void TravelNow();
-	/** Zone où l'on est (pour arriver devant le portail du retour), ou IkkiZones::NoZone. */
+	/** Zone où l'on est, ou IkkiZones::Town (pour arriver devant le portail du retour), ou IkkiZones::NoZone. */
 	int32 GetCurrentZone() const;
+	/** Adresse d'une zone ou de la ville ; Mode = solo ou listen. */
+	FString MakeZoneUrl(const TCHAR* Mode, int32 Destination) const;
 
 	FString PendingUrl;
 	bool bPendingServerTravel = false;

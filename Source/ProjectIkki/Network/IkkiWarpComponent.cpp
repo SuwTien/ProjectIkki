@@ -5,6 +5,7 @@
 #include "GameFramework/PlayerController.h"
 #include "Kismet/GameplayStatics.h"
 #include "TimerManager.h"
+#include "Town/IkkiTown.h"
 #include "UI/Kit/SIkkiLoadingScreen.h"
 #include "World/IkkiTestArena.h"
 #include "World/IkkiZoneCatalog.h"
@@ -40,28 +41,25 @@ void UIkkiWarpComponent::BeginPlay()
 
 void UIkkiWarpComponent::RequestWarp(int32 Destination)
 {
-	if (Destination == IkkiZones::Town)
+	ShowLoading(FText::FromString(FString::Printf(TEXT("Chargement : %s"), *IkkiZones::GetDestinationName(Destination))));
+	if (Destination == IkkiZones::Menu)
 	{
-		// Pour l'instant la ville = le menu (hangar). En ligne, on quitte la partie.
-		ShowLoading(FText::FromString(TEXT("Retour en ville...")));
+		// Hangar = le menu d'accueil, en attendant le hangar en ville. En ligne, on quitte la partie.
 		PendingUrl = WarpGameMap;
 		bPendingServerTravel = false;
 	}
 	else if (GetNetMode() == NM_Standalone)
 	{
-		ShowLoading(FText::FromString(FString::Printf(TEXT("Chargement : %s"), *IkkiZones::Get(Destination).Name)));
-		PendingUrl = FString::Printf(TEXT("%s?solo?zone=%d?from=%d"), WarpGameMap, Destination, GetCurrentZone());
+		PendingUrl = MakeZoneUrl(TEXT("solo"), Destination);
 		bPendingServerTravel = false;
 	}
 	else if (GetOwner()->HasAuthority())
 	{
-		ShowLoading(FText::FromString(FString::Printf(TEXT("Chargement : %s"), *IkkiZones::Get(Destination).Name)));
-		PendingUrl = FString::Printf(TEXT("%s?listen?zone=%d?from=%d"), WarpGameMap, Destination, GetCurrentZone());
+		PendingUrl = MakeZoneUrl(TEXT("listen"), Destination);
 		bPendingServerTravel = true;
 	}
 	else
 	{
-		ShowLoading(FText::FromString(FString::Printf(TEXT("Chargement : %s"), *IkkiZones::Get(Destination).Name)));
 		ServerRequestWarp(Destination);
 		return;
 	}
@@ -71,16 +69,24 @@ void UIkkiWarpComponent::RequestWarp(int32 Destination)
 
 void UIkkiWarpComponent::ServerRequestWarp_Implementation(int32 Destination)
 {
-	// Un joueur a passé un portail : le serveur emmène tout le groupe.
-	if (Destination != IkkiZones::Town && !GetWorld()->IsInSeamlessTravel())
+	// Un joueur a passé un portail : le serveur emmène tout le groupe (zone ou ville).
+	if (!GetWorld()->IsInSeamlessTravel())
 	{
-		GetWorld()->ServerTravel(FString::Printf(TEXT("%s?listen?zone=%d?from=%d"), WarpGameMap,
-			FMath::Clamp(Destination, 0, IkkiZones::GetCount() - 1), GetCurrentZone()));
+		GetWorld()->ServerTravel(MakeZoneUrl(TEXT("listen"), FMath::Clamp(Destination, IkkiZones::Town, IkkiZones::GetCount() - 1)));
 	}
+}
+
+FString UIkkiWarpComponent::MakeZoneUrl(const TCHAR* Mode, int32 Destination) const
+{
+	return FString::Printf(TEXT("%s?%s?zone=%d?from=%d"), WarpGameMap, Mode, Destination, GetCurrentZone());
 }
 
 int32 UIkkiWarpComponent::GetCurrentZone() const
 {
+	if (TActorIterator<AIkkiTown>(GetWorld()))
+	{
+		return IkkiZones::Town;
+	}
 	TActorIterator<AIkkiTestArena> Arena(GetWorld());
 	return Arena ? Arena->GetZone() : IkkiZones::NoZone;
 }

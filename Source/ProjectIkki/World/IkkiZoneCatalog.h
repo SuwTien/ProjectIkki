@@ -14,12 +14,18 @@ namespace IkkiZones
 	/** Zone demandée, ou la première si l'index n'existe pas. */
 	PROJECTIKKI_API const FIkkiZoneSettings& Get(int32 Index);
 
-	/** Portails posés dans cette zone. */
+	/** Portails posés dans cette zone, ou en ville (Town). */
 	PROJECTIKKI_API TArray<FIkkiPortalSpot> GetPortals(int32 Index);
 
-	/** Valeur spéciale de destination : retour en ville (pour l'instant : le menu, hangar compris). */
+	/** Nom d'une destination de portail : zone, ville ou hangar. */
+	PROJECTIKKI_API FString GetDestinationName(int32 Destination);
+
+	/** Valeur spéciale : la ville (AIkkiTown), où l'on marche. */
 	constexpr int32 Town = -1;
 
 	/** Valeur spéciale : arrivée sans portail (point de départ normal). */
 	constexpr int32 NoZone = -2;
+
+	/** Valeur spéciale de destination : menu d'accueil, hangar compris (en attendant le hangar en ville, étape 26b). */
+	constexpr int32 Menu = -3;
 }

@@ -16,7 +16,7 @@ namespace
 		ZoneColSunColor, ZoneColSunIntensity, ZoneColFog, ZoneColFogColor, ZoneColTown, ZoneColumnCount
 	};
 
-	/** Portails.csv : Zone;Vers;X;Y (Vers = numéro de zone ou VILLE ; X et Y en mètres depuis le centre). */
+	/** Portails.csv : Zone;Vers;X;Y (Zone et Vers = numéro de zone ou VILLE, Vers = aussi HANGAR ; X et Y en mètres depuis le centre). */
 	enum EPortalColumn : int32 { PortalColZone, PortalColTo, PortalColX, PortalColY, PortalColumnCount };
 
 	constexpr float ZoneMetersToCm = 100.f;
@@ -30,7 +30,23 @@ namespace
 	{
 		TArray<FIkkiZoneSettings> Zones;
 		TArray<TArray<FIkkiPortalSpot>> Portals;
+		TArray<FIkkiPortalSpot> TownPortals;
 	};
+
+	/** Case Zone ou Vers de Portails.csv : numéro à partir de 1, VILLE ou HANGAR. */
+	int32 ParsePlace(const FString& Field)
+	{
+		if (Field.Equals(TEXT("VILLE"), ESearchCase::IgnoreCase))
+		{
+			return IkkiZones::Town;
+		}
+		if (Field.Equals(TEXT("HANGAR"), ESearchCase::IgnoreCase))
+		{
+			return IkkiZones::Menu;
+		}
+		const int32 Number = FCString::Atoi(*Field);
+		return Number > 0 ? Number - 1 : IkkiZones::NoZone;
+	}
 
 	void ReadZones(FIkkiZoneTables& Tables)
 	{
@@ -82,15 +98,16 @@ namespace
 			{
 				continue;
 			}
-			const int32 ZoneIndex = FCString::Atoi(*Fields[PortalColZone]) - 1;
-			const bool bToTown = Fields[PortalColTo].Equals(TEXT("VILLE"), ESearchCase::IgnoreCase);
-			const int32 Destination = bToTown ? IkkiZones::Town : FCString::Atoi(*Fields[PortalColTo]) - 1;
-			if (!Tables.Portals.IsValidIndex(ZoneIndex) || (!bToTown && !Tables.Zones.IsValidIndex(Destination)))
+			const int32 Place = ParsePlace(Fields[PortalColZone]);
+			const int32 Destination = ParsePlace(Fields[PortalColTo]);
+			const bool bPlaceExists = Place == IkkiZones::Town || Tables.Portals.IsValidIndex(Place);
+			const bool bDestinationExists = Destination == IkkiZones::Town || Destination == IkkiZones::Menu || Tables.Zones.IsValidIndex(Destination);
+			if (!bPlaceExists || !bDestinationExists || Place == Destination)
 			{
 				UE_LOG(LogIkkiZones, Warning, TEXT("Portails.csv : portail ignoré (%s vers %s)"), *Fields[PortalColZone], *Fields[PortalColTo]);
 				continue;
 			}
-			FIkkiPortalSpot& Spot = Tables.Portals[ZoneIndex].AddDefaulted_GetRef();
+			FIkkiPortalSpot& Spot = (Place == IkkiZones::Town ? Tables.TownPortals : Tables.Portals[Place]).AddDefaulted_GetRef();
 			Spot.Position = FVector2D(IkkiCsv::ParseFloat(Fields[PortalColX]), IkkiCsv::ParseFloat(Fields[PortalColY])) * ZoneMetersToCm;
 			Spot.Destination = Destination;
 		}
@@ -121,8 +138,22 @@ const FIkkiZoneSettings& IkkiZones::Get(int32 Index)
 	return Zones.IsValidIndex(Index) ? Zones[Index] : Zones[0];
 }
 
+FString IkkiZones::GetDestinationName(int32 Destination)
+{
+	switch (Destination)
+	{
+	case Town: return TEXT("Ville");
+	case Menu: return TEXT("Hangar");
+	default: return Get(Destination).Name;
+	}
+}
+
 TArray<FIkkiPortalSpot> IkkiZones::GetPortals(int32 Index)
 {
+	if (Index == Town)
+	{
+		return GetZoneTables().TownPortals;
+	}
 	const TArray<TArray<FIkkiPortalSpot>>& Portals = GetZoneTables().Portals;
 	return Portals.IsValidIndex(Index) ? Portals[Index] : TArray<FIkkiPortalSpot>();
 }

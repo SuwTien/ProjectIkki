@@ -71,7 +71,7 @@ void UIkkiMenuScreen::Show(APlayerController* Controller)
 		.OnOpenShop(FIkkiOnOpenShop::CreateUObject(this, &UIkkiMenuScreen::OpenShop))
 		.OnOpenWorkshop(FSimpleDelegate::CreateUObject(this, &UIkkiMenuScreen::ShowPage, int32(WorkshopPage)))
 		.OnOpenSell(FSimpleDelegate::CreateUObject(this, &UIkkiMenuScreen::ShowPage, int32(SellPage)))
-		.OnLaunch(FSimpleDelegate::CreateUObject(this, &UIkkiMenuScreen::Solo))
+		.OnLaunch(FSimpleDelegate::CreateUObject(this, &UIkkiMenuScreen::TakeOff))
 		.OnBack(FSimpleDelegate::CreateUObject(this, &UIkkiMenuScreen::LeaveHangar))
 	]
 	+ SWidgetSwitcher::Slot()
@@ -149,9 +149,21 @@ void UIkkiMenuScreen::OpenJoin()
 
 void UIkkiMenuScreen::Solo()
 {
+	// Sans zone demandée : la ville.
+	StartSolo(TEXT("solo"));
+}
+
+void UIkkiMenuScreen::TakeOff()
+{
+	// Décoller du hangar : directement en vol, dans la première zone.
+	StartSolo(TEXT("solo?zone=0"));
+}
+
+void UIkkiMenuScreen::StartSolo(const FString& Options)
+{
 	if (APlayerController* Controller = Owner.Get())
 	{
-		UGameplayStatics::OpenLevel(Controller, FName(TEXT("/Engine/Maps/Entry")), true, TEXT("solo"));
+		UGameplayStatics::OpenLevel(Controller, FName(TEXT("/Engine/Maps/Entry")), true, Options);
 	}
 }
 

@@ -16,8 +16,8 @@ class UIkkiFlightComponent;
  * - gros triangle rouge et vie sur la cible ciblée (Maj) ; traînées du canon ;
  * - textes (vitesse, horizon, tonneau, missile, rase-mottes) et jauge de boost ;
  * - course : chrono en haut, flèche verte vers le prochain anneau.
- * Réparti en trois fichiers : IkkiHUD.cpp (cercles, cibles), IkkiHUDStatus.cpp (textes, course),
- * IkkiHUDShapes.cpp (formes de base, traînées).
+ * Réparti en plusieurs fichiers : IkkiHUD.cpp (cercles, cibles), IkkiHUDStatus.cpp (textes, course),
+ * IkkiHUDShapes.cpp (formes de base, traînées), IkkiHUDSkills.cpp (compétences), IkkiHUDTown.cpp (ville).
  * Ne calcule pas la visée lui-même : il lit UIkkiAimComponent.
  */
 UCLASS()
@@ -29,6 +29,8 @@ public:
 	virtual void DrawHUD() override;
 
 private:
+	/** En ville : pas de viseur, seulement les touches et le nom des portails. */
+	void DrawTown();
 	void DrawSteerCircle(const UIkkiFlightComponent& Flight);
 	void DrawAimCircle(const APawn& ViewedPawn);
 	void DrawTargetMarkers(const APawn& ViewedPawn);

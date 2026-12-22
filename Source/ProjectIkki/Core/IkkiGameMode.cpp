@@ -5,6 +5,8 @@
 #include "Kismet/GameplayStatics.h"
 #include "EngineUtils.h"
 #include "Flight/IkkiAircraftPawn.h"
+#include "Town/IkkiTown.h"
+#include "Town/IkkiTownCharacter.h"
 #include "UI/IkkiHUD.h"
 #include "World/IkkiTestArena.h"
 #include "World/IkkiZoneCatalog.h"
@@ -19,7 +21,7 @@ AIkkiGameMode::AIkkiGameMode()
 void AIkkiGameMode::InitGame(const FString& MapName, const FString& Options, FString& ErrorMessage)
 {
 	Super::InitGame(MapName, Options, ErrorMessage);
-	ZoneIndex = UGameplayStatics::GetIntOption(Options, TEXT("zone"), 0);
+	ZoneIndex = UGameplayStatics::GetIntOption(Options, TEXT("zone"), IkkiZones::Town);
 	// Venu par un portail : zone de départ, pour arriver devant le portail du retour.
 	FromZone = UGameplayStatics::GetIntOption(Options, TEXT("from"), IkkiZones::NoZone);
 	bMenuRequested = !UGameplayStatics::HasOption(Options, TEXT("solo")) && !UGameplayStatics::HasOption(Options, TEXT("listen"));
@@ -31,6 +33,16 @@ bool AIkkiGameMode::IsMenuMode() const
 	return bMenuRequested && GetNetMode() == NM_Standalone;
 }
 
+bool AIkkiGameMode::IsTownMode() const
+{
+	return ZoneIndex == IkkiZones::Town && !IsMenuMode();
+}
+
+UClass* AIkkiGameMode::GetDefaultPawnClassForController_Implementation(AController* InController)
+{
+	return IsTownMode() ? AIkkiTownCharacter::StaticClass() : Super::GetDefaultPawnClassForController_Implementation(InController);
+}
+
 bool AIkkiGameMode::PlayerCanRestart_Implementation(APlayerController* Player)
 {
 	return !IsMenuMode() && Super::PlayerCanRestart_Implementation(Player);
@@ -38,11 +50,15 @@ bool AIkkiGameMode::PlayerCanRestart_Implementation(APlayerController* Player)
 
 void AIkkiGameMode::StartPlay()
 {
-	// Ajoute le terrain d'essai avant le démarrage des acteurs (BeginPlay).
-	if (!TActorIterator<AIkkiTestArena>(GetWorld()))
+	// Ajoute la ville ou le terrain de la zone avant le démarrage des acteurs (BeginPlay). Le menu a la première zone pour décor.
+	if (IsTownMode())
+	{
+		GetWorld()->SpawnActor<AIkkiTown>();
+	}
+	else if (!TActorIterator<AIkkiTestArena>(GetWorld()))
 	{
 		AIkkiTestArena* Arena = GetWorld()->SpawnActorDeferred<AIkkiTestArena>(AIkkiTestArena::StaticClass(), FTransform::Identity);
-		Arena->SetZone(ZoneIndex);
+		Arena->SetZone(FMath::Max(0, ZoneIndex));
 		Arena->FinishSpawning(FTransform::Identity);
 	}
 
@@ -51,6 +67,13 @@ void AIkkiGameMode::StartPlay()
 
 APawn* AIkkiGameMode::SpawnDefaultPawnFor_Implementation(AController* NewPlayer, AActor* StartSpot)
 {
+	if (IsTownMode())
+	{
+		FTransform TownSpawn = AIkkiTown::GetSpawnTransform(SpawnedPlayers++);
+		TownSpawn.AddToTranslation(FVector(0.f, 0.f, AIkkiTownCharacter::HalfHeight + 5.f));
+		return SpawnDefaultPawnAtTransform(NewPlayer, TownSpawn);
+	}
+
 	// Chaque nouveau joueur apparaît à côté du précédent, alternativement à droite et à gauche :
 	// devant le portail du retour si le groupe vient d'une autre zone, sinon au départ de la zone.
 	FTransform SpawnTransform = StartSpot ? StartSpot->GetActorTransform() : FTransform::Identity;

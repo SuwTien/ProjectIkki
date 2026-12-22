@@ -20,6 +20,7 @@
 #include "InputActionValue.h"
 #include "Kismet/KismetSystemLibrary.h"
 #include "Network/IkkiWarpComponent.h"
+#include "Town/IkkiWalkComponent.h"
 #include "UI/IkkiGameWindow.h"
 #include "UI/SIkkiAircraftWindow.h"
 #include "Inventory/IkkiInventory.h"
@@ -122,6 +123,16 @@ void AIkkiPlayerController::SetupInputComponent()
 
 void AIkkiPlayerController::OnSteer(const FInputActionValue& Value)
 {
+	// En ville : la souris tourne la caméra, sauf quand elle sert dans une fenêtre.
+	if (UIkkiWalkComponent* Walk = GetPawnComponent<UIkkiWalkComponent>())
+	{
+		if (!AircraftWindow || !AircraftWindow->IsOpen())
+		{
+			Walk->AddLookInput(Value.Get<FVector2D>() * MouseSensitivity);
+		}
+		return;
+	}
+
 	// Vue arrière : la souris tourne la caméra au lieu de diriger l'avion.
 	UIkkiCameraComponent* CameraControl = GetPawnComponent<UIkkiCameraComponent>();
 	if (CameraControl && CameraControl->IsLookBackHeld())
@@ -141,8 +152,19 @@ void AIkkiPlayerController::OnFastReleased()  { bFastHeld = false; PushThrottle(
 void AIkkiPlayerController::OnSlowPressed()   { bSlowHeld = true;  PushThrottle(); }
 void AIkkiPlayerController::OnSlowReleased()  { bSlowHeld = false; PushThrottle(); }
 
+void AIkkiPlayerController::PushWalk()
+{
+	if (UIkkiWalkComponent* Walk = GetPawnComponent<UIkkiWalkComponent>())
+	{
+		// Deux touches opposées s'annulent.
+		Walk->SetMoveInput(FVector2D((bFastHeld ? 1.f : 0.f) - (bSlowHeld ? 1.f : 0.f),
+			(bStrafeRightHeld ? 1.f : 0.f) - (bStrafeLeftHeld ? 1.f : 0.f)));
+	}
+}
+
 void AIkkiPlayerController::PushThrottle()
 {
+	PushWalk();
 	UIkkiFlightComponent* Flight = GetPawnComponent<UIkkiFlightComponent>();
 	if (!Flight)
 	{
@@ -169,6 +191,7 @@ void AIkkiPlayerController::OnStrafeRightReleased() { bStrafeRightHeld = false; 
 
 void AIkkiPlayerController::PushStrafe()
 {
+	PushWalk();
 	if (UIkkiStrafeComponent* Strafe = GetPawnComponent<UIkkiStrafeComponent>())
 	{
 		// Q et D en même temps s'annulent.

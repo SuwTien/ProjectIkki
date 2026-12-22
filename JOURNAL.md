@@ -283,3 +283,11 @@
 - `Data/Portails.csv` : Zone;Vers;X;Y (mètres depuis le centre ; Vers = numéro de zone ou VILLE). Le portail regarde vers le centre de la zone. En passant un portail, on arrive à 300 m devant le portail du retour (option `?from=`), cap vers le centre.
 - Choix provisoires (à régler par Ced dans Excel) : Vallée verte en collines douces, plein jour, brume légère ; Canyon rouge en 5 plateaux à falaises, soleil bas orangé, brume chaude ; portails toujours près du départ.
 - Validé par Ced le 22/12 à 23h25 (« surpris en rentrant dans le canyon, sympa ; deux maps vraiment différentes, c'est propre » ; graphismes plus tard) ; fusionné dans main.
+
+## Étape 26a : la ville et le personnage (22/12/2026, branche claude/project-thread-eci4v3)
+- Demande de Ced : type MMO, tous les joueurs dans la ville avec un petit personnage simple, pas de saut, tout à plat, boutiques dans des murs autour d'une place bien dégagée. Feu vert le 22/12 à 23h30.
+- Place de 80 m, quatre rues de 50 m bordées de murs avec des devantures vides (une couleur d'auvent par côté). Personnage : ZQSD selon la caméra, souris pour regarder.
+- « Jouer seul » et « Héberger » arrivent en ville. Portail doré des zones -> ville ; en ville, portail violet -> Vallée, portail bleu -> hangar (le menu actuel, en attendant la 26b, sinon on ne pouvait plus changer d'armure sans relancer le jeu). « Décoller » au hangar part toujours directement en vol.
+- `Portails.csv` accepte VILLE dans la colonne Zone et HANGAR dans la colonne Vers.
+- En ligne, un portail emmène toujours tout le groupe, ville comprise ; le portail du hangar fait quitter la partie à celui qui le prend.
+- Reste à tester par Ced.

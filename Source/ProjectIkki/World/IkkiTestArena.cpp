@@ -125,7 +125,7 @@ void AIkkiTestArena::SpawnPortals()
 		const FVector Location = GetPortalLocation(Spot);
 		RemovePillarsNear(Location, AIkkiWarpPortal::Radius * 2.f);
 
-		const FTransform Transform(GetPortalRotation(Spot), Location);
+		const FTransform Transform(Spot.GetFacing(), Location);
 		AIkkiWarpPortal* Portal = GetWorld()->SpawnActorDeferred<AIkkiWarpPortal>(AIkkiWarpPortal::StaticClass(), Transform);
 		Portal->SetDestination(Spot.Destination);
 		Portal->FinishSpawning(Transform);
@@ -138,13 +138,6 @@ FVector AIkkiTestArena::GetPortalLocation(const FIkkiPortalSpot& Spot) const
 	return FVector(Spot.Position.X, Spot.Position.Y, Ground + AIkkiWarpPortal::Radius + PortalClearance);
 }
 
-FRotator AIkkiTestArena::GetPortalRotation(const FIkkiPortalSpot& Spot)
-{
-	// Le portail regarde vers le centre de la zone (au centre même : vers le départ, qui regarde vers +X).
-	const FVector2D ToCenter = -Spot.Position;
-	return ToCenter.IsNearlyZero() ? FRotator(0.f, 180.f, 0.f) : FRotator(0.f, FMath::RadiansToDegrees(FMath::Atan2(ToCenter.Y, ToCenter.X)), 0.f);
-}
-
 bool AIkkiTestArena::GetArrivalTransform(int32 FromZone, FTransform& OutTransform) const
 {
 	// Arrivée par un portail : juste devant le portail du retour, cap vers le centre de la zone.
@@ -152,7 +145,7 @@ bool AIkkiTestArena::GetArrivalTransform(int32 FromZone, FTransform& OutTransfor
 	{
 		if (Spot.Destination == FromZone)
 		{
-			const FRotator Rotation = GetPortalRotation(Spot);
+			const FRotator Rotation = Spot.GetFacing();
 			OutTransform = FTransform(Rotation, GetPortalLocation(Spot) + Rotation.Vector() * PortalArrivalDistance);
 			return true;
 		}

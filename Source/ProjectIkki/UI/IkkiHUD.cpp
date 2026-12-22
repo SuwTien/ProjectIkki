@@ -17,19 +17,30 @@
 #include "Flight/IkkiRollComponent.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
+#include "Town/IkkiTownCharacter.h"
 
 void AIkkiHUD::DrawHUD()
 {
 	Super::DrawHUD();
 
 	const APawn* ViewedPawn = PlayerOwner ? PlayerOwner->GetPawn() : nullptr;
-	const UIkkiFlightComponent* Flight = ViewedPawn ? ViewedPawn->FindComponentByClass<UIkkiFlightComponent>() : nullptr;
-	if (!Flight || !Canvas || !PlayerOwner->PlayerCameraManager)
+	if (!ViewedPawn || !Canvas || !PlayerOwner->PlayerCameraManager)
 	{
 		return;
 	}
 
 	ScreenCenter = FVector2D(Canvas->ClipX * 0.5f, Canvas->ClipY * 0.5f);
+	if (ViewedPawn->IsA<AIkkiTownCharacter>())
+	{
+		DrawTown();
+		return;
+	}
+
+	const UIkkiFlightComponent* Flight = ViewedPawn->FindComponentByClass<UIkkiFlightComponent>();
+	if (!Flight)
+	{
+		return;
+	}
 	SteerRadius = 0.5f * SteerCircleHeightFraction * Canvas->ClipY;
 
 	DrawSteerCircle(*Flight);

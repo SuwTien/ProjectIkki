@@ -47,7 +47,6 @@ protected:
 private:
 	void BuildPillars();
 	FVector GetPortalLocation(const FIkkiPortalSpot& Spot) const;
-	static FRotator GetPortalRotation(const FIkkiPortalSpot& Spot);
 	void SpawnTrainingTargets();
 	void SpawnPortals();
 	/** Serveur seulement : les mobs sont recopiés aux joueurs. */

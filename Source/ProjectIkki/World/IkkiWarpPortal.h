@@ -7,7 +7,7 @@
 class UStaticMeshComponent;
 
 /**
- * Portail de warp : un grand cercle. L'avion du joueur qui le traverse part vers une autre zone
+ * Portail de warp : un grand cercle. L'avion ou le personnage du joueur qui le traverse part vers une autre zone
  * (ou en ville). Le voyage lui-même est fait par UIkkiWarpComponent, sur le contrôleur du joueur.
  */
 UCLASS()
@@ -18,11 +18,14 @@ class PROJECTIKKI_API AIkkiWarpPortal : public AActor
 public:
 	AIkkiWarpPortal();
 
-	/** Zone d'arrivée (index de IkkiZones), ou IkkiZones::Town pour la ville. */
+	/** Zone d'arrivée (index de IkkiZones), IkkiZones::Town (ville) ou IkkiZones::Menu (hangar). */
 	void SetDestination(int32 InDestination);
 	int32 GetDestination() const { return Destination; }
 
-	/** Rayon intérieur du portail, en cm. */
+	/** Rayon réel, avec l'échelle du portail (plus petit en ville), en cm. */
+	float GetScaledRadius() const { return Radius * GetActorScale3D().X; }
+
+	/** Rayon intérieur du portail à l'échelle 1 (zones de vol), en cm. */
 	static constexpr float Radius = 6000.f;
 
 protected:

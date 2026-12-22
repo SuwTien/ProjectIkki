@@ -11,7 +11,7 @@ class UIkkiStrafeComponent;
 class UIkkiInputSetup;
 
 /**
- * Reçoit les touches (Enhanced Input) et les transmet aux composants de l'avion possédé.
+ * Reçoit les touches (Enhanced Input) et les transmet aux composants de l'avion (ou du personnage, en ville) possédé.
  * Ne contient aucune logique de jeu.
  */
 class UIkkiMenuScreen;
@@ -49,6 +49,8 @@ private:
 	void OnSlowPressed();
 	void OnSlowReleased();
 	void PushThrottle();
+	/** En ville : Z, S, Q, D font marcher le personnage. */
+	void PushWalk();
 
 	void OnStrafeLeftPressed();
 	void OnStrafeLeftReleased();

@@ -6,7 +6,7 @@
 
 /**
  * Mode de jeu de Project Ikki : désigne l'avion du joueur, son contrôleur et le HUD,
- * et ajoute le terrain d'essai si le niveau n'en contient pas.
+ * et ajoute le terrain de la zone, ou la ville (où l'avion devient un petit personnage).
  */
 UCLASS()
 class PROJECTIKKI_API AIkkiGameMode : public AGameModeBase
@@ -25,6 +25,11 @@ public:
 	 * Pas d'avion, le terrain sert de décor. Une partie en ligne ou « ?solo » joue directement.
 	 */
 	bool IsMenuMode() const;
+
+	/** En ville : on marche avec un personnage au lieu de voler. C'est aussi le départ sans « ?zone= ». */
+	bool IsTownMode() const;
+
+	virtual UClass* GetDefaultPawnClassForController_Implementation(AController* InController) override;
 	virtual APawn* SpawnDefaultPawnFor_Implementation(AController* NewPlayer, AActor* StartSpot) override;
 
 private:
@@ -35,8 +40,8 @@ private:
 	int32 SpawnedPlayers = 0;
 	bool bMenuRequested = false;
 
-	/** Zone demandée par l'adresse (« ?zone=N »), index de IkkiZones. */
-	int32 ZoneIndex = 0;
+	/** Zone demandée par l'adresse (« ?zone=N ») : index de IkkiZones, ou IkkiZones::Town. */
+	int32 ZoneIndex = -1;
 
 	/** Zone d'où vient le groupe (option ?from=), ou IkkiZones::NoZone. */
 	int32 FromZone = -2;
