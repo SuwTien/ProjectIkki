@@ -153,7 +153,7 @@
 | `FIkkiStatDefinition`, `EIkkiStat` (`Data/`) | Les stats où l'on place des points : ATTAQUE (+% dégâts), DEFENSE (-% dégâts reçus), EVASION (% de tirs ratés), VIE (PV en plus). |
 | `UIkkiProgression` (+ `UIkkiProgressionSave`) | Sous-système, gardé sur le PC : niveau et XP par avion (classe) ; points placés par armure. `GetFreePoints`, `AddPoint` (gratuit), `RefundPoint` (payé en crédits ou en objets, prix par palier : `Data/Reprise.csv` De;A;Objet;Quantite, lu par `UIkkiProgressionRules::GetRefundCost`). |
 | `UIkkiXpReceiverComponent` | Sur l'avion : le serveur appelle `GiveXp` quand un mob meurt (dernier qui l'a touché) ; chez le joueur, l'XP va à la classe pilotée ; message « +N XP » ou « Classe niveau N ! » pour le HUD. |
-| `SIkkiStatPoints` (`UI/Skills/`) | Niveau, XP, points libres, « + » et « − » par stat, prix du prochain point repris (« − » au hangar ; partout hors Shipping). |
+| `SIkkiStatPoints` (`UI/Skills/`) | Niveau, XP, points libres, « + » et « − » par stat (« − » grisés tant que le bouton Restat n'est pas enfoncé), prix du prochain point repris (« − » au hangar ; partout hors Shipping). |
 - Le joueur envoie son niveau de classe et ses points avec son équipement (`FIkkiLoadout`) ; le serveur les borne (niveau max, total de points) puis tout le monde les applique : vie max dans `UIkkiLoadoutComponent`, attaque/défense/évasion ajoutées aux buffs dans `UIkkiSkillComponent::GetBuffStats`, rang des compétences = niveau de classe.
 - XP des mobs : colonne XP de `Mobs.csv` (vide = Vie / 10). Rang des compétences : colonne Niveau de `Competences.csv` = niveau de classe à partir duquel la ligne s'applique.
 

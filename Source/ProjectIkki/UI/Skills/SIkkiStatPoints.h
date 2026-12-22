@@ -10,7 +10,7 @@ class UIkkiProgression;
 /**
  * Panneau de progression (onglet Niveau et stats) : niveau et expérience de l'avion, points à placer,
  * une ligne par stat avec « + » (gratuit) et « − » (reprendre un point, payant, au hangar seulement dans les releases :
- * prix dans Data/Reprise.csv).
+ * prix dans Data/Reprise.csv ; cliquables seulement quand le bouton Restat est enfoncé).
  * Les points vont à l'armure montée. Tout est relu à chaque image.
  */
 class PROJECTIKKI_API SIkkiStatPoints : public SCompoundWidget
@@ -38,6 +38,8 @@ private:
 
 	TWeakObjectPtr<UGameInstance> GameInstance;
 	bool bCanRefund = false;
+	/** Bouton Restat enfoncé : les « − » (payants) deviennent cliquables. Évite de payer par erreur. */
+	bool bRestatMode = false;
 	/** Dernier refus (« pas assez de crédits »), effacé au clic suivant. */
 	FString Feedback;
 };

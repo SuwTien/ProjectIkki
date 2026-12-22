@@ -37,6 +37,18 @@ void SIkkiStatPoints::Construct(const FArguments& InArgs)
 	{
 		Box->AddSlot().AutoHeight().Padding(0.f, 2.f)[ MakeStatRow(static_cast<EIkkiStat>(Index)) ];
 	}
+	// Restat : enfoncé, les « − » marchent ; relâché, impossible de payer par erreur.
+	if (bCanRefund)
+	{
+		Box->AddSlot().AutoHeight().Padding(0.f, IkkiUiStyle::Spacing, 0.f, 0.f)
+		[
+			SNew(SIkkiButton)
+			.Text(FText::FromString(TEXT("Restat")))
+			.Width(StatPlusWidth * 3.f)
+			.IsSelected_Lambda([this]() { return bRestatMode; })
+			.OnClicked(FSimpleDelegate::CreateLambda([this]() { bRestatMode = !bRestatMode; Feedback.Reset(); }))
+		];
+	}
 	// Prix du prochain point repris, et dernier refus.
 	Box->AddSlot().AutoHeight().Padding(0.f, IkkiUiStyle::Spacing, 0.f, 0.f)
 	[
@@ -57,6 +69,7 @@ TSharedRef<SWidget> SIkkiStatPoints::MakeStatRow(EIkkiStat Stat)
 			.Visibility(bCanRefund ? EVisibility::Visible : EVisibility::Hidden)
 			[
 				SNew(SIkkiButton)
+				.IsEnabled_Lambda([this]() { return bRestatMode; })
 				.Text(FText::FromString(TEXT("-")))
 				.Width(StatPlusWidth)
 				.OnClicked(FSimpleDelegate::CreateSP(this, &SIkkiStatPoints::RefundPoint, Stat))
@@ -156,7 +169,7 @@ FString SIkkiStatPoints::DescribeRefund() const
 		const FIkkiItemDefinition* Item = Catalog ? Catalog->Find(Cost.ItemId) : nullptr;
 		Price = FString::Printf(TEXT("%d x %s"), Cost.Quantity, Item ? *Item->Name : *Cost.ItemId.ToString());
 	}
-	const FString Line = FString::Printf(TEXT("Reprendre un point (-) : %s"), *Price);
+	const FString Line = FString::Printf(TEXT("%s - reprendre un point : %s"), bRestatMode ? TEXT("Restat actif") : TEXT("Restat pour reprendre"), *Price);
 	return Feedback.IsEmpty() ? Line : Line + TEXT("\n") + Feedback;
 }
 
