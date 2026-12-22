@@ -30,5 +30,7 @@ public class ProjectIkki : ModuleRules
 		// ne propose pas de les importer ; copiées telles quelles dans la release.
 		RuntimeDependencies.Add("$(ProjectDir)/Data/Objets/*.csv", StagedFileType.NonUFS);
 		RuntimeDependencies.Add("$(ProjectDir)/Data/*.csv", StagedFileType.NonUFS);
+		// Images des icônes (game-icons.net, CC BY 3.0 : voir CREDITS.md).
+		RuntimeDependencies.Add("$(ProjectDir)/Data/Icones/*.png", StagedFileType.NonUFS);
 	}
 }

@@ -54,6 +54,8 @@ struct FIkkiSkillDefinition
 	int32 Price = 0;
 	/** Rang donné d'office (colonne Offert = OUI). */
 	bool bFree = false;
+	/** Image de l'icône : Data/Icones/<Icon>.png (colonne Icone ; vide = initiales). */
+	FName Icon;
 
 	bool FitsClass(TCHAR Class) const { return IkkiClassListFits(AircraftClasses, Class); }
 	/** Vrai si l'effet dure (buff) ; faux s'il est immédiat (réparation). */

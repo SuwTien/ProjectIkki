@@ -62,10 +62,10 @@ FString SIkkiSkillRow::DescribeRank() const
 	}
 	const int32 Rank = Owned->GetOwnedRank(Class, SkillId);
 	const FIkkiSkillDefinition* Next = Catalog->FindNextRank(SkillId, Rank);
-	const FString Have = Rank > 0 ? FString::Printf(TEXT("%s - rang %d"), *First->Name, Rank) : FString::Printf(TEXT("%s - pas achet\u00E9e"), *First->Name);
+	const FString Have = Rank > 0 ? FString::Printf(TEXT("%s - niveau %d"), *First->Name, Rank) : FString::Printf(TEXT("%s - pas achet\u00E9e"), *First->Name);
 	const FString Then = Next
-		? FString::Printf(TEXT("Rang %d : %d cr\u00E9dits, avion niveau %d"), Next->Rank, Next->Price, Next->Level)
-		: FString(TEXT("Rang maximum"));
+		? FString::Printf(TEXT("Niveau %d : %d cr\u00E9dits, avion niveau %d"), Next->Rank, Next->Price, Next->Level)
+		: FString(TEXT("Niveau maximum"));
 	return Feedback.IsEmpty() ? Have + TEXT("\n") + Then : Have + TEXT("\n") + Then + TEXT(" - ") + Feedback;
 }
 

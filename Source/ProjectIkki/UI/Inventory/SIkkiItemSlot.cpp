@@ -3,26 +3,22 @@
 #include "Inventory/IkkiItemCatalog.h"
 #include "Inventory/IkkiItemEffects.h"
 #include "UI/Kit/IkkiUiStyle.h"
+#include "UI/Kit/SIkkiIcon.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/SOverlay.h"
 #include "Widgets/Text/STextBlock.h"
 
-TSharedRef<SWidget> SIkkiItemSlot::MakeIcon(const TAttribute<FSlateColor>& Color, const TAttribute<FText>& Text)
+TSharedRef<SWidget> SIkkiItemSlot::MakeIcon(const TAttribute<FSlateColor>& Color, const TAttribute<FText>& Text,
+	const TAttribute<FName>& IconName, const TAttribute<FText>& BottomText, const TAttribute<FText>& TopLeftText)
 {
-	return SNew(SBox)
-		.WidthOverride(SIkkiItemSlot::Size)
-		.HeightOverride(SIkkiItemSlot::Size)
-		[
-			SNew(SBorder)
-			.BorderImage(IkkiUiStyle::SolidBrush())
-			.BorderBackgroundColor(Color)
-			.HAlign(HAlign_Center)
-			.VAlign(VAlign_Center)
-			[
-				SNew(STextBlock).Text(Text).Font(IkkiUiStyle::ButtonFont()).ColorAndOpacity(FLinearColor::Black)
-			]
-		];
+	return SNew(SIkkiIcon)
+		.Size(SIkkiItemSlot::Size)
+		.Color(Color)
+		.ShortName(Text)
+		.IconName(IconName)
+		.BottomText(BottomText)
+		.TopLeftText(TopLeftText);
 }
 
 TSharedRef<FIkkiItemDragOp> FIkkiItemDragOp::New(const FIkkiSlotRef& InSource, const FIkkiItemDefinition& Item)
@@ -31,13 +27,14 @@ TSharedRef<FIkkiItemDragOp> FIkkiItemDragOp::New(const FIkkiSlotRef& InSource, c
 	Operation->Source = InSource;
 	Operation->Color = Item.Color;
 	Operation->ShortName = SIkkiItemSlot::MakeShortName(Item.Name);
+	Operation->IconName = Item.Icon;
 	Operation->Construct();
 	return Operation;
 }
 
 TSharedPtr<SWidget> FIkkiItemDragOp::GetDefaultDecorator() const
 {
-	return SIkkiItemSlot::MakeIcon(FSlateColor(Color), ShortName);
+	return SIkkiItemSlot::MakeIcon(FSlateColor(Color), ShortName, IconName);
 }
 
 void SIkkiItemSlot::Construct(const FArguments& InArgs)
@@ -56,16 +53,10 @@ void SIkkiItemSlot::Construct(const FArguments& InArgs)
 		.Padding(2.f)
 		.ToolTipText(this, &SIkkiItemSlot::GetTooltip)
 		[
-			SNew(SOverlay)
-			+ SOverlay::Slot()
-			[
-				MakeIcon(TAttribute<FSlateColor>(this, &SIkkiItemSlot::GetIconColor), TAttribute<FText>(this, &SIkkiItemSlot::GetShortName))
-			]
-			// Nombre d'une pile de matériaux, en bas à droite.
-			+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(0.f, 0.f, 3.f, 1.f)
-			[
-				SNew(STextBlock).Text(this, &SIkkiItemSlot::GetCountText).Font(IkkiUiStyle::BodyFont()).ColorAndOpacity(FLinearColor::Black)
-			]
+			// Nombre d'une pile de matériaux en bas de l'icône.
+			MakeIcon(TAttribute<FSlateColor>(this, &SIkkiItemSlot::GetIconColor), TAttribute<FText>(this, &SIkkiItemSlot::GetShortName),
+				TAttribute<FName>::CreateLambda([this]() { const FIkkiItemDefinition* Item = GetItem(); return Item ? Item->Icon : FName(); }),
+				TAttribute<FText>(this, &SIkkiItemSlot::GetCountText))
 		]
 	];
 }

@@ -1,0 +1,34 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Widgets/SCompoundWidget.h"
+
+/**
+ * Icône commune (objets, compétences, et ce qui viendra) : l'image de la colonne Icone (Data/Icones/<nom>.png),
+ * teintée de la couleur de la ligne sur fond sombre ; sans image, un carré de couleur avec les initiales.
+ * Un petit texte en bas (« Niv. 2 » pour une compétence, « 150 » pour une pile d'objets) et un en haut à gauche
+ * (touche de la barre). Tout est relu à chaque image (attributs).
+ */
+class PROJECTIKKI_API SIkkiIcon : public SCompoundWidget
+{
+public:
+	SLATE_BEGIN_ARGS(SIkkiIcon) : _Size(64.f) {}
+		SLATE_ATTRIBUTE(FSlateColor, Color)
+		/** Initiales, montrées quand il n'y a pas d'image. */
+		SLATE_ATTRIBUTE(FText, ShortName)
+		/** Nom de l'image dans Data/Icones (sans .png) ; vide = initiales. */
+		SLATE_ATTRIBUTE(FName, IconName)
+		SLATE_ATTRIBUTE(FText, BottomText)
+		SLATE_ATTRIBUTE(FText, TopLeftText)
+		SLATE_ARGUMENT(float, Size)
+	SLATE_END_ARGS()
+
+	void Construct(const FArguments& InArgs);
+
+private:
+	const FSlateBrush* GetImage() const;
+	bool HasImage() const { return GetImage() != nullptr; }
+
+	TAttribute<FSlateColor> Color;
+	TAttribute<FName> IconName;
+};

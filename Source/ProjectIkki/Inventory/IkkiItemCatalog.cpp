@@ -6,8 +6,8 @@ DEFINE_LOG_CATEGORY_STATIC(LogIkkiItems, Log, All);
 
 namespace
 {
-	/** Colonnes attendues (dans cet ordre) : Id;Nom;Classe;Niveau;Valeur;Prix;Couleur;Description */
-	enum EColumn : int32 { Id, Name, Class, Level, Value, Price, Color, Description, ColumnCount };
+	/** Colonnes attendues (dans cet ordre) : Id;Nom;Classe;Niveau;Valeur;Prix;Couleur;Description;Icone (Icone facultative) */
+	enum EColumn : int32 { Id, Name, Class, Level, Value, Price, Color, Description, IconColumn, ColumnCount };
 
 	/** Fichier de chaque type, dans l'ordre de EIkkiItemType. */
 	const TCHAR* const TypeFiles[] = { TEXT("Canons.csv"), TEXT("Missiles.csv"), TEXT("Moteurs.csv"), TEXT("Blindages.csv"), TEXT("Electronique.csv"), TEXT("Materiaux.csv") };
@@ -79,6 +79,7 @@ void UIkkiItemCatalog::LoadFromFile(const FString& Path, EIkkiItemType Type)
 		Item.Price = FCString::Atoi(*Fields[Price]);
 		Item.Color = FLinearColor::FromSRGBColor(FColor::FromHex(Fields[Color]));
 		Item.Description = Fields.IsValidIndex(Description) ? Fields[Description] : FString();
+		Item.Icon = Fields.IsValidIndex(IconColumn) && !Fields[IconColumn].IsEmpty() ? FName(*Fields[IconColumn]) : NAME_None;
 
 		if (IndexById.Contains(Item.Id))
 		{

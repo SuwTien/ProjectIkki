@@ -38,9 +38,11 @@ struct FIkkiItemDefinition
 	/** Valeur principale (dégâts, vitesse, protection...), selon le type. */
 	float Value = 0.f;
 	int32 Price = 0;
-	/** Couleur de l'icône provisoire. */
+	/** Couleur de l'icône (fond, ou teinte de l'image). */
 	FLinearColor Color = FLinearColor::White;
 	FString Description;
+	/** Image de l'icône : Data/Icones/<Icon>.png (colonne Icone ; vide = initiales). */
+	FName Icon;
 
 	/** Vrai si un avion de cette classe peut monter l'objet. */
 	bool FitsClass(TCHAR Class) const { return IkkiClassListFits(AircraftClasses, Class); }

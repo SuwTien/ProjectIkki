@@ -20,6 +20,7 @@ public:
 	int32 FromBarIndex = INDEX_NONE;
 	FLinearColor Color;
 	FText ShortName;
+	FName IconName;
 };
 
 /**
@@ -56,6 +57,7 @@ private:
 	FSlateColor GetIconColor() const;
 	FText GetShortName() const;
 	FText GetTooltip() const;
+	FText GetLevelText() const;
 	bool IsBarSlot() const { return BarIndex != INDEX_NONE; }
 
 	TWeakObjectPtr<UGameInstance> GameInstance;

@@ -17,13 +17,14 @@ TSharedRef<FIkkiSkillDragOp> FIkkiSkillDragOp::New(const FIkkiSkillDefinition& S
 	Operation->FromBarIndex = InFromBarIndex;
 	Operation->Color = Skill.Color;
 	Operation->ShortName = SIkkiItemSlot::MakeShortName(Skill.Name);
+	Operation->IconName = Skill.Icon;
 	Operation->Construct();
 	return Operation;
 }
 
 TSharedPtr<SWidget> FIkkiSkillDragOp::GetDefaultDecorator() const
 {
-	return SIkkiItemSlot::MakeIcon(FSlateColor(Color), ShortName);
+	return SIkkiItemSlot::MakeIcon(FSlateColor(Color), ShortName, IconName);
 }
 
 FText SIkkiSkillSlot::GetKeyText(int32 InBarIndex)
@@ -46,19 +47,11 @@ void SIkkiSkillSlot::Construct(const FArguments& InArgs)
 		.Padding(2.f)
 		.ToolTipText(this, &SIkkiSkillSlot::GetTooltip)
 		[
-			SNew(SOverlay)
-			+ SOverlay::Slot()
-			[
-				SIkkiItemSlot::MakeIcon(TAttribute<FSlateColor>(this, &SIkkiSkillSlot::GetIconColor), TAttribute<FText>(this, &SIkkiSkillSlot::GetShortName))
-			]
-			// Touche de la case, en haut à gauche (barre seulement).
-			+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(3.f, 1.f, 0.f, 0.f)
-			[
-				SNew(STextBlock)
-				.Text(IsBarSlot() ? GetKeyText(BarIndex) : FText::GetEmpty())
-				.Font(IkkiUiStyle::BodyFont())
-				.ColorAndOpacity(IkkiUiStyle::Text())
-			]
+			// Niveau acheté en bas, touche de la barre en haut à gauche.
+			SIkkiItemSlot::MakeIcon(TAttribute<FSlateColor>(this, &SIkkiSkillSlot::GetIconColor), TAttribute<FText>(this, &SIkkiSkillSlot::GetShortName),
+				TAttribute<FName>::CreateLambda([this]() { const FIkkiSkillDefinition* Skill = GetSkill(); return Skill ? Skill->Icon : FName(); }),
+				TAttribute<FText>(this, &SIkkiSkillSlot::GetLevelText),
+				IsBarSlot() ? GetKeyText(BarIndex) : FText::GetEmpty())
 		]
 	];
 }
@@ -102,6 +95,12 @@ FText SIkkiSkillSlot::GetShortName() const
 	return Skill ? SIkkiItemSlot::MakeShortName(Skill->Name) : FText::GetEmpty();
 }
 
+FText SIkkiSkillSlot::GetLevelText() const
+{
+	const int32 Rank = GetSkill() ? GetOwnedRank() : 0;
+	return Rank > 0 ? FText::FromString(FString::Printf(TEXT("Niv. %d"), Rank)) : FText::GetEmpty();
+}
+
 FText SIkkiSkillSlot::GetTooltip() const
 {
 	const FIkkiSkillDefinition* Skill = GetSkill();
@@ -109,7 +108,7 @@ FText SIkkiSkillSlot::GetTooltip() const
 	{
 		return FText::GetEmpty();
 	}
-	return FText::FromString(FString::Printf(TEXT("%s (rang %d)\n%s\nFlux %d - recharge %d s - avion : %s\n%s%s"),
+	return FText::FromString(FString::Printf(TEXT("%s (niveau %d)\n%s\nFlux %d - recharge %d s - avion : %s\n%s%s"),
 		*Skill->Name, Skill->Rank, *UIkkiSkillCatalog::GetEffectText(*Skill), FMath::RoundToInt(Skill->FluxCost), FMath::RoundToInt(Skill->Cooldown),
 		*IkkiAircraftClass::DescribeClasses(Skill->AircraftClasses), *Skill->Description,
 		IsBarSlot() ? TEXT("\nClic droit : retirer de la barre") : TEXT("\nGlisser sur la barre (touches 1 \u00E0 0)")));

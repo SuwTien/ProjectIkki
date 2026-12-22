@@ -11,6 +11,8 @@
 #include "Skills/IkkiFluxComponent.h"
 #include "Skills/IkkiSkillComponent.h"
 #include "UI/IkkiHUDColors.h"
+#include "UI/Kit/IkkiIconLibrary.h"
+#include "Engine/Texture2D.h"
 #include "UI/Inventory/SIkkiItemSlot.h"
 #include "UI/Skills/SIkkiSkillSlot.h"
 
@@ -64,8 +66,17 @@ void AIkkiHUD::DrawSkillBar(const APawn& ViewedPawn)
 		const FIkkiSkillDefinition* Skill = Catalog->FindRank(SlotId, FMath::Max(1, Rank));
 		if (Skill)
 		{
-			DrawRect(Skill->Color, X, Top, HudSkillSize, HudSkillSize);
-			DrawText(SIkkiItemSlot::MakeShortName(Skill->Name).ToString(), FLinearColor::Black, X + 10.f, Top + 14.f, nullptr, 1.1f);
+			// Même icône que dans les fenêtres : image teintée sur fond sombre, sinon couleur et initiales.
+			if (UTexture2D* Image = IkkiIconLibrary::FindTexture(Skill->Icon))
+			{
+				DrawRect(Skill->Color * FLinearColor(0.22f, 0.22f, 0.22f, 1.f), X, Top, HudSkillSize, HudSkillSize);
+				DrawTexture(Image, X + 3.f, Top + 3.f, HudSkillSize - 6.f, HudSkillSize - 6.f, 0.f, 0.f, 1.f, 1.f, Skill->Color);
+			}
+			else
+			{
+				DrawRect(Skill->Color, X, Top, HudSkillSize, HudSkillSize);
+				DrawText(SIkkiItemSlot::MakeShortName(Skill->Name).ToString(), FLinearColor::Black, X + 10.f, Top + 14.f, nullptr, 1.1f);
+			}
 
 			// Pas achetée : case éteinte.
 			if (Rank == 0)
