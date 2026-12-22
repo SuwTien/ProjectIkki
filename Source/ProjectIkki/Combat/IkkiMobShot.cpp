@@ -1,7 +1,6 @@
 #include "Combat/IkkiMobShot.h"
 
 #include "Combat/IkkiMobShotReceiverComponent.h"
-#include "Combat/IkkiTargetableComponent.h"
 #include "Mobs/IkkiMobAttackComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Core/IkkiVisualLibrary.h"
@@ -68,15 +67,30 @@ void AIkkiMobShot::ApplyLook(EIkkiMobAttackType Type)
 	const AActor* Mob = Source.IsValid() ? Source->GetOwner() : nullptr;
 	if (Type == EIkkiMobAttackType::Kamikaze && Mob)
 	{
-		// Le mob lui-même qui fonce : sa taille et sa couleur, et il touche plus large s'il est gros.
-		const float MobSize = Mob->GetActorScale3D().X;
-		Ball->SetRelativeScale3D(FVector(MobShotVisualScale * MobSize));
-		HitRadius *= FMath::Max(1.f, MobSize);
-		if (const UIkkiTargetableComponent* Targetable = Mob->FindComponentByClass<UIkkiTargetableComponent>())
-		{
-			UIkkiVisualLibrary::ApplyColor(Ball, Targetable->GetMarkerColor());
-		}
+		// Le mob lui-même qui fonce : on recopie sa silhouette (ses blocs), et il touche plus large s'il est gros.
+		HitRadius *= FMath::Max(1.f, Mob->GetActorScale3D().X);
+		CopyLookOf(*Mob);
 	}
+}
+
+void AIkkiMobShot::CopyLookOf(const AActor& Mob)
+{
+	Ball->SetVisibility(false);
+	TInlineComponentArray<UStaticMeshComponent*> MobBlocks(&Mob);
+	for (const UStaticMeshComponent* Block : MobBlocks)
+	{
+		UStaticMeshComponent* Copy = NewObject<UStaticMeshComponent>(this);
+		Copy->SetStaticMesh(Block->GetStaticMesh());
+		Copy->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Copy->SetupAttachment(GetRootComponent());
+		Copy->SetRelativeTransform(Block->GetComponentTransform().GetRelativeTransform(Mob.GetActorTransform()));
+		for (int32 Index = 0; Index < Block->GetNumMaterials(); ++Index)
+		{
+			Copy->SetMaterial(Index, Block->GetMaterial(Index));
+		}
+		Copy->RegisterComponent();
+	}
+	SetActorScale3D(Mob.GetActorScale3D());
 }
 
 void AIkkiMobShot::Steer(float DeltaSeconds)

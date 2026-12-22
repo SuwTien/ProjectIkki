@@ -40,6 +40,9 @@ private:
 	/** Forme et couleur selon la brique (le kamikaze prend celles du mob). */
 	void ApplyLook(EIkkiMobAttackType Type);
 
+	/** Kamikaze : prend la silhouette du mob (copie de ses blocs). */
+	void CopyLookOf(const AActor& Mob);
+
 	UPROPERTY(VisibleAnywhere, Category = "Ikki")
 	TObjectPtr<UStaticMeshComponent> Ball;
 

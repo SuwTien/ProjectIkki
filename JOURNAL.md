@@ -223,5 +223,5 @@
 ## Étape 21 : nouvelles attaques de mobs (22/12/2026, branche etape-21-attaques-mobs, à la suite de la 20)
 - Feu vert de Ced le 22/12 0h53. Deux briques de plus dans `Data/Attaques.csv`, avec une colonne Virage (degrés/s, vide = tout droit) :
   - MISSILE : fuseau jaune qui vire vers l'avion ; un tonneau à moins de 30 m le fait décrocher (il file tout droit).
-  - KAMIKAZE : le mob fonce lui-même sur l'avion (sa couleur, sa taille) ; il disparaît sans butin puis réapparaît. L'abattre avant qu'il charge.
+  - KAMIKAZE : le mob fonce lui-même sur l’avion (on voit bien l’avion qui charge, pas une boule) ; il disparaît sans butin puis réapparaît. L'abattre avant qu'il charge.
 - Changer l'arme d'un mob = changer sa case Attaque dans `Mobs.csv`. Cuirassé : MISSILE_LOURD (1 km). Nouveau mob Frelon (orange, agressif, KAMIKAZE), en petits groupes.
