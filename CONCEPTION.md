@@ -221,6 +221,7 @@ Chaque étape est petite. Ced la teste sur son PC avant de passer à la suivante
    - 26a. La ville et le personnage : place centrale, rues bordées de murs (futures boutiques), personnage en formes simples (ZQSD, souris = caméra derrière lui), joueurs visibles entre eux ; portail doré des zones -> ville, portail en ville -> Vallée ; « Jouer » mène en ville ; le menu d'accueil reste pour héberger, rejoindre, jouer seul.
    - 26b. Boutiques : devant une devanture, E ouvre la fenêtre de la boutique (les boutiques actuelles et le hangar) ; places dans `Data/Boutiques.csv`.
    - 26c. Départs : guichet vers les zones permises (colonne Ville de Zones.csv) ; plus tard, marchand de téléportation payant vers les autres villes et zones déjà débloquées.
+   - Plus tard, après les boutiques (ordre à confirmer) : un **coffre commun** en ville, partagé par tous les personnages du joueur (Ced, 23/12). Le reste de la progression est propre à chaque personnage.
    Ensuite : une interface rangée.
 27. **Accueil et personnages** (Ced, 22/12) : on lance le jeu, on choisit son personnage (le dernier choisi est mémorisé), puis Solo, Héberger ou Rejoindre, et on arrive en ville. Page d'accueil : noms à gauche, personnage qui tourne au milieu, les trois boutons à droite, Nouveau / Réinitialiser / Effacer en bas. « Nouveau » ouvre une pop-up avec la liste des personnages (Manny et Quinn pour commencer) ; le choix est définitif. Peu de personnalisation du personnage : ce sont les avions qu'on personnalisera. Plus tard, le personnage viendra du serveur.
 
