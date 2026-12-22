@@ -38,9 +38,9 @@
 | Classe | Rôle |
 |---|---|
 | `AIkkiTown` | La ville à plat, créée par le Game Mode à la place de l'arène (`IsTownMode` : `?zone=-1` ou pas de zone demandée) : place, quatre rues bordées de murs, devantures, portails (lignes VILLE de `Portails.csv`). Répliquée, puis construite pareil sur chaque machine. Plan : `FIkkiTownSettings`. `GetSpawnTransform(Index)` = place d'arrivée. |
-| `AIkkiTownCharacter` | Petit personnage (`ACharacter`, réseau et prédiction d'Unreal) : silhouette en formes simples accrochée au mesh (lissé chez les autres joueurs), caméra derrière lui. Les joueurs se traversent. |
+| `AIkkiTownCharacter` | Petit personnage (`ACharacter`, réseau et prédiction d'Unreal) : modèle 3D choisi par `UIkkiCharacterLook` (`Data/`, chemins dans `Config/DefaultGame.ini` : Manny Simple et `ABP_Unarmed`, hors du dépôt, voir `CREDITS.md`), sinon silhouette en formes simples ; tout est accroché au mesh (lissé chez les autres joueurs), caméra derrière lui. Les joueurs se traversent. |
 | `UIkkiWalkComponent` | Marche selon la caméra et vue à la souris, sans saut. Réglages : `FIkkiWalkSettings`. |
-| `UIkkiWalkCycleComponent` | Balance bras et jambes selon la vitesse (visuel seulement). |
+| `UIkkiWalkCycleComponent` | Balance bras et jambes de la silhouette en formes simples (arrêté avec un modèle 3D). |
 | `AIkkiHUD::DrawTown` (`UI/IkkiHUDTown.cpp`) | HUD de la ville : touches, nom des portails. |
 
 ### Data/

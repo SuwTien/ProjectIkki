@@ -290,4 +290,4 @@
 - « Jouer seul » et « Héberger » arrivent en ville. Portail doré des zones -> ville ; en ville, portail violet -> Vallée, portail bleu -> hangar (le menu actuel, en attendant la 26b, sinon on ne pouvait plus changer d'armure sans relancer le jeu). « Décoller » au hangar part toujours directement en vol.
 - `Portails.csv` accepte VILLE dans la colonne Zone et HANGAR dans la colonne Vers.
 - En ligne, un portail emmène toujours tout le groupe, ville comprise ; le portail du hangar fait quitter la partie à celui qui le prend.
-- Reste à tester par Ced.
+- Ced (23h39) : « très bien comme début ». À sa demande, Manny Simple d'Unreal remplace le personnage en formes simples ; il doit rester facile à changer (deux chemins dans `Config/DefaultGame.ini`). Fichiers d'Epic gardés sur le PC, hors du dépôt public.

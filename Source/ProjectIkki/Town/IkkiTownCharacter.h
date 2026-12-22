@@ -11,7 +11,8 @@ class UIkkiWalkComponent;
 class UIkkiWalkCycleComponent;
 
 /**
- * Petit personnage du joueur en ville. Il ne fait qu'assembler : silhouette provisoire en formes simples,
+ * Petit personnage du joueur en ville. Il ne fait qu'assembler : modèle 3D (UIkkiCharacterLook), ou silhouette
+ * en formes simples si le modèle n'est pas installé,
  * caméra derrière lui, marche (UIkkiWalkComponent) et balancement des membres.
  */
 UCLASS()
@@ -29,10 +30,18 @@ protected:
 	virtual void BeginPlay() override;
 
 private:
+	/** Silhouette de secours, en formes simples. */
 	void CreateBody();
+	/** Met le modèle 3D et ses animations. Faux s'ils ne sont pas installés sur cette machine. */
+	bool ApplyLook();
+	void PaintBody();
 	/** Un bras ou une jambe, accroché par le haut pour se balancer. */
 	void CreateLimb(const TCHAR* PivotName, const TCHAR* BlockName, const FVector& PivotLocation, float Width, float Length,
 		TArray<TObjectPtr<UStaticMeshComponent>>& OutBlocks);
+
+	/** Porte la silhouette de secours, cachée quand il y a un modèle. Axe X = avant. */
+	UPROPERTY(VisibleAnywhere, Category = "Ikki")
+	TObjectPtr<USceneComponent> ShapeRoot;
 
 	/** Vêtements (couleur vive), peau, et parties sombres (jambes, visière). */
 	UPROPERTY(VisibleAnywhere, Category = "Ikki")

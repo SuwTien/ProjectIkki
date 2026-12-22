@@ -1,10 +1,13 @@
 #include "Town/IkkiTownCharacter.h"
 
+#include "Animation/AnimInstance.h"
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Core/IkkiVisualLibrary.h"
+#include "Data/IkkiCharacterLook.h"
+#include "Engine/SkeletalMesh.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "Town/IkkiWalkComponent.h"
 #include "Town/IkkiWalkCycleComponent.h"
@@ -38,9 +41,14 @@ AIkkiTownCharacter::AIkkiTownCharacter()
 
 void AIkkiTownCharacter::CreateBody()
 {
-	// Le mesh du personnage reste vide mais porte la silhouette : c'est lui qu'Unreal lisse pour les autres joueurs.
-	USceneComponent* Body = GetMesh();
-	Body->SetRelativeLocation(FVector(0.f, 0.f, -HalfHeight));
+	// Les modèles d'Unreal regardent vers +Y : le mesh est tourné d'un quart de tour.
+	GetMesh()->SetRelativeLocationAndRotation(FVector(0.f, 0.f, -HalfHeight), FRotator(0.f, -90.f, 0.f));
+
+	// La silhouette est accrochée au mesh : c'est lui qu'Unreal lisse pour les autres joueurs.
+	ShapeRoot = CreateDefaultSubobject<USceneComponent>(TEXT("ShapeRoot"));
+	ShapeRoot->SetupAttachment(GetMesh());
+	ShapeRoot->SetRelativeRotation(FRotator(0.f, 90.f, 0.f));
+	USceneComponent* Body = ShapeRoot;
 
 	// Origine aux pieds, axe X = avant ; le cube de base fait 100 cm de côté.
 	ClothBlocks.Add(UIkkiVisualLibrary::CreateBlock(this, Body, TEXT("Torso"), FVector(0.f, 0.f, 113.f), FVector(0.26f, 0.44f, 0.6f), false));
@@ -59,7 +67,7 @@ void AIkkiTownCharacter::CreateLimb(const TCHAR* PivotName, const TCHAR* BlockNa
 	TArray<TObjectPtr<UStaticMeshComponent>>& OutBlocks)
 {
 	USceneComponent* Pivot = CreateDefaultSubobject<USceneComponent>(PivotName);
-	Pivot->SetupAttachment(GetMesh());
+	Pivot->SetupAttachment(ShapeRoot);
 	Pivot->SetRelativeLocation(PivotLocation);
 	LimbPivots.Add(Pivot);
 	OutBlocks.Add(UIkkiVisualLibrary::CreateBlock(this, Pivot, BlockName, FVector(0.f, 0.f, -Length * 0.5f), FVector(Width, Width, Length / 100.f), false));
@@ -69,6 +77,35 @@ void AIkkiTownCharacter::BeginPlay()
 {
 	Super::BeginPlay();
 
+	if (ApplyLook())
+	{
+		ShapeRoot->SetVisibility(false, true);
+		WalkCycle->SetComponentTickEnabled(false);
+	}
+	else
+	{
+		PaintBody();
+	}
+}
+
+bool AIkkiTownCharacter::ApplyLook()
+{
+	const UIkkiCharacterLook* Look = GetDefault<UIkkiCharacterLook>();
+	USkeletalMesh* Model = Look->Mesh.LoadSynchronous();
+	if (!Model)
+	{
+		return false;
+	}
+	GetMesh()->SetSkeletalMesh(Model);
+	if (UClass* Animation = Look->Animation.LoadSynchronous())
+	{
+		GetMesh()->SetAnimInstanceClass(Animation);
+	}
+	return true;
+}
+
+void AIkkiTownCharacter::PaintBody()
+{
 	auto Paint = [](const TArray<TObjectPtr<UStaticMeshComponent>>& Blocks, const FLinearColor& Color)
 	{
 		for (UStaticMeshComponent* Block : Blocks)

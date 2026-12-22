@@ -11,3 +11,6 @@ DerivedDataCache/
 *.VC.db
 *.VC.opendb
 Build/
+
+# Manny (modele d'Epic) : reste sur le PC, jamais dans ce depot public (voir CREDITS.md)
+Content/Characters/Mannequins/
