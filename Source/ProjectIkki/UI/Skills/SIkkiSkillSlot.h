@@ -51,6 +51,8 @@ public:
 
 private:
 	const FIkkiSkillDefinition* GetSkill() const;
+	/** Rang acheté de la compétence montrée (0 = pas achetée). */
+	int32 GetOwnedRank() const;
 	FSlateColor GetIconColor() const;
 	FText GetShortName() const;
 	FText GetTooltip() const;

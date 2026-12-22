@@ -7,7 +7,7 @@ DEFINE_LOG_CATEGORY_STATIC(LogIkkiSkills, Log, All);
 namespace
 {
 	/** Colonnes de Competences.csv, dans cet ordre. */
-	enum ESkillColumn : int32 { SkillColId, SkillColLevel, SkillColName, SkillColClass, SkillColEffect, SkillColPower, SkillColDuration, SkillColCooldown, SkillColColor, SkillColDescription, SkillColFlux, SkillColGroup, SkillColumnCount };
+	enum ESkillColumn : int32 { SkillColId, SkillColLevel, SkillColName, SkillColClass, SkillColEffect, SkillColPower, SkillColDuration, SkillColCooldown, SkillColColor, SkillColDescription, SkillColFlux, SkillColGroup, SkillColPrice, SkillColFree, SkillColumnCount };
 
 	EIkkiSkillEffect ParseSkillEffect(const FString& Field)
 	{
@@ -63,6 +63,8 @@ void UIkkiSkillCatalog::Initialize(FSubsystemCollectionBase& Collection)
 		Skill.Color = FLinearColor::FromSRGBColor(FColor::FromHex(Fields[SkillColColor]));
 		Skill.Description = Fields.IsValidIndex(SkillColDescription) ? Fields[SkillColDescription] : FString();
 		Skill.FluxCost = Fields.IsValidIndex(SkillColFlux) ? FMath::Max(0.f, IkkiCsv::ParseFloat(Fields[SkillColFlux])) : 0.f;
+		Skill.Price = Fields.IsValidIndex(SkillColPrice) ? FMath::Max(0, FCString::Atoi(*Fields[SkillColPrice])) : 0;
+		Skill.bFree = Fields.IsValidIndex(SkillColFree) && Fields[SkillColFree].ToUpper() == TEXT("OUI");
 		if (Fields.IsValidIndex(SkillColGroup))
 		{
 			TArray<FString> Parts;
@@ -103,6 +105,32 @@ const FIkkiSkillDefinition* UIkkiSkillCatalog::Find(FName Id, int32 Level) const
 		}
 	}
 	return Best;
+}
+
+const FIkkiSkillDefinition* UIkkiSkillCatalog::FindNextRank(FName Id, int32 OwnedRank) const
+{
+	if (const TArray<int32>* Levels = IndexById.Find(Id))
+	{
+		for (const int32 Index : *Levels)
+		{
+			if (Skills[Index].Level > OwnedRank)
+			{
+				return &Skills[Index];
+			}
+		}
+	}
+	return nullptr;
+}
+
+void UIkkiSkillCatalog::GetRanks(FName Id, TArray<const FIkkiSkillDefinition*>& OutRanks) const
+{
+	if (const TArray<int32>* Levels = IndexById.Find(Id))
+	{
+		for (const int32 Index : *Levels)
+		{
+			OutRanks.Add(&Skills[Index]);
+		}
+	}
 }
 
 void UIkkiSkillCatalog::GetForClass(TCHAR Class, TArray<const FIkkiSkillDefinition*>& OutSkills) const

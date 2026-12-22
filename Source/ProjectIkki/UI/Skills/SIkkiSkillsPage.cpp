@@ -5,6 +5,7 @@
 #include "Skills/IkkiSkillBar.h"
 #include "Skills/IkkiSkillCatalog.h"
 #include "UI/Kit/IkkiUiStyle.h"
+#include "UI/Skills/SIkkiSkillRow.h"
 #include "UI/Skills/SIkkiSkillSlot.h"
 #include "Widgets/Layout/SUniformGridPanel.h"
 #include "Widgets/SBoxPanel.h"
@@ -12,9 +13,6 @@
 
 namespace
 {
-	/** Compétences par ligne dans la liste. */
-	constexpr int32 SkillListColumns = 5;
-
 	TSharedRef<SWidget> MakeSkillCaption(const FString& Text)
 	{
 		return SNew(STextBlock).Text(FText::FromString(Text)).Font(IkkiUiStyle::BodyFont()).ColorAndOpacity(IkkiUiStyle::Text());
@@ -24,6 +22,7 @@ namespace
 void SIkkiSkillsPage::Construct(const FArguments& InArgs)
 {
 	UGameInstance* GameInstance = InArgs._GameInstance;
+	bAtHangar = InArgs._AtHangar;
 	const UIkkiInventory* Inventory = GameInstance ? GameInstance->GetSubsystem<UIkkiInventory>() : nullptr;
 	const TCHAR Class = Inventory ? Inventory->GetAircraftClass() : 0;
 
@@ -43,7 +42,9 @@ void SIkkiSkillsPage::Construct(const FArguments& InArgs)
 		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, IkkiUiStyle::Spacing * 2.f, 0.f, 0.f)
 		[
 			SNew(STextBlock)
-			.Text(FText::FromString(TEXT("Glisser une comp\u00E9tence sur la barre - clic droit pour la retirer")))
+			.Text(FText::FromString(bAtHangar
+				? TEXT("Glisser une comp\u00E9tence achet\u00E9e sur la barre - clic droit pour la retirer")
+				: TEXT("Glisser une comp\u00E9tence achet\u00E9e sur la barre - on les ach\u00E8te au hangar")))
 			.Font(IkkiUiStyle::BodyFont())
 			.ColorAndOpacity(IkkiUiStyle::TextDim())
 		]
@@ -52,20 +53,21 @@ void SIkkiSkillsPage::Construct(const FArguments& InArgs)
 
 TSharedRef<SWidget> SIkkiSkillsPage::MakeSkillList(UGameInstance* GameInstance, TCHAR Class) const
 {
+	// Toutes les compétences de la classe, achetées ou non (grisées).
 	TArray<const FIkkiSkillDefinition*> Skills;
 	if (const UIkkiSkillCatalog* Catalog = GameInstance ? GameInstance->GetSubsystem<UIkkiSkillCatalog>() : nullptr)
 	{
 		Catalog->GetForClass(Class, Skills);
 	}
-	TSharedRef<SUniformGridPanel> Grid = SNew(SUniformGridPanel).SlotPadding(2.f);
-	for (int32 Index = 0; Index < Skills.Num(); ++Index)
+	TSharedRef<SVerticalBox> List = SNew(SVerticalBox);
+	for (const FIkkiSkillDefinition* Skill : Skills)
 	{
-		Grid->AddSlot(Index % SkillListColumns, Index / SkillListColumns)
+		List->AddSlot().AutoHeight().Padding(0.f, 2.f)
 		[
-			SNew(SIkkiSkillSlot).GameInstance(GameInstance).Class(Class).SkillId(Skills[Index]->Id)
+			SNew(SIkkiSkillRow).GameInstance(GameInstance).Class(Class).SkillId(Skill->Id).AtHangar(bAtHangar)
 		];
 	}
-	return Grid;
+	return List;
 }
 
 TSharedRef<SWidget> SIkkiSkillsPage::MakeBar(UGameInstance* GameInstance, TCHAR Class) const

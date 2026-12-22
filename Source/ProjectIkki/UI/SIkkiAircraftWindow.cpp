@@ -15,6 +15,7 @@
 void SIkkiAircraftWindow::Construct(const FArguments& InArgs)
 {
 	GameInstance = InArgs._GameInstance;
+	bAtHangar = InArgs._AtHangar;
 	UIkkiInventory* Inventory = InArgs._GameInstance ? InArgs._GameInstance->GetSubsystem<UIkkiInventory>() : nullptr;
 
 	SAssignNew(Tabs, SIkkiTabs).OnTabSelected(FIkkiOnTabSelected::CreateSP(this, &SIkkiAircraftWindow::HandleTabSelected));
@@ -57,6 +58,6 @@ void SIkkiAircraftWindow::HandleTabSelected(int32 Tab)
 {
 	if (Tab == TabSkills && SkillsBox.IsValid())
 	{
-		SkillsBox->SetContent(SNew(SIkkiSkillsPage).GameInstance(GameInstance.Get()));
+		SkillsBox->SetContent(SNew(SIkkiSkillsPage).GameInstance(GameInstance.Get()).AtHangar(bAtHangar));
 	}
 }

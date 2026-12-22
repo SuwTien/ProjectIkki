@@ -14,6 +14,8 @@
 #include "Net/UnrealNetwork.h"
 #include "Progression/IkkiProgression.h"
 #include "Progression/IkkiProgressionRules.h"
+#include "Skills/IkkiSkillCatalog.h"
+#include "Skills/IkkiSkillOwnership.h"
 
 namespace
 {
@@ -90,6 +92,14 @@ void UIkkiLoadoutComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
 		}
 		ProgressionChangedHandle.Reset();
 	}
+	if (SkillsChangedHandle.IsValid())
+	{
+		if (UIkkiSkillOwnership* Owned = GetLoadoutSubsystem<UIkkiSkillOwnership>(*this))
+		{
+			Owned->OnChanged.Remove(SkillsChangedHandle);
+		}
+		SkillsChangedHandle.Reset();
+	}
 	Super::EndPlay(EndPlayReason);
 }
 
@@ -112,6 +122,11 @@ void UIkkiLoadoutComponent::TickComponent(float DeltaTime, ELevelTick TickType, 
 	{
 		ProgressionChangedHandle = Progression->OnChanged.AddUObject(this, &UIkkiLoadoutComponent::SendLocalLoadout);
 	}
+	// Et à chaque compétence achetée.
+	if (UIkkiSkillOwnership* Owned = GetLoadoutSubsystem<UIkkiSkillOwnership>(*this))
+	{
+		SkillsChangedHandle = Owned->OnChanged.AddUObject(this, &UIkkiLoadoutComponent::SendLocalLoadout);
+	}
 	SendLocalLoadout();
 }
 
@@ -133,6 +148,10 @@ void UIkkiLoadoutComponent::SendLocalLoadout()
 		{
 			Requested.StatPoints.Add(Progression->GetStatPoints(ArmorId, static_cast<EIkkiStat>(Index)));
 		}
+	}
+	if (const UIkkiSkillOwnership* Owned = GetLoadoutSubsystem<UIkkiSkillOwnership>(*this))
+	{
+		Owned->GetOwned(Inventory->GetAircraftClass(), Requested.SkillIds, Requested.SkillRanks);
 	}
 	ServerSetLoadout(Requested);
 }
@@ -177,6 +196,18 @@ void UIkkiLoadoutComponent::ServerSetLoadout_Implementation(const FIkkiLoadout& 
 	if (TotalPoints > MaxPoints)
 	{
 		Checked.StatPoints.Init(0, IkkiStatCount);
+	}
+	// Compétences : un rang qui existe, de la classe, pas au-dessus du niveau de l'avion.
+	const UIkkiSkillCatalog* SkillCatalog = GetLoadoutSubsystem<UIkkiSkillCatalog>(*this);
+	for (int32 Index = 0; SkillCatalog && Index < Requested.SkillIds.Num() && Requested.SkillRanks.IsValidIndex(Index); ++Index)
+	{
+		const int32 Rank = Requested.SkillRanks[Index];
+		const FIkkiSkillDefinition* Skill = Rank > 0 ? SkillCatalog->Find(Requested.SkillIds[Index], Rank) : nullptr;
+		if (Skill && Skill->Level == Rank && Rank <= Checked.ClassLevel && Skill->FitsClass(Class))
+		{
+			Checked.SkillIds.Add(Skill->Id);
+			Checked.SkillRanks.Add(Rank);
+		}
 	}
 	Loadout = Checked;
 	ApplyLoadout(); // Le serveur ne reçoit pas OnRep.
@@ -234,4 +265,10 @@ float UIkkiLoadoutComponent::GetStatValue(EIkkiStat Stat) const
 	const UIkkiProgressionRules* Rules = GetLoadoutSubsystem<UIkkiProgressionRules>(*this);
 	const int32 Index = static_cast<int32>(Stat);
 	return Rules && Loadout.StatPoints.IsValidIndex(Index) ? Rules->GetStatValue(GetAircraftClass(), Stat, Loadout.StatPoints[Index]) : 0.f;
+}
+
+int32 UIkkiLoadoutComponent::GetSkillRank(FName SkillId) const
+{
+	const int32 Index = Loadout.SkillIds.IndexOfByKey(SkillId);
+	return Loadout.SkillRanks.IsValidIndex(Index) ? Loadout.SkillRanks[Index] : 0;
 }

@@ -1,17 +1,16 @@
-﻿Id;Niveau;Nom;Classe;Effet;Puissance;Duree;Recharge;Couleur;Description;Flux;Groupe
-ATTAQUE;1;Attaque;-;ATTAQUE;20;30;30;E04030;Tes armes frappent plus fort.;30;
-ATTAQUE;10;Attaque;-;ATTAQUE;30;30;30;E04030;Tes armes frappent plus fort.;30;
-DEFENSE;1;Défense;-;DEFENSE;20;30;30;4080E0;Tu encaisses moins de dégâts.;30;
-DEFENSE;10;Défense;-;DEFENSE;30;30;30;4080E0;Tu encaisses moins de dégâts.;30;
-EVASION;1;Évasion;-;EVASION;20;30;30;E0E040;Les tirs ennemis te ratent plus souvent.;30;
-EVASION;10;Évasion;-;EVASION;30;30;30;E0E040;Les tirs ennemis te ratent plus souvent.;30;
-RENFORT;1;Renfort;*;GROUPE;0;;30;F08040;Attaque, défense et évasion d'un coup.;60;ATTAQUE+DEFENSE+EVASION
-RENFORT;10;Renfort;*;GROUPE;0;;30;F08040;Attaque, défense et évasion d'un coup.;60;ATTAQUE+DEFENSE+EVASION
-FRENESIE;1;Frénésie;C;MISSILES;2;40;40;FF8020;Deux missiles à chaque tir.;40;
-FRENESIE;10;Frénésie;C;MISSILES;2;35;35;FF8020;Deux missiles à chaque tir.;40;
-SURCHARGE;1;Surcharge;B;ATTAQUE;50;40;40;C040E0;Armes en surchauffe : dégâts très augmentés.;40;
-SURCHARGE;10;Surcharge;B;ATTAQUE;70;40;40;C040E0;Armes en surchauffe : dégâts très augmentés.;40;
-BOUCLIER;1;Bouclier;T;BOUCLIER;150;40;40;40C0E0;Un bouclier absorbe les dégâts avant ta vie.;40;
-BOUCLIER;10;Bouclier;T;BOUCLIER;250;40;40;40C0E0;Un bouclier absorbe les dégâts avant ta vie.;40;
-SOIN;1;Soin;S;REPARATION;80;0;20;40C060;Répare l'avion tout de suite.;30;
-SOIN;10;Soin;S;REPARATION;120;0;18;40C060;Répare l'avion tout de suite.;30;
+﻿Id;Niveau;Nom;Classe;Effet;Puissance;Duree;Recharge;Couleur;Description;Flux;Groupe;Prix;Offert
+ATTAQUE;1;Attaque;*;ATTAQUE;20;30;30;E04030;Tes armes frappent plus fort.;30;;300;
+ATTAQUE;10;Attaque;*;ATTAQUE;30;30;30;E04030;Tes armes frappent plus fort.;30;;3000;
+DEFENSE;1;Défense;*;DEFENSE;20;30;30;4080E0;Tu encaisses moins de dégâts.;30;;300;
+DEFENSE;10;Défense;*;DEFENSE;30;30;30;4080E0;Tu encaisses moins de dégâts.;30;;3000;
+EVASION;1;Évasion;*;EVASION;20;30;30;E0E040;Les tirs ennemis te ratent plus souvent.;30;;300;
+EVASION;10;Évasion;*;EVASION;30;30;30;E0E040;Les tirs ennemis te ratent plus souvent.;30;;3000;
+RENFORT;1;Renfort;*;GROUPE;0;;30;F08040;Attaque, défense et évasion d'un coup.;60;ATTAQUE+DEFENSE+EVASION;800;
+FRENESIE;1;Frénésie;C;MISSILES;2;40;40;FF8020;Deux missiles à chaque tir.;40;;400;
+FRENESIE;10;Frénésie;C;MISSILES;2;35;35;FF8020;Deux missiles à chaque tir.;40;;3000;
+SURCHARGE;1;Surcharge;B;ATTAQUE;50;40;40;C040E0;Armes en surchauffe : dégâts très augmentés.;40;;400;
+SURCHARGE;10;Surcharge;B;ATTAQUE;70;40;40;C040E0;Armes en surchauffe : dégâts très augmentés.;40;;3000;
+BOUCLIER;1;Bouclier;T;BOUCLIER;150;40;40;40C0E0;Un bouclier absorbe les dégâts avant ta vie.;40;;400;
+BOUCLIER;10;Bouclier;T;BOUCLIER;250;40;40;40C0E0;Un bouclier absorbe les dégâts avant ta vie.;40;;3000;
+SOIN;1;Soin;S;REPARATION;80;0;20;40C060;Répare l'avion tout de suite.;30;;400;
+SOIN;10;Soin;S;REPARATION;120;0;18;40C060;Répare l'avion tout de suite.;30;;3000;

@@ -84,8 +84,9 @@ void UIkkiSkillComponent::TryUseSkill(FName SkillId)
 	const UIkkiSkillCatalog* Catalog = GetWorld()->GetGameInstance()->GetSubsystem<UIkkiSkillCatalog>();
 	const UIkkiLoadoutComponent* Loadout = GetOwner()->FindComponentByClass<UIkkiLoadoutComponent>();
 	const UIkkiHealthComponent* Health = GetOwner()->FindComponentByClass<UIkkiHealthComponent>();
-	// La compétence au niveau de la classe pilotée.
-	const FIkkiSkillDefinition* Skill = Catalog && Loadout ? Catalog->Find(SkillId, Loadout->GetClassLevel()) : nullptr;
+	// La compétence au rang acheté (pas achetée : rien).
+	const int32 Rank = Loadout ? Loadout->GetSkillRank(SkillId) : 0;
+	const FIkkiSkillDefinition* Skill = Catalog && Rank > 0 ? Catalog->Find(SkillId, Rank) : nullptr;
 	float Unused;
 	if (!Skill || !Loadout || !Skill->FitsClass(Loadout->GetAircraftClass()) || (Health && Health->IsDead()) || GetCooldownLeft(SkillId, Unused) > 0.f)
 	{
@@ -97,7 +98,7 @@ void UIkkiSkillComponent::TryUseSkill(FName SkillId)
 	{
 		return;
 	}
-	Apply(*Skill, Loadout->GetClassLevel(), Skill->Id);
+	Apply(*Skill, Skill->Id);
 
 	const float Now = GetNetTime();
 	Cooldowns.RemoveAll([SkillId](const FIkkiSkillCooldown& Cooldown) { return Cooldown.SkillId == SkillId; });
@@ -108,21 +109,23 @@ void UIkkiSkillComponent::TryUseSkill(FName SkillId)
 	GetOwner()->ForceNetUpdate();
 }
 
-void UIkkiSkillComponent::Apply(const FIkkiSkillDefinition& Skill, int32 Level, FName SourceId, bool bFromGroup)
+void UIkkiSkillComponent::Apply(const FIkkiSkillDefinition& Skill, FName SourceId, bool bFromGroup)
 {
 	UIkkiHealthComponent* Health = GetOwner()->FindComponentByClass<UIkkiHealthComponent>();
 	if (Skill.Effect == EIkkiSkillEffect::Group)
 	{
-		// Chaque compétence du groupe, à son rang ; pas de groupe dans un groupe.
+		// Chaque compétence du groupe, au rang acheté (pas achetée : sautée) ; pas de groupe dans un groupe.
 		const UIkkiSkillCatalog* Catalog = GetWorld()->GetGameInstance()->GetSubsystem<UIkkiSkillCatalog>();
+		const UIkkiLoadoutComponent* Loadout = GetOwner()->FindComponentByClass<UIkkiLoadoutComponent>();
 		for (const FName& PartId : Skill.GroupParts)
 		{
-			const FIkkiSkillDefinition* Part = Catalog && !bFromGroup ? Catalog->Find(PartId, Level) : nullptr;
+			const int32 PartRank = Loadout ? Loadout->GetSkillRank(PartId) : 0;
+			const FIkkiSkillDefinition* Part = Catalog && !bFromGroup && PartRank > 0 ? Catalog->Find(PartId, PartRank) : nullptr;
 			if (Part && Part->Effect != EIkkiSkillEffect::Group)
 			{
 				FIkkiSkillDefinition Launched = *Part;
 				Launched.Duration = Skill.Duration > 0.f ? Skill.Duration : Part->Duration;
-				Apply(Launched, Level, SourceId, true);
+				Apply(Launched, SourceId, true);
 			}
 		}
 		return;

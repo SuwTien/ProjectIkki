@@ -39,6 +39,7 @@ private:
 	void HandleTabSelected(int32 Tab);
 
 	TWeakObjectPtr<UGameInstance> GameInstance;
+	bool bAtHangar = false;
 	TSharedPtr<SIkkiTabs> Tabs;
 	TSharedPtr<SBox> SkillsBox;
 };

@@ -27,6 +27,13 @@ struct FIkkiLoadout
 	/** Points placés dans chaque stat pour l'armure montée (ordre de EIkkiStat). */
 	UPROPERTY()
 	TArray<int32> StatPoints;
+
+	/** Compétences achetées pour cette classe et leur rang (deux listes de même taille). */
+	UPROPERTY()
+	TArray<FName> SkillIds;
+
+	UPROPERTY()
+	TArray<int32> SkillRanks;
 };
 
 /**
@@ -49,6 +56,9 @@ public:
 
 	/** Niveau de la classe pilotée (1 avant d'être connu). */
 	int32 GetClassLevel() const { return Loadout.ClassLevel; }
+
+	/** Rang acheté de cette compétence (0 = pas achetée). */
+	int32 GetSkillRank(FName SkillId) const;
 
 	/** Valeur d'une stat d'après les points placés (Data/Stats.csv) : % pour attaque, défense, évasion ; PV pour la vie. */
 	float GetStatValue(EIkkiStat Stat) const;
@@ -85,4 +95,5 @@ private:
 
 	FDelegateHandle InventoryChangedHandle;
 	FDelegateHandle ProgressionChangedHandle;
+	FDelegateHandle SkillsChangedHandle;
 };

@@ -28,7 +28,7 @@ enum class EIkkiSkillEffect : uint8
 struct FIkkiSkillDefinition
 {
 	FName Id;
-	/** Niveau de classe à partir duquel cette ligne s'applique : la compétence monte avec la classe (une ligne par rang dans le tableau). */
+	/** Rang de la compétence = niveau d'avion qu'il faut pour l'acheter (une ligne par rang dans le tableau). */
 	int32 Level = 1;
 	FString Name;
 	/** Classes qui peuvent l'utiliser : une ou plusieurs lettres (« T », « CBS »), * pour toutes, ou - pour aucune
@@ -46,8 +46,12 @@ struct FIkkiSkillDefinition
 	FString Description;
 	/** Flux consommé à chaque lancement (colonne Flux). */
 	float FluxCost = 0.f;
-	/** GROUPE : ids des compétences lancées ensemble (colonne Groupe, séparés par « + »). */
+	/** GROUPE : ids des compétences lancées ensemble (colonne Groupe, séparés par « + »), chacune au rang acheté. */
 	TArray<FName> GroupParts;
+	/** Prix de ce rang en crédits (colonne Prix). Le rang s'achète quand l'avion a atteint son Niveau. */
+	int32 Price = 0;
+	/** Rang donné d'office (colonne Offert = OUI). */
+	bool bFree = false;
 
 	bool FitsClass(TCHAR Class) const { return IkkiClassListFits(AircraftClasses, Class); }
 	/** Vrai si l'effet dure (buff) ; faux s'il est immédiat (réparation). */

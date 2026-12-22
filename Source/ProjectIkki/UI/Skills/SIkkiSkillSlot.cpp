@@ -2,7 +2,7 @@
 
 #include "Engine/GameInstance.h"
 #include "Skills/IkkiSkillBar.h"
-#include "Progression/IkkiProgression.h"
+#include "Skills/IkkiSkillOwnership.h"
 #include "Skills/IkkiSkillCatalog.h"
 #include "UI/Inventory/SIkkiItemSlot.h"
 #include "UI/Kit/IkkiUiStyle.h"
@@ -73,15 +73,27 @@ const FIkkiSkillDefinition* SIkkiSkillSlot::GetSkill() const
 	const UIkkiSkillCatalog* Catalog = Instance->GetSubsystem<UIkkiSkillCatalog>();
 	UIkkiSkillBar* Bar = Instance->GetSubsystem<UIkkiSkillBar>();
 	const FName Id = IsBarSlot() ? (Bar ? Bar->GetSlot(Class, BarIndex) : NAME_None) : FixedSkillId;
-	// La compétence au niveau de la classe (elle monte avec lui).
-	const UIkkiProgression* Progression = Instance->GetSubsystem<UIkkiProgression>();
-	return Catalog && !Id.IsNone() ? Catalog->Find(Id, Progression ? Progression->GetLevel(Class) : 1) : nullptr;
+	// La compétence au rang acheté ; pas achetée : son premier rang, montré grisé.
+	return Catalog && !Id.IsNone() ? Catalog->Find(Id, FMath::Max(1, GetOwnedRank())) : nullptr;
+}
+
+int32 SIkkiSkillSlot::GetOwnedRank() const
+{
+	const UIkkiSkillOwnership* Owned = GameInstance.IsValid() ? GameInstance->GetSubsystem<UIkkiSkillOwnership>() : nullptr;
+	UIkkiSkillBar* Bar = GameInstance.IsValid() ? GameInstance->GetSubsystem<UIkkiSkillBar>() : nullptr;
+	const FName Id = IsBarSlot() ? (Bar ? Bar->GetSlot(Class, BarIndex) : NAME_None) : FixedSkillId;
+	return Owned && !Id.IsNone() ? Owned->GetOwnedRank(Class, Id) : 0;
 }
 
 FSlateColor SIkkiSkillSlot::GetIconColor() const
 {
 	const FIkkiSkillDefinition* Skill = GetSkill();
-	return FSlateColor(Skill ? Skill->Color : FLinearColor(1.f, 1.f, 1.f, 0.06f));
+	if (!Skill)
+	{
+		return FSlateColor(FLinearColor(1.f, 1.f, 1.f, 0.06f));
+	}
+	// Pas achetée : grisée.
+	return FSlateColor(GetOwnedRank() > 0 ? Skill->Color : FLinearColor(0.25f, 0.25f, 0.25f, 0.6f));
 }
 
 FText SIkkiSkillSlot::GetShortName() const
@@ -97,7 +109,7 @@ FText SIkkiSkillSlot::GetTooltip() const
 	{
 		return FText::GetEmpty();
 	}
-	return FText::FromString(FString::Printf(TEXT("%s (rang du niveau %d)\n%s\nFlux %d - recharge %d s - avion : %s\n%s%s"),
+	return FText::FromString(FString::Printf(TEXT("%s (rang %d)\n%s\nFlux %d - recharge %d s - avion : %s\n%s%s"),
 		*Skill->Name, Skill->Level, *UIkkiSkillCatalog::GetEffectText(*Skill), FMath::RoundToInt(Skill->FluxCost), FMath::RoundToInt(Skill->Cooldown),
 		*IkkiAircraftClass::DescribeClasses(Skill->AircraftClasses), *Skill->Description,
 		IsBarSlot() ? TEXT("\nClic droit : retirer de la barre") : TEXT("\nGlisser sur la barre (touches 1 \u00E0 0)")));
@@ -105,7 +117,8 @@ FText SIkkiSkillSlot::GetTooltip() const
 
 FReply SIkkiSkillSlot::OnMouseButtonDown(const FGeometry& MyGeometry, const FPointerEvent& MouseEvent)
 {
-	if (MouseEvent.GetEffectingButton() == EKeys::LeftMouseButton && GetSkill())
+	// Seule une compétence achetée se glisse sur la barre.
+	if (MouseEvent.GetEffectingButton() == EKeys::LeftMouseButton && GetSkill() && GetOwnedRank() > 0)
 	{
 		return FReply::Handled().DetectDrag(SharedThis(this), EKeys::LeftMouseButton);
 	}

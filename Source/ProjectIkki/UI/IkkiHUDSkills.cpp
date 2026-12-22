@@ -59,12 +59,19 @@ void AIkkiHUD::DrawSkillBar(const APawn& ViewedPawn)
 		const float X = Left + Index * (HudSkillSize + HudSkillGap);
 		DrawRect(FLinearColor(0.f, 0.f, 0.f, 0.5f), X - 2.f, Top - 2.f, HudSkillSize + 4.f, HudSkillSize + 4.f);
 
-		const FIkkiSkillDefinition* Skill = Catalog->Find(Bar->GetSlot(Loadout->GetAircraftClass(), Index), Loadout->GetClassLevel());
+		const FName SlotId = Bar->GetSlot(Loadout->GetAircraftClass(), Index);
+		const int32 Rank = Loadout->GetSkillRank(SlotId);
+		const FIkkiSkillDefinition* Skill = Catalog->Find(SlotId, FMath::Max(1, Rank));
 		if (Skill)
 		{
 			DrawRect(Skill->Color, X, Top, HudSkillSize, HudSkillSize);
 			DrawText(SIkkiItemSlot::MakeShortName(Skill->Name).ToString(), FLinearColor::Black, X + 10.f, Top + 14.f, nullptr, 1.1f);
 
+			// Pas achetée : case éteinte.
+			if (Rank == 0)
+			{
+				DrawRect(FLinearColor(0.f, 0.f, 0.f, 0.75f), X, Top, HudSkillSize, HudSkillSize);
+			}
 			// Pas assez de Flux : voile violet.
 			if (FluxGauge && FluxGauge->GetFlux() < Skill->FluxCost)
 			{

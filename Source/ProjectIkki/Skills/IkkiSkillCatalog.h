@@ -7,8 +7,9 @@
 
 /**
  * Toutes les compétences, lues au démarrage dans Data/Competences.csv
- * (Id;Niveau;Nom;Classe;Effet;Puissance;Duree;Recharge;Couleur;Description). Une ligne = une compétence
- * à un niveau : elle assemble une brique (Effet) et ses réglages. Plusieurs lignes du même Id = ses niveaux.
+ * (Id;Niveau;Nom;Classe;Effet;Puissance;Duree;Recharge;Couleur;Description;Flux;Groupe;Prix;Offert). Une ligne = une
+ * compétence à un rang : elle assemble une brique (Effet) et ses réglages. Plusieurs lignes du même Id = ses rangs ;
+ * Niveau = rang = niveau d'avion requis pour l'acheter.
  */
 UCLASS()
 class PROJECTIKKI_API UIkkiSkillCatalog : public UGameInstanceSubsystem
@@ -20,6 +21,12 @@ public:
 
 	/** La compétence de cet identifiant au plus haut niveau atteint (<= Level), ou nullptr (ligne retirée du fichier). */
 	const FIkkiSkillDefinition* Find(FName Id, int32 Level = 1) const;
+
+	/** Le premier rang au-dessus de OwnedRank (0 = pas encore achetée), ou nullptr au rang maximum. */
+	const FIkkiSkillDefinition* FindNextRank(FName Id, int32 OwnedRank) const;
+
+	/** Tous les rangs d'une compétence, du plus bas au plus haut. */
+	void GetRanks(FName Id, TArray<const FIkkiSkillDefinition*>& OutRanks) const;
 
 	/** Les compétences d'une classe (leur premier niveau), dans l'ordre du fichier. */
 	void GetForClass(TCHAR Class, TArray<const FIkkiSkillDefinition*>& OutSkills) const;
