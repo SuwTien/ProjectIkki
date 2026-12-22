@@ -308,6 +308,7 @@
 - Rachat, atelier et hangar (armure, points) ont aussi leur emplacement en ville ; le portail bleu vers l'ancien menu reste pour l'instant.
 - Le coffre (48 cases) a sa propre sauvegarde. À savoir : un personnage réinitialisé reçoit de nouveau les objets de départ, donc on peut remplir le coffre ainsi ; à revoir quand les objets de départ ne serviront plus aux essais.
 - Les cases et les piles du sac sont devenues `FIkkiItemBag`, partagé avec le coffre.
+- Validé par Ced le 23/12 à 0h24 (« j'ai testé, c'est excellent ») ; fusionné dans main. Il demande de retirer le bouton Hangar de l'accueil et l'ancienne page qui va avec.
 
 ## Nettoyage : l'ancienne page Hangar (23/12/2026)
 - Ced (0h24), après avoir testé l'accueil et les boutiques (« c'est excellent ») : le bouton Hangar de l'accueil et sa page n'ont plus lieu d'être. Retirés, avec le vaisseau qui tournait. Tout ce qu'on y faisait se fait en ville : armure et reprise de points au Hangar, achats, atelier et rachat chez les marchands, décollage par le portail.
