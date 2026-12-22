@@ -255,3 +255,4 @@
 - Les compétences prennent le rang du niveau de classe : les deuxièmes lignes de `Competences.csv` passent au niveau 10.
 - Tout l'équilibrage (courbe d'XP, valeurs des stats, XP des mobs) reste à faire.
 - Retours de Ced : on rend ses points seulement au hangar (partout dans l'éditeur, pour tester) ; la fenêtre K s'ouvre aussi au hangar (touche K ou bouton Compétences).
+- Ced : inventaire et compétences réunis dans **une seule fenêtre à onglets**, la même en vol et au hangar : Équipement (I), Compétences (K), Niveau et stats. La touche de l'onglet ouvert ferme la fenêtre.

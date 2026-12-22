@@ -96,7 +96,7 @@
 | `IkkiUiStyle` | **Seul endroit** des couleurs, polices et tailles des menus. |
 | `SIkkiButton` | Bouton à la charte (Slate). |
 | `SIkkiPanel` | Panneau centré avec titre ; chaque page de menu en est un. |
-| `SIkkiTabs` | Onglets (rangée de boutons + une page visible). |
+| `SIkkiTabs` | Onglets (rangée de boutons + une page visible) ; `Select`, `GetActiveIndex`, `OnTabSelected`. |
 | `SIkkiLoadingScreen` | Écran de chargement (fond sombre, texte au centre). |
 
 ### UI/Menu/
@@ -130,8 +130,9 @@
 ### UI/Inventory/
 | Classe | Rôle |
 |---|---|
-| `UIkkiGameWindow` (`UI/`) | Fenêtre ouverte en vol (I inventaire, K compétences) : souris libre, l'avion va tout droit ; le contrôleur en ouvre une à la fois. |
-| `SIkkiInventoryWindow` | Équipement (5 cases) + sac (6 x 5). |
+| `UIkkiGameWindow` (`UI/`) | Fenêtre ouverte en vol : souris libre, l'avion va tout droit. |
+| `SIkkiAircraftWindow` (`UI/`) | Fenêtre de l'avion, la même en vol (contrôleur) et au hangar (`SIkkiHangarPage`) : onglets Équipement (I), Compétences (K), Niveau et stats. La touche de l'onglet ouvert ferme, une autre change d'onglet. |
+| `SIkkiInventoryWindow` | Équipement (5 cases) + sac (6 x 5) ; onglet de la fenêtre de l'avion, ou dans son panneau (`Framed`, boutique Vendre). |
 | `SIkkiItemSlot` | Une case : icône provisoire (`MakeIcon`, couleur + initiales, partagée avec les compétences), infobulle, glisser-déposer (`FIkkiItemDragOp`). |
 
 ### Skills/ et UI/Skills/ (étape 22)
@@ -141,7 +142,8 @@
 | `UIkkiSkillCatalog` | Sous-système : lit le tableau ; plusieurs lignes du même Id = ses niveaux (`Find(Id, Niveau)`) ; `GetForClass`. |
 | `UIkkiSkillBar` | Sous-système : barre de raccourcis 1 à 0, une par classe, gardée sur le PC (`UIkkiSkillBarSave`) ; remplie la première fois avec les compétences de la classe. |
 | `UIkkiSkillComponent` | Sur l'avion : `UseSlot` (pilote) → le serveur vérifie (classe, recharge, vivant) et lance la brique. Buffs et recharges recopiés ; `GetBuffStats(Acteur)` = effets en cours, lus par le canon, les missiles (Frénésie = plusieurs missiles), les tirs de mobs (évasion) ; défense et bouclier passent par `UIkkiHealthComponent`. Buffs perdus à la mort. |
-| `SIkkiSkillWindow`, `SIkkiSkillSlot` | Touche K : compétences de la classe + barre ; glisser sur la barre, clic droit pour retirer. |
+| `SIkkiSkillsPage`, `SIkkiSkillSlot` | Onglet Compétences : compétences de la classe + barre ; glisser sur la barre, clic droit pour retirer. |
+| `SIkkiStatsPage` | Onglet Niveau et stats : stats de l'avion en direct (`IkkiAircraftStats`) + `SIkkiStatPoints`. |
 | `AIkkiHUD::DrawSkillBar` (`UI/IkkiHUDSkills.cpp`) | Barre en bas de l'écran : couleur, touche, recharge, buff en cours, points de bouclier. |
 
 ### Progression/ (étape 23 : niveaux et points)
@@ -151,7 +153,7 @@
 | `FIkkiStatDefinition`, `EIkkiStat` (`Data/`) | Les stats où l'on place des points : ATTAQUE (+% dégâts), DEFENSE (-% dégâts reçus), EVASION (% de tirs ratés), VIE (PV en plus). |
 | `UIkkiProgression` (+ `UIkkiProgressionSave`) | Sous-système, gardé sur le PC : niveau et XP par classe ; points placés par armure (points de classe + points de joueur). Niveau de classe N = N points de classe ; points de joueur = somme des niveaux des 4 classes. `AddPoint` prend un point de classe s'il en reste, sinon un point de joueur ; `ResetPoints` rend tout (gratuit). |
 | `UIkkiXpReceiverComponent` | Sur l'avion : le serveur appelle `GiveXp` quand un mob meurt (dernier qui l'a touché) ; chez le joueur, l'XP va à la classe pilotée ; message « +N XP » ou « Classe niveau N ! » pour le HUD. |
-| `SIkkiStatPoints` (`UI/Skills/`) | Dans la fenêtre K : niveau, XP, points libres, un « + » par stat, bouton « Rendre les points » (au hangar ; partout hors Shipping). La fenêtre K s'ouvre aussi au hangar (`SIkkiHangarPage`, touche K ou bouton). |
+| `SIkkiStatPoints` (`UI/Skills/`) | Niveau, XP, points libres, un « + » par stat, bouton « Rendre les points » (au hangar ; partout hors Shipping). |
 - Le joueur envoie son niveau de classe et ses points avec son équipement (`FIkkiLoadout`) ; le serveur les borne (niveau max, total de points) puis tout le monde les applique : vie max dans `UIkkiLoadoutComponent`, attaque/défense/évasion ajoutées aux buffs dans `UIkkiSkillComponent::GetBuffStats`, rang des compétences = niveau de classe.
 - XP des mobs : colonne XP de `Mobs.csv` (vide = Vie / 10). Rang des compétences : colonne Niveau de `Competences.csv` = niveau de classe à partir duquel la ligne s'applique.
 

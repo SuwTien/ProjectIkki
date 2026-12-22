@@ -13,39 +13,40 @@ void SIkkiInventoryWindow::Construct(const FArguments& InArgs)
 {
 	bAtHangar = InArgs._AtHangar;
 	bAllowSell = InArgs._AllowSell;
-	ChildSlot
-	[
-		SNew(SIkkiPanel)
-		.Title(FText::FromString(TEXT("INVENTAIRE")))
+	TSharedRef<SWidget> Content = SNew(SVerticalBox)
+		+ SVerticalBox::Slot().AutoHeight()
 		[
-			SNew(SVerticalBox)
-			+ SVerticalBox::Slot().AutoHeight()
-			[
-				SNew(SHorizontalBox)
-				+ SHorizontalBox::Slot().AutoWidth().Padding(0.f, 0.f, IkkiUiStyle::PanelPadding, 0.f)[ MakeEquipment(InArgs._Inventory) ]
-				+ SHorizontalBox::Slot().AutoWidth()[ MakeBag(InArgs._Inventory) ]
-			]
-			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, IkkiUiStyle::Spacing, 0.f, 0.f)
-			[
-				SNew(STextBlock)
-				.Text_Lambda([WeakInventory = TWeakObjectPtr<UIkkiInventory>(InArgs._Inventory)]()
-				{
-					return FText::FromString(FString::Printf(TEXT("Cr\u00E9dits : %d"), WeakInventory.IsValid() ? WeakInventory->GetCredits() : 0));
-				})
-				.Font(IkkiUiStyle::ButtonFont())
-				.ColorAndOpacity(IkkiUiStyle::Text())
-			]
-			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, IkkiUiStyle::Spacing * 2.f, 0.f, 0.f)
-			[
-				SNew(STextBlock)
-				.Text(FText::FromString(bAllowSell
-					? TEXT("Clic droit sur un objet du sac : le vendre (moiti\u00E9 prix)")
-					: TEXT("Glisser un objet pour le d\u00E9placer ou l'\u00E9quiper - I pour fermer")))
-				.Font(IkkiUiStyle::BodyFont())
-				.ColorAndOpacity(IkkiUiStyle::TextDim())
-			]
+			SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().AutoWidth().Padding(0.f, 0.f, IkkiUiStyle::PanelPadding, 0.f)[ MakeEquipment(InArgs._Inventory) ]
+			+ SHorizontalBox::Slot().AutoWidth()[ MakeBag(InArgs._Inventory) ]
 		]
-	];
+		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, IkkiUiStyle::Spacing, 0.f, 0.f)
+		[
+			SNew(STextBlock)
+			.Text_Lambda([WeakInventory = TWeakObjectPtr<UIkkiInventory>(InArgs._Inventory)]()
+			{
+				return FText::FromString(FString::Printf(TEXT("Cr\u00E9dits : %d"), WeakInventory.IsValid() ? WeakInventory->GetCredits() : 0));
+			})
+			.Font(IkkiUiStyle::ButtonFont())
+			.ColorAndOpacity(IkkiUiStyle::Text())
+		]
+		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, IkkiUiStyle::Spacing * 2.f, 0.f, 0.f)
+		[
+			SNew(STextBlock)
+			.Text(FText::FromString(bAllowSell
+				? TEXT("Clic droit sur un objet du sac : le vendre (moiti\u00E9 prix)")
+				: TEXT("Glisser un objet pour le d\u00E9placer ou l'\u00E9quiper")))
+			.Font(IkkiUiStyle::BodyFont())
+			.ColorAndOpacity(IkkiUiStyle::TextDim())
+		];
+	if (InArgs._Framed)
+	{
+		ChildSlot[ SNew(SIkkiPanel).Title(FText::FromString(TEXT("INVENTAIRE")))[ Content ] ];
+	}
+	else
+	{
+		ChildSlot[ Content ];
+	}
 }
 
 TSharedRef<SWidget> SIkkiInventoryWindow::MakeEquipment(UIkkiInventory* Inventory) const

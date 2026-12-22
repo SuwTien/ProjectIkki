@@ -8,7 +8,7 @@ class APlayerController;
 class SWidget;
 
 /**
- * Une fenêtre ouverte en vol (inventaire avec I, compétences avec K) : souris libre, l'avion va tout droit,
+ * Une fenêtre ouverte en vol (la fenêtre de l'avion : I, K) : souris libre, l'avion va tout droit,
  * les touches du jeu restent actives. Le contenu est donné à l'ouverture.
  */
 UCLASS()

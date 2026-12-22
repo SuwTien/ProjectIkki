@@ -3,16 +3,15 @@
 #include "CoreMinimal.h"
 #include "Widgets/SCompoundWidget.h"
 
-class SBox;
+class SIkkiAircraftWindow;
 class UIkkiInventory;
 
 DECLARE_DELEGATE_OneParam(FIkkiOnOpenShop, int32 /*ItemType : index de EIkkiItemType*/);
 
 /**
  * Hangar du hub : classe (donnée par l'armure) et équipements à gauche, boutiques à droite, le centre reste libre
- * pour voir le vaisseau (AIkkiShipPreview, placé dans le décor). Inventaire (I ou bouton) : la fenêtre à cases s'ouvre
- * au centre ; c'est le seul endroit où l'on change d'armure. Compétences (K ou bouton) : la même
- * fenêtre qu'en vol (barre, niveau, points) ; on ne rend ses points qu'ici. Décoller et Retour en bas.
+ * pour voir le vaisseau (AIkkiShipPreview, placé dans le décor). I, K ou les boutons : la fenêtre de l'avion
+ * (la même qu'en vol, en onglets) s'ouvre au centre ; c'est le seul endroit où l'on change d'armure et rend ses points. Décoller et Retour en bas.
  */
 class PROJECTIKKI_API SIkkiHangarPage : public SCompoundWidget
 {
@@ -32,18 +31,12 @@ public:
 	virtual FReply OnKeyDown(const FGeometry& MyGeometry, const FKeyEvent& InKeyEvent) override;
 
 private:
-	/** Ce qui s'ouvre au centre (un seul à la fois) ; sinon on voit le vaisseau. */
-	enum class ECenterPanel : uint8 { None, Inventory, Skills };
-	void TogglePanel(ECenterPanel Panel) { OpenPanel = OpenPanel == Panel ? ECenterPanel::None : Panel; }
-	void ToggleInventory() { TogglePanel(ECenterPanel::Inventory); }
-	void ToggleSkills();
-	EVisibility GetPanelVisibility(ECenterPanel Panel) const { return OpenPanel == Panel ? EVisibility::Visible : EVisibility::Collapsed; }
+	/** Fenêtre de l'avion au centre (onglets) : ouvre cet onglet, ou ferme si c'est déjà lui. */
+	void ToggleTab(int32 Tab);
 	TSharedRef<SWidget> MakeClassText(UIkkiInventory* Inventory) const;
 	TSharedRef<SWidget> MakeEquipmentList(UIkkiInventory* Inventory) const;
 	TSharedRef<SWidget> MakeShopList(const FIkkiOnOpenShop& OnOpenShop) const;
 
-	ECenterPanel OpenPanel = ECenterPanel::None;
-	TWeakObjectPtr<UIkkiInventory> HangarInventory;
-	/** Reçoit la fenêtre des compétences, refaite à chaque ouverture. */
-	TSharedPtr<SBox> SkillsBox;
+	bool bWindowOpen = false;
+	TSharedPtr<SIkkiAircraftWindow> AircraftWindow;
 };

@@ -17,6 +17,7 @@ class UIkkiInputSetup;
 class UIkkiMenuScreen;
 class UIkkiWarpComponent;
 class UIkkiGameWindow;
+class SIkkiAircraftWindow;
 struct FInputActionInstance;
 class SWidget;
 
@@ -75,16 +76,15 @@ private:
 	/** Touche 1 à 0 : la case de la barre qui correspond à l'action. */
 	void OnSkillSlot(const FInputActionInstance& Instance);
 
-	/** Ouvre une fenêtre (en fermant l'autre), ou la ferme. */
-	void ToggleWindow(TObjectPtr<UIkkiGameWindow>& Window, TObjectPtr<UIkkiGameWindow>& Other, TFunctionRef<TSharedRef<SWidget>()> MakeContent);
+	/** Ouvre la fenêtre de l'avion sur cet onglet, passe à cet onglet, ou ferme si c'est déjà lui. */
+	void ToggleAircraftTab(int32 Tab);
 
-	/** Fenêtre d'inventaire (touche I). */
+	/** Fenêtre de l'avion (I : équipement, K : compétences). */
 	UPROPERTY()
-	TObjectPtr<UIkkiGameWindow> InventoryWindow;
+	TObjectPtr<UIkkiGameWindow> AircraftWindow;
 
-	/** Fenêtre des compétences (touche K). */
-	UPROPERTY()
-	TObjectPtr<UIkkiGameWindow> SkillWindow;
+	/** Son contenu, pour changer d'onglet sans la refaire. */
+	TWeakPtr<SIkkiAircraftWindow> AircraftContent;
 
 	/** Voyages par les portails. */
 	UPROPERTY(VisibleAnywhere, Category = "Ikki")

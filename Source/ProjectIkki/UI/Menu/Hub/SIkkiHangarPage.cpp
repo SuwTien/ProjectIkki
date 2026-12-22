@@ -5,9 +5,7 @@
 #include "UI/Kit/IkkiUiStyle.h"
 #include "UI/Kit/SIkkiButton.h"
 #include "UI/Kit/SIkkiPanel.h"
-#include "UI/Inventory/SIkkiInventoryWindow.h"
-#include "UI/Skills/SIkkiSkillWindow.h"
-#include "Widgets/SOverlay.h"
+#include "UI/SIkkiAircraftWindow.h"
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/Text/STextBlock.h"
@@ -19,7 +17,6 @@ namespace
 
 void SIkkiHangarPage::Construct(const FArguments& InArgs)
 {
-	HangarInventory = InArgs._Inventory;
 	ChildSlot
 	.Padding(IkkiUiStyle::PanelPadding)
 	[
@@ -39,22 +36,15 @@ void SIkkiHangarPage::Construct(const FArguments& InArgs)
 					SNew(SIkkiPanel).Title(FText::FromString(TEXT("\u00C9QUIPEMENT")))[ MakeEquipmentList(InArgs._Inventory) ]
 				]
 			]
-			// Centre libre : on y voit le vaisseau qui tourne, ou l'inventaire quand il est ouvert.
+			// Centre libre : on y voit le vaisseau qui tourne, ou la fenêtre de l'avion quand elle est ouverte.
 			+ SHorizontalBox::Slot().FillWidth(1.f).HAlign(HAlign_Center).VAlign(VAlign_Center)
 			[
-				SNew(SOverlay)
-				+ SOverlay::Slot()
+				SNew(SBox)
+				.Visibility_Lambda([this]() { return bWindowOpen ? EVisibility::Visible : EVisibility::Collapsed; })
 				[
-					SNew(SBox)
-					.Visibility(this, &SIkkiHangarPage::GetPanelVisibility, ECenterPanel::Inventory)
-					[
-						SNew(SIkkiInventoryWindow).Inventory(InArgs._Inventory).AtHangar(true)
-					]
-				]
-				+ SOverlay::Slot()
-				[
-					SAssignNew(SkillsBox, SBox)
-					.Visibility(this, &SIkkiHangarPage::GetPanelVisibility, ECenterPanel::Skills)
+					SAssignNew(AircraftWindow, SIkkiAircraftWindow)
+					.GameInstance(InArgs._Inventory ? InArgs._Inventory->GetGameInstance() : nullptr)
+					.AtHangar(true)
 				]
 			]
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
@@ -67,11 +57,11 @@ void SIkkiHangarPage::Construct(const FArguments& InArgs)
 			SNew(SHorizontalBox)
 			+ SHorizontalBox::Slot().AutoWidth().Padding(IkkiUiStyle::Spacing, 0.f)
 			[
-				SNew(SIkkiButton).Text(FText::FromString(TEXT("Inventaire (I)"))).OnClicked(FSimpleDelegate::CreateSP(this, &SIkkiHangarPage::ToggleInventory))
+				SNew(SIkkiButton).Text(FText::FromString(TEXT("Inventaire (I)"))).OnClicked(FSimpleDelegate::CreateSP(this, &SIkkiHangarPage::ToggleTab, int32(SIkkiAircraftWindow::TabEquipment)))
 			]
 			+ SHorizontalBox::Slot().AutoWidth().Padding(IkkiUiStyle::Spacing, 0.f)
 			[
-				SNew(SIkkiButton).Text(FText::FromString(TEXT("Comp\u00E9tences (K)"))).OnClicked(FSimpleDelegate::CreateSP(this, &SIkkiHangarPage::ToggleSkills))
+				SNew(SIkkiButton).Text(FText::FromString(TEXT("Comp\u00E9tences (K)"))).OnClicked(FSimpleDelegate::CreateSP(this, &SIkkiHangarPage::ToggleTab, int32(SIkkiAircraftWindow::TabSkills)))
 			]
 			+ SHorizontalBox::Slot().AutoWidth().Padding(IkkiUiStyle::Spacing, 0.f)
 			[
@@ -98,12 +88,12 @@ FReply SIkkiHangarPage::OnKeyDown(const FGeometry& MyGeometry, const FKeyEvent& 
 	// Même touche qu'en vol (voir UIkkiInputSetup) : ici les menus reçoivent les touches eux-mêmes.
 	if (InKeyEvent.GetKey() == EKeys::I)
 	{
-		ToggleInventory();
+		ToggleTab(SIkkiAircraftWindow::TabEquipment);
 		return FReply::Handled();
 	}
 	if (InKeyEvent.GetKey() == EKeys::K)
 	{
-		ToggleSkills();
+		ToggleTab(SIkkiAircraftWindow::TabSkills);
 		return FReply::Handled();
 	}
 	return SCompoundWidget::OnKeyDown(MyGeometry, InKeyEvent);
@@ -177,12 +167,14 @@ TSharedRef<SWidget> SIkkiHangarPage::MakeShopList(const FIkkiOnOpenShop& OnOpenS
 	return List;
 }
 
-void SIkkiHangarPage::ToggleSkills()
+void SIkkiHangarPage::ToggleTab(int32 Tab)
 {
-	TogglePanel(ECenterPanel::Skills);
-	// Refaite à chaque ouverture : la classe a pu changer avec l'armure.
-	if (OpenPanel == ECenterPanel::Skills && SkillsBox.IsValid())
+	// Même règle qu'en vol : la touche de l'onglet ouvert ferme, une autre change d'onglet.
+	if (bWindowOpen && AircraftWindow->WantsCloseFor(Tab))
 	{
-		SkillsBox->SetContent(SNew(SIkkiSkillWindow).GameInstance(HangarInventory.IsValid() ? HangarInventory->GetGameInstance() : nullptr).AtHangar(true));
+		bWindowOpen = false;
+		return;
 	}
+	bWindowOpen = true;
+	AircraftWindow->SelectTab(Tab);
 }

@@ -21,8 +21,7 @@
 #include "Kismet/KismetSystemLibrary.h"
 #include "Network/IkkiWarpComponent.h"
 #include "UI/IkkiGameWindow.h"
-#include "UI/Inventory/SIkkiInventoryWindow.h"
-#include "UI/Skills/SIkkiSkillWindow.h"
+#include "UI/SIkkiAircraftWindow.h"
 #include "Inventory/IkkiInventory.h"
 #include "Skills/IkkiSkillComponent.h"
 #include "UI/Menu/IkkiMenuScreen.h"
@@ -69,12 +68,9 @@ void AIkkiPlayerController::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	{
 		MenuScreen->Hide();
 	}
-	for (UIkkiGameWindow* Window : { InventoryWindow.Get(), SkillWindow.Get() })
+	if (AircraftWindow)
 	{
-		if (Window)
-		{
-			Window->Close();
-		}
+		AircraftWindow->Close();
 	}
 	Super::EndPlay(EndPlayReason);
 }
@@ -273,33 +269,34 @@ void AIkkiPlayerController::OnMissile()
 	}
 }
 
-void AIkkiPlayerController::ToggleWindow(TObjectPtr<UIkkiGameWindow>& Window, TObjectPtr<UIkkiGameWindow>& Other, TFunctionRef<TSharedRef<SWidget>()> MakeContent)
+void AIkkiPlayerController::ToggleAircraftTab(int32 Tab)
 {
-	if (Other && Other->IsOpen())
+	if (!AircraftWindow)
 	{
-		Other->Close();
+		AircraftWindow = NewObject<UIkkiGameWindow>(this);
 	}
-	if (!Window)
+	const TSharedPtr<SIkkiAircraftWindow> Content = AircraftContent.Pin();
+	if (AircraftWindow->IsOpen() && Content.IsValid() && !Content->WantsCloseFor(Tab))
 	{
-		Window = NewObject<UIkkiGameWindow>(this);
+		Content->SelectTab(Tab);
+		return;
 	}
-	Window->Toggle(this, MakeContent);
+	AircraftWindow->Toggle(this, [this, Tab]() -> TSharedRef<SWidget>
+	{
+		const TSharedRef<SIkkiAircraftWindow> Window = SNew(SIkkiAircraftWindow).GameInstance(GetGameInstance()).Pawn(GetPawn()).InitialTab(Tab);
+		AircraftContent = Window;
+		return Window;
+	});
 }
 
 void AIkkiPlayerController::OnInventory()
 {
-	ToggleWindow(InventoryWindow, SkillWindow, [this]() -> TSharedRef<SWidget>
-	{
-		return SNew(SIkkiInventoryWindow).Inventory(GetGameInstance()->GetSubsystem<UIkkiInventory>());
-	});
+	ToggleAircraftTab(SIkkiAircraftWindow::TabEquipment);
 }
 
 void AIkkiPlayerController::OnSkillWindow()
 {
-	ToggleWindow(SkillWindow, InventoryWindow, [this]() -> TSharedRef<SWidget>
-	{
-		return SNew(SIkkiSkillWindow).GameInstance(GetGameInstance()).Pawn(GetPawn());
-	});
+	ToggleAircraftTab(SIkkiAircraftWindow::TabSkills);
 }
 
 void AIkkiPlayerController::OnSkillSlot(const FInputActionInstance& Instance)

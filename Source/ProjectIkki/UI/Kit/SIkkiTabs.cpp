@@ -12,6 +12,7 @@ namespace
 
 void SIkkiTabs::Construct(const FArguments& InArgs)
 {
+	OnTabSelected = InArgs._OnTabSelected;
 	ChildSlot
 	[
 		SNew(SVerticalBox)
@@ -43,9 +44,15 @@ void SIkkiTabs::AddTab(const FText& Label, const TSharedRef<SWidget>& Content)
 void SIkkiTabs::Select(int32 Index)
 {
 	Pages->SetActiveWidgetIndex(Index);
+	OnTabSelected.ExecuteIfBound(Index);
+}
+
+int32 SIkkiTabs::GetActiveIndex() const
+{
+	return Pages->GetActiveWidgetIndex();
 }
 
 bool SIkkiTabs::IsActive(int32 Index) const
 {
-	return Pages->GetActiveWidgetIndex() == Index;
+	return GetActiveIndex() == Index;
 }
