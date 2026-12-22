@@ -276,3 +276,9 @@
 - Ced (23h09) : équipement = une image par famille (turbine pour les moteurs, missile-swarm pour les missiles, cannon pour les canons), **une seule lettre en haut : la classe** de l'avion (C, B, S, T ; « - » pour un objet de toutes les classes et les matériaux), et **en bas le niveau** de l'objet (« Niv. 1 », colonne Niveau). Les matériaux gardent la quantité en bas.
 - Ced (23h12) : le texte du bas devient **« LV.N »** (level) au lieu de « Niv. N », plus simple pour l'international.
 - Validé par Ced le 22/12 à 23h15 (« nickel », il demande une release) ; fusionné dans main, release 0.10.
+
+## Étape 25a : zones dans Excel (22/12/2026, branche etape-25-zones)
+- Demande de Ced (23h17) : deux zones vraiment différentes, en nettoyant les zones écrites provisoirement dans le code ; on passe d'une zone à l'autre par les portails, avec une correspondance logique ; plus tard, la ville enverra directement dans certaines zones seulement, et un marchand téléportera, contre paiement, vers les villes débloquées.
+- `Data/Zones.csv` : une ligne par zone (Hauteur et Collines en mètres ; Plateaux = nombre de marches, Falaise = part de la marche en falaise ; trois couleurs du sol par hauteur ; soleil : hauteur, direction, couleur, force ; Brume et sa couleur ; Ville = 1 si la ville y envoie). Le sol a trois sections de maillage, une par bande de couleur.
+- `Data/Portails.csv` : Zone;Vers;X;Y (mètres depuis le centre ; Vers = numéro de zone ou VILLE). Le portail regarde vers le centre de la zone. En passant un portail, on arrive à 300 m devant le portail du retour (option `?from=`), cap vers le centre.
+- Choix provisoires (à régler par Ced dans Excel) : Vallée verte en collines douces, plein jour, brume légère ; Canyon rouge en 5 plateaux à falaises, soleil bas orangé, brume chaude ; portails toujours près du départ.

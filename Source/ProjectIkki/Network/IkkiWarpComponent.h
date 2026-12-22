@@ -31,6 +31,8 @@ private:
 	/** L'écran de chargement survit au changement de map : on le retire à l'arrivée. */
 	void HideLoading();
 	void TravelNow();
+	/** Zone où l'on est (pour arriver devant le portail du retour), ou IkkiZones::NoZone. */
+	int32 GetCurrentZone() const;
 
 	FString PendingUrl;
 	bool bPendingServerTravel = false;

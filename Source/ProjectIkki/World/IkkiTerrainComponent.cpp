@@ -1,6 +1,31 @@
 #include "World/IkkiTerrainComponent.h"
 
 #include "Core/IkkiVisualLibrary.h"
+#include "Data/IkkiZoneSettings.h"
+
+namespace
+{
+	/** Bandes de couleur du sol : une section du maillage (et un matériau) par bande. */
+	enum ETerrainBand : int32 { TerrainBandLow, TerrainBandSlope, TerrainBandHigh, TerrainBandCount };
+}
+
+void FIkkiTerrainSettings::ApplyZone(const FIkkiZoneSettings& Zone)
+{
+	Seed = Zone.Seed;
+	MaxHeight = Zone.MaxHeight;
+	// Mêmes proportions qu'avant entre grandes collines, moyennes et petites bosses.
+	LargeScale = Zone.HillSize;
+	MediumScale = Zone.HillSize * 0.42f;
+	SmallScale = Zone.HillSize * 0.13f;
+	FlatAmount = Zone.FlatAmount;
+	Terraces = Zone.Terraces;
+	CliffWidth = Zone.CliffWidth;
+	LowColor = Zone.LowColor;
+	SlopeColor = Zone.SlopeColor;
+	HighColor = Zone.HighColor;
+	SlopeLevel = Zone.SlopeLevel;
+	HighLevel = Zone.HighLevel;
+}
 
 UIkkiTerrainComponent::UIkkiTerrainComponent(const FObjectInitializer& ObjectInitializer)
 	: Super(ObjectInitializer)
@@ -23,7 +48,18 @@ float UIkkiTerrainComponent::GetHeightAt(float X, float Y) const
 
 	// Sous un seuil : plaine plate (bon pour le rase-mottes). Au-dessus : relief de plus en plus raide.
 	const float Shape = FMath::Clamp((Noise + Settings.FlatAmount) / 0.75f, 0.f, 1.f);
-	const float Height = Settings.MaxHeight * Shape * Shape;
+	float Height = Settings.MaxHeight * Shape * Shape;
+
+	// Plateaux : chaque marche est plate, puis monte d'un coup (falaise) sur sa dernière part.
+	if (Settings.Terraces > 0)
+	{
+		const float StepHeight = Settings.MaxHeight / Settings.Terraces;
+		const float Steps = Height / StepHeight;
+		const float Floor = FMath::FloorToFloat(Steps);
+		const float Cliff = FMath::Clamp(Settings.CliffWidth, 0.02f, 1.f);
+		const float Rise = FMath::SmoothStep(1.f - Cliff, 1.f, Steps - Floor);
+		Height = (Floor + Rise) * StepHeight;
+	}
 
 	// Le point de départ reste plat.
 	const float Distance = FMath::Sqrt(X * X + Y * Y);
@@ -61,11 +97,9 @@ void UIkkiTerrainComponent::BuildTerrain()
 	TArray<FVector> Vertices;
 	TArray<FVector> Normals;
 	TArray<FVector2D> UVs;
-	TArray<int32> Triangles;
 	Vertices.Reserve(Count * Count);
 	Normals.Reserve(Count * Count);
 	UVs.Reserve(Count * Count);
-	Triangles.Reserve((Count - 1) * (Count - 1) * 6);
 
 	for (int32 Row = 0; Row < Count; ++Row)
 	{
@@ -79,6 +113,10 @@ void UIkkiTerrainComponent::BuildTerrain()
 		}
 	}
 
+	// Chaque carré de la grille va dans la bande de sa hauteur moyenne (bas, pentes, sommets).
+	TArray<int32> BandTriangles[TerrainBandCount];
+	const float SlopeHeight = Settings.MaxHeight * Settings.SlopeLevel;
+	const float HighHeight = Settings.MaxHeight * Settings.HighLevel;
 	for (int32 Row = 0; Row < Count - 1; ++Row)
 	{
 		for (int32 Column = 0; Column < Count - 1; ++Column)
@@ -87,11 +125,18 @@ void UIkkiTerrainComponent::BuildTerrain()
 			const int32 B = A + 1;
 			const int32 C = A + Count;
 			const int32 D = C + 1;
+			const float Average = (Vertices[A].Z + Vertices[B].Z + Vertices[C].Z + Vertices[D].Z) * 0.25f;
+			const int32 Band = Average >= HighHeight ? TerrainBandHigh : (Average >= SlopeHeight ? TerrainBandSlope : TerrainBandLow);
 			// Ordre qui fait regarder les faces vers le haut.
-			Triangles.Append({ A, C, B, B, C, D });
+			BandTriangles[Band].Append({ A, C, B, B, C, D });
 		}
 	}
 
-	CreateMeshSection(0, Vertices, Triangles, Normals, UVs, TArray<FColor>(), TArray<FProcMeshTangent>(), true);
-	UIkkiVisualLibrary::ApplyColor(this, Settings.GroundColor);
+	const FLinearColor BandColors[TerrainBandCount] = { Settings.LowColor, Settings.SlopeColor, Settings.HighColor };
+	for (int32 Band = 0; Band < TerrainBandCount; ++Band)
+	{
+		// Une bande vide garde quand même sa section (les numéros de section restent fixes).
+		CreateMeshSection(Band, Vertices, BandTriangles[Band], Normals, UVs, TArray<FColor>(), TArray<FProcMeshTangent>(), true);
+		UIkkiVisualLibrary::ApplyColor(this, BandColors[Band], Band);
+	}
 }

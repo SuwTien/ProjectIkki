@@ -13,7 +13,7 @@ UStaticMesh* UIkkiVisualLibrary::GetBasicShape(const TCHAR* ShapeName)
 	return LoadObject<UStaticMesh>(nullptr, *Path);
 }
 
-void UIkkiVisualLibrary::ApplyColor(UMeshComponent* Mesh, const FLinearColor& Color)
+void UIkkiVisualLibrary::ApplyColor(UMeshComponent* Mesh, const FLinearColor& Color, int32 ElementIndex)
 {
 	if (!Mesh)
 	{
@@ -29,7 +29,7 @@ void UIkkiVisualLibrary::ApplyColor(UMeshComponent* Mesh, const FLinearColor& Co
 
 	UMaterialInstanceDynamic* Material = UMaterialInstanceDynamic::Create(BaseMaterial, Mesh);
 	Material->SetVectorParameterValue(TEXT("Color"), Color);
-	Mesh->SetMaterial(0, Material);
+	Mesh->SetMaterial(ElementIndex, Material);
 }
 
 UStaticMeshComponent* UIkkiVisualLibrary::CreateBlock(UObject* Owner, USceneComponent* Parent, const TCHAR* Name,

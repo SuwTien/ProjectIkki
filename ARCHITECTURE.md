@@ -71,7 +71,8 @@
 |---|---|
 | `AIkkiTestArena` | Terrain d'essai : sol de 20 km avec relief (`UIkkiTerrainComponent`), bords (`UIkkiZoneBoundsComponent`), piliers (instances) posés sur le relief, lumière + ciel si absents ; le serveur y fait apparaître les mobs volants. `GetHalfSize` donne la limite de la zone. Place cinq cibles d'entraînement et la course. |
 | `AIkkiWarpPortal` | Portail (grand anneau, violet vers une zone, doré vers la ville). L'avion local qui le traverse appelle `UIkkiWarpComponent::RequestWarp`. |
-| `IkkiZones` (`IkkiZoneCatalog`) | Liste des zones (`FIkkiZoneSettings` : nom, graine, hauteur, couleur du sol). `IkkiZones::Town` = la ville. |
+| `IkkiZones` (`IkkiZoneCatalog`) | Zones lues dans `Data/Zones.csv` (une ligne par zone, dans l'ordre ; `FIkkiZoneSettings` : nom, graine, hauteur, taille des collines, plaines, plateaux et falaises, trois couleurs du sol par hauteur, soleil, brume, accès depuis la ville) et leurs portails dans `Data/Portails.csv` (Zone;Vers;X;Y en mètres, Vers = numéro ou VILLE). `IkkiZones::Town` = la ville. |
+| `IkkiZoneLighting` | Soleil (hauteur, direction, couleur, force), ciel et brume de la zone ; crée ce qui manque, propre à chaque machine. |
 | `AIkkiShipPreview` | Vaisseau du hangar : silhouette de l'avion qui tourne lentement. |
 | `AIkkiLootCrate` | Caisse de butin qui tourne là où un mob (caisse partagée, serveur) ou une cible (caisse locale) est tombé ; le premier avion à moins de 30 m la ramasse ; disparaît après 60 s. `Drop(World, Lieu, Source, bShared)`. |
 | `UIkkiZoneBoundsComponent` | Bords de la zone : quatre murs invisibles et un plafond (4,5 km), bloquants comme le décor ; l'avion rebondit dessus (le plafond fait redescendre le nez). Construits sur chaque machine. |
@@ -171,7 +172,7 @@ Souris / Z / S / Q / D / X / R → `UIkkiInputSetup` (actions) → `AIkkiPlayerC
 ### Network/
 | Classe | Rôle |
 |---|---|
-| `UIkkiWarpComponent` | Sur le contrôleur : voyage de zone. Seul = `OpenLevel(Entry?solo?zone=N)` ; hôte = `ServerTravel` (tout le groupe) ; client = demande au serveur. Ville = retour au menu. Affiche `SIkkiLoadingScreen`. |
+| `UIkkiWarpComponent` | Sur le contrôleur : voyage de zone, avec `?from=` (zone quittée) pour arriver devant le portail du retour (`AIkkiTestArena::GetArrivalTransform`). Seul = `OpenLevel(Entry?solo?zone=N)` ; hôte = `ServerTravel` (tout le groupe) ; client = demande au serveur. Ville = retour au menu. Affiche `SIkkiLoadingScreen`. |
 | `UIkkiOnlineSessions` | Sous-système du Game Instance, seul endroit qui parle au service en ligne (Steam, ou NULL sans Steam) : `HostGame` (crée la partie visible des amis puis ouvre `Entry?listen`), `RefreshFriends`/`GetFriends`, `JoinFriend` (trouve et rejoint la partie d'un ami, marquée `IKKI`), `JoinAddress` (IP, tests), invitations Steam acceptées. |
 | `FIkkiNetState` | État compact d'un avion : heure d'envoi, position, vitesse, orientation, inclinaison visuelle. |
 | `UIkkiNetSyncComponent` | Sur l'avion. Pilote : envoie son état 30 fois/s (RPC serveur non fiable ; l'hôte publie directement). Serveur : relaie (`ReplicatedState`, sauf au pilote). Autres machines : affichent l'avion 0,1 s dans le passé en glissant entre deux états (prolongé 0,25 s au plus si rien n'arrive, téléporté si saut > 100 m). Réglages : `FIkkiNetSettings`. |

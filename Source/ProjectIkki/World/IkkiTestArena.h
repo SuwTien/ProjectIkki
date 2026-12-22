@@ -8,6 +8,7 @@
 class UInstancedStaticMeshComponent;
 class UIkkiTerrainComponent;
 struct FIkkiMobGroup;
+struct FIkkiPortalSpot;
 class UIkkiZoneBoundsComponent;
 
 /**
@@ -30,6 +31,9 @@ public:
 	/** Zone à construire (index de IkkiZones). À appeler avant la fin de l'apparition ; recopié aux joueurs. */
 	void SetZone(int32 InZoneIndex) { ZoneIndex = InZoneIndex; }
 	int32 GetZone() const { return ZoneIndex; }
+
+	/** Point d'arrivée de qui vient de la zone FromZone par un portail (devant le portail du retour). Faux sans portail du retour. */
+	bool GetArrivalTransform(int32 FromZone, FTransform& OutTransform) const;
 	FString GetZoneName() const;
 
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
@@ -42,7 +46,8 @@ protected:
 
 private:
 	void BuildPillars();
-	void EnsureLighting();
+	FVector GetPortalLocation(const FIkkiPortalSpot& Spot) const;
+	static FRotator GetPortalRotation(const FIkkiPortalSpot& Spot);
 	void SpawnTrainingTargets();
 	void SpawnPortals();
 	/** Serveur seulement : les mobs sont recopiés aux joueurs. */
@@ -60,6 +65,14 @@ private:
 	/** Demi-largeur de la zone couverte de piliers, en cm. */
 	UPROPERTY(EditAnywhere, Category = "Ikki")
 	float PillarAreaHalfSize = 800000.f;
+
+	/** Hauteur libre sous un portail, au-dessus du plus haut relief proche, en cm. */
+	UPROPERTY(EditAnywhere, Category = "Ikki")
+	float PortalClearance = 3000.f;
+
+	/** Distance entre le portail du retour et l'avion qui arrive par lui, en cm. */
+	UPROPERTY(EditAnywhere, Category = "Ikki")
+	float PortalArrivalDistance = 30000.f;
 
 	/** Profondeur du pied des piliers sous le sol (pour les pentes), en cm. */
 	UPROPERTY(EditAnywhere, Category = "Ikki")

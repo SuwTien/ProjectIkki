@@ -7,18 +7,14 @@
 #include "World/IkkiWarpPortal.h"
 #include "World/IkkiZoneBoundsComponent.h"
 #include "World/IkkiZoneCatalog.h"
+#include "World/IkkiZoneLighting.h"
 #include "Mobs/IkkiFlyingMob.h"
 #include "Mobs/IkkiGroundMob.h"
 #include "Mobs/IkkiMobWander.h"
 #include "Net/UnrealNetwork.h"
 
-#include "Components/DirectionalLightComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
-#include "Components/SkyAtmosphereComponent.h"
-#include "Components/SkyLightComponent.h"
 #include "Core/IkkiVisualLibrary.h"
-#include "Engine/DirectionalLight.h"
-#include "Engine/SkyLight.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "Math/RandomStream.h"
@@ -50,15 +46,13 @@ void AIkkiTestArena::BeginPlay()
 
 	// Le relief de la zone d'abord : piliers, cibles, anneaux et portails se posent dessus.
 	const FIkkiZoneSettings& Zone = IkkiZones::Get(ZoneIndex);
-	Terrain->Settings.Seed = Zone.Seed;
-	Terrain->Settings.MaxHeight = Zone.MaxHeight;
-	Terrain->Settings.GroundColor = Zone.GroundColor;
+	Terrain->Settings.ApplyZone(Zone);
 	Terrain->BuildTerrain();
 	UIkkiVisualLibrary::ApplyColor(Pillars, FLinearColor(0.55f, 0.55f, 0.6f));
 
 	Bounds->Build(Terrain->GetHalfSize());
 	BuildPillars();
-	EnsureLighting();
+	IkkiZoneLighting::Apply(GetWorld(), Zone);
 	SpawnTrainingTargets();
 	SpawnPortals();
 	GetWorld()->SpawnActor<AIkkiRaceCourse>();
@@ -125,28 +119,45 @@ FString AIkkiTestArena::GetZoneName() const
 
 void AIkkiTestArena::SpawnPortals()
 {
-	// Devant le départ : à gauche vers la zone suivante (violet), à droite vers la ville (doré).
-	struct FPortalSpot
+	// Places et destinations : Data/Portails.csv (violet vers une zone, doré vers la ville).
+	for (const FIkkiPortalSpot& Spot : IkkiZones::GetPortals(ZoneIndex))
 	{
-		FVector2D Position;
-		int32 Destination;
-	};
-	const FPortalSpot Spots[] = {
-		{ FVector2D(45000.f, -25000.f), (ZoneIndex + 1) % IkkiZones::GetCount() },
-		{ FVector2D(45000.f, 25000.f), IkkiZones::Town },
-	};
-
-	for (const FPortalSpot& Spot : Spots)
-	{
-		const float Ground = Terrain->GetMaxHeightAround(Spot.Position.X, Spot.Position.Y, AIkkiWarpPortal::Radius * 1.5f);
-		const FVector Location(Spot.Position.X, Spot.Position.Y, Ground + AIkkiWarpPortal::Radius + 3000.f);
+		const FVector Location = GetPortalLocation(Spot);
 		RemovePillarsNear(Location, AIkkiWarpPortal::Radius * 2.f);
 
-		const FTransform Transform(FRotator(0.f, 180.f, 0.f), Location);
+		const FTransform Transform(GetPortalRotation(Spot), Location);
 		AIkkiWarpPortal* Portal = GetWorld()->SpawnActorDeferred<AIkkiWarpPortal>(AIkkiWarpPortal::StaticClass(), Transform);
 		Portal->SetDestination(Spot.Destination);
 		Portal->FinishSpawning(Transform);
 	}
+}
+
+FVector AIkkiTestArena::GetPortalLocation(const FIkkiPortalSpot& Spot) const
+{
+	const float Ground = Terrain->GetMaxHeightAround(Spot.Position.X, Spot.Position.Y, AIkkiWarpPortal::Radius * 1.5f);
+	return FVector(Spot.Position.X, Spot.Position.Y, Ground + AIkkiWarpPortal::Radius + PortalClearance);
+}
+
+FRotator AIkkiTestArena::GetPortalRotation(const FIkkiPortalSpot& Spot)
+{
+	// Le portail regarde vers le centre de la zone (au centre même : vers le départ, qui regarde vers +X).
+	const FVector2D ToCenter = -Spot.Position;
+	return ToCenter.IsNearlyZero() ? FRotator(0.f, 180.f, 0.f) : FRotator(0.f, FMath::RadiansToDegrees(FMath::Atan2(ToCenter.Y, ToCenter.X)), 0.f);
+}
+
+bool AIkkiTestArena::GetArrivalTransform(int32 FromZone, FTransform& OutTransform) const
+{
+	// Arrivée par un portail : juste devant le portail du retour, cap vers le centre de la zone.
+	for (const FIkkiPortalSpot& Spot : IkkiZones::GetPortals(ZoneIndex))
+	{
+		if (Spot.Destination == FromZone)
+		{
+			const FRotator Rotation = GetPortalRotation(Spot);
+			OutTransform = FTransform(Rotation, GetPortalLocation(Spot) + Rotation.Vector() * PortalArrivalDistance);
+			return true;
+		}
+	}
+	return false;
 }
 
 float AIkkiTestArena::GetHalfSize() const
@@ -212,42 +223,5 @@ void AIkkiTestArena::BuildPillars()
 
 			Pillars->AddInstance(FTransform(FRotator::ZeroRotator, Location, FVector(Width / 100.f, Width / 100.f, Height / 100.f)), true);
 		}
-	}
-}
-
-void AIkkiTestArena::EnsureLighting()
-{
-	UWorld* World = GetWorld();
-
-	if (!TActorIterator<ADirectionalLight>(World))
-	{
-		ADirectionalLight* Sun = World->SpawnActorDeferred<ADirectionalLight>(
-			ADirectionalLight::StaticClass(), FTransform(FRotator(-40.f, 30.f, 0.f)));
-		if (UDirectionalLightComponent* SunLight = Cast<UDirectionalLightComponent>(Sun->GetLightComponent()))
-		{
-			SunLight->SetMobility(EComponentMobility::Movable);
-			SunLight->SetAtmosphereSunLight(true);
-		}
-		Sun->SetReplicates(false); // Chaque machine a sa propre lumière (sinon doublée chez les joueurs).
-		Sun->FinishSpawning(FTransform(FRotator(-40.f, 30.f, 0.f)));
-	}
-
-	if (!TActorIterator<ASkyAtmosphere>(World))
-	{
-		ASkyAtmosphere* Atmosphere = World->SpawnActorDeferred<ASkyAtmosphere>(ASkyAtmosphere::StaticClass(), FTransform::Identity);
-		Atmosphere->SetReplicates(false);
-		Atmosphere->FinishSpawning(FTransform::Identity);
-	}
-
-	if (!TActorIterator<ASkyLight>(World))
-	{
-		ASkyLight* Sky = World->SpawnActorDeferred<ASkyLight>(ASkyLight::StaticClass(), FTransform::Identity);
-		if (USkyLightComponent* SkyLight = Sky->GetLightComponent())
-		{
-			SkyLight->SetMobility(EComponentMobility::Movable);
-			SkyLight->bRealTimeCapture = true;
-		}
-		Sky->SetReplicates(false);
-		Sky->FinishSpawning(FTransform::Identity);
 	}
 }

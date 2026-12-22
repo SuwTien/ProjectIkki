@@ -22,8 +22,8 @@ public:
 	/** Forme de base du moteur : "Cube", "Plane", "Sphere", "Cylinder", "Cone". */
 	static UStaticMesh* GetBasicShape(const TCHAR* ShapeName);
 
-	/** Donne une couleur unie au matériau 0 d'un mesh (matériau de base du moteur). */
-	static void ApplyColor(UMeshComponent* Mesh, const FLinearColor& Color);
+	/** Donne une couleur unie à un matériau d'un mesh (0 par défaut ; matériau de base du moteur). */
+	static void ApplyColor(UMeshComponent* Mesh, const FLinearColor& Color, int32 ElementIndex = 0);
 
 	/**
 	 * À appeler dans un constructeur : crée un bloc (cube de base, 100 cm de côté) attaché à Parent.

@@ -7,6 +7,7 @@
 #include "Flight/IkkiAircraftPawn.h"
 #include "UI/IkkiHUD.h"
 #include "World/IkkiTestArena.h"
+#include "World/IkkiZoneCatalog.h"
 
 AIkkiGameMode::AIkkiGameMode()
 {
@@ -19,6 +20,8 @@ void AIkkiGameMode::InitGame(const FString& MapName, const FString& Options, FSt
 {
 	Super::InitGame(MapName, Options, ErrorMessage);
 	ZoneIndex = UGameplayStatics::GetIntOption(Options, TEXT("zone"), 0);
+	// Venu par un portail : zone de départ, pour arriver devant le portail du retour.
+	FromZone = UGameplayStatics::GetIntOption(Options, TEXT("from"), IkkiZones::NoZone);
 	bMenuRequested = !UGameplayStatics::HasOption(Options, TEXT("solo")) && !UGameplayStatics::HasOption(Options, TEXT("listen"));
 }
 
@@ -48,10 +51,17 @@ void AIkkiGameMode::StartPlay()
 
 APawn* AIkkiGameMode::SpawnDefaultPawnFor_Implementation(AController* NewPlayer, AActor* StartSpot)
 {
-	// Chaque nouveau joueur apparaît à côté du précédent, alternativement à droite et à gauche.
+	// Chaque nouveau joueur apparaît à côté du précédent, alternativement à droite et à gauche :
+	// devant le portail du retour si le groupe vient d'une autre zone, sinon au départ de la zone.
 	FTransform SpawnTransform = StartSpot ? StartSpot->GetActorTransform() : FTransform::Identity;
+	TActorIterator<AIkkiTestArena> Arena(GetWorld());
+	FTransform ArrivalTransform;
+	if (FromZone != IkkiZones::NoZone && Arena && Arena->GetArrivalTransform(FromZone, ArrivalTransform))
+	{
+		SpawnTransform = ArrivalTransform;
+	}
 	const int32 Index = SpawnedPlayers++;
 	const float Side = (Index % 2 == 0) ? 1.f : -1.f;
-	SpawnTransform.AddToTranslation(FVector(0.f, Side * SpawnSpacing * ((Index + 1) / 2), 0.f));
+	SpawnTransform.AddToTranslation(SpawnTransform.GetRotation().GetRightVector() * (Side * SpawnSpacing * ((Index + 1) / 2)));
 	return SpawnDefaultPawnAtTransform(NewPlayer, SpawnTransform);
 }

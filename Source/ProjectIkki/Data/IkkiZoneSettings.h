@@ -3,7 +3,7 @@
 #include "CoreMinimal.h"
 #include "IkkiZoneSettings.generated.h"
 
-/** Une zone (carte) du jeu : son nom et ce qui rend son terrain différent. */
+/** Une zone (carte) du jeu, lue dans Data/Zones.csv : son nom, son relief, ses couleurs et sa lumière. */
 USTRUCT(BlueprintType)
 struct PROJECTIKKI_API FIkkiZoneSettings
 {
@@ -20,6 +20,74 @@ struct PROJECTIKKI_API FIkkiZoneSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Zone")
 	float MaxHeight = 200000.f;
 
+	/** Taille des grandes collines, en cm (les moyennes et petites en découlent). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Zone")
-	FLinearColor GroundColor = FLinearColor(0.18f, 0.32f, 0.16f);
+	float HillSize = 600000.f;
+
+	/** Part de plaines plates (0 à 1). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Zone")
+	float FlatAmount = 0.15f;
+
+	/** Nombre de marches du relief (plateaux) ; 0 = collines douces. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Zone")
+	int32 Terraces = 0;
+
+	/** Part de chaque marche occupée par la falaise (0 à 1) : petit = falaises raides. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Zone")
+	float CliffWidth = 0.3f;
+
+	/** Couleurs du sol : bas, pentes, sommets ; les limites sont des parts de la hauteur max (0 à 1). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Zone")
+	FLinearColor LowColor = FLinearColor(0.18f, 0.32f, 0.16f);
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Zone")
+	FLinearColor SlopeColor = FLinearColor(0.18f, 0.32f, 0.16f);
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Zone")
+	FLinearColor HighColor = FLinearColor(0.18f, 0.32f, 0.16f);
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Zone")
+	float SlopeLevel = 0.35f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Zone")
+	float HighLevel = 0.75f;
+
+	/** Soleil : hauteur au-dessus de l'horizon et direction, en degrés ; couleur et force (lux). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Zone")
+	float SunHeight = 40.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Zone")
+	float SunDirection = 30.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Zone")
+	FLinearColor SunColor = FLinearColor::White;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Zone")
+	float SunIntensity = 10.f;
+
+	/** Brume : épaisseur (0 = aucune) et couleur. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Zone")
+	float FogDensity = 0.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Zone")
+	FLinearColor FogColor = FLinearColor(0.6f, 0.7f, 0.85f);
+
+	/** La ville pourra y envoyer directement (pour plus tard). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Zone")
+	bool bReachableFromTown = false;
+};
+
+/** Un portail d'une zone (Data/Portails.csv) : sa place et où il mène. */
+USTRUCT(BlueprintType)
+struct PROJECTIKKI_API FIkkiPortalSpot
+{
+	GENERATED_BODY()
+
+	/** Position au sol, en cm, depuis le centre de la zone. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Zone")
+	FVector2D Position = FVector2D::ZeroVector;
+
+	/** Zone d'arrivée (index), ou IkkiZones::Town. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Zone")
+	int32 Destination = 0;
 };

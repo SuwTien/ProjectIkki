@@ -6,7 +6,9 @@
 #include "Kismet/GameplayStatics.h"
 #include "TimerManager.h"
 #include "UI/Kit/SIkkiLoadingScreen.h"
+#include "World/IkkiTestArena.h"
 #include "World/IkkiZoneCatalog.h"
+#include "EngineUtils.h"
 
 namespace
 {
@@ -48,13 +50,13 @@ void UIkkiWarpComponent::RequestWarp(int32 Destination)
 	else if (GetNetMode() == NM_Standalone)
 	{
 		ShowLoading(FText::FromString(FString::Printf(TEXT("Chargement : %s"), *IkkiZones::Get(Destination).Name)));
-		PendingUrl = FString::Printf(TEXT("%s?solo?zone=%d"), WarpGameMap, Destination);
+		PendingUrl = FString::Printf(TEXT("%s?solo?zone=%d?from=%d"), WarpGameMap, Destination, GetCurrentZone());
 		bPendingServerTravel = false;
 	}
 	else if (GetOwner()->HasAuthority())
 	{
 		ShowLoading(FText::FromString(FString::Printf(TEXT("Chargement : %s"), *IkkiZones::Get(Destination).Name)));
-		PendingUrl = FString::Printf(TEXT("%s?listen?zone=%d"), WarpGameMap, Destination);
+		PendingUrl = FString::Printf(TEXT("%s?listen?zone=%d?from=%d"), WarpGameMap, Destination, GetCurrentZone());
 		bPendingServerTravel = true;
 	}
 	else
@@ -72,8 +74,15 @@ void UIkkiWarpComponent::ServerRequestWarp_Implementation(int32 Destination)
 	// Un joueur a passé un portail : le serveur emmène tout le groupe.
 	if (Destination != IkkiZones::Town && !GetWorld()->IsInSeamlessTravel())
 	{
-		GetWorld()->ServerTravel(FString::Printf(TEXT("%s?listen?zone=%d"), WarpGameMap, FMath::Clamp(Destination, 0, IkkiZones::GetCount() - 1)));
+		GetWorld()->ServerTravel(FString::Printf(TEXT("%s?listen?zone=%d?from=%d"), WarpGameMap,
+			FMath::Clamp(Destination, 0, IkkiZones::GetCount() - 1), GetCurrentZone()));
 	}
+}
+
+int32 UIkkiWarpComponent::GetCurrentZone() const
+{
+	TActorIterator<AIkkiTestArena> Arena(GetWorld());
+	return Arena ? Arena->GetZone() : IkkiZones::NoZone;
 }
 
 void UIkkiWarpComponent::TravelNow()

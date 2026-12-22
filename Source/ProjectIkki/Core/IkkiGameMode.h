@@ -37,4 +37,7 @@ private:
 
 	/** Zone demandée par l'adresse (« ?zone=N »), index de IkkiZones. */
 	int32 ZoneIndex = 0;
+
+	/** Zone d'où vient le groupe (option ?from=), ou IkkiZones::NoZone. */
+	int32 FromZone = -2;
 };

@@ -3,6 +3,8 @@
 #include "CoreMinimal.h"
 #include "IkkiTerrainSettings.generated.h"
 
+struct FIkkiZoneSettings;
+
 /**
  * Réglages du relief généré par le code. Mêmes réglages = même terrain, partout et à chaque partie
  * (indispensable en ligne : chaque machine construit le même sol sans rien échanger). Unités : cm.
@@ -49,7 +51,31 @@ struct PROJECTIKKI_API FIkkiTerrainSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Terrain")
 	int32 Seed = 7;
 
-	/** Couleur du sol. */
+	/** Marches du relief (plateaux et falaises) ; 0 = collines douces. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Terrain")
-	FLinearColor GroundColor = FLinearColor(0.18f, 0.32f, 0.16f);
+	int32 Terraces = 0;
+
+	/** Part de chaque marche occupée par la falaise (0 à 1). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Terrain")
+	float CliffWidth = 0.3f;
+
+	/** Couleurs du sol par bande de hauteur : bas, pentes (au-dessus de SlopeLevel), sommets (au-dessus de HighLevel). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Terrain")
+	FLinearColor LowColor = FLinearColor(0.18f, 0.32f, 0.16f);
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Terrain")
+	FLinearColor SlopeColor = FLinearColor(0.18f, 0.32f, 0.16f);
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Terrain")
+	FLinearColor HighColor = FLinearColor(0.18f, 0.32f, 0.16f);
+
+	/** Limites des bandes, en part de MaxHeight (0 à 1). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Terrain")
+	float SlopeLevel = 0.35f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Terrain")
+	float HighLevel = 0.75f;
+
+	/** Recopie les réglages de relief et de couleur d'une zone (Data/Zones.csv). */
+	void ApplyZone(const FIkkiZoneSettings& Zone);
 };
