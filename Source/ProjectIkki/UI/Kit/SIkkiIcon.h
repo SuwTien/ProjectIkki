@@ -7,7 +7,7 @@
  * Icône commune (objets, compétences, et ce qui viendra) : l'image de la colonne Icone (Data/Icones/<nom>.png),
  * teintée de la couleur de la ligne sur fond sombre, avec ses lettres en haut à droite ; sans image, un carré de
  * couleur avec les lettres au centre.
- * Un petit texte en bas (« Niv. 2 » pour une compétence, « 150 » pour une pile d'objets) et un en haut à gauche
+ * Un petit texte en bas (« LV.2 » pour une compétence, « 150 » pour une pile d'objets) et un en haut à gauche
  * (touche de la barre). Tout est relu à chaque image (attributs).
  */
 class PROJECTIKKI_API SIkkiIcon : public SCompoundWidget
@@ -25,6 +25,9 @@ public:
 	SLATE_END_ARGS()
 
 	void Construct(const FArguments& InArgs);
+
+	/** Texte du bas pour un niveau : « LV.3 » (compétence achetée, équipement). */
+	static FText MakeLevelText(int32 Level);
 
 private:
 	const FSlateBrush* GetImage() const;

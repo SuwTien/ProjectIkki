@@ -67,7 +67,7 @@ FText SIkkiItemSlot::GetBottomText() const
 	const FIkkiItemDefinition* Item = GetItem();
 	if (Item && Item->Type < EIkkiItemType::Material)
 	{
-		return FText::FromString(FString::Printf(TEXT("Niv. %d"), Item->Level));
+		return SIkkiIcon::MakeLevelText(Item->Level);
 	}
 	const UIkkiInventory* Owner = Inventory.Get();
 	const int32 Count = Owner ? Owner->GetCount(SlotRef) : 0;

@@ -98,7 +98,7 @@ FText SIkkiSkillSlot::GetShortName() const
 FText SIkkiSkillSlot::GetLevelText() const
 {
 	const int32 Rank = GetSkill() ? GetOwnedRank() : 0;
-	return Rank > 0 ? FText::FromString(FString::Printf(TEXT("Niv. %d"), Rank)) : FText::GetEmpty();
+	return Rank > 0 ? SIkkiIcon::MakeLevelText(Rank) : FText::GetEmpty();
 }
 
 FText SIkkiSkillSlot::GetTooltip() const
