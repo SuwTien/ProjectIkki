@@ -197,13 +197,13 @@ void UIkkiLoadoutComponent::ServerSetLoadout_Implementation(const FIkkiLoadout& 
 	{
 		Checked.StatPoints.Init(0, IkkiStatCount);
 	}
-	// Compétences : un rang qui existe, de la classe, pas au-dessus du niveau de l'avion.
+	// Compétences : un rang qui existe, de la classe, dont le niveau requis est atteint.
 	const UIkkiSkillCatalog* SkillCatalog = GetLoadoutSubsystem<UIkkiSkillCatalog>(*this);
 	for (int32 Index = 0; SkillCatalog && Index < Requested.SkillIds.Num() && Requested.SkillRanks.IsValidIndex(Index); ++Index)
 	{
 		const int32 Rank = Requested.SkillRanks[Index];
-		const FIkkiSkillDefinition* Skill = Rank > 0 ? SkillCatalog->Find(Requested.SkillIds[Index], Rank) : nullptr;
-		if (Skill && Skill->Level == Rank && Rank <= Checked.ClassLevel && Skill->FitsClass(Class))
+		const FIkkiSkillDefinition* Skill = Rank > 0 ? SkillCatalog->FindRank(Requested.SkillIds[Index], Rank) : nullptr;
+		if (Skill && Skill->Rank == Rank && Skill->Level <= Checked.ClassLevel && Skill->FitsClass(Class))
 		{
 			Checked.SkillIds.Add(Skill->Id);
 			Checked.SkillRanks.Add(Rank);

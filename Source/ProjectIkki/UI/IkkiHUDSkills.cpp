@@ -61,7 +61,7 @@ void AIkkiHUD::DrawSkillBar(const APawn& ViewedPawn)
 
 		const FName SlotId = Bar->GetSlot(Loadout->GetAircraftClass(), Index);
 		const int32 Rank = Loadout->GetSkillRank(SlotId);
-		const FIkkiSkillDefinition* Skill = Catalog->Find(SlotId, FMath::Max(1, Rank));
+		const FIkkiSkillDefinition* Skill = Catalog->FindRank(SlotId, FMath::Max(1, Rank));
 		if (Skill)
 		{
 			DrawRect(Skill->Color, X, Top, HudSkillSize, HudSkillSize);

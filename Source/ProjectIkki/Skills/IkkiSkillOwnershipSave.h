@@ -4,7 +4,7 @@
 #include "GameFramework/SaveGame.h"
 #include "IkkiSkillOwnershipSave.generated.h"
 
-/** Rangs achetés par une classe : id de compétence -> rang (niveau de la ligne). */
+/** Rangs achetés par une classe : id de compétence -> rang (1, 2, 3…). */
 USTRUCT()
 struct FIkkiOwnedSkills
 {

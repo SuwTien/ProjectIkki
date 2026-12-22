@@ -40,10 +40,11 @@ int32 UIkkiSkillOwnership::GetOwnedRank(TCHAR Class, FName SkillId) const
 	{
 		if (Skill->bFree && Skill->FitsClass(Class))
 		{
-			Rank = FMath::Max(Rank, Skill->Level);
+			Rank = FMath::Max(Rank, Skill->Rank);
 		}
 	}
-	return Rank;
+	// Rang retiré du tableau depuis l'achat : le plus haut qui reste.
+	return FMath::Min(Rank, Ranks.Num());
 }
 
 void UIkkiSkillOwnership::GetOwned(TCHAR Class, TArray<FName>& OutIds, TArray<int32>& OutRanks) const
@@ -99,7 +100,7 @@ UIkkiSkillOwnership::EBuyResult UIkkiSkillOwnership::BuyNext(TCHAR Class, FName 
 	}
 	const FIkkiSkillDefinition* Next = GetGameInstance()->GetSubsystem<UIkkiSkillCatalog>()->FindNextRank(SkillId, GetOwnedRank(Class, SkillId));
 	GetGameInstance()->GetSubsystem<UIkkiInventory>()->AddCredits(-Next->Price);
-	Saved->Classes.FindOrAdd(FString::Chr(Class)).Ranks.Add(SkillId, Next->Level);
+	Saved->Classes.FindOrAdd(FString::Chr(Class)).Ranks.Add(SkillId, Next->Rank);
 	Save();
 	OnChanged.Broadcast();
 	return Result;

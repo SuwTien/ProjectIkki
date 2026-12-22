@@ -86,7 +86,7 @@ void UIkkiSkillComponent::TryUseSkill(FName SkillId)
 	const UIkkiHealthComponent* Health = GetOwner()->FindComponentByClass<UIkkiHealthComponent>();
 	// La compétence au rang acheté (pas achetée : rien).
 	const int32 Rank = Loadout ? Loadout->GetSkillRank(SkillId) : 0;
-	const FIkkiSkillDefinition* Skill = Catalog && Rank > 0 ? Catalog->Find(SkillId, Rank) : nullptr;
+	const FIkkiSkillDefinition* Skill = Catalog && Rank > 0 ? Catalog->FindRank(SkillId, Rank) : nullptr;
 	float Unused;
 	if (!Skill || !Loadout || !Skill->FitsClass(Loadout->GetAircraftClass()) || (Health && Health->IsDead()) || GetCooldownLeft(SkillId, Unused) > 0.f)
 	{
@@ -120,7 +120,7 @@ void UIkkiSkillComponent::Apply(const FIkkiSkillDefinition& Skill, FName SourceI
 		for (const FName& PartId : Skill.GroupParts)
 		{
 			const int32 PartRank = Loadout ? Loadout->GetSkillRank(PartId) : 0;
-			const FIkkiSkillDefinition* Part = Catalog && !bFromGroup && PartRank > 0 ? Catalog->Find(PartId, PartRank) : nullptr;
+			const FIkkiSkillDefinition* Part = Catalog && !bFromGroup && PartRank > 0 ? Catalog->FindRank(PartId, PartRank) : nullptr;
 			if (Part && Part->Effect != EIkkiSkillEffect::Group)
 			{
 				FIkkiSkillDefinition Launched = *Part;

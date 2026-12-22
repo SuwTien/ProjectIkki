@@ -28,8 +28,10 @@ enum class EIkkiSkillEffect : uint8
 struct FIkkiSkillDefinition
 {
 	FName Id;
-	/** Rang de la compétence = niveau d'avion qu'il faut pour l'acheter (une ligne par rang dans le tableau). */
+	/** Niveau d'avion qu'il faut pour acheter ce rang (colonne Niveau ; une ligne par rang dans le tableau). */
 	int32 Level = 1;
+	/** Rang : 1, 2, 3… dans l'ordre des niveaux de ses lignes (calculé à la lecture, pas dans le tableau). */
+	int32 Rank = 1;
 	FString Name;
 	/** Classes qui peuvent l'utiliser : une ou plusieurs lettres (« T », « CBS »), * pour toutes, ou - pour aucune
 	 *  (brique lancée seulement par un groupe ou, plus tard, un objet : absente de la fenêtre et de la barre). */

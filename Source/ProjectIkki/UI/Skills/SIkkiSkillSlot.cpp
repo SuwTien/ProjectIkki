@@ -74,7 +74,7 @@ const FIkkiSkillDefinition* SIkkiSkillSlot::GetSkill() const
 	UIkkiSkillBar* Bar = Instance->GetSubsystem<UIkkiSkillBar>();
 	const FName Id = IsBarSlot() ? (Bar ? Bar->GetSlot(Class, BarIndex) : NAME_None) : FixedSkillId;
 	// La compétence au rang acheté ; pas achetée : son premier rang, montré grisé.
-	return Catalog && !Id.IsNone() ? Catalog->Find(Id, FMath::Max(1, GetOwnedRank())) : nullptr;
+	return Catalog && !Id.IsNone() ? Catalog->FindRank(Id, FMath::Max(1, GetOwnedRank())) : nullptr;
 }
 
 int32 SIkkiSkillSlot::GetOwnedRank() const
@@ -110,7 +110,7 @@ FText SIkkiSkillSlot::GetTooltip() const
 		return FText::GetEmpty();
 	}
 	return FText::FromString(FString::Printf(TEXT("%s (rang %d)\n%s\nFlux %d - recharge %d s - avion : %s\n%s%s"),
-		*Skill->Name, Skill->Level, *UIkkiSkillCatalog::GetEffectText(*Skill), FMath::RoundToInt(Skill->FluxCost), FMath::RoundToInt(Skill->Cooldown),
+		*Skill->Name, Skill->Rank, *UIkkiSkillCatalog::GetEffectText(*Skill), FMath::RoundToInt(Skill->FluxCost), FMath::RoundToInt(Skill->Cooldown),
 		*IkkiAircraftClass::DescribeClasses(Skill->AircraftClasses), *Skill->Description,
 		IsBarSlot() ? TEXT("\nClic droit : retirer de la barre") : TEXT("\nGlisser sur la barre (touches 1 \u00E0 0)")));
 }

@@ -84,6 +84,11 @@ void UIkkiSkillCatalog::Initialize(FSubsystemCollectionBase& Collection)
 	for (TPair<FName, TArray<int32>>& Levels : IndexById)
 	{
 		Levels.Value.Sort([this](int32 A, int32 B) { return Skills[A].Level < Skills[B].Level; });
+		// Rangs 1, 2, 3… : changer le niveau requis dans le tableau ne change pas les achats.
+		for (int32 Position = 0; Position < Levels.Value.Num(); ++Position)
+		{
+			Skills[Levels.Value[Position]].Rank = Position + 1;
+		}
 	}
 	UE_LOG(LogIkkiSkills, Log, TEXT("%d compétences"), Skills.Num());
 }
@@ -107,19 +112,21 @@ const FIkkiSkillDefinition* UIkkiSkillCatalog::Find(FName Id, int32 Level) const
 	return Best;
 }
 
+const FIkkiSkillDefinition* UIkkiSkillCatalog::FindRank(FName Id, int32 Rank) const
+{
+	const TArray<int32>* Ranks = IndexById.Find(Id);
+	if (!Ranks || Ranks->IsEmpty() || Rank <= 0)
+	{
+		return nullptr;
+	}
+	// Un rang retiré du tableau : le plus haut qui reste.
+	return &Skills[(*Ranks)[FMath::Min(Rank, Ranks->Num()) - 1]];
+}
+
 const FIkkiSkillDefinition* UIkkiSkillCatalog::FindNextRank(FName Id, int32 OwnedRank) const
 {
-	if (const TArray<int32>* Levels = IndexById.Find(Id))
-	{
-		for (const int32 Index : *Levels)
-		{
-			if (Skills[Index].Level > OwnedRank)
-			{
-				return &Skills[Index];
-			}
-		}
-	}
-	return nullptr;
+	const TArray<int32>* Ranks = IndexById.Find(Id);
+	return Ranks && Ranks->IsValidIndex(OwnedRank) ? &Skills[(*Ranks)[OwnedRank]] : nullptr;
 }
 
 void UIkkiSkillCatalog::GetRanks(FName Id, TArray<const FIkkiSkillDefinition*>& OutRanks) const
