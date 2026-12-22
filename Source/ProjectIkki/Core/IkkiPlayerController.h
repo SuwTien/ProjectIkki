@@ -12,7 +12,7 @@ class UIkkiInputSetup;
 
 /**
  * Reçoit les touches (Enhanced Input) et les transmet aux composants de l'avion (ou du personnage, en ville) possédé.
- * Ne contient aucune logique de jeu.
+ * Ne contient aucune logique de jeu. Les fenêtres ouvertes en jeu sont dans IkkiPlayerControllerWindows.cpp.
  */
 class UIkkiMenuScreen;
 class UIkkiWarpComponent;
@@ -75,17 +75,27 @@ private:
 	void OnQuit();
 	void OnInventory();
 	void OnSkillWindow();
+	/** E : ouvre la boutique visée, ou ferme la fenêtre ouverte. */
+	void OnInteract();
 	/** Touche 1 à 0 : la case de la barre qui correspond à l'action. */
 	void OnSkillSlot(const FInputActionInstance& Instance);
 
 	/** Ouvre la fenêtre de l'avion sur cet onglet, passe à cet onglet, ou ferme si c'est déjà lui. */
 	void ToggleAircraftTab(int32 Tab);
 
-	/** Fenêtre de l'avion (I : équipement, K : compétences). */
-	UPROPERTY()
-	TObjectPtr<UIkkiGameWindow> AircraftWindow;
+	/** En ville : ouvre la boutique devant laquelle le personnage regarde, s'il y en a une à portée. */
+	void OpenAimedShop();
 
-	/** Son contenu, pour changer d'onglet sans la refaire. */
+	/** Fenêtres de jeu : une seule ouverte à la fois. */
+	bool IsWindowOpen() const;
+	void OpenWindow(TFunctionRef<TSharedRef<SWidget>()> MakeContent);
+	void CloseWindow();
+
+	/** La fenêtre ouverte en jeu : avion (I : équipement, K : compétences) ou boutique de la ville. */
+	UPROPERTY()
+	TObjectPtr<UIkkiGameWindow> GameWindow;
+
+	/** Fenêtre de l'avion affichée dedans (nul sinon), pour changer d'onglet sans la refaire. */
 	TWeakPtr<SIkkiAircraftWindow> AircraftContent;
 
 	/** Voyages par les portails. */

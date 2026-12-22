@@ -11,6 +11,7 @@
 #include "Engine/GameInstance.h"
 #include "Engine/SkeletalMesh.h"
 #include "GameFramework/SpringArmComponent.h"
+#include "Town/IkkiInteractComponent.h"
 #include "Town/IkkiWalkComponent.h"
 #include "Town/IkkiWalkCycleComponent.h"
 
@@ -40,6 +41,7 @@ AIkkiTownCharacter::AIkkiTownCharacter()
 	Walk = CreateDefaultSubobject<UIkkiWalkComponent>(TEXT("Walk"));
 	WalkCycle = CreateDefaultSubobject<UIkkiWalkCycleComponent>(TEXT("WalkCycle"));
 	Look = CreateDefaultSubobject<UIkkiLookComponent>(TEXT("Look"));
+	Interact = CreateDefaultSubobject<UIkkiInteractComponent>(TEXT("Interact"));
 }
 
 void AIkkiTownCharacter::CreateBody()

@@ -18,11 +18,9 @@
 #include "GameFramework/Pawn.h"
 #include "InputAction.h"
 #include "InputActionValue.h"
-#include "Kismet/KismetSystemLibrary.h"
 #include "Network/IkkiWarpComponent.h"
 #include "Town/IkkiWalkComponent.h"
 #include "UI/IkkiGameWindow.h"
-#include "UI/SIkkiAircraftWindow.h"
 #include "Inventory/IkkiInventory.h"
 #include "Skills/IkkiSkillComponent.h"
 #include "UI/Menu/IkkiMenuScreen.h"
@@ -68,10 +66,7 @@ void AIkkiPlayerController::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	{
 		MenuScreen->Hide();
 	}
-	if (AircraftWindow)
-	{
-		AircraftWindow->Close();
-	}
+	CloseWindow();
 	Super::EndPlay(EndPlayReason);
 }
 
@@ -114,6 +109,7 @@ void AIkkiPlayerController::SetupInputComponent()
 	Input->BindAction(InputSetup->Quit, ETriggerEvent::Started, this, &AIkkiPlayerController::OnQuit);
 	Input->BindAction(InputSetup->Inventory, ETriggerEvent::Started, this, &AIkkiPlayerController::OnInventory);
 	Input->BindAction(InputSetup->SkillWindow, ETriggerEvent::Started, this, &AIkkiPlayerController::OnSkillWindow);
+	Input->BindAction(InputSetup->Interact, ETriggerEvent::Started, this, &AIkkiPlayerController::OnInteract);
 	for (const UInputAction* SkillAction : InputSetup->SkillSlots)
 	{
 		Input->BindAction(SkillAction, ETriggerEvent::Started, this, &AIkkiPlayerController::OnSkillSlot);
@@ -125,7 +121,7 @@ void AIkkiPlayerController::OnSteer(const FInputActionValue& Value)
 	// En ville : la souris tourne la caméra, sauf quand elle sert dans une fenêtre.
 	if (UIkkiWalkComponent* Walk = GetPawnComponent<UIkkiWalkComponent>())
 	{
-		if (!AircraftWindow || !AircraftWindow->IsOpen())
+		if (!IsWindowOpen())
 		{
 			Walk->AddLookInput(Value.Get<FVector2D>() * MouseSensitivity);
 		}
@@ -269,6 +265,7 @@ void AIkkiPlayerController::OnLock()
 
 void AIkkiPlayerController::OnFirePressed()
 {
+	OpenAimedShop(); // En ville seulement : l'avion n'a pas de boutique devant lui.
 	if (UIkkiCannonComponent* Cannon = GetPawnComponent<UIkkiCannonComponent>())
 	{
 		Cannon->SetTriggerHeld(true);
@@ -291,36 +288,6 @@ void AIkkiPlayerController::OnMissile()
 	}
 }
 
-void AIkkiPlayerController::ToggleAircraftTab(int32 Tab)
-{
-	if (!AircraftWindow)
-	{
-		AircraftWindow = NewObject<UIkkiGameWindow>(this);
-	}
-	const TSharedPtr<SIkkiAircraftWindow> Content = AircraftContent.Pin();
-	if (AircraftWindow->IsOpen() && Content.IsValid() && !Content->WantsCloseFor(Tab))
-	{
-		Content->SelectTab(Tab);
-		return;
-	}
-	AircraftWindow->Toggle(this, [this, Tab]() -> TSharedRef<SWidget>
-	{
-		const TSharedRef<SIkkiAircraftWindow> Window = SNew(SIkkiAircraftWindow).GameInstance(GetGameInstance()).Pawn(GetPawn()).InitialTab(Tab);
-		AircraftContent = Window;
-		return Window;
-	});
-}
-
-void AIkkiPlayerController::OnInventory()
-{
-	ToggleAircraftTab(SIkkiAircraftWindow::TabEquipment);
-}
-
-void AIkkiPlayerController::OnSkillWindow()
-{
-	ToggleAircraftTab(SIkkiAircraftWindow::TabSkills);
-}
-
 void AIkkiPlayerController::OnSkillSlot(const FInputActionInstance& Instance)
 {
 	UIkkiSkillComponent* SkillUser = GetPawnComponent<UIkkiSkillComponent>();
@@ -336,10 +303,4 @@ void AIkkiPlayerController::OnSkillSlot(const FInputActionInstance& Instance)
 			return;
 		}
 	}
-}
-
-void AIkkiPlayerController::OnQuit()
-{
-	// Dans l'éditeur, Échap arrête déjà la partie ; dans le jeu empaqueté, il quitte.
-	UKismetSystemLibrary::QuitGame(this, this, EQuitPreference::Quit, false);
 }

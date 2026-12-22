@@ -43,6 +43,7 @@ void SIkkiItemSlot::Construct(const FArguments& InArgs)
 	SlotRef = InArgs._SlotRef;
 	bAtHangar = InArgs._AtHangar;
 	bAllowSell = InArgs._AllowSell;
+	bChestOpen = InArgs._ChestOpen;
 
 	ChildSlot
 	[
@@ -142,7 +143,7 @@ FText SIkkiItemSlot::GetTooltip() const
 	return FText::FromString(FString::Printf(TEXT("%s\n%s niveau %d - avion : %s\n%s - Prix %d\n%s%s"),
 		*Item->Name, *UIkkiItemCatalog::GetTypeName(Item->Type), Item->Level, *ForClass,
 		*IkkiItemEffects::GetEffectText(*Item), Item->Price, *Item->Description,
-		*(bAllowSell && !SlotRef.bEquipment ? FString::Printf(TEXT("\nClic droit : vendre pour %d cr\u00E9dits"), UIkkiInventory::GetSellPrice(*Item)) : Warning)));
+		*(bAllowSell && !SlotRef.IsEquipment() ? FString::Printf(TEXT("\nClic droit : vendre pour %d cr\u00E9dits"), UIkkiInventory::GetSellPrice(*Item)) : Warning)));
 }
 
 FReply SIkkiItemSlot::OnMouseButtonDown(const FGeometry& MyGeometry, const FPointerEvent& MouseEvent)
@@ -151,7 +152,7 @@ FReply SIkkiItemSlot::OnMouseButtonDown(const FGeometry& MyGeometry, const FPoin
 	{
 		return FReply::Handled().DetectDrag(SharedThis(this), EKeys::LeftMouseButton);
 	}
-	if (MouseEvent.GetEffectingButton() == EKeys::RightMouseButton && bAllowSell && !SlotRef.bEquipment && Inventory.IsValid())
+	if (MouseEvent.GetEffectingButton() == EKeys::RightMouseButton && bAllowSell && !SlotRef.IsEquipment() && Inventory.IsValid())
 	{
 		Inventory->SellOne(SlotRef);
 		return FReply::Handled();
@@ -161,16 +162,22 @@ FReply SIkkiItemSlot::OnMouseButtonDown(const FGeometry& MyGeometry, const FPoin
 
 FReply SIkkiItemSlot::OnMouseButtonDoubleClick(const FGeometry& MyGeometry, const FPointerEvent& MouseEvent)
 {
+	// Fenêtre du coffre : double-clic = l'objet passe en face (sac ou coffre).
+	if (bChestOpen && MouseEvent.GetEffectingButton() == EKeys::LeftMouseButton && Inventory.IsValid())
+	{
+		Inventory->Transfer(SlotRef);
+		return FReply::Handled();
+	}
 	// Double-clic sur un objet du sac : il se monte dans la case de son type (l'objet monté repart à sa place dans le sac).
 	const FIkkiItemDefinition* Item = GetItem();
 	UIkkiInventory* Owner = Inventory.Get();
 	const int32 TypeIndex = Item ? static_cast<int32>(Item->Type) : INDEX_NONE;
-	if (MouseEvent.GetEffectingButton() != EKeys::LeftMouseButton || SlotRef.bEquipment || !Owner || TypeIndex < 0 || TypeIndex >= IkkiEquipmentSlotCount)
+	if (MouseEvent.GetEffectingButton() != EKeys::LeftMouseButton || SlotRef.IsEquipment() || !Owner || TypeIndex < 0 || TypeIndex >= IkkiEquipmentSlotCount)
 	{
 		return FReply::Unhandled();
 	}
 	FIkkiSlotRef Equipment;
-	Equipment.bEquipment = true;
+	Equipment.Place = EIkkiSlotPlace::Equipment;
 	Equipment.Index = TypeIndex;
 	Owner->Move(SlotRef, Equipment, bAtHangar); // Refusé si ça ne va pas (classe, armure en vol).
 	return FReply::Handled();

@@ -3,9 +3,9 @@
 #include "Inventory/IkkiInventory.h"
 #include "Inventory/IkkiItemCatalog.h"
 #include "UI/Inventory/SIkkiItemSlot.h"
+#include "UI/Inventory/SIkkiSlotGrid.h"
 #include "UI/Kit/IkkiUiStyle.h"
 #include "UI/Kit/SIkkiPanel.h"
-#include "Widgets/Layout/SUniformGridPanel.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/Text/STextBlock.h"
 
@@ -18,7 +18,11 @@ void SIkkiInventoryWindow::Construct(const FArguments& InArgs)
 		[
 			SNew(SHorizontalBox)
 			+ SHorizontalBox::Slot().AutoWidth().Padding(0.f, 0.f, IkkiUiStyle::PanelPadding, 0.f)[ MakeEquipment(InArgs._Inventory) ]
-			+ SHorizontalBox::Slot().AutoWidth()[ MakeBag(InArgs._Inventory) ]
+			+ SHorizontalBox::Slot().AutoWidth()
+			[
+				SNew(SIkkiSlotGrid).Inventory(InArgs._Inventory).Columns(UIkkiInventory::BagColumns).Count(UIkkiInventory::BagSize)
+				.AtHangar(bAtHangar).AllowSell(bAllowSell)
+			]
 		]
 		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, IkkiUiStyle::Spacing, 0.f, 0.f)
 		[
@@ -55,7 +59,7 @@ TSharedRef<SWidget> SIkkiInventoryWindow::MakeEquipment(UIkkiInventory* Inventor
 	for (int32 Index = 0; Index < IkkiEquipmentSlotCount; ++Index)
 	{
 		FIkkiSlotRef Ref;
-		Ref.bEquipment = true;
+		Ref.Place = EIkkiSlotPlace::Equipment;
 		Ref.Index = Index;
 		Column->AddSlot().AutoHeight().Padding(0.f, 2.f)
 		[
@@ -71,19 +75,4 @@ TSharedRef<SWidget> SIkkiInventoryWindow::MakeEquipment(UIkkiInventory* Inventor
 		];
 	}
 	return Column;
-}
-
-TSharedRef<SWidget> SIkkiInventoryWindow::MakeBag(UIkkiInventory* Inventory) const
-{
-	TSharedRef<SUniformGridPanel> Grid = SNew(SUniformGridPanel).SlotPadding(2.f);
-	for (int32 Index = 0; Index < UIkkiInventory::BagSize; ++Index)
-	{
-		FIkkiSlotRef Ref;
-		Ref.Index = Index;
-		Grid->AddSlot(Index % UIkkiInventory::BagColumns, Index / UIkkiInventory::BagColumns)
-		[
-			SNew(SIkkiItemSlot).Inventory(Inventory).SlotRef(Ref).AtHangar(bAtHangar).AllowSell(bAllowSell)
-		];
-	}
-	return Grid;
 }

@@ -7,6 +7,7 @@
 class UCameraComponent;
 class USpringArmComponent;
 class UStaticMeshComponent;
+class UIkkiInteractComponent;
 class UIkkiLookComponent;
 class UIkkiWalkComponent;
 class UIkkiWalkCycleComponent;
@@ -14,7 +15,7 @@ class UIkkiWalkCycleComponent;
 /**
  * Petit personnage du joueur en ville. Il ne fait qu'assembler : modèle 3D choisi (UIkkiLookComponent), ou silhouette
  * en formes simples si le modèle n'est pas installé,
- * caméra derrière lui, marche (UIkkiWalkComponent) et balancement des membres.
+ * caméra derrière lui, marche (UIkkiWalkComponent), boutique visée (UIkkiInteractComponent) et balancement des membres.
  */
 UCLASS()
 class PROJECTIKKI_API AIkkiTownCharacter : public ACharacter
@@ -76,4 +77,7 @@ private:
 
 	UPROPERTY(VisibleAnywhere, Category = "Ikki")
 	TObjectPtr<UIkkiLookComponent> Look;
+
+	UPROPERTY(VisibleAnywhere, Category = "Ikki")
+	TObjectPtr<UIkkiInteractComponent> Interact;
 };

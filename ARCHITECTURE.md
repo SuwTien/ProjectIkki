@@ -12,7 +12,7 @@
 | Classe | Rôle |
 |---|---|
 | `AIkkiGameMode` | Lit `?zone=N` et la passe à l'arène (répliquée). Mode menu (`IsMenuMode`) : partie seule lancée sans `?solo` ni `?listen` = pas d'avion, le menu d'accueil s'affiche. Désigne l'avion, le contrôleur et le HUD. Ajoute `AIkkiTestArena` au démarrage si le niveau n'en a pas (serveur seulement ; l'arène est répliquée). Place chaque nouveau joueur à 30 m du précédent. |
-| `AIkkiPlayerController` | Reçoit les touches et les transmet aux composants de l'avion possédé (`GetPawnComponent<T>()`). Aucune logique de jeu. |
+| `AIkkiPlayerController` | Reçoit les touches et les transmet aux composants de l'avion possédé (`GetPawnComponent<T>()`). Aucune logique de jeu. `IkkiPlayerControllerWindows.cpp` : fenêtres ouvertes en jeu (une à la fois), boutique visée (clic ou E), Échap (ferme la fenêtre, sinon quitte). |
 | `UIkkiInputSetup` | **Seul endroit** où les actions Enhanced Input et leurs touches sont créées (une seule table : action, touche, libellé). `GetKeyHelp` sert l'onglet Touches. |
 | `IkkiFlightMath` | Partagé : `GetRollToLevel` (roulis pour remettre à plat), `RollAroundNose`. |
 | `IkkiNet` (`IkkiNetLibrary`) | Partagé : `IsLocallySimulated(Actor)`, vrai si cette machine pilote cet avion. Le vol et la réapparition ne tournent que là. |
@@ -37,11 +37,16 @@
 ### Town/ (étape 26 : la ville)
 | Classe | Rôle |
 |---|---|
-| `AIkkiTown` | La ville à plat, créée par le Game Mode à la place de l'arène (`IsTownMode` : `?zone=-1` ou pas de zone demandée) : place, quatre rues bordées de murs, devantures, portails (lignes VILLE de `Portails.csv`). Répliquée, puis construite pareil sur chaque machine. Plan : `FIkkiTownSettings`. `GetSpawnTransform(Index)` = place d'arrivée. |
+| `AIkkiTown` | La ville à plat, créée par le Game Mode à la place de l'arène (`IsTownMode` : `?zone=-1` ou pas de zone demandée) : place, quatre rues bordées de murs, emplacements de boutiques numérotés (voir `IkkiTown.h`), portails (lignes VILLE de `Portails.csv`). Répliquée, puis construite pareil sur chaque machine. Plan : `FIkkiTownSettings`. `GetSpawnTransform(Index)` = place d'arrivée. |
 | `AIkkiTownCharacter` | Petit personnage (`ACharacter`, réseau et prédiction d'Unreal) : modèle 3D choisi (`UIkkiLookComponent`, fichiers hors du dépôt, voir `CREDITS.md`), sinon silhouette en formes simples ; tout est accroché au mesh (lissé chez les autres joueurs), caméra derrière lui. Les joueurs se traversent. |
 | `UIkkiWalkComponent` | Marche selon la caméra et vue à la souris, sans saut. Réglages : `FIkkiWalkSettings`. |
 | `UIkkiWalkCycleComponent` | Balance bras et jambes de la silhouette en formes simples (arrêté avec un modèle 3D). |
-| `AIkkiHUD::DrawTown` (`UI/IkkiHUDTown.cpp`) | HUD de la ville : touches, nom des portails. |
+| `IkkiShops` (`IkkiShopCatalog`) | Boutiques lues dans `Data/Boutiques.csv` (`FIkkiTownShop`) : Place;Nom;Genre;Types;Couleur;Personnage. Genre = OBJETS, COMPETENCES, COFFRE, VENDRE, ATELIER ou HANGAR ; Types = types d'objets vendus, séparés par « + ». Une ligne de plus = une boutique de plus. Place 0 = milieu de la place. |
+| `AIkkiShopStand` | Une boutique : renfoncement dans le mur, comptoir, auvent et marchand (ou le coffre, à la place 0), et le plan invisible qui reçoit le clic (il ne répond qu'au canal Visibility). Créée par `AIkkiTown` sur chaque machine, sans réseau. |
+| `AIkkiMerchant` | Le marchand : `AIkkiTownCharacter` immobile et non répliqué, apparence de la colonne Personnage. |
+| `UIkkiInteractComponent` | Sur le personnage : boutique visée à moins de 20 m, selon le cap de la caméra seulement (`GetAimedShop`). |
+| `SIkkiShopWindow`, `SIkkiChestPage` (`UI/Town/`) | Fenêtre d'une boutique de la ville : choisit la page selon le genre, en réutilisant celles du hangar ; page du coffre (coffre et sac côte à côte). |
+| `AIkkiHUD::DrawTown` (`UI/IkkiHUDTown.cpp`) | HUD de la ville : touches, nom des portails et des boutiques. |
 
 ### Data/
 | Type | Rôle |
@@ -122,7 +127,7 @@
 | `SIkkiHangarPage` (`Hub/`) | Hangar : classe (donnée par l'armure) et équipement monté à gauche ; Inventaire (I ou bouton) ouvre la fenêtre à cases au centre, seul endroit où l'armure peut changer (lu dans l'inventaire), une boutique par type d'objet à droite, centre libre pour voir le vaisseau ; Décoller, Retour. |
 | `SIkkiWorkshopPage` (`Hub/`) | Atelier : une ligne par recette (ce qu'on a / ce qu'il faut), bouton Fabriquer, crédits et résultat. Bouton Atelier du hangar. |
 | `SIkkiSellPage` (`Hub/`) | Boutique Vendre : inventaire (clic droit sur le sac = vendre) et liste des objets vendus avec Récupérer. Bouton Vendre du hangar. |
-| `SIkkiShopPage` (`Hub/`) | Boutique d'un type d'objet : liste des objets de ce type (prix, classe, niveau, effet), grisés s'ils ne vont pas à la classe. Bouton Acheter, crédits et résultat de l'achat. |
+| `SIkkiShopPage` (`Hub/`) | Boutique d'un ou plusieurs types d'objets (`ShowType`, `ShowItems`) : liste de ces objets (prix, classe, niveau, effet), grisés s'ils ne vont pas à la classe. Bouton Acheter, crédits et résultat de l'achat. |
 | `SIkkiJoinPage` | Amis Steam connectés (Rejoindre si l'ami joue), Actualiser, Rejoindre par IP (tests). |
 | `SIkkiSettingsPage` (`Settings/`) | Onglets Graphismes (`SIkkiGraphicsTab` : qualité Bas à Épique, plein écran ou fenêtre), Gameplay (`SIkkiGameplayTab` : sensibilité de la souris), Touches (`SIkkiKeysTab` : liste lue dans `UIkkiInputSetup::GetKeyHelp`). |
 
@@ -140,7 +145,9 @@
 | `UIkkiItemCatalog` | Sous-système : lit au démarrage les listes `Data/Objets/*.csv` (une par type, éditables dans Excel, « ; » ou « , », CSV UTF-8). `Find`, `GetAll`, `GetTypeName`. |
 | `UIkkiInventory` | Sous-système : crédits (1 000 au départ), `AddItem`, `Buy` ; sac de 30 cases + une case d'équipement par type ; la classe de l'avion est celle de l'armure montée (`GetAircraftClass`, `FitsAircraft`) ; `Move` (échange, refusé si le type ou la classe ne va pas, jamais sur la case armure) ; la case armure ne change qu'au hangar (`Move(..., bArmorChangeAllowed)`), contre une autre armure, et ce qui ne va plus retourne au sac ; une armure est toujours montée ; enregistré sur le PC (`UIkkiInventorySave`). Au premier lancement, un exemplaire de chaque objet. |
 | `IkkiAircraftClass` (`Data/IkkiItemDefinition.h`) | Les quatre classes (`All`, `IsValid`, `GetName`, `DescribeClasses`, `FromArmor`). `FIkkiItemDefinition::FitsClass`. |
-| `IkkiInventoryStacks.cpp` | Suite de `UIkkiInventory` : nombre par case, piles de matériaux (99 max), `CountOf`, `HasRoomFor`, `AddItem(Id, Quantité)`, `RemoveItems`. |
+| `FIkkiItemBag` | Des cases d'objets avec leur nombre, matériaux empilés (99 max) : `Add`, `Remove`, `HasRoomFor`, `CountOf`. Partagé par le sac et le coffre commun. |
+| `UIkkiChest` | Coffre commun à tous les personnages (48 cases), sauvegarde `IkkiChest` hors de `IkkiCharacterSaves` : réinitialiser ou effacer un personnage n'y touche pas. |
+| `IkkiInventoryStacks.cpp` | Suite de `UIkkiInventory` : contenu des cases (`FIkkiSlotRef` : sac, équipement ou coffre), `Transfer` (sac <-> coffre), `CountOf`, `HasRoomFor`, `AddItem(Id, Quantité)`, `RemoveItems`. |
 | `IkkiInventorySelling.cpp` | Suite de `UIkkiInventory` : vente (moitié prix, `SellOne`) et objets vendus récupérables au prix de vente (`BuyBack`, 20 max, vidés en quittant). |
 | `UIkkiRecipeCatalog` | Sous-système : recettes lues dans `Data/Recettes.csv` (Resultat;Credits;Ingredient1;Quantite1;... autant de paires que voulu). |
 | `IkkiCrafting` | Fabrication : `Check` (ce qui manque), `Craft` (retire ingrédients et crédits, range le résultat). |
@@ -152,9 +159,10 @@
 ### UI/Inventory/
 | Classe | Rôle |
 |---|---|
-| `UIkkiGameWindow` (`UI/`) | Fenêtre ouverte en vol : souris libre, l'avion va tout droit. |
+| `UIkkiGameWindow` (`UI/`) | Fenêtre ouverte en jeu (avion, boutiques de la ville) : souris libre, l'avion va tout droit. |
 | `SIkkiAircraftWindow` (`UI/`) | Fenêtre de l'avion, la même en vol (contrôleur) et au hangar (`SIkkiHangarPage`) : onglets Équipement (I), Compétences (K), Niveau et stats. La touche de l'onglet ouvert ferme, une autre change d'onglet. |
 | `SIkkiInventoryWindow` | Équipement (5 cases) + sac (6 x 5) ; onglet de la fenêtre de l'avion, ou dans son panneau (`Framed`, boutique Vendre). |
+| `SIkkiSlotGrid` | Grille de `SIkkiItemSlot` : le sac ou le coffre. |
 | `SIkkiItemSlot` | Une case : icône provisoire (`MakeIcon`, couleur + initiales, partagée avec les compétences), infobulle, glisser-déposer (`FIkkiItemDragOp`). |
 
 ### Skills/ et UI/Skills/ (étape 22)

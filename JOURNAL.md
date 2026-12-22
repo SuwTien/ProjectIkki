@@ -299,3 +299,12 @@
 - Confirmé par Ced (0h05) : chaque personnage a sa propre progression (avions, niveaux, crédits, objets, compétences). Le premier créé reprend la partie d'avant.
 - Le hangar reste accessible par un bouton de l'accueil, en attendant les boutiques en ville (26b).
 - Fusionnée dans main avec la 26a le 23/12 à 0h05, à la demande de Ced.
+
+## Étape 26b : boutiques et coffre commun (23/12/2026, branche claude/project-thread-eci4v3)
+- Demande de Ced (0h07) : un marchand par type d'objet (canons, missiles, armures, moteurs), un marchand de bric-à-brac pour tout le reste, un marchand de compétences, un coffre commun à tous les personnages (« au milieu de la place, ou dans un petit coin, peu importe »), et du modulaire pour pouvoir en rajouter.
+- Ced (0h07) : boutiques encastrées dans les murs avec un commerçant derrière, et un plan invisible devant : on clique dessus, même d'un peu loin.
+- `Data/Boutiques.csv` : une ligne par boutique (numéro d'emplacement, nom, genre, types vendus, couleur, personnage du marchand). Les emplacements sans ligne gardent une devanture fermée.
+- La visée ne regarde que le cap de la caméra (20 m) : pas besoin de viser juste. La touche E fait comme le clic. Échap ferme d'abord la fenêtre ouverte.
+- Rachat, atelier et hangar (armure, points) ont aussi leur emplacement en ville ; le portail bleu vers l'ancien menu reste pour l'instant.
+- Le coffre (48 cases) a sa propre sauvegarde. À savoir : un personnage réinitialisé reçoit de nouveau les objets de départ, donc on peut remplir le coffre ainsi ; à revoir quand les objets de départ ne serviront plus aux essais.
+- Les cases et les piles du sac sont devenues `FIkkiItemBag`, partagé avec le coffre.

@@ -2,14 +2,21 @@
 
 #include "CoreMinimal.h"
 #include "Data/IkkiItemDefinition.h"
+#include "Inventory/IkkiItemBag.h"
 #include "Subsystems/GameInstanceSubsystem.h"
 #include "IkkiInventory.generated.h"
 
-/** Une case : du sac (Index 0..BagSize-1) ou d'équipement (Index = type d'objet). */
+/** Où se trouve une case. */
+enum class EIkkiSlotPlace : uint8 { Bag, Equipment, Chest };
+
+/** Une case : du sac (Index 0..BagSize-1), d'équipement (Index = type d'objet) ou du coffre commun (UIkkiChest). */
 struct FIkkiSlotRef
 {
-	bool bEquipment = false;
+	EIkkiSlotPlace Place = EIkkiSlotPlace::Bag;
 	int32 Index = 0;
+
+	bool IsEquipment() const { return Place == EIkkiSlotPlace::Equipment; }
+	bool operator==(const FIkkiSlotRef& Other) const { return Place == Other.Place && Index == Other.Index; }
 };
 
 DECLARE_MULTICAST_DELEGATE(FIkkiOnInventoryChanged);
@@ -40,7 +47,6 @@ public:
 	/** Vrai si l'objet peut être monté avec l'armure actuelle (une armure va toujours). */
 	bool FitsAircraft(const FIkkiItemDefinition& Item) const;
 
-
 	/** Crédits du joueur (gardés sur le PC). */
 	int32 GetCredits() const { return Credits; }
 	void AddCredits(int32 Amount);
@@ -59,9 +65,6 @@ public:
 
 	/** Retire des objets du sac (rien si on n'en a pas assez). */
 	bool RemoveItems(FName ItemId, int32 Quantity);
-
-	/** Taille maximale d'une pile de matériaux. */
-	static constexpr int32 MaxStack = 99;
 
 	enum class EBuyResult : uint8 { Bought, NotEnoughCredits, BagFull };
 
@@ -107,19 +110,25 @@ public:
 	 */
 	bool Move(const FIkkiSlotRef& From, const FIkkiSlotRef& To, bool bArmorChangeAllowed);
 
+	/** Range le contenu d'une case du sac dans le coffre commun, ou l'inverse. Faux s'il n'y a plus de place en face. */
+	bool Transfer(const FIkkiSlotRef& From);
+
 	FIkkiOnInventoryChanged OnChanged;
 
 private:
 	TArray<FSoldItem> SoldItems;
 
-	FName& At(const FIkkiSlotRef& Slot);
+	/** Le sac ou le coffre commun. */
+	FIkkiItemBag& GetBag(EIkkiSlotPlace Place);
+	const FIkkiItemBag& GetBag(EIkkiSlotPlace Place) const;
+	bool IsValidSlot(const FIkkiSlotRef& Slot) const;
 	FName Get(const FIkkiSlotRef& Slot) const;
 	/** Échange le contenu de deux cases (identifiant et nombre). */
 	void SwapSlots(const FIkkiSlotRef& A, const FIkkiSlotRef& B);
-	void SetCount(const FIkkiSlotRef& Slot, int32 Count);
-	bool IsStackable(FName ItemId) const;
+	void Set(const FIkkiSlotRef& Slot, FName ItemId, int32 Count);
+	/** Enregistre après un changement entre ces deux cases (le coffre aussi s'il est touché) et prévient. */
+	void SaveSlots(const FIkkiSlotRef& A, const FIkkiSlotRef& B);
 	void FillWithStarterItems();
-	int32 FindEmptyBagSlot() const;
 	const FIkkiItemDefinition* GetEquipped(EIkkiItemType Type) const;
 	/** Démonte vers le sac ce qui ne va pas avec l'armure (sac plein = reste monté, sans effet). */
 	void UnequipUnfitItems();
@@ -131,9 +140,7 @@ private:
 	void Reload();
 	void Save() const;
 
-	TArray<FName> Bag;
-	/** Nombre d'objets de chaque case du sac (> 1 seulement pour les matériaux). */
-	TArray<int32> BagCounts;
+	FIkkiItemBag Bag;
 	TArray<FName> Equipped;
 	int32 Credits = 0;
 };

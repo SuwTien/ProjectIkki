@@ -15,10 +15,12 @@ struct FIkkiRecipe;
 class PROJECTIKKI_API SIkkiWorkshopPage : public SCompoundWidget
 {
 public:
-	SLATE_BEGIN_ARGS(SIkkiWorkshopPage) {}
+	SLATE_BEGIN_ARGS(SIkkiWorkshopPage) : _BackText(FText::FromString(TEXT("Retour au hangar"))) {}
 		SLATE_ARGUMENT(UIkkiInventory*, Inventory)
 		SLATE_ARGUMENT(UIkkiItemCatalog*, Catalog)
 		SLATE_ARGUMENT(UIkkiRecipeCatalog*, Recipes)
+		/** Texte du bouton de sortie (« Fermer » en ville). */
+		SLATE_ARGUMENT(FText, BackText)
 		SLATE_EVENT(FSimpleDelegate, OnBack)
 	SLATE_END_ARGS()
 

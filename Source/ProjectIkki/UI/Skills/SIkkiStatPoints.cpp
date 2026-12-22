@@ -110,7 +110,7 @@ FName SIkkiStatPoints::GetArmorId() const
 {
 	const UIkkiInventory* Inventory = GameInstance.IsValid() ? GameInstance->GetSubsystem<UIkkiInventory>() : nullptr;
 	FIkkiSlotRef ArmorSlot;
-	ArmorSlot.bEquipment = true;
+	ArmorSlot.Place = EIkkiSlotPlace::Equipment;
 	ArmorSlot.Index = static_cast<int32>(EIkkiItemType::Armor);
 	const FIkkiItemDefinition* Armor = Inventory ? Inventory->GetItem(ArmorSlot) : nullptr;
 	return Armor ? Armor->Id : NAME_None;

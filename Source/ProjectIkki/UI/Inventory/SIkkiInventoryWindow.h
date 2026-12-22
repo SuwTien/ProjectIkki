@@ -23,7 +23,6 @@ public:
 
 private:
 	TSharedRef<SWidget> MakeEquipment(UIkkiInventory* Inventory) const;
-	TSharedRef<SWidget> MakeBag(UIkkiInventory* Inventory) const;
 
 	bool bAtHangar = false;
 	bool bAllowSell = false;

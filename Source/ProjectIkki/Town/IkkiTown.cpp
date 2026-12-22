@@ -4,6 +4,8 @@
 #include "Components/StaticMeshComponent.h"
 #include "Core/IkkiVisualLibrary.h"
 #include "Engine/World.h"
+#include "Town/IkkiShopCatalog.h"
+#include "Town/IkkiShopStand.h"
 #include "World/IkkiWarpPortal.h"
 #include "World/IkkiZoneCatalog.h"
 #include "World/IkkiZoneLighting.h"
@@ -89,7 +91,16 @@ void AIkkiTown::BeginPlay()
 	for (int32 Side = 0; Side < TownSideCount; ++Side)
 	{
 		UIkkiVisualLibrary::ApplyColor(Awnings[Side], AwningColors[Side]);
-		BuildSide(Side);
+		BuildPlazaSide(Side);
+	}
+	for (int32 Side = 0; Side < TownSideCount; ++Side)
+	{
+		BuildStreet(Side);
+	}
+	if (const FIkkiTownShop* CenterShop = IkkiShops::FindAt(0))
+	{
+		// Au milieu de la place, tourné vers les joueurs qui arrivent.
+		SpawnShop(*CenterShop, FTransform(FRotator(0.f, 180.f, 0.f), FVector::ZeroVector), 0.f);
 	}
 	IkkiZoneLighting::Apply(GetWorld(), Lighting);
 	SpawnPortals();
@@ -110,7 +121,19 @@ void AIkkiTown::BuildGround()
 	}
 }
 
-void AIkkiTown::BuildSide(int32 Side)
+void AIkkiTown::BuildPlazaSide(int32 Side)
+{
+	const FQuat Turn = FRotator(0.f, Side * 90.f, 0.f).Quaternion();
+	const float Plaza = Settings.PlazaHalfSize;
+	const float Street = Settings.StreetHalfWidth;
+
+	// Dessiné pour le côté +X, puis tourné ; de gauche à droite, de part et d'autre de la rue.
+	const FVector Inward = Turn.RotateVector(FVector(-1.f, 0.f, 0.f));
+	AddFacade(Turn.RotateVector(FVector(Plaza, -Plaza, 0.f)), Turn.RotateVector(FVector(Plaza, -Street, 0.f)), Inward, Side, true);
+	AddFacade(Turn.RotateVector(FVector(Plaza, Street, 0.f)), Turn.RotateVector(FVector(Plaza, Plaza, 0.f)), Inward, Side, true);
+}
+
+void AIkkiTown::BuildStreet(int32 Side)
 {
 	const FQuat Turn = FRotator(0.f, Side * 90.f, 0.f).Quaternion();
 	const float Plaza = Settings.PlazaHalfSize;
@@ -124,7 +147,6 @@ void AIkkiTown::BuildSide(int32 Side)
 	};
 	for (const float Hand : { -1.f, 1.f })
 	{
-		Facade(FVector(Plaza, Hand * Street, 0.f), FVector(Plaza, Hand * Plaza, 0.f), FVector(-1.f, 0.f, 0.f), true);
 		Facade(FVector(Plaza, Hand * Street, 0.f), FVector(End, Hand * Street, 0.f), FVector(0.f, -Hand, 0.f), true);
 	}
 	Facade(FVector(End, -Street, 0.f), FVector(End, Street, 0.f), FVector(-1.f, 0.f, 0.f), false);
@@ -142,31 +164,62 @@ void AIkkiTown::AddFacade(const FVector& From, const FVector& To, const FVector&
 	// Repère du mur : X = vers la rue, Y = le long du mur.
 	const FQuat Rotation = FRotationMatrix::MakeFromXZ(Inward, FVector::UpVector).ToQuat();
 	const float Length = FVector::Dist(From, To);
-	const float HalfHeight = Settings.WallHeight * 0.5f;
-	const FVector Up = FVector::UpVector;
-
-	Walls->AddInstance(MakeTownBlock((From + To) * 0.5f - Inward * Settings.WallThickness * 0.5f + Up * HalfHeight,
-		FVector(Settings.WallThickness, Length, Settings.WallHeight), Rotation));
 	if (!bShops)
 	{
+		AddWall((From + To) * 0.5f, Rotation, 0.f, Length, 0.f, Settings.WallHeight);
 		return;
 	}
 
 	const int32 Count = FMath::Max(1, FMath::FloorToInt(Length / FMath::Max(100.f, Settings.ShopWidth)));
 	const FVector Step = (To - From) / Count;
-	const float Width = Length / Count;
 	for (int32 Index = 0; Index <= Count; ++Index)
 	{
-		Pillars->AddInstance(MakeTownBlock(From + Step * Index + Up * (HalfHeight + 15.f), FVector(90.f, 90.f, Settings.WallHeight + 30.f), Rotation));
+		Pillars->AddInstance(MakeTownBlock(From + Step * Index + FVector::UpVector * (Settings.WallHeight * 0.5f + 15.f),
+			FVector(90.f, 90.f, Settings.WallHeight + 30.f), Rotation));
 	}
 	for (int32 Index = 0; Index < Count; ++Index)
 	{
-		// Une devanture : vitrine sombre et auvent de couleur au-dessus.
-		const FVector Spot = From + Step * (Index + 0.5f);
-		ShopFronts->AddInstance(MakeTownBlock(Spot + Up * 170.f, FVector(20.f, Width * 0.65f, 340.f), Rotation));
-		Awnings[Side]->AddInstance(MakeTownBlock(Spot + Inward * 90.f + Up * 390.f, FVector(200.f, Width * 0.75f, 25.f),
-			Rotation * FRotator(-15.f, 0.f, 0.f).Quaternion()));
+		AddShopPlace(From + Step * (Index + 0.5f), Rotation, Length / Count, Side);
 	}
+}
+
+void AIkkiTown::AddShopPlace(const FVector& Spot, const FQuat& Rotation, float Width, int32 Side)
+{
+	const FVector Up = FVector::UpVector;
+	const FIkkiTownShop* Shop = IkkiShops::FindAt(NextPlace++);
+	if (!Shop)
+	{
+		// Emplacement libre : vitrine sombre et auvent de la couleur du côté.
+		AddWall(Spot, Rotation, 0.f, Width, 0.f, Settings.WallHeight);
+		ShopFronts->AddInstance(MakeTownBlock(Spot + Up * 170.f, FVector(20.f, Width * 0.65f, 340.f), Rotation));
+		Awnings[Side]->AddInstance(MakeTownBlock(Spot + Rotation.GetAxisX() * 90.f + Up * 390.f, FVector(200.f, Width * 0.75f, 25.f),
+			Rotation * FRotator(-15.f, 0.f, 0.f).Quaternion()));
+		return;
+	}
+
+	// Mur percé : un morceau de chaque côté de l'ouverture et un au-dessus.
+	const float Opening = Width * Settings.ShopOpening;
+	const float SideWidth = (Width - Opening) * 0.5f;
+	for (const float Hand : { -1.f, 1.f })
+	{
+		AddWall(Spot, Rotation, Hand * (Opening + SideWidth) * 0.5f, SideWidth, 0.f, Settings.WallHeight);
+	}
+	AddWall(Spot, Rotation, 0.f, Opening, AIkkiShopStand::OpeningHeight, Settings.WallHeight);
+	SpawnShop(*Shop, FTransform(Rotation, Spot), Opening);
+}
+
+void AIkkiTown::AddWall(const FVector& Spot, const FQuat& Rotation, float Offset, float Width, float Bottom, float Top)
+{
+	// Le mur est derrière sa face visible (axe X = vers la rue).
+	const FVector Location = Spot + Rotation.RotateVector(FVector(-Settings.WallThickness * 0.5f, Offset, (Bottom + Top) * 0.5f));
+	Walls->AddInstance(MakeTownBlock(Location, FVector(Settings.WallThickness, Width, Top - Bottom), Rotation));
+}
+
+void AIkkiTown::SpawnShop(const FIkkiTownShop& Shop, const FTransform& Transform, float Width)
+{
+	AIkkiShopStand* Stand = GetWorld()->SpawnActorDeferred<AIkkiShopStand>(AIkkiShopStand::StaticClass(), Transform);
+	Stand->Setup(Shop, Width);
+	Stand->FinishSpawning(Transform);
 }
 
 void AIkkiTown::SpawnPortals()

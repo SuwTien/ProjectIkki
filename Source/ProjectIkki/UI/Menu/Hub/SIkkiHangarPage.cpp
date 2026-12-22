@@ -130,7 +130,7 @@ TSharedRef<SWidget> SIkkiHangarPage::MakeEquipmentList(UIkkiInventory* Inventory
 		auto GetPartName = [WeakInventory, Type]()
 		{
 			FIkkiSlotRef Ref;
-			Ref.bEquipment = true;
+			Ref.Place = EIkkiSlotPlace::Equipment;
 			Ref.Index = Type;
 			const FIkkiItemDefinition* Item = WeakInventory.IsValid() ? WeakInventory->GetItem(Ref) : nullptr;
 			return FText::FromString(Item ? Item->Name : FString(TEXT("- vide -")));

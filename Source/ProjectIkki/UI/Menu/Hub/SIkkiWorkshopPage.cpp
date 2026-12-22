@@ -45,7 +45,7 @@ void SIkkiWorkshopPage::Construct(const FArguments& InArgs)
 			]
 			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, IkkiUiStyle::Spacing * 2.f, 0.f, 0.f)
 			[
-				SNew(SIkkiButton).Text(FText::FromString(TEXT("Retour au hangar"))).OnClicked(InArgs._OnBack)
+				SNew(SIkkiButton).Text(InArgs._BackText).OnClicked(InArgs._OnBack)
 			]
 		]
 	];

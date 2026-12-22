@@ -10,13 +10,13 @@ int32 UIkkiInventory::GetSellPrice(const FIkkiItemDefinition& Item)
 
 int32 UIkkiInventory::SellOne(const FIkkiSlotRef& Slot)
 {
-	const FIkkiItemDefinition* Item = Slot.bEquipment ? nullptr : GetGameInstance()->GetSubsystem<UIkkiItemCatalog>()->Find(Get(Slot));
+	const FIkkiItemDefinition* Item = Slot.Place != EIkkiSlotPlace::Bag ? nullptr : GetGameInstance()->GetSubsystem<UIkkiItemCatalog>()->Find(Get(Slot));
 	if (!Item)
 	{
 		return 0;
 	}
 	const int32 Gain = GetSellPrice(*Item);
-	SetCount(Slot, GetCount(Slot) - 1); // 0 = case vidée.
+	Set(Slot, Item->Id, GetCount(Slot) - 1); // 0 = case vidée.
 	Credits += Gain;
 	SoldItems.Insert({ Item->Id, Gain }, 0);
 	if (SoldItems.Num() > MaxSoldItems)

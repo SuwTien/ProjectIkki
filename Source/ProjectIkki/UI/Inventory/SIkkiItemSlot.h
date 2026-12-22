@@ -27,13 +27,15 @@ public:
 class PROJECTIKKI_API SIkkiItemSlot : public SCompoundWidget
 {
 public:
-	SLATE_BEGIN_ARGS(SIkkiItemSlot) : _AtHangar(false), _AllowSell(false) {}
+	SLATE_BEGIN_ARGS(SIkkiItemSlot) : _AtHangar(false), _AllowSell(false), _ChestOpen(false) {}
 		SLATE_ARGUMENT(UIkkiInventory*, Inventory)
 		SLATE_ARGUMENT(FIkkiSlotRef, SlotRef)
 		/** Vrai au hangar : l'armure peut y être changée (jamais en vol). */
 		SLATE_ARGUMENT(bool, AtHangar)
 		/** Vrai dans la boutique Vendre : clic droit sur une case du sac vend un exemplaire. */
 		SLATE_ARGUMENT(bool, AllowSell)
+		/** Vrai dans la fenêtre du coffre commun : double-clic passe l'objet du sac au coffre, ou l'inverse. */
+		SLATE_ARGUMENT(bool, ChestOpen)
 	SLATE_END_ARGS()
 
 	void Construct(const FArguments& InArgs);
@@ -65,4 +67,5 @@ private:
 	FIkkiSlotRef SlotRef;
 	bool bAtHangar = false;
 	bool bAllowSell = false;
+	bool bChestOpen = false;
 };

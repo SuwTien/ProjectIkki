@@ -13,9 +13,11 @@ class UIkkiItemCatalog;
 class PROJECTIKKI_API SIkkiSellPage : public SCompoundWidget
 {
 public:
-	SLATE_BEGIN_ARGS(SIkkiSellPage) {}
+	SLATE_BEGIN_ARGS(SIkkiSellPage) : _BackText(FText::FromString(TEXT("Retour au hangar"))) {}
 		SLATE_ARGUMENT(UIkkiInventory*, Inventory)
 		SLATE_ARGUMENT(UIkkiItemCatalog*, Catalog)
+		/** Texte du bouton de sortie (« Fermer » en ville). */
+		SLATE_ARGUMENT(FText, BackText)
 		SLATE_EVENT(FSimpleDelegate, OnBack)
 	SLATE_END_ARGS()
 

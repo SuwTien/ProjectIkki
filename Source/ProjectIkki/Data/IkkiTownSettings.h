@@ -31,6 +31,10 @@ struct PROJECTIKKI_API FIkkiTownSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ville")
 	float ShopWidth = 1200.f;
 
+	/** Part de l'emplacement ouverte dans le mur par une boutique encastrée. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ville")
+	float ShopOpening = 0.55f;
+
 	/** Côté des dalles du sol (elles font sentir qu'on avance). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ville")
 	float TileSize = 1000.f;

@@ -32,7 +32,7 @@ void AIkkiHUD::DrawHUD()
 	ScreenCenter = FVector2D(Canvas->ClipX * 0.5f, Canvas->ClipY * 0.5f);
 	if (ViewedPawn->IsA<AIkkiTownCharacter>())
 	{
-		DrawTown();
+		DrawTown(*ViewedPawn);
 		return;
 	}
 
