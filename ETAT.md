@@ -3,9 +3,9 @@
 Fichier à lire en premier dans un nouveau fil, avec `CLAUDE.md`, `CONCEPTION.md` (plan section 8), `ARCHITECTURE.md` et `JOURNAL.md` (le détail de chaque étape).
 
 ## Où on en est
-- Branche `main` = tout ce qui est validé par Ced : étapes 0 à 22 et les correctifs du premier test à deux. Dernière release : **0.9.1** (`J:\DEV\CLAUDE\ProjectIkki_Release\ProjectIkki-0.9.1-Windows.zip`).
+- Branche `main` = tout ce qui est validé par Ced : étapes 0 à 24 et les correctifs du premier test à deux. Dernière release : **0.10** (`J:\DEV\CLAUDE\ProjectIkki_Release\ProjectIkki-0.10-Windows.zip`).
 - Fait : vol arcade, caméra, viseur, verrouillage, canon, missiles, relief, réseau (héberger/rejoindre par Steam), menu, hangar, portails, inventaire, objets et boutiques, craft, mobs (fiches `Mobs.csv`, groupes, attaques BOULE/MISSILE/KAMIKAZE), compétences (touche K, barre 1 à 0).
-- Étape 23 (niveaux par avion, points, Restat payant, fenêtre de l'avion à onglets) validée. En cours : **étape 24, jauge de Flux** (branche `etape-24-flux`).
+- Étapes 23 (niveaux par avion, points, Restat payant, fenêtre à onglets) et 24 (jauge de Flux, compétences achetées par avion, groupes, icône commune game-icons.net avec lettres et LV.N) validées.
 
 ## Reste à tester
 - Rejouer à deux (release 0.9.1) : bouton Rejoindre, points gris des joueurs.
