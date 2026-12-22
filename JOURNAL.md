@@ -246,3 +246,11 @@
 - Page Rejoindre : un bouton Rejoindre pour chaque ami connecté (« en jeu » ou « en ligne »), sans attendre que Steam dise qu'il joue ; la liste se relit toute seule toutes les 5 s.
 - Les avions des joueurs ont un point gris foncé plein (Ced préfère au bleu), visible à toute distance (les mobs gardent leur point qui s'efface au loin).
 - Release 0.9.1 demandée par Ced le 22/12 à 19h pour retester à deux ; fusionné dans main.
+
+## Étape 23 : niveaux et points (22/12/2026, branche etape-23-niveaux)
+- Règles décidées avec Ced (voir CONCEPTION section 5, « Règles des niveaux »). Feu vert le 22/12 vers 19h.
+- Nouveaux tableaux : `Data/Niveaux.csv` (XP pour passer chaque niveau, 50 au niveau 1 puis de plus en plus), `Data/Stats.csv` (à 500 points : attaque +100 %, défense 50 %, évasion 30 %, vie +1000), colonne XP dans `Mobs.csv` (Guêpe 8, Rôdeur 15, Frelon 10, Crabe 40, Cuirassé 60).
+- Le mob abattu donne son XP à celui qui l'a touché en dernier, pour la classe qu'il pilote ; « Classe niveau N ! » en grand.
+- Fenêtre K : niveau, XP, points libres, un « + » par stat, « Rendre les points ». Les points sont gardés par armure.
+- Les compétences prennent le rang du niveau de classe : les deuxièmes lignes de `Competences.csv` passent au niveau 10.
+- Tout l'équilibrage (courbe d'XP, valeurs des stats, XP des mobs) reste à faire.

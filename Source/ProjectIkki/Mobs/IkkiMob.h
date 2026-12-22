@@ -87,6 +87,9 @@ private:
 	UFUNCTION()
 	void OnRep_Down() { ApplyDown(); }
 
+	/** Serveur : dernier à l'avoir touché, qui gagne l'expérience s'il l'abat. */
+	TWeakObjectPtr<AActor> LastAttacker;
+
 	/** Abattu, en attente de réapparition. */
 	UPROPERTY(ReplicatedUsing = OnRep_Down)
 	bool bDown = false;

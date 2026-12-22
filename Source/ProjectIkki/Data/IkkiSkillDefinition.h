@@ -25,7 +25,7 @@ enum class EIkkiSkillEffect : uint8
 struct FIkkiSkillDefinition
 {
 	FName Id;
-	/** Niveau de la compétence : elle monte avec celui de l'avion (une ligne par niveau dans le tableau). */
+	/** Niveau de classe à partir duquel cette ligne s'applique : la compétence monte avec la classe (une ligne par rang dans le tableau). */
 	int32 Level = 1;
 	FString Name;
 	/** Classes qui peuvent l'utiliser : une ou plusieurs lettres (« T », « CBS »), ou * pour toutes. */

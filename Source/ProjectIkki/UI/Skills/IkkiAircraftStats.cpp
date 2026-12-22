@@ -19,7 +19,6 @@ FString IkkiAircraftStats::Describe(const APawn* Pawn, TCHAR Class)
 {
 	TArray<FString> Lines;
 	Lines.Add(FString::Printf(TEXT("AVION : %s"), *IkkiAircraftClass::GetName(Class).ToUpper()));
-	Lines.Add(TEXT("Niveau 1 (progression \u00E0 venir)"));
 	Lines.Add(FString());
 	if (!Pawn)
 	{

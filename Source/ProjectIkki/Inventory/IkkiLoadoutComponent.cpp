@@ -12,6 +12,8 @@
 #include "Inventory/IkkiItemCatalog.h"
 #include "Inventory/IkkiItemEffects.h"
 #include "Net/UnrealNetwork.h"
+#include "Progression/IkkiProgression.h"
+#include "Progression/IkkiProgressionRules.h"
 
 namespace
 {
@@ -80,6 +82,14 @@ void UIkkiLoadoutComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
 		}
 		InventoryChangedHandle.Reset();
 	}
+	if (ProgressionChangedHandle.IsValid())
+	{
+		if (UIkkiProgression* Progression = GetLoadoutSubsystem<UIkkiProgression>(*this))
+		{
+			Progression->OnChanged.Remove(ProgressionChangedHandle);
+		}
+		ProgressionChangedHandle.Reset();
+	}
 	Super::EndPlay(EndPlayReason);
 }
 
@@ -97,6 +107,11 @@ void UIkkiLoadoutComponent::TickComponent(float DeltaTime, ELevelTick TickType, 
 	{
 		InventoryChangedHandle = Inventory->OnChanged.AddUObject(this, &UIkkiLoadoutComponent::SendLocalLoadout);
 	}
+	// Et à chaque niveau gagné ou point placé.
+	if (UIkkiProgression* Progression = GetLoadoutSubsystem<UIkkiProgression>(*this))
+	{
+		ProgressionChangedHandle = Progression->OnChanged.AddUObject(this, &UIkkiLoadoutComponent::SendLocalLoadout);
+	}
 	SendLocalLoadout();
 }
 
@@ -109,6 +124,16 @@ void UIkkiLoadoutComponent::SendLocalLoadout()
 	}
 	FIkkiLoadout Requested; // La classe sera déduite de l'armure par le serveur.
 	Requested.Equipped = Inventory->GetEquippedIds();
+	// Progression (gardée sur le PC) : niveau de la classe et points de l'armure montée.
+	if (const UIkkiProgression* Progression = GetLoadoutSubsystem<UIkkiProgression>(*this))
+	{
+		const FName ArmorId = Requested.Equipped.IsValidIndex(static_cast<int32>(EIkkiItemType::Armor)) ? Requested.Equipped[static_cast<int32>(EIkkiItemType::Armor)] : NAME_None;
+		Requested.ClassLevel = Progression->GetLevel(Inventory->GetAircraftClass());
+		for (int32 Index = 0; Index < IkkiStatCount; ++Index)
+		{
+			Requested.StatPoints.Add(Progression->GetStatPoints(ArmorId, static_cast<EIkkiStat>(Index)));
+		}
+	}
 	ServerSetLoadout(Requested);
 }
 
@@ -136,6 +161,22 @@ void UIkkiLoadoutComponent::ServerSetLoadout_Implementation(const FIkkiLoadout& 
 		{
 			Checked.Equipped[Type] = Item->Id;
 		}
+	}
+	// Progression : dans les limites des règles (niveau maximum, points au maximum).
+	const UIkkiProgressionRules* Rules = GetLoadoutSubsystem<UIkkiProgressionRules>(*this);
+	const int32 MaxLevel = Rules ? Rules->GetMaxLevel() : 1;
+	const int32 MaxPoints = Rules ? Rules->GetMaxPoints() : 0;
+	Checked.ClassLevel = FMath::Clamp(Requested.ClassLevel, 1, MaxLevel);
+	int32 TotalPoints = 0;
+	Checked.StatPoints.Init(0, IkkiStatCount);
+	for (int32 Index = 0; Index < IkkiStatCount && Requested.StatPoints.IsValidIndex(Index); ++Index)
+	{
+		Checked.StatPoints[Index] = FMath::Max(0, Requested.StatPoints[Index]);
+		TotalPoints += Checked.StatPoints[Index];
+	}
+	if (TotalPoints > MaxPoints)
+	{
+		Checked.StatPoints.Init(0, IkkiStatCount);
 	}
 	Loadout = Checked;
 	ApplyLoadout(); // Le serveur ne reçoit pas OnRep.
@@ -172,7 +213,7 @@ void UIkkiLoadoutComponent::ApplyLoadout()
 	}
 	if (UIkkiHealthComponent* Health = OwningActor->FindComponentByClass<UIkkiHealthComponent>())
 	{
-		Health->SetMaxHealth(BaseMaxHealth + Stats.BonusHealth);
+		Health->SetMaxHealth(BaseMaxHealth + Stats.BonusHealth + GetStatValue(EIkkiStat::Health));
 	}
 	if (UIkkiCannonComponent* Cannon = OwningActor->FindComponentByClass<UIkkiCannonComponent>())
 	{
@@ -186,4 +227,11 @@ void UIkkiLoadoutComponent::ApplyLoadout()
 	{
 		Aim->Settings.Range = BaseRange * Stats.RangeFactor;
 	}
+}
+
+float UIkkiLoadoutComponent::GetStatValue(EIkkiStat Stat) const
+{
+	const UIkkiProgressionRules* Rules = GetLoadoutSubsystem<UIkkiProgressionRules>(*this);
+	const int32 Index = static_cast<int32>(Stat);
+	return Rules && Loadout.StatPoints.IsValidIndex(Index) ? Rules->GetStatValue(Stat, Loadout.StatPoints[Index]) : 0.f;
 }

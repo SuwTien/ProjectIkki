@@ -1,0 +1,5 @@
+﻿Id;Nom;A0;AMax;Unite
+ATTAQUE;Attaque;0;100;%
+DEFENSE;Défense;0;50;%
+EVASION;Évasion;0;30;%
+VIE;Vie;0;1000;PV

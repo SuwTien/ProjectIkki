@@ -11,6 +11,7 @@
 #include "EngineUtils.h"
 #include "World/IkkiTestArena.h"
 #include "Net/UnrealNetwork.h"
+#include "Progression/IkkiXpReceiverComponent.h"
 #include "TimerManager.h"
 #include "World/IkkiLootCrate.h"
 #include "World/IkkiTerrainComponent.h"
@@ -175,6 +176,9 @@ void AIkkiMob::StartNextLeg(const FVector& From)
 void AIkkiMob::HandleDeath(AActor* DeadActor)
 {
 	GoDown();
+	// Expérience au dernier qui l'a touché (sans effet si c'est un autre mob).
+	UIkkiXpReceiverComponent::GiveXp(LastAttacker.Get(), Settings.Xp);
+	LastAttacker.Reset();
 	// Caisse un peu au-dessus : celle d'un mob au sol reste attrapable en rase-mottes.
 	AIkkiLootCrate::Drop(GetWorld(), GetActorLocation() + FVector(0.f, 0.f, MobLootDropHeight), Settings.LootSource, true);
 }
@@ -198,6 +202,7 @@ void AIkkiMob::GoDown()
 
 void AIkkiMob::HandleDamaged(AActor* DamageInstigator)
 {
+	LastAttacker = DamageInstigator;
 	ReactToAttacker(DamageInstigator);
 	// Entraide : tout le groupe réagit au tireur.
 	if (Settings.bPackHelp)

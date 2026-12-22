@@ -9,7 +9,7 @@ namespace
 	/** Colonnes de Mobs.csv, dans cet ordre. */
 	enum EMobColumn : int32 { MobColId, MobColName, MobColType, MobColHealth, MobColSpeed, MobColWander, MobColMinHeight, MobColExtraHeight, MobColRespawn, MobColColor, MobColScale, MobColLoot, MobColumnCount,
 		/** Colonnes facultatives (une fiche sans elles est pacifique). */
-		MobColTemper = MobColumnCount, MobColAttack, MobColumnCountWithAttack, MobColPackHelp = MobColumnCountWithAttack };
+		MobColTemper = MobColumnCount, MobColAttack, MobColumnCountWithAttack, MobColPackHelp = MobColumnCountWithAttack, MobColXp };
 
 	/** Colonnes d'Attaques.csv, dans cet ordre. */
 	enum EAttackColumn : int32 { AttackColId, AttackColType, AttackColDamage, AttackColRange, AttackColInterval, AttackColShotSpeed, AttackColumnCount,
@@ -127,6 +127,9 @@ void UIkkiMobCatalog::ReadMobs()
 			}
 		}
 		Mob.bPackHelp = Fields.IsValidIndex(MobColPackHelp) && Fields[MobColPackHelp].ToUpper() == TEXT("OUI");
+		// Expérience : colonne XP, sinon un dixième de sa vie.
+		const bool bHasXp = Fields.IsValidIndex(MobColXp) && !Fields[MobColXp].IsEmpty();
+		Mob.Xp = FMath::Max(0, FMath::RoundToInt(bHasXp ? IkkiCsv::ParseFloat(Fields[MobColXp]) : Mob.MaxHealth / 10.f));
 		Mobs.Add(Mob.Id, Mob);
 	}
 }

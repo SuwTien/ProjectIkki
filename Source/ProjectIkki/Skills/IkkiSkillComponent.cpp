@@ -16,8 +16,6 @@ namespace
 	/** Plafonds : jamais invincible ni intouchable. */
 	constexpr float SkillMaxDamageReduction = 0.9f;
 	constexpr float SkillMaxEvasion = 0.9f;
-	/** Niveau de l'avion : 1 tant que la progression n'existe pas. */
-	constexpr int32 SkillAircraftLevel = 1;
 }
 
 UIkkiSkillComponent::UIkkiSkillComponent()
@@ -85,7 +83,8 @@ void UIkkiSkillComponent::TryUseSkill(FName SkillId)
 	const UIkkiSkillCatalog* Catalog = GetWorld()->GetGameInstance()->GetSubsystem<UIkkiSkillCatalog>();
 	const UIkkiLoadoutComponent* Loadout = GetOwner()->FindComponentByClass<UIkkiLoadoutComponent>();
 	const UIkkiHealthComponent* Health = GetOwner()->FindComponentByClass<UIkkiHealthComponent>();
-	const FIkkiSkillDefinition* Skill = Catalog ? Catalog->Find(SkillId, SkillAircraftLevel) : nullptr;
+	// La compétence au niveau de la classe pilotée.
+	const FIkkiSkillDefinition* Skill = Catalog && Loadout ? Catalog->Find(SkillId, Loadout->GetClassLevel()) : nullptr;
 	float Unused;
 	if (!Skill || !Loadout || !Skill->FitsClass(Loadout->GetAircraftClass()) || (Health && Health->IsDead()) || GetCooldownLeft(SkillId, Unused) > 0.f)
 	{
@@ -179,7 +178,11 @@ FIkkiBuffStats UIkkiSkillComponent::ComputeStats() const
 {
 	FIkkiBuffStats Stats;
 	const float Now = GetNetTime();
-	float Attack = 0.f, Defense = 0.f, Evasion = 0.f;
+	// Points placés (progression), puis buffs en cours.
+	const UIkkiLoadoutComponent* Loadout = GetOwner()->FindComponentByClass<UIkkiLoadoutComponent>();
+	float Attack = Loadout ? Loadout->GetStatValue(EIkkiStat::Attack) : 0.f;
+	float Defense = Loadout ? Loadout->GetStatValue(EIkkiStat::Defense) : 0.f;
+	float Evasion = Loadout ? Loadout->GetStatValue(EIkkiStat::Evasion) : 0.f;
 	for (const FIkkiActiveBuff& Buff : ActiveBuffs)
 	{
 		if (Buff.EndTime <= Now)

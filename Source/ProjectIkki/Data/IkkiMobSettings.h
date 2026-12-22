@@ -52,6 +52,10 @@ struct PROJECTIKKI_API FIkkiMobSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Mob")
 	bool bPackHelp = false;
 
+	/** Expérience donnée à celui qui l'abat (colonne XP ; vide = Vie / 10). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Mob")
+	int32 Xp = 0;
+
 	/** Attaque (ligne de Data/Attaques.csv), recopiée ici à la lecture des fiches. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Mob")
 	FIkkiMobAttack Attack;

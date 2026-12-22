@@ -144,6 +144,17 @@
 | `SIkkiSkillWindow`, `SIkkiSkillSlot` | Touche K : compétences de la classe + barre ; glisser sur la barre, clic droit pour retirer. |
 | `AIkkiHUD::DrawSkillBar` (`UI/IkkiHUDSkills.cpp`) | Barre en bas de l'écran : couleur, touche, recharge, buff en cours, points de bouclier. |
 
+### Progression/ (étape 23 : niveaux et points)
+| Classe | Rôle |
+|---|---|
+| `UIkkiProgressionRules` | Sous-système : lit `Data/Niveaux.csv` (Niveau;XP pour passer au suivant ; niveau max = dernière ligne + 1) et `Data/Stats.csv` (Id;Nom;A0;AMax;Unite : valeur d'une stat à 0 point et au maximum de points, le jeu calcule entre les deux). Points max sur un avion = niveau max x 5 (classe + 4 classes en points de joueur). |
+| `FIkkiStatDefinition`, `EIkkiStat` (`Data/`) | Les stats où l'on place des points : ATTAQUE (+% dégâts), DEFENSE (-% dégâts reçus), EVASION (% de tirs ratés), VIE (PV en plus). |
+| `UIkkiProgression` (+ `UIkkiProgressionSave`) | Sous-système, gardé sur le PC : niveau et XP par classe ; points placés par armure (points de classe + points de joueur). Niveau de classe N = N points de classe ; points de joueur = somme des niveaux des 4 classes. `AddPoint` prend un point de classe s'il en reste, sinon un point de joueur ; `ResetPoints` rend tout (gratuit). |
+| `UIkkiXpReceiverComponent` | Sur l'avion : le serveur appelle `GiveXp` quand un mob meurt (dernier qui l'a touché) ; chez le joueur, l'XP va à la classe pilotée ; message « +N XP » ou « Classe niveau N ! » pour le HUD. |
+| `SIkkiStatPoints` (`UI/Skills/`) | Dans la fenêtre K : niveau, XP, points libres, un « + » par stat, bouton « Rendre les points ». |
+- Le joueur envoie son niveau de classe et ses points avec son équipement (`FIkkiLoadout`) ; le serveur les borne (niveau max, total de points) puis tout le monde les applique : vie max dans `UIkkiLoadoutComponent`, attaque/défense/évasion ajoutées aux buffs dans `UIkkiSkillComponent::GetBuffStats`, rang des compétences = niveau de classe.
+- XP des mobs : colonne XP de `Mobs.csv` (vide = Vie / 10). Rang des compétences : colonne Niveau de `Competences.csv` = niveau de classe à partir duquel la ligne s'applique.
+
 ## Flux des touches
 Souris / Z / S / Q / D / X / R → `UIkkiInputSetup` (actions) → `AIkkiPlayerController` → `UIkkiFlightComponent` du pawn → `AIkkiHUD` lit l'état pour l'affichage.
 

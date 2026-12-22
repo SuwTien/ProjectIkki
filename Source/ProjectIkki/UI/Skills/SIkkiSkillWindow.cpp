@@ -7,6 +7,7 @@
 #include "UI/Kit/IkkiUiStyle.h"
 #include "UI/Kit/SIkkiPanel.h"
 #include "UI/Skills/SIkkiSkillSlot.h"
+#include "UI/Skills/SIkkiStatPoints.h"
 #include "UI/Skills/IkkiAircraftStats.h"
 #include "Widgets/Layout/SUniformGridPanel.h"
 #include "Widgets/SBoxPanel.h"
@@ -39,6 +40,7 @@ void SIkkiSkillWindow::Construct(const FArguments& InArgs)
 			[
 				SNew(SHorizontalBox)
 				+ SHorizontalBox::Slot().AutoWidth().Padding(0.f, 0.f, IkkiUiStyle::PanelPadding, 0.f)[ MakeStats(InArgs._Pawn, Class) ]
+				+ SHorizontalBox::Slot().AutoWidth().Padding(0.f, 0.f, IkkiUiStyle::PanelPadding, 0.f)[ SNew(SIkkiStatPoints).GameInstance(GameInstance) ]
 				+ SHorizontalBox::Slot().AutoWidth()
 				[
 					SNew(SVerticalBox)

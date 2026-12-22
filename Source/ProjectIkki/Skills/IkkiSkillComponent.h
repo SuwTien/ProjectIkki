@@ -5,7 +5,7 @@
 #include "Data/IkkiSkillDefinition.h"
 #include "IkkiSkillComponent.generated.h"
 
-/** Ce que les buffs en cours changent sur l'avion. Sans buff (ou sans ce composant, un mob) : rien. */
+/** Ce que les points placés et les buffs en cours changent sur l'avion. Sans rien (ou sans ce composant, un mob) : neutre. */
 struct FIkkiBuffStats
 {
 	/** Multiplie les dégâts du canon et des missiles. */

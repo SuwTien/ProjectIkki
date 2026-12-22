@@ -136,6 +136,15 @@ Le **chasseur** peut enchaîner les tonneaux d'esquive presque sans temps de rec
 - **Redistribuer** ses points : contre des crédits du jeu, ou grâce à des missions.
 - **Jeu gratuit** : on ne paie que le cosmétique et le confort (rangements d'inventaire), jamais ce qui rend plus fort.
 
+### Règles des niveaux (Ced, 22/12/2026, étape 23)
+
+- Chaque classe monte de niveau séparément, jusqu'au niveau 100. Chaque niveau de classe donne **1 point de classe** (pour cette classe) et **1 point de joueur** (pour toutes les classes). Au maximum : 100 + 400 = **500 points** sur un avion.
+- Les points vont dans les stats : **attaque, défense, évasion, vie**. `Data/Stats.csv` donne la valeur de chaque stat à 0 point et à 500 ; le jeu calcule entre les deux.
+- La répartition est **gardée pour chaque armure** ; les points de joueur servent sur toutes.
+- Les **compétences** montent seules avec le niveau de la classe (pas de points dedans). Dans `Competences.csv`, la colonne Niveau = niveau de classe à partir duquel la ligne s'applique.
+- Choix provisoires (faciles à changer) : l'XP d'un mob va à la classe pilotée par celui qui l'abat (colonne XP de `Mobs.csv`), on ne perd rien en mourant ; on rend ses points gratuitement (pour l'instant n'importe où, au hangar plus tard).
+- Étape suivante : une **jauge « Flux »** que les compétences consomment (nom choisi par Claude, gardé par Ced).
+
 ## 6. Contenu technique existant (prototype 2010)
 
 - **Scènes** : écran de départ, ville (hub), vol libre et vol en course.

@@ -15,6 +15,7 @@
 #include "Inventory/IkkiInventory.h"
 #include "Inventory/IkkiLoadoutComponent.h"
 #include "Inventory/IkkiLootReceiverComponent.h"
+#include "Progression/IkkiXpReceiverComponent.h"
 #include "UI/IkkiHUDColors.h"
 #include "World/IkkiRaceCourse.h"
 #include "World/IkkiTestArena.h"
@@ -83,7 +84,7 @@ void AIkkiHUD::DrawStatusTexts(const APawn& ViewedPawn, const UIkkiFlightCompone
 	const UIkkiLoadoutComponent* Loadout = ViewedPawn.FindComponentByClass<UIkkiLoadoutComponent>();
 	if (Loadout && Loadout->GetAircraftClass() != 0)
 	{
-		DrawText(FString::Printf(TEXT("Avion : %s"), *IkkiAircraftClass::GetName(Loadout->GetAircraftClass())), FLinearColor::White, 40.f, 315.f, nullptr, 1.2f);
+		DrawText(FString::Printf(TEXT("Avion : %s  niveau %d"), *IkkiAircraftClass::GetName(Loadout->GetAircraftClass()), Loadout->GetClassLevel()), FLinearColor::White, 40.f, 315.f, nullptr, 1.2f);
 	}
 
 	// Crédits du joueur, et dernier butin ramassé.
@@ -96,6 +97,19 @@ void AIkkiHUD::DrawStatusTexts(const APawn& ViewedPawn, const UIkkiFlightCompone
 	if (!LootMessage.IsEmpty())
 	{
 		DrawText(LootMessage, IkkiHudColors::Yellow, 40.f, 375.f, nullptr, 1.3f);
+	}
+	// Expérience gagnée ; un niveau gagné s'affiche en grand en haut de l'écran.
+	const UIkkiXpReceiverComponent* XpReceiver = ViewedPawn.FindComponentByClass<UIkkiXpReceiverComponent>();
+	const FString XpMessage = XpReceiver ? XpReceiver->GetRecentMessage() : FString();
+	if (XpReceiver && XpReceiver->IsLevelUpMessage())
+	{
+		float Width = 0.f, Height = 0.f;
+		GetTextSize(XpMessage, Width, Height, nullptr, 3.f);
+		DrawText(XpMessage, IkkiHudColors::Yellow, (Canvas->ClipX - Width) * 0.5f, Canvas->ClipY * 0.2f, nullptr, 3.f);
+	}
+	else if (!XpMessage.IsEmpty())
+	{
+		DrawText(XpMessage, FLinearColor(0.6f, 0.85f, 1.f), 40.f, 405.f, nullptr, 1.2f);
 	}
 
 	// Abattu : compte à rebours au centre de l'écran.

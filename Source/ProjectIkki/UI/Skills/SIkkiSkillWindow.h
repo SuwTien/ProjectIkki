@@ -8,7 +8,7 @@ class UGameInstance;
 
 /**
  * Fenêtre des compétences (touche K) : stats de l'avion à gauche (buffs compris, mises à jour en direct),
- * compétences de la classe à droite, barre de raccourcis 1 à 0 en bas.
+ * niveau et points à placer au milieu, compétences de la classe à droite, barre de raccourcis 1 à 0 en bas.
  */
 class PROJECTIKKI_API SIkkiSkillWindow : public SCompoundWidget
 {

@@ -2,6 +2,7 @@
 
 #include "Engine/GameInstance.h"
 #include "Skills/IkkiSkillBar.h"
+#include "Progression/IkkiProgression.h"
 #include "Skills/IkkiSkillCatalog.h"
 #include "UI/Inventory/SIkkiItemSlot.h"
 #include "UI/Kit/IkkiUiStyle.h"
@@ -72,7 +73,9 @@ const FIkkiSkillDefinition* SIkkiSkillSlot::GetSkill() const
 	const UIkkiSkillCatalog* Catalog = Instance->GetSubsystem<UIkkiSkillCatalog>();
 	UIkkiSkillBar* Bar = Instance->GetSubsystem<UIkkiSkillBar>();
 	const FName Id = IsBarSlot() ? (Bar ? Bar->GetSlot(Class, BarIndex) : NAME_None) : FixedSkillId;
-	return Catalog && !Id.IsNone() ? Catalog->Find(Id) : nullptr;
+	// La compétence au niveau de la classe (elle monte avec lui).
+	const UIkkiProgression* Progression = Instance->GetSubsystem<UIkkiProgression>();
+	return Catalog && !Id.IsNone() ? Catalog->Find(Id, Progression ? Progression->GetLevel(Class) : 1) : nullptr;
 }
 
 FSlateColor SIkkiSkillSlot::GetIconColor() const
@@ -94,7 +97,7 @@ FText SIkkiSkillSlot::GetTooltip() const
 	{
 		return FText::GetEmpty();
 	}
-	return FText::FromString(FString::Printf(TEXT("%s (niveau %d)\n%s\nRecharge %d s - avion : %s\n%s%s"),
+	return FText::FromString(FString::Printf(TEXT("%s (rang du niveau %d)\n%s\nRecharge %d s - avion : %s\n%s%s"),
 		*Skill->Name, Skill->Level, *UIkkiSkillCatalog::GetEffectText(*Skill), FMath::RoundToInt(Skill->Cooldown),
 		*IkkiAircraftClass::DescribeClasses(Skill->AircraftClasses), *Skill->Description,
 		IsBarSlot() ? TEXT("\nClic droit : retirer de la barre") : TEXT("\nGlisser sur la barre (touches 1 \u00E0 0)")));

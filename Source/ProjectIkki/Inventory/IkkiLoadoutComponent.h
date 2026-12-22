@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
 #include "Data/IkkiFlightSettings.h"
+#include "Data/IkkiStatDefinition.h"
 #include "IkkiLoadoutComponent.generated.h"
 
 /** Classe et équipement monté d'un avion, tels qu'envoyés au serveur puis recopiés à tous. */
@@ -18,6 +19,14 @@ struct FIkkiLoadout
 	/** Un identifiant par type d'objet (None = case vide). */
 	UPROPERTY()
 	TArray<FName> Equipped;
+
+	/** Niveau de la classe pilotée (compétences). */
+	UPROPERTY()
+	int32 ClassLevel = 1;
+
+	/** Points placés dans chaque stat pour l'armure montée (ordre de EIkkiStat). */
+	UPROPERTY()
+	TArray<int32> StatPoints;
 };
 
 /**
@@ -37,6 +46,12 @@ public:
 
 	/** Classe de l'avion (C, B, S, T), une fois connue du serveur ; 0 avant. */
 	TCHAR GetAircraftClass() const { return static_cast<TCHAR>(Loadout.AircraftClass); }
+
+	/** Niveau de la classe pilotée (1 avant d'être connu). */
+	int32 GetClassLevel() const { return Loadout.ClassLevel; }
+
+	/** Valeur d'une stat d'après les points placés (Data/Stats.csv) : % pour attaque, défense, évasion ; PV pour la vie. */
+	float GetStatValue(EIkkiStat Stat) const;
 
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
@@ -69,4 +84,5 @@ private:
 	float BaseRange = 0.f;
 
 	FDelegateHandle InventoryChangedHandle;
+	FDelegateHandle ProgressionChangedHandle;
 };

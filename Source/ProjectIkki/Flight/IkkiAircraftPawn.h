@@ -26,6 +26,7 @@ class UIkkiLoadoutComponent;
 class UIkkiLootReceiverComponent;
 class UIkkiMobShotReceiverComponent;
 class UIkkiSkillComponent;
+class UIkkiXpReceiverComponent;
 
 /**
  * Avion du joueur. Il ne fait qu'assembler ses composants :
@@ -115,4 +116,8 @@ private:
 	/** Compétences : barre 1 à 0, buffs. */
 	UPROPERTY(VisibleAnywhere, Category = "Ikki")
 	TObjectPtr<UIkkiSkillComponent> Skills;
+
+	/** Expérience des mobs abattus, vers la progression du joueur. */
+	UPROPERTY(VisibleAnywhere, Category = "Ikki")
+	TObjectPtr<UIkkiXpReceiverComponent> XpReceiver;
 };

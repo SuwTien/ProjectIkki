@@ -23,6 +23,7 @@
 #include "Inventory/IkkiLootReceiverComponent.h"
 #include "Combat/IkkiMobShotReceiverComponent.h"
 #include "Network/IkkiNetSyncComponent.h"
+#include "Progression/IkkiXpReceiverComponent.h"
 #include "Skills/IkkiSkillComponent.h"
 
 AIkkiAircraftPawn::AIkkiAircraftPawn()
@@ -89,6 +90,9 @@ AIkkiAircraftPawn::AIkkiAircraftPawn()
 
 	// Compétences (barre 1 à 0) et buffs.
 	Skills = CreateDefaultSubobject<UIkkiSkillComponent>(TEXT("Skills"));
+
+	// Expérience des mobs abattus.
+	XpReceiver = CreateDefaultSubobject<UIkkiXpReceiverComponent>(TEXT("XpReceiver"));
 }
 
 void AIkkiAircraftPawn::BeginPlay()
