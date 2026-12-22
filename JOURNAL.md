@@ -228,3 +228,6 @@
 - Changer l'arme d'un mob = changer sa case Attaque dans `Mobs.csv`. Cuirassé : MISSILE_LOURD (1 km). Nouveau mob Frelon (orange, agressif, KAMIKAZE), en petits groupes.
 - Mort du joueur : gros « GAME OVER » au centre de l’écran (Ced, clin d’œil aux vieux joueurs), compte à rebours dessous.
 - Validé par Ced le 22/12 à 1h05 (« il va être temps de faire une petite release ») ; fusionné dans main, release 0.8.
+
+## Correctif : tirs et kamikazes à travers le sol (22/12/2026, branche correctif-tirs-sol)
+- Vu par Ced sur la release 0.8 : des mobs semblaient traverser le sol. C'étaient les Frelons kamikazes (et les missiles) qui, après avoir raté l'avion, filaient tout droit à travers le relief. Maintenant, un tir ou un kamikaze qui touche le relief ou le décor s'y arrête et disparaît.

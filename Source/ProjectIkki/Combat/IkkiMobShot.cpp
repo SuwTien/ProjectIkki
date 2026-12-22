@@ -121,7 +121,17 @@ void AIkkiMobShot::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 	Steer(DeltaSeconds);
-	SetActorLocation(GetActorLocation() + Velocity * DeltaSeconds);
+	const FVector From = GetActorLocation();
+	const FVector To = From + Velocity * DeltaSeconds;
+
+	// Le relief et le décor arrêtent les tirs (et un kamikaze qui rate s'écrase au lieu de traverser le sol).
+	FHitResult Ground;
+	if (GetWorld()->LineTraceSingleByObjectType(Ground, From, To, FCollisionObjectQueryParams(ECC_WorldStatic)))
+	{
+		Destroy();
+		return;
+	}
+	SetActorLocation(To);
 
 	if (HitsVictim())
 	{
