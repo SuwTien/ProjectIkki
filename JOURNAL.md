@@ -298,3 +298,4 @@
 - Les apparences sont dans `Data/Personnages.csv`, à la place des deux chemins de `DefaultGame.ini`. En ligne, chacun voit le personnage choisi par les autres.
 - Confirmé par Ced (0h05) : chaque personnage a sa propre progression (avions, niveaux, crédits, objets, compétences). Le premier créé reprend la partie d'avant.
 - Le hangar reste accessible par un bouton de l'accueil, en attendant les boutiques en ville (26b).
+- Fusionnée dans main avec la 26a le 23/12 à 0h05, à la demande de Ced.

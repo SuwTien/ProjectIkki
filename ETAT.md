@@ -3,13 +3,13 @@
 Fichier à lire en premier dans un nouveau fil, avec `CLAUDE.md`, `CONCEPTION.md` (plan section 8), `ARCHITECTURE.md` et `JOURNAL.md` (le détail de chaque étape).
 
 ## Où on en est
-- Branche `main` = tout ce qui est validé par Ced : étapes 0 à 24, 25a (zones dans Zones.csv et Portails.csv) et les correctifs du premier test à deux. Dernière release : **0.10** (`J:\DEV\CLAUDE\ProjectIkki_Release\ProjectIkki-0.10-Windows.zip`).
+- Branche `main` = tout ce qui est validé par Ced : étapes 0 à 24, 25a (zones dans Zones.csv et Portails.csv), 26a (la ville), 27 (accueil et choix du personnage) et les correctifs du premier test à deux. Dernière release : **0.10** (`J:\DEV\CLAUDE\ProjectIkki_Release\ProjectIkki-0.10-Windows.zip`).
 - Fait : vol arcade, caméra, viseur, verrouillage, canon, missiles, relief, réseau (héberger/rejoindre par Steam), menu, hangar, portails, inventaire, objets et boutiques, craft, mobs (fiches `Mobs.csv`, groupes, attaques BOULE/MISSILE/KAMIKAZE), compétences (touche K, barre 1 à 0).
 - Étapes 23 (niveaux par avion, points, Restat payant, fenêtre à onglets) et 24 (jauge de Flux, compétences achetées par avion, groupes, icône commune game-icons.net avec lettres et LV.N) validées.
 
 - Étape 25a (zones et portails dans `Data/Zones.csv` et `Data/Portails.csv` : relief, plateaux, couleurs, soleil, brume ; arrivée devant le portail du retour) validée le 22/12 à 23h25. Dernière release : 0.10 (avant la 25a).
-- **En cours : 27, accueil et personnages** (branche `claude/project-thread-hptxbh`, à la suite de la 26a, à tester par Ced).
-- **En cours : 26a, la ville** (branche `claude/project-thread-eci4v3`, à tester par Ced ; plan dans `CONCEPTION.md` section 8, point 26). Ensuite 26b, les boutiques. 25b (décor des zones) mise de côté.
+- Étapes 26a (la ville, on y marche avec Manny ou Quinn) et 27 (accueil, personnages, une progression chacun) fusionnées dans main le 23/12 à la demande de Ced. Pas dans la release 0.10.
+- **Prochaine étape : 26b, les boutiques en ville** (plan dans `CONCEPTION.md` section 8, point 26), au feu vert de Ced ; ensuite le coffre commun. 25b (décor des zones) mise de côté.
 
 ## Reste à tester
 - Rejouer à deux (release 0.9.1) : bouton Rejoindre, points gris des joueurs.
