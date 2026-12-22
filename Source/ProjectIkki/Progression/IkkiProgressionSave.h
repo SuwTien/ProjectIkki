@@ -26,6 +26,10 @@ struct FIkkiStatAllocation
 
 	UPROPERTY()
 	TArray<int32> Points;
+
+	/** Points déjà repris avec cette armure (le prix monte par paliers). */
+	UPROPERTY()
+	int32 Refunded = 0;
 };
 
 /** Progression enregistrée sur le PC : niveaux par classe (clé : lettre), points par armure (clé : id de l'armure). */

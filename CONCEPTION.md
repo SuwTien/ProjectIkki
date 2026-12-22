@@ -143,8 +143,9 @@ Le **chasseur** peut enchaîner les tonneaux d'esquive presque sans temps de rec
 - Profils (Ced) : chasseur beaucoup d'attaque et d'évasion, très peu de défense ; bombardier moyen partout ; tank fort en attaque et défense, peu d'évasion, beaucoup de vie ; support beaucoup de défense, très peu d'attaque et d'évasion, beaucoup de Flux ; Flux moyen pour les autres.
 - Plafonds : 85 % de dégâts en moins au plus (points + buff), 90 % d'évasion au plus : jamais invincible.
 - La répartition est **gardée pour chaque armure**.
+- **Reprendre un point** (bouton « − », au hangar) coûte quelque chose, pour faire réfléchir même un joueur riche : `Data/Reprise.csv` donne le prix par palier de points déjà repris avec l'armure (crédits ou n'importe quel objet, et la quantité). Idée de Ced : une ressource à farmer, celle des mobs de base pour les 20 premiers points, celle de mobs plus forts ensuite. Pour tester : des crédits partout (50, puis 150 après 20 points, 400 après 50). Placer un point (« + ») reste gratuit.
 - Les **compétences** montent seules avec le niveau de la classe (pas de points dedans). Dans `Competences.csv`, la colonne Niveau = niveau de classe à partir duquel la ligne s'applique.
-- Choix provisoires (faciles à changer) : l'XP d'un mob va à la classe pilotée par celui qui l'abat (colonne XP de `Mobs.csv`), on ne perd rien en mourant ; on rend ses points gratuitement, **au hangar seulement** (Ced ; partout dans l'éditeur pour tester).
+- Choix provisoires (faciles à changer) : l'XP d'un mob va à la classe pilotée par celui qui l'abat (colonne XP de `Mobs.csv`), on ne perd rien en mourant ; on reprend ses points au hangar seulement, contre un prix (voir plus bas ; partout dans l'éditeur pour tester).
 - Étape suivante : une **jauge « Flux »** que les compétences consomment (nom choisi par Claude, gardé par Ced).
 
 ## 6. Contenu technique existant (prototype 2010)

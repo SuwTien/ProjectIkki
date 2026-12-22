@@ -2,6 +2,7 @@
 
 #include "Data/IkkiItemDefinition.h"
 #include "Engine/GameInstance.h"
+#include "Inventory/IkkiInventory.h"
 #include "Kismet/GameplayStatics.h"
 #include "Progression/IkkiProgressionRules.h"
 
@@ -24,6 +25,7 @@ void UIkkiProgression::Initialize(FSubsystemCollectionBase& Collection)
 {
 	Super::Initialize(Collection);
 	Collection.InitializeDependency<UIkkiProgressionRules>();
+	Collection.InitializeDependency<UIkkiInventory>();
 	Saved = Cast<UIkkiProgressionSave>(UGameplayStatics::LoadGameFromSlot(ProgressionSlotName, 0));
 	if (!Saved)
 	{
@@ -112,13 +114,43 @@ bool UIkkiProgression::AddPoint(FName ArmorId, TCHAR Class, EIkkiStat Stat)
 	return true;
 }
 
-void UIkkiProgression::ResetPoints(FName ArmorId)
+FIkkiRefundCost UIkkiProgression::GetNextRefundCost(FName ArmorId) const
 {
-	if (Saved->Allocations.Remove(ArmorId) > 0)
+	const UIkkiProgressionRules* Rules = GetGameInstance()->GetSubsystem<UIkkiProgressionRules>();
+	const FIkkiStatAllocation* Allocation = FindAllocation(ArmorId);
+	return Rules ? Rules->GetRefundCost(Allocation ? Allocation->Refunded : 0) : FIkkiRefundCost();
+}
+
+UIkkiProgression::ERefundResult UIkkiProgression::RefundPoint(FName ArmorId, EIkkiStat Stat)
+{
+	if (GetStatPoints(ArmorId, Stat) <= 0)
 	{
-		Save();
-		OnChanged.Broadcast();
+		return ERefundResult::NoPoint;
 	}
+	UIkkiInventory* Inventory = GetGameInstance()->GetSubsystem<UIkkiInventory>();
+	const FIkkiRefundCost Cost = GetNextRefundCost(ArmorId);
+	if (!Inventory)
+	{
+		return ERefundResult::CannotPay;
+	}
+	if (Cost.ItemId.IsNone())
+	{
+		if (Inventory->GetCredits() < Cost.Quantity)
+		{
+			return ERefundResult::CannotPay;
+		}
+		Inventory->AddCredits(-Cost.Quantity);
+	}
+	else if (!Inventory->RemoveItems(Cost.ItemId, Cost.Quantity))
+	{
+		return ERefundResult::CannotPay;
+	}
+	FIkkiStatAllocation& Allocation = GetAllocation(ArmorId);
+	--Allocation.Points[static_cast<int32>(Stat)];
+	++Allocation.Refunded;
+	Save();
+	OnChanged.Broadcast();
+	return ERefundResult::Refunded;
 }
 
 void UIkkiProgression::Save() const

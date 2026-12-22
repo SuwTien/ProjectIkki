@@ -27,3 +27,11 @@ struct FIkkiStatDefinition
 	/** Unité affichée (« % » ou « PV »). */
 	FString Unit;
 };
+
+/** Prix pour reprendre un point placé (ligne de Data/Reprise.csv) : des crédits ou un objet du jeu. */
+struct FIkkiRefundCost
+{
+	/** None = crédits ; sinon l'id d'un objet (matériau...) retiré du sac. */
+	FName ItemId;
+	int32 Quantity = 0;
+};

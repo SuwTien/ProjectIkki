@@ -11,6 +11,8 @@
  *   en atteignant ce niveau. Le niveau maximum est la dernière ligne.
  * - Stats.csv (Id;Nom;Classe;A0;AMax;Unite) : pour chaque classe (C, B, T, S, ou * pour toutes), valeur d'une stat
  *   avec 0 point et avec le maximum de points (GetMaxPoints) ; le jeu calcule entre les deux.
+ * - Reprise.csv (De;A;Objet;Quantite) : prix pour reprendre un point, par palier de points déjà repris avec cette
+ *   armure (A vide = sans fin) ; Objet = CREDITS ou l'id d'un objet du jeu.
  * Chaque avion (classe) a son niveau ; pas de niveau de joueur.
  */
 UCLASS()
@@ -38,9 +40,21 @@ public:
 	/** Valeur d'une stat pour cette classe avec ce nombre de points. */
 	float GetStatValue(TCHAR Class, EIkkiStat Stat, int32 Points) const;
 
+	/** Prix du prochain point repris, quand on en a déjà repris RefundedSoFar avec cette armure. */
+	FIkkiRefundCost GetRefundCost(int32 RefundedSoFar) const;
+
 private:
 	void ReadLevels();
 	void ReadStats();
+	void ReadRefunds();
+
+	struct FRefundTier
+	{
+		int32 First = 1;
+		int32 Last = MAX_int32;
+		FIkkiRefundCost Cost;
+	};
+	TArray<FRefundTier> RefundTiers;
 
 	struct FLevelRow
 	{

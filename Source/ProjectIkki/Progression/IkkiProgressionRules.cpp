@@ -18,6 +18,10 @@ namespace
 	constexpr int32 ProgressionFallbackPoints = 5;
 
 	constexpr TCHAR AllClassesKey = TEXT('*');
+
+	/** Colonnes de Reprise.csv ; prix si le tableau manque. */
+	enum ERefundColumn : int32 { RefundColFirst, RefundColLast, RefundColItem, RefundColQuantity };
+	constexpr int32 RefundFallbackCredits = 100;
 }
 
 void UIkkiProgressionRules::Initialize(FSubsystemCollectionBase& Collection)
@@ -25,6 +29,7 @@ void UIkkiProgressionRules::Initialize(FSubsystemCollectionBase& Collection)
 	Super::Initialize(Collection);
 	ReadLevels();
 	ReadStats();
+	ReadRefunds();
 	UE_LOG(LogIkkiProgression, Log, TEXT("Progression : %d niveaux, %d points au maximum"), GetMaxLevel(), GetMaxPoints());
 }
 
@@ -136,4 +141,45 @@ float UIkkiProgressionRules::GetStatValue(TCHAR Class, EIkkiStat Stat, int32 Poi
 	const FIkkiStatDefinition& Definition = GetStat(Class, Stat);
 	const float Alpha = FMath::Clamp(float(Points) / FMath::Max(1, GetMaxPoints()), 0.f, 1.f);
 	return FMath::Lerp(Definition.ValueAtZero, Definition.ValueAtMax, Alpha);
+}
+
+void UIkkiProgressionRules::ReadRefunds()
+{
+	TArray<TArray<FString>> Rows;
+	IkkiCsv::ReadRows(IkkiCsv::GetDataPath(TEXT("Reprise.csv")), Rows);
+	for (const TArray<FString>& Fields : Rows)
+	{
+		const int32 First = Fields.IsValidIndex(RefundColQuantity) ? FCString::Atoi(*Fields[RefundColFirst]) : 0;
+		if (First <= 0)
+		{
+			continue;
+		}
+		FRefundTier Tier;
+		Tier.First = First;
+		Tier.Last = Fields[RefundColLast].IsEmpty() ? MAX_int32 : FCString::Atoi(*Fields[RefundColLast]);
+		const FString Item = Fields[RefundColItem].ToUpper();
+		Tier.Cost.ItemId = Item.IsEmpty() || Item == TEXT("CREDITS") ? NAME_None : FName(*Item);
+		Tier.Cost.Quantity = FMath::Max(0, FCString::Atoi(*Fields[RefundColQuantity]));
+		RefundTiers.Add(Tier);
+	}
+}
+
+FIkkiRefundCost UIkkiProgressionRules::GetRefundCost(int32 RefundedSoFar) const
+{
+	const int32 Next = RefundedSoFar + 1;
+	for (const FRefundTier& Tier : RefundTiers)
+	{
+		if (Next >= Tier.First && Next <= Tier.Last)
+		{
+			return Tier.Cost;
+		}
+	}
+	// Au-delà du tableau : le prix du dernier palier ; sans tableau, des crédits.
+	if (RefundTiers.Num() > 0)
+	{
+		return RefundTiers.Last().Cost;
+	}
+	FIkkiRefundCost Fallback;
+	Fallback.Quantity = RefundFallbackCredits;
+	return Fallback;
 }

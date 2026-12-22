@@ -37,8 +37,13 @@ public:
 	/** Place un point libre dans une stat. */
 	bool AddPoint(FName ArmorId, TCHAR Class, EIkkiStat Stat);
 
-	/** Rend tous les points de cette armure (gratuit). */
-	void ResetPoints(FName ArmorId);
+	enum class ERefundResult : uint8 { Refunded, NoPoint, CannotPay };
+
+	/** Prix du prochain point repris avec cette armure. */
+	FIkkiRefundCost GetNextRefundCost(FName ArmorId) const;
+
+	/** Reprend un point placé dans une stat, contre son prix (crédits ou objet du sac). */
+	ERefundResult RefundPoint(FName ArmorId, EIkkiStat Stat);
 
 	FIkkiOnProgressionChanged OnChanged;
 

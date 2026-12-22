@@ -3,6 +3,7 @@
 #include "Data/IkkiItemDefinition.h"
 #include "Engine/GameInstance.h"
 #include "Inventory/IkkiInventory.h"
+#include "Inventory/IkkiItemCatalog.h"
 #include "Progression/IkkiProgression.h"
 #include "Progression/IkkiProgressionRules.h"
 #include "UI/Kit/IkkiUiStyle.h"
@@ -15,12 +16,14 @@ namespace
 {
 	/** Largeur du bouton « + » et de la colonne des stats. */
 	constexpr float StatPlusWidth = 50.f;
-	constexpr float StatTextWidth = 300.f;
+	constexpr float StatTextWidth = 380.f;
 }
 
 void SIkkiStatPoints::Construct(const FArguments& InArgs)
 {
 	GameInstance = InArgs._GameInstance;
+	// Reprendre un point : au hangar ; partout hors release, pour tester.
+	bCanRefund = InArgs._AtHangar || !UE_BUILD_SHIPPING;
 
 	TSharedRef<SVerticalBox> Box = SNew(SVerticalBox)
 		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, IkkiUiStyle::Spacing)
@@ -34,19 +37,13 @@ void SIkkiStatPoints::Construct(const FArguments& InArgs)
 	{
 		Box->AddSlot().AutoHeight().Padding(0.f, 2.f)[ MakeStatRow(static_cast<EIkkiStat>(Index)) ];
 	}
-	// Rendre ses points : au hangar ; partout hors release, pour tester.
-	const bool bCanReset = InArgs._AtHangar || !UE_BUILD_SHIPPING;
+	// Prix du prochain point repris, et dernier refus.
 	Box->AddSlot().AutoHeight().Padding(0.f, IkkiUiStyle::Spacing, 0.f, 0.f)
 	[
-		bCanReset
-			? StaticCastSharedRef<SWidget>(SNew(SIkkiButton)
-				.Text(FText::FromString(TEXT("Rendre les points")))
-				.Width(StatTextWidth)
-				.OnClicked(FSimpleDelegate::CreateSP(this, &SIkkiStatPoints::ResetPoints)))
-			: StaticCastSharedRef<SWidget>(SNew(STextBlock)
-				.Text(FText::FromString(TEXT("Rendre les points : au hangar")))
-				.Font(IkkiUiStyle::BodyFont())
-				.ColorAndOpacity(IkkiUiStyle::TextDim()))
+		SNew(STextBlock)
+		.Font(IkkiUiStyle::BodyFont())
+		.ColorAndOpacity(IkkiUiStyle::TextDim())
+		.Text_Lambda([this]() { return FText::FromString(DescribeRefund()); })
 	];
 	ChildSlot[ Box ];
 }
@@ -54,6 +51,17 @@ void SIkkiStatPoints::Construct(const FArguments& InArgs)
 TSharedRef<SWidget> SIkkiStatPoints::MakeStatRow(EIkkiStat Stat)
 {
 	return SNew(SHorizontalBox)
+		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, IkkiUiStyle::Spacing, 0.f)
+		[
+			SNew(SBox)
+			.Visibility(bCanRefund ? EVisibility::Visible : EVisibility::Hidden)
+			[
+				SNew(SIkkiButton)
+				.Text(FText::FromString(TEXT("-")))
+				.Width(StatPlusWidth)
+				.OnClicked(FSimpleDelegate::CreateSP(this, &SIkkiStatPoints::RefundPoint, Stat))
+			]
+		]
 		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
 		[
 			SNew(SBox)
@@ -129,18 +137,44 @@ FString SIkkiStatPoints::DescribeStat(EIkkiStat Stat) const
 		*FString::SanitizeFloat(Definition.ValueAtMax, 0));
 }
 
-void SIkkiStatPoints::AddPoint(EIkkiStat Stat) const
+FString SIkkiStatPoints::DescribeRefund() const
 {
+	const UIkkiProgression* Progression = GetProgression();
+	if (!Progression)
+	{
+		return FString();
+	}
+	if (!bCanRefund)
+	{
+		return TEXT("Reprendre un point : au hangar");
+	}
+	const FIkkiRefundCost Cost = Progression->GetNextRefundCost(GetArmorId());
+	FString Price = FString::Printf(TEXT("%d cr\u00E9dits"), Cost.Quantity);
+	if (!Cost.ItemId.IsNone())
+	{
+		const UIkkiItemCatalog* Catalog = GameInstance.IsValid() ? GameInstance->GetSubsystem<UIkkiItemCatalog>() : nullptr;
+		const FIkkiItemDefinition* Item = Catalog ? Catalog->Find(Cost.ItemId) : nullptr;
+		Price = FString::Printf(TEXT("%d x %s"), Cost.Quantity, Item ? *Item->Name : *Cost.ItemId.ToString());
+	}
+	const FString Line = FString::Printf(TEXT("Reprendre un point (-) : %s"), *Price);
+	return Feedback.IsEmpty() ? Line : Line + TEXT("\n") + Feedback;
+}
+
+void SIkkiStatPoints::AddPoint(EIkkiStat Stat)
+{
+	Feedback.Reset();
 	if (UIkkiProgression* Progression = GetProgression())
 	{
 		Progression->AddPoint(GetArmorId(), GetClass(), Stat);
 	}
 }
 
-void SIkkiStatPoints::ResetPoints() const
+void SIkkiStatPoints::RefundPoint(EIkkiStat Stat)
 {
-	if (UIkkiProgression* Progression = GetProgression())
+	Feedback.Reset();
+	UIkkiProgression* Progression = GetProgression();
+	if (Progression && Progression->RefundPoint(GetArmorId(), Stat) == UIkkiProgression::ERefundResult::CannotPay)
 	{
-		Progression->ResetPoints(GetArmorId());
+		Feedback = TEXT("Pas de quoi payer");
 	}
 }
