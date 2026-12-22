@@ -16,7 +16,7 @@ namespace
 		ZoneColSunColor, ZoneColSunIntensity, ZoneColFog, ZoneColFogColor, ZoneColTown, ZoneColumnCount
 	};
 
-	/** Portails.csv : Zone;Vers;X;Y (Zone et Vers = numéro de zone ou VILLE, Vers = aussi HANGAR ; X et Y en mètres depuis le centre). */
+	/** Portails.csv : Zone;Vers;X;Y (Zone et Vers = numéro de zone ou VILLE, Vers = aussi ACCUEIL ; X et Y en mètres depuis le centre). */
 	enum EPortalColumn : int32 { PortalColZone, PortalColTo, PortalColX, PortalColY, PortalColumnCount };
 
 	constexpr float ZoneMetersToCm = 100.f;
@@ -33,14 +33,14 @@ namespace
 		TArray<FIkkiPortalSpot> TownPortals;
 	};
 
-	/** Case Zone ou Vers de Portails.csv : numéro à partir de 1, VILLE ou HANGAR. */
+	/** Case Zone ou Vers de Portails.csv : numéro à partir de 1, VILLE ou ACCUEIL. */
 	int32 ParsePlace(const FString& Field)
 	{
 		if (Field.Equals(TEXT("VILLE"), ESearchCase::IgnoreCase))
 		{
 			return IkkiZones::Town;
 		}
-		if (Field.Equals(TEXT("HANGAR"), ESearchCase::IgnoreCase))
+		if (Field.Equals(TEXT("ACCUEIL"), ESearchCase::IgnoreCase))
 		{
 			return IkkiZones::Menu;
 		}
@@ -143,7 +143,7 @@ FString IkkiZones::GetDestinationName(int32 Destination)
 	switch (Destination)
 	{
 	case Town: return TEXT("Ville");
-	case Menu: return TEXT("Hangar");
+	case Menu: return TEXT("Accueil");
 	default: return Get(Destination).Name;
 	}
 }

@@ -9,7 +9,7 @@ class UGameInstance;
 struct FIkkiTownShop;
 
 /**
- * Fenêtre d'une boutique de la ville : choisit la page selon son genre (Data/Boutiques.csv) et réutilise celles du hangar.
+ * Fenêtre d'une boutique de la ville : choisit la page selon son genre (Data/Boutiques.csv) et réutilise la fenêtre de l'avion.
  * Un nouveau genre de boutique = une valeur de EIkkiShopKind, son mot dans IkkiShopCatalog.cpp, et un cas ici.
  */
 class PROJECTIKKI_API SIkkiShopWindow : public SCompoundWidget

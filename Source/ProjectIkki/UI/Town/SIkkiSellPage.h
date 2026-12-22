@@ -7,18 +7,16 @@ class UIkkiInventory;
 class UIkkiItemCatalog;
 
 /**
- * Boutique Vendre du hub : l'inventaire à gauche (clic droit sur le sac = vendre un exemplaire, moitié prix),
+ * Boutique Vendre de la ville : l'inventaire à gauche (clic droit sur le sac = vendre un exemplaire, moitié prix),
  * les objets vendus à droite, récupérables au prix de vente tant qu'on n'a pas quitté le jeu.
  */
 class PROJECTIKKI_API SIkkiSellPage : public SCompoundWidget
 {
 public:
-	SLATE_BEGIN_ARGS(SIkkiSellPage) : _BackText(FText::FromString(TEXT("Retour au hangar"))) {}
+	SLATE_BEGIN_ARGS(SIkkiSellPage) {}
 		SLATE_ARGUMENT(UIkkiInventory*, Inventory)
 		SLATE_ARGUMENT(UIkkiItemCatalog*, Catalog)
-		/** Texte du bouton de sortie (« Fermer » en ville). */
-		SLATE_ARGUMENT(FText, BackText)
-		SLATE_EVENT(FSimpleDelegate, OnBack)
+		SLATE_EVENT(FSimpleDelegate, OnClose)
 	SLATE_END_ARGS()
 
 	void Construct(const FArguments& InArgs);

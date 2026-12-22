@@ -44,7 +44,7 @@ void UIkkiWarpComponent::RequestWarp(int32 Destination)
 	ShowLoading(FText::FromString(FString::Printf(TEXT("Chargement : %s"), *IkkiZones::GetDestinationName(Destination))));
 	if (Destination == IkkiZones::Menu)
 	{
-		// Hangar = le menu d'accueil, en attendant le hangar en ville. En ligne, on quitte la partie.
+		// Page d'accueil, pour changer de personnage. En ligne, on quitte la partie.
 		PendingUrl = WarpGameMap;
 		bPendingServerTravel = false;
 	}

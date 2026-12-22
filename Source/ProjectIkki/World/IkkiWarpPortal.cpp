@@ -25,7 +25,7 @@ void AIkkiWarpPortal::BeginPlay()
 {
 	Super::BeginPlay();
 
-	// Doré vers la ville, bleu vers le hangar, violet vers une autre zone.
+	// Doré vers la ville, bleu vers l'accueil, violet vers une autre zone.
 	const FLinearColor Color = Destination == IkkiZones::Town ? FLinearColor(1.f, 0.75f, 0.1f)
 		: Destination == IkkiZones::Menu ? FLinearColor(0.1f, 0.5f, 1.f) : FLinearColor(0.55f, 0.2f, 1.f);
 	for (UStaticMeshComponent* Segment : Segments)

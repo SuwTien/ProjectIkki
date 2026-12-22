@@ -18,7 +18,7 @@ class PROJECTIKKI_API AIkkiWarpPortal : public AActor
 public:
 	AIkkiWarpPortal();
 
-	/** Zone d'arrivée (index de IkkiZones), IkkiZones::Town (ville) ou IkkiZones::Menu (hangar). */
+	/** Zone d'arrivée (index de IkkiZones), IkkiZones::Town (ville) ou IkkiZones::Menu (accueil). */
 	void SetDestination(int32 InDestination);
 	int32 GetDestination() const { return Destination; }
 

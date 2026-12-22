@@ -18,7 +18,7 @@
 | `IkkiNet` (`IkkiNetLibrary`) | Partagé : `IsLocallySimulated(Actor)`, vrai si cette machine pilote cet avion. Le vol et la réapparition ne tournent que là. |
 | `IkkiCsv` | Partagé : lecture des listes Excel de `Data/` (CSV UTF-8, « ; » ou « , »), `GetDataPath`, `ReadRows`, `ParseFloat`. Objets et butin. |
 | `UIkkiUserSettings` | Réglages du joueur gardés sur son PC (SaveGame `IkkiSettings`) : sensibilité de la souris (x0,25 à x3), appliquée par le contrôleur. |
-| `UIkkiVisualLibrary` | Partagé : formes de base du moteur (`GetBasicShape`), couleur unie (`ApplyColor`), bloc de silhouette provisoire (`CreateBlock`), silhouette de l'avion (`CreatePlaceholderShip`, partagée par l'avion et le hangar). |
+| `UIkkiVisualLibrary` | Partagé : formes de base du moteur (`GetBasicShape`), couleur unie (`ApplyColor`), bloc de silhouette provisoire (`CreateBlock`), silhouette de l'avion (`CreatePlaceholderShip`). |
 
 ### Flight/
 | Classe | Rôle |
@@ -45,7 +45,7 @@
 | `AIkkiShopStand` | Une boutique : renfoncement dans le mur, comptoir, auvent et marchand (ou le coffre, à la place 0), et le plan invisible qui reçoit le clic (il ne répond qu'au canal Visibility). Créée par `AIkkiTown` sur chaque machine, sans réseau. |
 | `AIkkiMerchant` | Le marchand : `AIkkiTownCharacter` immobile et non répliqué, apparence de la colonne Personnage. |
 | `UIkkiInteractComponent` | Sur le personnage : boutique visée à moins de 20 m, selon le cap de la caméra seulement (`GetAimedShop`). |
-| `SIkkiShopWindow`, `SIkkiChestPage` (`UI/Town/`) | Fenêtre d'une boutique de la ville : choisit la page selon le genre, en réutilisant celles du hangar ; page du coffre (coffre et sac côte à côte). |
+| `SIkkiShopWindow`, `SIkkiChestPage` (`UI/Town/`) | Fenêtre d'une boutique de la ville : choisit la page selon le genre, en réutilisant la fenêtre de l'avion pour le hangar ; page du coffre (coffre et sac côte à côte). |
 | `AIkkiHUD::DrawTown` (`UI/IkkiHUDTown.cpp`) | HUD de la ville : touches, nom des portails et des boutiques. |
 
 ### Data/
@@ -84,10 +84,9 @@
 | Classe | Rôle |
 |---|---|
 | `AIkkiTestArena` | Terrain d'essai : sol de 20 km avec relief (`UIkkiTerrainComponent`), bords (`UIkkiZoneBoundsComponent`), piliers (instances) posés sur le relief, lumière + ciel si absents ; le serveur y fait apparaître les mobs volants. `GetHalfSize` donne la limite de la zone. Place cinq cibles d'entraînement et la course. |
-| `AIkkiWarpPortal` | Portail (anneau, réduit en ville par son échelle ; violet vers une zone, doré vers la ville, bleu vers le hangar). L'avion ou le personnage local qui le traverse appelle `UIkkiWarpComponent::RequestWarp`. |
-| `IkkiZones` (`IkkiZoneCatalog`) | Zones lues dans `Data/Zones.csv` (une ligne par zone, dans l'ordre ; `FIkkiZoneSettings` : nom, graine, hauteur, taille des collines, plaines, plateaux et falaises, trois couleurs du sol par hauteur, soleil, brume, accès depuis la ville) et leurs portails dans `Data/Portails.csv` (Zone;Vers;X;Y en mètres ; Zone = numéro ou VILLE, Vers = numéro, VILLE ou HANGAR). `IkkiZones::Town` = la ville, `IkkiZones::Menu` = le menu et son hangar. `GetDestinationName`. |
+| `AIkkiWarpPortal` | Portail (anneau, réduit en ville par son échelle ; violet vers une zone, doré vers la ville, bleu vers l'accueil, pour changer de personnage). L'avion ou le personnage local qui le traverse appelle `UIkkiWarpComponent::RequestWarp`. |
+| `IkkiZones` (`IkkiZoneCatalog`) | Zones lues dans `Data/Zones.csv` (une ligne par zone, dans l'ordre ; `FIkkiZoneSettings` : nom, graine, hauteur, taille des collines, plaines, plateaux et falaises, trois couleurs du sol par hauteur, soleil, brume, accès depuis la ville) et leurs portails dans `Data/Portails.csv` (Zone;Vers;X;Y en mètres ; Zone = numéro ou VILLE, Vers = numéro, VILLE ou ACCUEIL). `IkkiZones::Town` = la ville, `IkkiZones::Menu` = l'accueil. `GetDestinationName`. |
 | `IkkiZoneLighting` | Soleil (hauteur, direction, couleur, force), ciel et brume de la zone ; crée ce qui manque, propre à chaque machine. |
-| `AIkkiShipPreview` | Vaisseau du hangar : silhouette de l'avion qui tourne lentement. |
 | `AIkkiCharacterPreview` | Personnage de l'accueil : `AIkkiTownCharacter` sur un socle éclairé, qui tourne lentement. |
 | `AIkkiLootCrate` | Caisse de butin qui tourne là où un mob (caisse partagée, serveur) ou une cible (caisse locale) est tombé ; le premier avion à moins de 30 m la ramasse ; disparaît après 60 s. `Drop(World, Lieu, Source, bShared)`. |
 | `UIkkiZoneBoundsComponent` | Bords de la zone : quatre murs invisibles et un plafond (4,5 km), bloquants comme le décor ; l'avion rebondit dessus (le plafond fait redescendre le nez). Construits sur chaque machine. |
@@ -121,13 +120,12 @@
 | Classe | Rôle |
 |---|---|
 | `UIkkiMenuScreen` | Affiche le menu par-dessus le terrain, passe d'une page à l'autre, branche les boutons sur `UIkkiOnlineSessions`. Créé par le contrôleur en mode menu. |
-| `UIkkiMenuStage` | Caméra fixe du menu et ce qui est exposé devant : vaisseau (hangar) ou personnage (accueil). |
-| `SIkkiHomePage` (`Home/`) | Accueil : personnages à gauche, celui qu'on a choisi au milieu, Solo / Héberger / Rejoindre à droite ; en bas Nouveau, Réinitialiser, Effacer, Hangar, Réglages, Quitter. Sans personnage, ouvre la création. |
+| `UIkkiMenuStage` | Caméra fixe du menu et le personnage exposé devant. |
+| `SIkkiHomePage` (`Home/`) | Accueil : personnages à gauche, celui qu'on a choisi au milieu, Solo / Héberger / Rejoindre à droite ; en bas Nouveau, Réinitialiser, Effacer, Réglages, Quitter. Sans personnage, ouvre la création. |
 | `SIkkiCharacterForm` (`Home/`) | Pop-up de création : nom et apparence (liste de `Personnages.csv`), choix définitif. |
-| `SIkkiHangarPage` (`Hub/`) | Hangar : classe (donnée par l'armure) et équipement monté à gauche ; Inventaire (I ou bouton) ouvre la fenêtre à cases au centre, seul endroit où l'armure peut changer (lu dans l'inventaire), une boutique par type d'objet à droite, centre libre pour voir le vaisseau ; Décoller, Retour. |
-| `SIkkiWorkshopPage` (`Hub/`) | Atelier : une ligne par recette (ce qu'on a / ce qu'il faut), bouton Fabriquer, crédits et résultat. Bouton Atelier du hangar. |
-| `SIkkiSellPage` (`Hub/`) | Boutique Vendre : inventaire (clic droit sur le sac = vendre) et liste des objets vendus avec Récupérer. Bouton Vendre du hangar. |
-| `SIkkiShopPage` (`Hub/`) | Boutique d'un ou plusieurs types d'objets (`ShowType`, `ShowItems`) : liste de ces objets (prix, classe, niveau, effet), grisés s'ils ne vont pas à la classe. Bouton Acheter, crédits et résultat de l'achat. |
+| `SIkkiWorkshopPage` (`UI/Town/`) | Atelier : une ligne par recette (ce qu'on a / ce qu'il faut), bouton Fabriquer, crédits et résultat. |
+| `SIkkiSellPage` (`UI/Town/`) | Boutique Vendre : inventaire (clic droit sur le sac = vendre) et liste des objets vendus avec Récupérer. |
+| `SIkkiShopPage` (`UI/Town/`) | Boutique d'un ou plusieurs types d'objets (`ShowItems`) : liste de ces objets (prix, classe, niveau, effet), grisés s'ils ne vont pas à la classe. Bouton Acheter, crédits et résultat de l'achat. |
 | `SIkkiJoinPage` | Amis Steam connectés (Rejoindre si l'ami joue), Actualiser, Rejoindre par IP (tests). |
 | `SIkkiSettingsPage` (`Settings/`) | Onglets Graphismes (`SIkkiGraphicsTab` : qualité Bas à Épique, plein écran ou fenêtre), Gameplay (`SIkkiGameplayTab` : sensibilité de la souris), Touches (`SIkkiKeysTab` : liste lue dans `UIkkiInputSetup::GetKeyHelp`). |
 
@@ -160,7 +158,7 @@
 | Classe | Rôle |
 |---|---|
 | `UIkkiGameWindow` (`UI/`) | Fenêtre ouverte en jeu (avion, boutiques de la ville) : souris libre, l'avion va tout droit. |
-| `SIkkiAircraftWindow` (`UI/`) | Fenêtre de l'avion, la même en vol (contrôleur) et au hangar (`SIkkiHangarPage`) : onglets Équipement (I), Compétences (K), Niveau et stats. La touche de l'onglet ouvert ferme, une autre change d'onglet. |
+| `SIkkiAircraftWindow` (`UI/`) | Fenêtre de l'avion, la même en vol (contrôleur) et au hangar de la ville (`SIkkiShopWindow`) : onglets Équipement (I), Compétences (K), Niveau et stats. La touche de l'onglet ouvert ferme, une autre change d'onglet. |
 | `SIkkiInventoryWindow` | Équipement (5 cases) + sac (6 x 5) ; onglet de la fenêtre de l'avion, ou dans son panneau (`Framed`, boutique Vendre). |
 | `SIkkiSlotGrid` | Grille de `SIkkiItemSlot` : le sac ou le coffre. |
 | `SIkkiItemSlot` | Une case : icône provisoire (`MakeIcon`, couleur + initiales, partagée avec les compétences), infobulle, glisser-déposer (`FIkkiItemDragOp`). |

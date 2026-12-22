@@ -14,7 +14,7 @@
 
 namespace
 {
-	/** Boutons de la barre du bas : plus étroits, il y en a six. */
+	/** Boutons de la barre du bas : plus étroits, il y en a cinq. */
 	constexpr float HomeBarButtonWidth = 200.f;
 }
 
@@ -93,7 +93,6 @@ TSharedRef<SWidget> SIkkiHomePage::MakeBottomBar(const FArguments& InArgs)
 	AddButton(TEXT("R\u00E9initialiser"), WithCharacter, FSimpleDelegate::CreateSP(this, &SIkkiHomePage::AskReset));
 	AddButton(TEXT("Effacer"), WithCharacter, FSimpleDelegate::CreateSP(this, &SIkkiHomePage::AskErase));
 	Bar->AddSlot().AutoWidth()[ SNew(SBox).WidthOverride(IkkiUiStyle::PanelPadding) ];
-	AddButton(TEXT("Hangar"), WithCharacter, InArgs._OnHangar);
 	AddButton(TEXT("R\u00E9glages"), true, InArgs._OnSettings);
 	AddButton(TEXT("Quitter"), true, InArgs._OnQuit);
 	return Bar;

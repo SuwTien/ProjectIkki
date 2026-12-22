@@ -7,7 +7,7 @@
 /**
  * Voyage d'une zone à l'autre (portails), sur le contrôleur du joueur.
  * Seul : recharge le terrain de la nouvelle zone. En ligne : le serveur emmène tout le groupe
- * (un seul hôte pour l'instant), en ville aussi. Hangar : retour au menu, chacun pour soi.
+ * (un seul hôte pour l'instant), en ville aussi. Accueil : choix du personnage, chacun pour soi.
  */
 UCLASS(ClassGroup = (Ikki))
 class PROJECTIKKI_API UIkkiWarpComponent : public UActorComponent

@@ -9,7 +9,7 @@ class SVerticalBox;
 
 /**
  * Page d'accueil : les personnages à gauche, celui qu'on a choisi au milieu (dans le décor, voir UIkkiMenuStage),
- * Solo, Héberger et Rejoindre à droite ; en bas, Nouveau, Réinitialiser, Effacer, Hangar, Réglages et Quitter.
+ * Solo, Héberger et Rejoindre à droite ; en bas, Nouveau, Réinitialiser, Effacer, Réglages et Quitter.
  * Les actions qui quittent la page sont passées par le menu.
  */
 class PROJECTIKKI_API SIkkiHomePage : public SCompoundWidget
@@ -23,7 +23,6 @@ public:
 		SLATE_EVENT(FSimpleDelegate, OnSolo)
 		SLATE_EVENT(FSimpleDelegate, OnHost)
 		SLATE_EVENT(FSimpleDelegate, OnJoin)
-		SLATE_EVENT(FSimpleDelegate, OnHangar)
 		SLATE_EVENT(FSimpleDelegate, OnSettings)
 		SLATE_EVENT(FSimpleDelegate, OnQuit)
 	SLATE_END_ARGS()

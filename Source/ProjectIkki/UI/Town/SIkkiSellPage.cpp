@@ -1,4 +1,4 @@
-#include "UI/Menu/Hub/SIkkiSellPage.h"
+#include "UI/Town/SIkkiSellPage.h"
 
 #include "Inventory/IkkiInventory.h"
 #include "Inventory/IkkiItemCatalog.h"
@@ -49,7 +49,7 @@ void SIkkiSellPage::Construct(const FArguments& InArgs)
 		]
 		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, IkkiUiStyle::Spacing * 2.f)
 		[
-			SNew(SIkkiButton).Text(InArgs._BackText).OnClicked(InArgs._OnBack)
+			SNew(SIkkiButton).Text(FText::FromString(TEXT("Fermer"))).OnClicked(InArgs._OnClose)
 		]
 	];
 }

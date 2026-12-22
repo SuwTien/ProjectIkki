@@ -1,4 +1,4 @@
-#include "UI/Menu/Hub/SIkkiShopPage.h"
+#include "UI/Town/SIkkiShopPage.h"
 
 #include "Inventory/IkkiInventory.h"
 #include "Inventory/IkkiItemCatalog.h"
@@ -38,7 +38,7 @@ void SIkkiShopPage::Construct(const FArguments& InArgs)
 			]
 			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, IkkiUiStyle::Spacing * 2.f, 0.f, 0.f)
 			[
-				SNew(SIkkiButton).Text(InArgs._BackText).OnClicked(InArgs._OnBack)
+				SNew(SIkkiButton).Text(FText::FromString(TEXT("Fermer"))).OnClicked(InArgs._OnClose)
 			]
 		]
 	];
@@ -71,12 +71,6 @@ FText SIkkiShopPage::GetStatusText() const
 	const UIkkiInventory* Owner = Inventory.Get();
 	const FString Credits = Owner ? FString::Printf(TEXT("Cr\u00E9dits : %d"), Owner->GetCredits()) : FString();
 	return FText::FromString(LastResult.IsEmpty() ? Credits : Credits + TEXT("  -  ") + LastResult);
-}
-
-void SIkkiShopPage::ShowType(int32 ItemType)
-{
-	const EIkkiItemType Type = static_cast<EIkkiItemType>(ItemType);
-	ShowItems(TEXT("Boutique : ") + UIkkiItemCatalog::GetTypeName(Type), { Type });
 }
 
 void SIkkiShopPage::ShowItems(const FString& ShopName, const TArray<EIkkiItemType>& Types)

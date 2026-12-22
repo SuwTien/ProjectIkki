@@ -32,7 +32,7 @@ public:
 	static UStaticMeshComponent* CreateBlock(UObject* Owner, USceneComponent* Parent, const TCHAR* Name,
 		const FVector& Location, const FVector& Scale, bool bBlocksCollision);
 
-	/** Silhouette provisoire de l'avion en blocs (axe X = avant), sans collision. Avion du joueur et hangar. À appeler dans un constructeur. */
+	/** Silhouette provisoire de l'avion en blocs (axe X = avant), sans collision. À appeler dans un constructeur. */
 	static void CreatePlaceholderShip(UObject* Owner, USceneComponent* Parent, TArray<TObjectPtr<UStaticMeshComponent>>& OutBlocks);
 
 	/**
