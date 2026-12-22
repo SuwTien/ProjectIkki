@@ -316,3 +316,4 @@
 
 ## Portails rapprochés (23/12/2026)
 - Demande de Ced (0h32) : en ville, le portail de la Vallée verte plus près du centre (trop long de traverser toute la place) : il passe de 80 à 15 m, derrière le coffre. Le Canyon rouge ne garde que le portail vers la Vallée verte ; c'est elle qui ramène en ville. Seul `Data/Portails.csv` change.
+- Validé par Ced le 23/12 à 0h36 (« c'est excellent ») ; fusionné dans main.
