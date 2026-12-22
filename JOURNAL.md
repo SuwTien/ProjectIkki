@@ -245,3 +245,4 @@
 - Test de Ced avec son frère sur la release 0.9 : connexion difficile (chez Ced, pas de bouton Rejoindre quand son frère hébergeait, alors que l'inverse marchait) ; une fois connectés, ils se perdaient de vue (avions petits, carte immense).
 - Page Rejoindre : un bouton Rejoindre pour chaque ami connecté (« en jeu » ou « en ligne »), sans attendre que Steam dise qu'il joue ; la liste se relit toute seule toutes les 5 s.
 - Les avions des joueurs ont un point gris foncé plein (Ced préfère au bleu), visible à toute distance (les mobs gardent leur point qui s'efface au loin).
+- Release 0.9.1 demandée par Ced le 22/12 à 19h pour retester à deux ; fusionné dans main.
