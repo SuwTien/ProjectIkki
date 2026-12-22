@@ -40,6 +40,7 @@ namespace
 			{ &UIkkiInputSetup::Fire, TEXT("IA_Fire"), EInputActionValueType::Boolean, EKeys::LeftMouseButton, TEXT("Canon") },
 			{ &UIkkiInputSetup::Missile, TEXT("IA_Missile"), EInputActionValueType::Boolean, EKeys::RightMouseButton, TEXT("Missile") },
 			{ &UIkkiInputSetup::Inventory, TEXT("IA_Inventory"), EInputActionValueType::Boolean, EKeys::I, TEXT("Inventaire") },
+			{ &UIkkiInputSetup::SkillWindow, TEXT("IA_SkillWindow"), EInputActionValueType::Boolean, EKeys::K, TEXT("Comp\u00E9tences") },
 			{ &UIkkiInputSetup::Quit, TEXT("IA_Quit"), EInputActionValueType::Boolean, EKeys::Escape, TEXT("Quitter") },
 		};
 		return Rows;
@@ -52,6 +53,7 @@ void UIkkiInputSetup::GetKeyHelp(TArray<TPair<FText, FText>>& OutRows)
 	{
 		OutRows.Emplace(FText::FromString(Row.Label), Row.Key.GetDisplayName());
 	}
+	OutRows.Emplace(FText::FromString(TEXT("Barre de comp\u00E9tences")), FText::FromString(TEXT("1 \u00E0 0")));
 }
 
 void UIkkiInputSetup::Build()
@@ -62,5 +64,15 @@ void UIkkiInputSetup::Build()
 		UInputAction* Action = MakeAction(Row.Name, Row.Type);
 		this->*Row.Action = Action;
 		Context->MapKey(Action, Row.Key);
+	}
+
+	// Barre de compétences : touches du haut du clavier, 1 à 9 puis 0 pour la dixième case.
+	static const FKey SkillKeys[] = { EKeys::One, EKeys::Two, EKeys::Three, EKeys::Four, EKeys::Five,
+		EKeys::Six, EKeys::Seven, EKeys::Eight, EKeys::Nine, EKeys::Zero };
+	for (int32 Index = 0; Index < UE_ARRAY_COUNT(SkillKeys); ++Index)
+	{
+		UInputAction* Action = MakeAction(*FString::Printf(TEXT("IA_Skill%d"), Index + 1), EInputActionValueType::Boolean);
+		SkillSlots.Add(Action);
+		Context->MapKey(Action, SkillKeys[Index]);
 	}
 }

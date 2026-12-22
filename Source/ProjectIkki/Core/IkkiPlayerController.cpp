@@ -16,10 +16,15 @@
 #include "Flight/IkkiRollComponent.h"
 #include "Flight/IkkiStrafeComponent.h"
 #include "GameFramework/Pawn.h"
+#include "InputAction.h"
 #include "InputActionValue.h"
 #include "Kismet/KismetSystemLibrary.h"
 #include "Network/IkkiWarpComponent.h"
-#include "UI/Inventory/IkkiInventoryScreen.h"
+#include "UI/IkkiGameWindow.h"
+#include "UI/Inventory/SIkkiInventoryWindow.h"
+#include "UI/Skills/SIkkiSkillWindow.h"
+#include "Inventory/IkkiInventory.h"
+#include "Skills/IkkiSkillComponent.h"
 #include "UI/Menu/IkkiMenuScreen.h"
 
 AIkkiPlayerController::AIkkiPlayerController()
@@ -64,9 +69,12 @@ void AIkkiPlayerController::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	{
 		MenuScreen->Hide();
 	}
-	if (InventoryScreen)
+	for (UIkkiGameWindow* Window : { InventoryWindow.Get(), SkillWindow.Get() })
 	{
-		InventoryScreen->Close();
+		if (Window)
+		{
+			Window->Close();
+		}
 	}
 	Super::EndPlay(EndPlayReason);
 }
@@ -109,6 +117,11 @@ void AIkkiPlayerController::SetupInputComponent()
 	Input->BindAction(InputSetup->Missile, ETriggerEvent::Triggered, this, &AIkkiPlayerController::OnMissile);
 	Input->BindAction(InputSetup->Quit, ETriggerEvent::Started, this, &AIkkiPlayerController::OnQuit);
 	Input->BindAction(InputSetup->Inventory, ETriggerEvent::Started, this, &AIkkiPlayerController::OnInventory);
+	Input->BindAction(InputSetup->SkillWindow, ETriggerEvent::Started, this, &AIkkiPlayerController::OnSkillWindow);
+	for (const UInputAction* SkillAction : InputSetup->SkillSlots)
+	{
+		Input->BindAction(SkillAction, ETriggerEvent::Started, this, &AIkkiPlayerController::OnSkillSlot);
+	}
 }
 
 void AIkkiPlayerController::OnSteer(const FInputActionValue& Value)
@@ -260,13 +273,50 @@ void AIkkiPlayerController::OnMissile()
 	}
 }
 
+void AIkkiPlayerController::ToggleWindow(TObjectPtr<UIkkiGameWindow>& Window, TObjectPtr<UIkkiGameWindow>& Other, TFunctionRef<TSharedRef<SWidget>()> MakeContent)
+{
+	if (Other && Other->IsOpen())
+	{
+		Other->Close();
+	}
+	if (!Window)
+	{
+		Window = NewObject<UIkkiGameWindow>(this);
+	}
+	Window->Toggle(this, MakeContent);
+}
+
 void AIkkiPlayerController::OnInventory()
 {
-	if (!InventoryScreen)
+	ToggleWindow(InventoryWindow, SkillWindow, [this]() -> TSharedRef<SWidget>
 	{
-		InventoryScreen = NewObject<UIkkiInventoryScreen>(this);
+		return SNew(SIkkiInventoryWindow).Inventory(GetGameInstance()->GetSubsystem<UIkkiInventory>());
+	});
+}
+
+void AIkkiPlayerController::OnSkillWindow()
+{
+	ToggleWindow(SkillWindow, InventoryWindow, [this]() -> TSharedRef<SWidget>
+	{
+		return SNew(SIkkiSkillWindow).GameInstance(GetGameInstance());
+	});
+}
+
+void AIkkiPlayerController::OnSkillSlot(const FInputActionInstance& Instance)
+{
+	UIkkiSkillComponent* SkillUser = GetPawnComponent<UIkkiSkillComponent>();
+	if (!InputSetup || !SkillUser)
+	{
+		return;
 	}
-	InventoryScreen->Toggle(this);
+	for (int32 Index = 0; Index < InputSetup->SkillSlots.Num(); ++Index)
+	{
+		if (InputSetup->SkillSlots[Index].Get() == Instance.GetSourceAction())
+		{
+			SkillUser->UseSlot(Index);
+			return;
+		}
+	}
 }
 
 void AIkkiPlayerController::OnQuit()

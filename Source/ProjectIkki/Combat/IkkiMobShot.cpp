@@ -6,6 +6,7 @@
 #include "Core/IkkiVisualLibrary.h"
 #include "Engine/World.h"
 #include "Flight/IkkiRollComponent.h"
+#include "Skills/IkkiSkillComponent.h"
 #include "GameFramework/Pawn.h"
 
 namespace
@@ -133,7 +134,7 @@ void AIkkiMobShot::Tick(float DeltaSeconds)
 	}
 }
 
-bool AIkkiMobShot::HitsVictim() const
+bool AIkkiMobShot::HitsVictim()
 {
 	const APawn* Pawn = Victim.Get();
 	if (!Pawn || !Pawn->IsLocallyControlled() || Pawn->IsHidden())
@@ -146,5 +147,15 @@ bool AIkkiMobShot::HitsVictim() const
 	}
 	// Tonneau au bon moment : la boule passe (ce que le joueur voit sur son écran fait foi).
 	const UIkkiRollComponent* Roll = Pawn->FindComponentByClass<UIkkiRollComponent>();
-	return !(Roll && Roll->IsRolling());
+	if (Roll && Roll->IsRolling())
+	{
+		return false;
+	}
+	// Buff d'évasion : un seul tirage par tir, au moment où il arrive.
+	if (!bEvasionRolled)
+	{
+		bEvasionRolled = true;
+		bEvaded = FMath::FRand() < UIkkiSkillComponent::GetBuffStats(Pawn).EvasionChance;
+	}
+	return !bEvaded;
 }

@@ -32,7 +32,7 @@ protected:
 
 private:
 	/** Machine du joueur visé : vrai si la boule l'atteint (et qu'il n'est pas en plein tonneau). */
-	bool HitsVictim() const;
+	bool HitsVictim();
 
 	/** Tête chercheuse : tourne la vitesse vers l'avion, au plus TurnRate degrés/s ; décroche sur un tonneau tout près. */
 	void Steer(float DeltaSeconds);
@@ -51,6 +51,9 @@ private:
 	float TurnRate = 0.f;
 	/** Le missile a perdu l'avion (tonneau) : il continue tout droit. */
 	bool bLost = false;
+	/** Évasion tirée au sort (une fois) : le tir passe à travers. */
+	bool bEvasionRolled = false;
+	bool bEvaded = false;
 	int32 ShotId = 0;
 	TWeakObjectPtr<UIkkiMobAttackComponent> Source;
 	TWeakObjectPtr<APawn> Victim;

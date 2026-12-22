@@ -228,3 +228,10 @@
 - Changer l'arme d'un mob = changer sa case Attaque dans `Mobs.csv`. Cuirassé : MISSILE_LOURD (1 km). Nouveau mob Frelon (orange, agressif, KAMIKAZE), en petits groupes.
 - Mort du joueur : gros « GAME OVER » au centre de l’écran (Ced, clin d’œil aux vieux joueurs), compte à rebours dessous.
 - Validé par Ced le 22/12 à 1h05 (« il va être temps de faire une petite release ») ; fusionné dans main, release 0.8.
+
+## Étape 22 : compétences (22/12/2026, branche etape-22-competences)
+- Feu vert de Ced le 22/12 à 18h14. `Data/Competences.csv` : une ligne par compétence et par niveau (Id;Niveau;Nom;Classe;Effet;Puissance;Duree;Recharge;Couleur;Description). Les compétences monteront de niveau avec l'avion (niveau 1 tant que la progression n'existe pas).
+- Briques : REPARATION, ATTAQUE (+% dégâts), DEFENSE (-% dégâts reçus), EVASION (% de chances qu'un tir ennemi rate), BOUCLIER (absorbe des points de dégâts), MISSILES (plusieurs missiles par tir).
+- Choix de Ced : Attaque, Défense, Évasion pour toutes les classes ; une par classe : Frénésie (chasseur, deux missiles par tir), Surcharge (bombardier), Bouclier (tank), Soin (support). Ordre des classes : chasseur, bombardier, tank, support.
+- Touche K : fenêtre des compétences de la classe ; on les glisse sur la barre (touches 1 à 0), une barre par classe gardée sur le PC. HUD : barre en bas avec recharge, buff en cours et bouclier.
+- En ligne : le serveur vérifie et lance ; buffs recopiés à tous. L'évasion se tire sur la machine du joueur visé (comme le tonneau).

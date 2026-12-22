@@ -38,6 +38,8 @@ private:
 	void DrawWorldLine(const FVector& Start, const FVector& End, const FLinearColor& Color, float Thickness);
 	void DrawStatusTexts(const APawn& ViewedPawn, const UIkkiFlightComponent& Flight);
 	void DrawBoostGauge(const APawn& ViewedPawn, float Top);
+	/** Barre de compétences en bas de l'écran : touches, recharges, buffs en cours, bouclier. */
+	void DrawSkillBar(const APawn& ViewedPawn);
 
 	void DrawCircle(const FVector2D& Center, float Radius, const FLinearColor& Color, int32 Segments = 64);
 	void DrawCross(const FVector2D& Center, float Size, const FLinearColor& Color);

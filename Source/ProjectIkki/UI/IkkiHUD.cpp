@@ -39,6 +39,7 @@ void AIkkiHUD::DrawHUD()
 	DrawTargetMarkers(*ViewedPawn);
 	DrawRaceMarker();
 	DrawStatusTexts(*ViewedPawn, *Flight);
+	DrawSkillBar(*ViewedPawn);
 }
 
 void AIkkiHUD::DrawSteerCircle(const UIkkiFlightComponent& Flight)

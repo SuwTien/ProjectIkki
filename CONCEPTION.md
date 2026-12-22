@@ -60,7 +60,7 @@ On ne peut pas se battre à la vitesse d'une course. Le document d'origine s'arr
 | Missiles autoguidés | **Clic droit** |
 | Vitesse rapide | **Z** maintenu |
 | Vitesse lente | **S** maintenu |
-| Skills | Touches **1, 2, 3, 4** |
+| Skills | Barre de raccourcis, touches **1 à 0** (10 cases) ; **K** ouvre la fenêtre des compétences |
 | Vitesse normale | Aucune touche |
 | Caméra arrière | **R** maintenu : vue arrière ; on revient à la vue avant en relâchant |
 | Caméra libre | Pendant que **R** est maintenu, la souris dirige la caméra autour de l'avion, et **l'avion vole tout droit** (il ne tourne plus) ; tout le reste reste actif (vitesses, strafe, tonneaux, tirs), seule la direction à la souris est suspendue |

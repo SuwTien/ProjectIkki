@@ -78,6 +78,14 @@ public:
 	UPROPERTY()
 	TObjectPtr<UInputAction> Inventory;
 
+	/** K : ouvrir ou fermer la fenêtre des compétences. */
+	UPROPERTY()
+	TObjectPtr<UInputAction> SkillWindow;
+
+	/** Touches 1 à 9 puis 0 : les dix cases de la barre de compétences (index 0..9). */
+	UPROPERTY()
+	TArray<TObjectPtr<UInputAction>> SkillSlots;
+
 	/** Échap : quitter le jeu. */
 	UPROPERTY()
 	TObjectPtr<UInputAction> Quit;

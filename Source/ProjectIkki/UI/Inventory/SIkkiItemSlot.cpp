@@ -8,24 +8,21 @@
 #include "Widgets/SOverlay.h"
 #include "Widgets/Text/STextBlock.h"
 
-namespace
+TSharedRef<SWidget> SIkkiItemSlot::MakeIcon(const TAttribute<FSlateColor>& Color, const TAttribute<FText>& Text)
 {
-	TSharedRef<SWidget> MakeIcon(const TAttribute<FSlateColor>& Color, const TAttribute<FText>& Text)
-	{
-		return SNew(SBox)
-			.WidthOverride(SIkkiItemSlot::Size)
-			.HeightOverride(SIkkiItemSlot::Size)
+	return SNew(SBox)
+		.WidthOverride(SIkkiItemSlot::Size)
+		.HeightOverride(SIkkiItemSlot::Size)
+		[
+			SNew(SBorder)
+			.BorderImage(IkkiUiStyle::SolidBrush())
+			.BorderBackgroundColor(Color)
+			.HAlign(HAlign_Center)
+			.VAlign(VAlign_Center)
 			[
-				SNew(SBorder)
-				.BorderImage(IkkiUiStyle::SolidBrush())
-				.BorderBackgroundColor(Color)
-				.HAlign(HAlign_Center)
-				.VAlign(VAlign_Center)
-				[
-					SNew(STextBlock).Text(Text).Font(IkkiUiStyle::ButtonFont()).ColorAndOpacity(FLinearColor::Black)
-				]
-			];
-	}
+				SNew(STextBlock).Text(Text).Font(IkkiUiStyle::ButtonFont()).ColorAndOpacity(FLinearColor::Black)
+			]
+		];
 }
 
 TSharedRef<FIkkiItemDragOp> FIkkiItemDragOp::New(const FIkkiSlotRef& InSource, const FIkkiItemDefinition& Item)
@@ -40,7 +37,7 @@ TSharedRef<FIkkiItemDragOp> FIkkiItemDragOp::New(const FIkkiSlotRef& InSource, c
 
 TSharedPtr<SWidget> FIkkiItemDragOp::GetDefaultDecorator() const
 {
-	return MakeIcon(FSlateColor(Color), ShortName);
+	return SIkkiItemSlot::MakeIcon(FSlateColor(Color), ShortName);
 }
 
 void SIkkiItemSlot::Construct(const FArguments& InArgs)

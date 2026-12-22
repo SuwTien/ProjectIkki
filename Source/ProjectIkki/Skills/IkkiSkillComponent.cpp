@@ -1,0 +1,234 @@
+#include "Skills/IkkiSkillComponent.h"
+
+#include "Combat/IkkiHealthComponent.h"
+#include "Engine/GameInstance.h"
+#include "Engine/World.h"
+#include "GameFramework/GameStateBase.h"
+#include "Inventory/IkkiLoadoutComponent.h"
+#include "Net/UnrealNetwork.h"
+#include "Skills/IkkiSkillBar.h"
+#include "Skills/IkkiSkillCatalog.h"
+
+namespace
+{
+	/** Le serveur range les buffs finis quelques fois par seconde. */
+	constexpr float SkillRefreshInterval = 0.2f;
+	/** Plafonds : jamais invincible ni intouchable. */
+	constexpr float SkillMaxDamageReduction = 0.9f;
+	constexpr float SkillMaxEvasion = 0.9f;
+	/** Niveau de l'avion : 1 tant que la progression n'existe pas. */
+	constexpr int32 SkillAircraftLevel = 1;
+}
+
+UIkkiSkillComponent::UIkkiSkillComponent()
+{
+	PrimaryComponentTick.bCanEverTick = true;
+	SetIsReplicatedByDefault(true);
+}
+
+void UIkkiSkillComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	DOREPLIFETIME(UIkkiSkillComponent, ActiveBuffs);
+	DOREPLIFETIME_CONDITION(UIkkiSkillComponent, Cooldowns, COND_OwnerOnly);
+}
+
+void UIkkiSkillComponent::BeginPlay()
+{
+	Super::BeginPlay();
+	if (GetOwner()->HasAuthority())
+	{
+		if (UIkkiHealthComponent* Health = GetOwner()->FindComponentByClass<UIkkiHealthComponent>())
+		{
+			Health->OnDeath.AddUObject(this, &UIkkiSkillComponent::HandleDeath);
+		}
+	}
+}
+
+float UIkkiSkillComponent::GetNetTime() const
+{
+	const AGameStateBase* GameState = GetWorld()->GetGameState();
+	return static_cast<float>(GameState ? GameState->GetServerWorldTimeSeconds() : GetWorld()->GetTimeSeconds());
+}
+
+void UIkkiSkillComponent::UseSlot(int32 Index)
+{
+	const UIkkiLoadoutComponent* Loadout = GetOwner()->FindComponentByClass<UIkkiLoadoutComponent>();
+	UIkkiSkillBar* Bar = GetWorld()->GetGameInstance()->GetSubsystem<UIkkiSkillBar>();
+	if (!Loadout || !Bar || !Loadout->GetAircraftClass())
+	{
+		return;
+	}
+	const FName SkillId = Bar->GetSlot(Loadout->GetAircraftClass(), Index);
+	float Unused;
+	if (SkillId.IsNone() || GetCooldownLeft(SkillId, Unused) > 0.f)
+	{
+		return;
+	}
+	if (GetOwner()->HasAuthority())
+	{
+		TryUseSkill(SkillId);
+	}
+	else
+	{
+		ServerUseSkill(SkillId);
+	}
+}
+
+void UIkkiSkillComponent::ServerUseSkill_Implementation(FName SkillId)
+{
+	TryUseSkill(SkillId);
+}
+
+void UIkkiSkillComponent::TryUseSkill(FName SkillId)
+{
+	const UIkkiSkillCatalog* Catalog = GetWorld()->GetGameInstance()->GetSubsystem<UIkkiSkillCatalog>();
+	const UIkkiLoadoutComponent* Loadout = GetOwner()->FindComponentByClass<UIkkiLoadoutComponent>();
+	const UIkkiHealthComponent* Health = GetOwner()->FindComponentByClass<UIkkiHealthComponent>();
+	const FIkkiSkillDefinition* Skill = Catalog ? Catalog->Find(SkillId, SkillAircraftLevel) : nullptr;
+	float Unused;
+	if (!Skill || !Loadout || !Skill->FitsClass(Loadout->GetAircraftClass()) || (Health && Health->IsDead()) || GetCooldownLeft(SkillId, Unused) > 0.f)
+	{
+		return;
+	}
+	Apply(*Skill);
+
+	const float Now = GetNetTime();
+	Cooldowns.RemoveAll([SkillId](const FIkkiSkillCooldown& Cooldown) { return Cooldown.SkillId == SkillId; });
+	FIkkiSkillCooldown& Cooldown = Cooldowns.AddDefaulted_GetRef();
+	Cooldown.SkillId = SkillId;
+	Cooldown.ReadyTime = Now + Skill->Cooldown;
+	Cooldown.Duration = Skill->Cooldown;
+	GetOwner()->ForceNetUpdate();
+}
+
+void UIkkiSkillComponent::Apply(const FIkkiSkillDefinition& Skill)
+{
+	UIkkiHealthComponent* Health = GetOwner()->FindComponentByClass<UIkkiHealthComponent>();
+	if (Skill.Effect == EIkkiSkillEffect::Repair)
+	{
+		if (Health)
+		{
+			Health->Heal(Skill.Power);
+		}
+		return;
+	}
+	// Buff : relancé, il repart pour toute sa durée (pas de cumul de la même compétence).
+	ActiveBuffs.RemoveAll([&Skill](const FIkkiActiveBuff& Buff) { return Buff.SkillId == Skill.Id; });
+	FIkkiActiveBuff& Buff = ActiveBuffs.AddDefaulted_GetRef();
+	Buff.SkillId = Skill.Id;
+	Buff.Effect = static_cast<uint8>(Skill.Effect);
+	Buff.Power = Skill.Power;
+	Buff.EndTime = GetNetTime() + Skill.Duration;
+	if (Skill.Effect == EIkkiSkillEffect::Shield && Health)
+	{
+		Health->SetShield(Skill.Power);
+	}
+	RefreshBuffs();
+}
+
+void UIkkiSkillComponent::HandleDeath(AActor* DeadActor)
+{
+	ClearBuffs();
+}
+
+void UIkkiSkillComponent::ClearBuffs()
+{
+	ActiveBuffs.Reset();
+	RefreshBuffs();
+}
+
+void UIkkiSkillComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
+{
+	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
+	if (!GetOwner()->HasAuthority())
+	{
+		return;
+	}
+	RefreshTime -= DeltaTime;
+	if (RefreshTime <= 0.f)
+	{
+		RefreshTime = SkillRefreshInterval;
+		RefreshBuffs();
+	}
+}
+
+void UIkkiSkillComponent::RefreshBuffs()
+{
+	const float Now = GetNetTime();
+	const int32 Removed = ActiveBuffs.RemoveAll([Now](const FIkkiActiveBuff& Buff) { return Buff.EndTime <= Now; });
+	Cooldowns.RemoveAll([Now](const FIkkiSkillCooldown& Cooldown) { return Cooldown.ReadyTime <= Now; });
+
+	UIkkiHealthComponent* Health = GetOwner()->FindComponentByClass<UIkkiHealthComponent>();
+	if (Health)
+	{
+		Health->SetDamageTakenFactor(ComputeStats().DamageTakenFactor);
+		const bool bShieldBuff = ActiveBuffs.ContainsByPredicate([](const FIkkiActiveBuff& Buff) { return Buff.Effect == static_cast<uint8>(EIkkiSkillEffect::Shield); });
+		if (!bShieldBuff)
+		{
+			Health->SetShield(0.f);
+		}
+	}
+	if (Removed > 0)
+	{
+		GetOwner()->ForceNetUpdate();
+	}
+}
+
+FIkkiBuffStats UIkkiSkillComponent::ComputeStats() const
+{
+	FIkkiBuffStats Stats;
+	const float Now = GetNetTime();
+	float Attack = 0.f, Defense = 0.f, Evasion = 0.f;
+	for (const FIkkiActiveBuff& Buff : ActiveBuffs)
+	{
+		if (Buff.EndTime <= Now)
+		{
+			continue;
+		}
+		switch (static_cast<EIkkiSkillEffect>(Buff.Effect))
+		{
+		case EIkkiSkillEffect::AttackBuff: Attack += Buff.Power; break;
+		case EIkkiSkillEffect::DefenseBuff: Defense += Buff.Power; break;
+		case EIkkiSkillEffect::EvasionBuff: Evasion += Buff.Power; break;
+		case EIkkiSkillEffect::MultiMissile: Stats.MissilesPerShot = FMath::Max(Stats.MissilesPerShot, FMath::RoundToInt(Buff.Power)); break;
+		default: break;
+		}
+	}
+	Stats.DamageFactor = 1.f + Attack / 100.f;
+	Stats.DamageTakenFactor = 1.f - FMath::Min(SkillMaxDamageReduction, Defense / 100.f);
+	Stats.EvasionChance = FMath::Min(SkillMaxEvasion, Evasion / 100.f);
+	return Stats;
+}
+
+FIkkiBuffStats UIkkiSkillComponent::GetBuffStats(const AActor* Actor)
+{
+	const UIkkiSkillComponent* Skills = Actor ? Actor->FindComponentByClass<UIkkiSkillComponent>() : nullptr;
+	return Skills ? Skills->ComputeStats() : FIkkiBuffStats();
+}
+
+float UIkkiSkillComponent::GetCooldownLeft(FName SkillId, float& OutDuration) const
+{
+	OutDuration = 0.f;
+	for (const FIkkiSkillCooldown& Cooldown : Cooldowns)
+	{
+		if (Cooldown.SkillId == SkillId)
+		{
+			OutDuration = Cooldown.Duration;
+			return FMath::Max(0.f, Cooldown.ReadyTime - GetNetTime());
+		}
+	}
+	return 0.f;
+}
+
+float UIkkiSkillComponent::GetBuffTimeLeft(FName SkillId) const
+{
+	for (const FIkkiActiveBuff& Buff : ActiveBuffs)
+	{
+		if (Buff.SkillId == SkillId)
+		{
+			return FMath::Max(0.f, Buff.EndTime - GetNetTime());
+		}
+	}
+	return 0.f;
+}

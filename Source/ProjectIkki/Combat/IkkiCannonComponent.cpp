@@ -1,4 +1,5 @@
 #include "Combat/IkkiCannonComponent.h"
+#include "Skills/IkkiSkillComponent.h"
 
 #include "Combat/IkkiAimComponent.h"
 #include "Combat/IkkiHealthComponent.h"
@@ -73,7 +74,7 @@ void UIkkiCannonComponent::FireOnce()
 	{
 		if (UIkkiHealthComponent* Health = HitActor->FindComponentByClass<UIkkiHealthComponent>())
 		{
-			Health->ApplyDamage(Settings.Damage, GetOwner());
+			Health->ApplyDamage(Settings.Damage * UIkkiSkillComponent::GetBuffStats(GetOwner()).DamageFactor, GetOwner());
 		}
 	}
 
@@ -124,7 +125,7 @@ void UIkkiCannonComponent::ServerFire_Implementation(AActor* HitActor, FVector_N
 	{
 		if (UIkkiHealthComponent* Health = HitActor->FindComponentByClass<UIkkiHealthComponent>())
 		{
-			Health->ApplyDamage(Settings.Damage, GetOwner());
+			Health->ApplyDamage(Settings.Damage * UIkkiSkillComponent::GetBuffStats(GetOwner()).DamageFactor, GetOwner());
 		}
 	}
 	MulticastShot(HitActor, MissEnd);

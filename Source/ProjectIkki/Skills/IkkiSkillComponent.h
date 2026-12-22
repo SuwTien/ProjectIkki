@@ -1,0 +1,113 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Components/ActorComponent.h"
+#include "Data/IkkiSkillDefinition.h"
+#include "IkkiSkillComponent.generated.h"
+
+/** Ce que les buffs en cours changent sur l'avion. Sans buff (ou sans ce composant, un mob) : rien. */
+struct FIkkiBuffStats
+{
+	/** Multiplie les dégâts du canon et des missiles. */
+	float DamageFactor = 1.f;
+	/** Multiplie les dégâts reçus. */
+	float DamageTakenFactor = 1.f;
+	/** Chances (0..1) qu'un tir ennemi rate. */
+	float EvasionChance = 0.f;
+	/** Missiles par tir. */
+	int32 MissilesPerShot = 1;
+};
+
+/** Un buff en cours, recopié à tous (effets et HUD). */
+USTRUCT()
+struct FIkkiActiveBuff
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	FName SkillId;
+
+	UPROPERTY()
+	uint8 Effect = 0;
+
+	UPROPERTY()
+	float Power = 0.f;
+
+	/** Heure du serveur où il s'arrête. */
+	UPROPERTY()
+	float EndTime = 0.f;
+};
+
+/** Une compétence en recharge, recopiée au pilote (HUD). */
+USTRUCT()
+struct FIkkiSkillCooldown
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	FName SkillId;
+
+	/** Heure du serveur où elle est de nouveau prête. */
+	UPROPERTY()
+	float ReadyTime = 0.f;
+
+	UPROPERTY()
+	float Duration = 0.f;
+};
+
+/**
+ * Compétences de l'avion : le pilote appuie sur une touche de la barre (1 à 0), le serveur vérifie
+ * (compétence de sa classe, rechargée, avion en vie) puis lance la brique : réparation tout de suite,
+ * ou buff pour quelques secondes. Les buffs sont recopiés à tous : chaque machine en tire les mêmes
+ * effets (GetBuffStats), que le canon, les missiles, la vie et les tirs de mobs consultent.
+ */
+UCLASS(ClassGroup = (Ikki), meta = (BlueprintSpawnableComponent))
+class PROJECTIKKI_API UIkkiSkillComponent : public UActorComponent
+{
+	GENERATED_BODY()
+
+public:
+	UIkkiSkillComponent();
+
+	/** Pilote : lance la compétence de cette case de la barre (0..9). */
+	void UseSlot(int32 Index);
+
+	/** Effets des buffs en cours sur cet acteur (valeurs neutres s'il n'a pas de compétences). */
+	static FIkkiBuffStats GetBuffStats(const AActor* Actor);
+
+	/** Recharge restante d'une compétence, en s, et sa durée totale (HUD). */
+	float GetCooldownLeft(FName SkillId, float& OutDuration) const;
+
+	/** Temps restant du buff de cette compétence, en s (0 s'il n'est pas actif). */
+	float GetBuffTimeLeft(FName SkillId) const;
+
+	/** Heure du serveur, connue de tous. */
+	float GetNetTime() const;
+
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+
+protected:
+	virtual void BeginPlay() override;
+	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
+
+private:
+	UFUNCTION(Server, Reliable)
+	void ServerUseSkill(FName SkillId);
+
+	/** Serveur : vérifie puis lance. */
+	void TryUseSkill(FName SkillId);
+	void Apply(const FIkkiSkillDefinition& Skill);
+	void ClearBuffs();
+	void HandleDeath(AActor* DeadActor);
+	/** Serveur : retire les buffs finis et met à jour ce qui en dépend (bouclier, dégâts reçus). */
+	void RefreshBuffs();
+	FIkkiBuffStats ComputeStats() const;
+
+	UPROPERTY(Replicated)
+	TArray<FIkkiActiveBuff> ActiveBuffs;
+
+	UPROPERTY(Replicated)
+	TArray<FIkkiSkillCooldown> Cooldowns;
+
+	float RefreshTime = 0.f;
+};

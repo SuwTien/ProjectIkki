@@ -26,6 +26,16 @@ public:
 	void ApplyDamage(float Amount, AActor* DamageInstigator = nullptr);
 	void ResetHealth();
 
+	/** Serveur : rend des points de vie (sans dépasser le maximum). */
+	void Heal(float Amount);
+
+	/** Serveur : bouclier qui absorbe les dégâts avant la vie (compétence BOUCLIER). */
+	void SetShield(float Points);
+	float GetShield() const { return Shield; }
+
+	/** Serveur : multiplie les dégâts reçus (compétence DEFENSE). */
+	void SetDamageTakenFactor(float Factor) { DamageTakenFactor = FMath::Max(0.f, Factor); }
+
 	/** Change le maximum (blindage monté) en gardant la même part de vie. Appelé sur toutes les machines. */
 	void SetMaxHealth(float NewMax);
 	float GetHealth() const { return Health; }
@@ -44,4 +54,9 @@ protected:
 private:
 	UPROPERTY(Replicated)
 	float Health = 0.f;
+
+	UPROPERTY(Replicated)
+	float Shield = 0.f;
+
+	float DamageTakenFactor = 1.f;
 };

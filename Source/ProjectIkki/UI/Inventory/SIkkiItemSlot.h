@@ -40,6 +40,9 @@ public:
 	/** Taille d'une case, en pixels. */
 	static constexpr float Size = 64.f;
 
+	/** Icône provisoire : carré de couleur avec des initiales (objets et compétences). */
+	static TSharedRef<SWidget> MakeIcon(const TAttribute<FSlateColor>& Color, const TAttribute<FText>& Text);
+
 	/** Initiales d'un nom (« Canon jumelé » -> « CJ »). */
 	static FText MakeShortName(const FString& Name);
 

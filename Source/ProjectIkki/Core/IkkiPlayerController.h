@@ -16,7 +16,9 @@ class UIkkiInputSetup;
  */
 class UIkkiMenuScreen;
 class UIkkiWarpComponent;
-class UIkkiInventoryScreen;
+class UIkkiGameWindow;
+struct FInputActionInstance;
+class SWidget;
 
 UCLASS()
 class PROJECTIKKI_API AIkkiPlayerController : public APlayerController
@@ -69,10 +71,20 @@ private:
 	void OnMissile();
 	void OnQuit();
 	void OnInventory();
+	void OnSkillWindow();
+	/** Touche 1 à 0 : la case de la barre qui correspond à l'action. */
+	void OnSkillSlot(const FInputActionInstance& Instance);
+
+	/** Ouvre une fenêtre (en fermant l'autre), ou la ferme. */
+	void ToggleWindow(TObjectPtr<UIkkiGameWindow>& Window, TObjectPtr<UIkkiGameWindow>& Other, TFunctionRef<TSharedRef<SWidget>()> MakeContent);
 
 	/** Fenêtre d'inventaire (touche I). */
 	UPROPERTY()
-	TObjectPtr<UIkkiInventoryScreen> InventoryScreen;
+	TObjectPtr<UIkkiGameWindow> InventoryWindow;
+
+	/** Fenêtre des compétences (touche K). */
+	UPROPERTY()
+	TObjectPtr<UIkkiGameWindow> SkillWindow;
 
 	/** Voyages par les portails. */
 	UPROPERTY(VisibleAnywhere, Category = "Ikki")

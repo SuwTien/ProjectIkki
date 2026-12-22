@@ -1,0 +1,119 @@
+#include "Skills/IkkiSkillCatalog.h"
+
+#include "Core/IkkiCsv.h"
+
+DEFINE_LOG_CATEGORY_STATIC(LogIkkiSkills, Log, All);
+
+namespace
+{
+	/** Colonnes de Competences.csv, dans cet ordre. */
+	enum ESkillColumn : int32 { SkillColId, SkillColLevel, SkillColName, SkillColClass, SkillColEffect, SkillColPower, SkillColDuration, SkillColCooldown, SkillColColor, SkillColDescription, SkillColumnCount };
+
+	EIkkiSkillEffect ParseSkillEffect(const FString& Field)
+	{
+		const FString Upper = Field.ToUpper();
+		if (Upper == TEXT("REPARATION"))
+		{
+			return EIkkiSkillEffect::Repair;
+		}
+		if (Upper == TEXT("ATTAQUE"))
+		{
+			return EIkkiSkillEffect::AttackBuff;
+		}
+		if (Upper == TEXT("DEFENSE"))
+		{
+			return EIkkiSkillEffect::DefenseBuff;
+		}
+		if (Upper == TEXT("EVASION"))
+		{
+			return EIkkiSkillEffect::EvasionBuff;
+		}
+		if (Upper == TEXT("BOUCLIER"))
+		{
+			return EIkkiSkillEffect::Shield;
+		}
+		return Upper == TEXT("MISSILES") ? EIkkiSkillEffect::MultiMissile : EIkkiSkillEffect::None;
+	}
+}
+
+void UIkkiSkillCatalog::Initialize(FSubsystemCollectionBase& Collection)
+{
+	Super::Initialize(Collection);
+	TArray<TArray<FString>> Rows;
+	IkkiCsv::ReadRows(IkkiCsv::GetDataPath(TEXT("Competences.csv")), Rows);
+	for (const TArray<FString>& Fields : Rows)
+	{
+		if (Fields.Num() < SkillColDescription || Fields[SkillColId].IsEmpty())
+		{
+			continue;
+		}
+		FIkkiSkillDefinition Skill;
+		Skill.Id = FName(*Fields[SkillColId].ToUpper());
+		Skill.Level = FMath::Max(1, FCString::Atoi(*Fields[SkillColLevel]));
+		Skill.Name = Fields[SkillColName];
+		Skill.AircraftClasses = Fields[SkillColClass].IsEmpty() ? TEXT("*") : Fields[SkillColClass].ToUpper();
+		Skill.Effect = ParseSkillEffect(Fields[SkillColEffect]);
+		Skill.Power = FMath::Max(0.f, IkkiCsv::ParseFloat(Fields[SkillColPower]));
+		Skill.Duration = FMath::Max(0.f, IkkiCsv::ParseFloat(Fields[SkillColDuration]));
+		Skill.Cooldown = FMath::Max(0.5f, IkkiCsv::ParseFloat(Fields[SkillColCooldown]));
+		Skill.Color = FLinearColor::FromSRGBColor(FColor::FromHex(Fields[SkillColColor]));
+		Skill.Description = Fields.IsValidIndex(SkillColDescription) ? Fields[SkillColDescription] : FString();
+		if (Skill.Effect == EIkkiSkillEffect::None)
+		{
+			UE_LOG(LogIkkiSkills, Warning, TEXT("Competences.csv : effet inconnu %s pour %s"), *Fields[SkillColEffect], *Skill.Id.ToString());
+			continue;
+		}
+		IndexById.FindOrAdd(Skill.Id).Add(Skills.Add(Skill));
+	}
+	for (TPair<FName, TArray<int32>>& Levels : IndexById)
+	{
+		Levels.Value.Sort([this](int32 A, int32 B) { return Skills[A].Level < Skills[B].Level; });
+	}
+	UE_LOG(LogIkkiSkills, Log, TEXT("%d compétences"), Skills.Num());
+}
+
+const FIkkiSkillDefinition* UIkkiSkillCatalog::Find(FName Id, int32 Level) const
+{
+	const TArray<int32>* Levels = IndexById.Find(Id);
+	if (!Levels || Levels->IsEmpty())
+	{
+		return nullptr;
+	}
+	// Le plus haut niveau atteint ; au moins le premier.
+	const FIkkiSkillDefinition* Best = &Skills[(*Levels)[0]];
+	for (const int32 Index : *Levels)
+	{
+		if (Skills[Index].Level <= Level)
+		{
+			Best = &Skills[Index];
+		}
+	}
+	return Best;
+}
+
+void UIkkiSkillCatalog::GetForClass(TCHAR Class, TArray<const FIkkiSkillDefinition*>& OutSkills) const
+{
+	for (const FIkkiSkillDefinition& Skill : Skills)
+	{
+		if (Skill.FitsClass(Class) && Find(Skill.Id) == &Skill)
+		{
+			OutSkills.Add(&Skill);
+		}
+	}
+}
+
+FString UIkkiSkillCatalog::GetEffectText(const FIkkiSkillDefinition& Skill)
+{
+	const int32 Power = FMath::RoundToInt(Skill.Power);
+	const int32 Duration = FMath::RoundToInt(Skill.Duration);
+	switch (Skill.Effect)
+	{
+	case EIkkiSkillEffect::Repair: return FString::Printf(TEXT("Rend %d points de vie"), Power);
+	case EIkkiSkillEffect::AttackBuff: return FString::Printf(TEXT("+%d %% de d\u00E9g\u00E2ts pendant %d s"), Power, Duration);
+	case EIkkiSkillEffect::DefenseBuff: return FString::Printf(TEXT("-%d %% de d\u00E9g\u00E2ts re\u00E7us pendant %d s"), Power, Duration);
+	case EIkkiSkillEffect::EvasionBuff: return FString::Printf(TEXT("%d %% de chances d'esquiver un tir pendant %d s"), Power, Duration);
+	case EIkkiSkillEffect::Shield: return FString::Printf(TEXT("Bouclier de %d points pendant %d s"), Power, Duration);
+	case EIkkiSkillEffect::MultiMissile: return FString::Printf(TEXT("%d missiles par tir pendant %d s"), Power, Duration);
+	default: return FString();
+	}
+}

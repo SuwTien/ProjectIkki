@@ -18,6 +18,13 @@ enum class EIkkiItemType : uint8
 /** Nombre de cases d'équipement : une par type montable (tous les types avant Material). */
 inline constexpr int32 IkkiEquipmentSlotCount = static_cast<int32>(EIkkiItemType::Material);
 
+/** Vrai si une liste de classes (« T », « CBS » ou * pour toutes) contient cette classe. Objets et compétences. */
+inline bool IkkiClassListFits(const FString& Classes, TCHAR Class)
+{
+	int32 Unused;
+	return Classes == TEXT("*") || Classes.FindChar(Class, Unused);
+}
+
 /** Un objet du jeu, tel que décrit par une ligne d'une liste de Data/Objets/ (une liste par type). */
 struct FIkkiItemDefinition
 {
@@ -36,17 +43,14 @@ struct FIkkiItemDefinition
 	FString Description;
 
 	/** Vrai si un avion de cette classe peut monter l'objet. */
-	bool FitsClass(TCHAR Class) const
-	{
-		int32 Unused;
-		return AircraftClasses == TEXT("*") || AircraftClasses.FindChar(Class, Unused);
-	}
+	bool FitsClass(TCHAR Class) const { return IkkiClassListFits(AircraftClasses, Class); }
 };
 
 /** Classes d'avions : C chasseur, B bombardier, S support, T tank (CONCEPTION.md section 4). */
 namespace IkkiAircraftClass
 {
-	inline constexpr TCHAR All[] = { TEXT('C'), TEXT('B'), TEXT('S'), TEXT('T') };
+	/** Dans l'ordre préféré de Ced : chasseur, bombardier, tank, support. */
+	inline constexpr TCHAR All[] = { TEXT('C'), TEXT('B'), TEXT('T'), TEXT('S') };
 	inline constexpr TCHAR Default = TEXT('C');
 
 	inline bool IsValid(TCHAR Class)

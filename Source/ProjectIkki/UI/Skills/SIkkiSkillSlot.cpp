@@ -1,0 +1,149 @@
+#include "UI/Skills/SIkkiSkillSlot.h"
+
+#include "Engine/GameInstance.h"
+#include "Skills/IkkiSkillBar.h"
+#include "Skills/IkkiSkillCatalog.h"
+#include "UI/Inventory/SIkkiItemSlot.h"
+#include "UI/Kit/IkkiUiStyle.h"
+#include "Widgets/Layout/SBorder.h"
+#include "Widgets/SOverlay.h"
+#include "Widgets/Text/STextBlock.h"
+
+TSharedRef<FIkkiSkillDragOp> FIkkiSkillDragOp::New(const FIkkiSkillDefinition& Skill, int32 InFromBarIndex)
+{
+	TSharedRef<FIkkiSkillDragOp> Operation = MakeShared<FIkkiSkillDragOp>();
+	Operation->SkillId = Skill.Id;
+	Operation->FromBarIndex = InFromBarIndex;
+	Operation->Color = Skill.Color;
+	Operation->ShortName = SIkkiItemSlot::MakeShortName(Skill.Name);
+	Operation->Construct();
+	return Operation;
+}
+
+TSharedPtr<SWidget> FIkkiSkillDragOp::GetDefaultDecorator() const
+{
+	return SIkkiItemSlot::MakeIcon(FSlateColor(Color), ShortName);
+}
+
+FText SIkkiSkillSlot::GetKeyText(int32 InBarIndex)
+{
+	return FText::AsNumber((InBarIndex + 1) % 10);
+}
+
+void SIkkiSkillSlot::Construct(const FArguments& InArgs)
+{
+	GameInstance = InArgs._GameInstance;
+	Class = InArgs._Class;
+	BarIndex = InArgs._BarIndex;
+	FixedSkillId = InArgs._SkillId;
+
+	ChildSlot
+	[
+		SNew(SBorder)
+		.BorderImage(IkkiUiStyle::SolidBrush())
+		.BorderBackgroundColor(FLinearColor(0.f, 0.f, 0.f, 0.6f))
+		.Padding(2.f)
+		.ToolTipText(this, &SIkkiSkillSlot::GetTooltip)
+		[
+			SNew(SOverlay)
+			+ SOverlay::Slot()
+			[
+				SIkkiItemSlot::MakeIcon(TAttribute<FSlateColor>(this, &SIkkiSkillSlot::GetIconColor), TAttribute<FText>(this, &SIkkiSkillSlot::GetShortName))
+			]
+			// Touche de la case, en haut à gauche (barre seulement).
+			+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(3.f, 1.f, 0.f, 0.f)
+			[
+				SNew(STextBlock)
+				.Text(IsBarSlot() ? GetKeyText(BarIndex) : FText::GetEmpty())
+				.Font(IkkiUiStyle::BodyFont())
+				.ColorAndOpacity(IkkiUiStyle::Text())
+			]
+		]
+	];
+}
+
+const FIkkiSkillDefinition* SIkkiSkillSlot::GetSkill() const
+{
+	UGameInstance* Instance = GameInstance.Get();
+	if (!Instance)
+	{
+		return nullptr;
+	}
+	const UIkkiSkillCatalog* Catalog = Instance->GetSubsystem<UIkkiSkillCatalog>();
+	UIkkiSkillBar* Bar = Instance->GetSubsystem<UIkkiSkillBar>();
+	const FName Id = IsBarSlot() ? (Bar ? Bar->GetSlot(Class, BarIndex) : NAME_None) : FixedSkillId;
+	return Catalog && !Id.IsNone() ? Catalog->Find(Id) : nullptr;
+}
+
+FSlateColor SIkkiSkillSlot::GetIconColor() const
+{
+	const FIkkiSkillDefinition* Skill = GetSkill();
+	return FSlateColor(Skill ? Skill->Color : FLinearColor(1.f, 1.f, 1.f, 0.06f));
+}
+
+FText SIkkiSkillSlot::GetShortName() const
+{
+	const FIkkiSkillDefinition* Skill = GetSkill();
+	return Skill ? SIkkiItemSlot::MakeShortName(Skill->Name) : FText::GetEmpty();
+}
+
+FText SIkkiSkillSlot::GetTooltip() const
+{
+	const FIkkiSkillDefinition* Skill = GetSkill();
+	if (!Skill)
+	{
+		return FText::GetEmpty();
+	}
+	return FText::FromString(FString::Printf(TEXT("%s (niveau %d)\n%s\nRecharge %d s - avion : %s\n%s%s"),
+		*Skill->Name, Skill->Level, *UIkkiSkillCatalog::GetEffectText(*Skill), FMath::RoundToInt(Skill->Cooldown),
+		*IkkiAircraftClass::DescribeClasses(Skill->AircraftClasses), *Skill->Description,
+		IsBarSlot() ? TEXT("\nClic droit : retirer de la barre") : TEXT("\nGlisser sur la barre (touches 1 \u00E0 0)")));
+}
+
+FReply SIkkiSkillSlot::OnMouseButtonDown(const FGeometry& MyGeometry, const FPointerEvent& MouseEvent)
+{
+	if (MouseEvent.GetEffectingButton() == EKeys::LeftMouseButton && GetSkill())
+	{
+		return FReply::Handled().DetectDrag(SharedThis(this), EKeys::LeftMouseButton);
+	}
+	UIkkiSkillBar* Bar = GameInstance.IsValid() ? GameInstance->GetSubsystem<UIkkiSkillBar>() : nullptr;
+	if (MouseEvent.GetEffectingButton() == EKeys::RightMouseButton && IsBarSlot() && Bar)
+	{
+		Bar->SetSlot(Class, BarIndex, NAME_None);
+		return FReply::Handled();
+	}
+	return FReply::Unhandled();
+}
+
+FReply SIkkiSkillSlot::OnDragDetected(const FGeometry& MyGeometry, const FPointerEvent& MouseEvent)
+{
+	const FIkkiSkillDefinition* Skill = GetSkill();
+	return Skill ? FReply::Handled().BeginDragDrop(FIkkiSkillDragOp::New(*Skill, BarIndex)) : FReply::Unhandled();
+}
+
+FReply SIkkiSkillSlot::OnDrop(const FGeometry& MyGeometry, const FDragDropEvent& DragDropEvent)
+{
+	const TSharedPtr<FIkkiSkillDragOp> Operation = DragDropEvent.GetOperationAs<FIkkiSkillDragOp>();
+	UIkkiSkillBar* Bar = GameInstance.IsValid() ? GameInstance->GetSubsystem<UIkkiSkillBar>() : nullptr;
+	if (!Operation.IsValid() || !Bar)
+	{
+		return FReply::Unhandled();
+	}
+	if (!IsBarSlot())
+	{
+		// Une case de la barre lâchée sur la liste : on la retire de la barre.
+		if (Operation->FromBarIndex != INDEX_NONE)
+		{
+			Bar->SetSlot(Class, Operation->FromBarIndex, NAME_None);
+		}
+	}
+	else if (Operation->FromBarIndex != INDEX_NONE)
+	{
+		Bar->SwapSlots(Class, Operation->FromBarIndex, BarIndex);
+	}
+	else
+	{
+		Bar->SetSlot(Class, BarIndex, Operation->SkillId);
+	}
+	return FReply::Handled();
+}

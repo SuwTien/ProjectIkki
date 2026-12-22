@@ -12,6 +12,7 @@ void UIkkiHealthComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>&
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(UIkkiHealthComponent, Health);
+	DOREPLIFETIME(UIkkiHealthComponent, Shield);
 }
 
 void UIkkiHealthComponent::BeginPlay()
@@ -31,13 +32,36 @@ void UIkkiHealthComponent::ApplyDamage(float Amount, AActor* DamageInstigator)
 	{
 		return;
 	}
-	Health = FMath::Max(0.f, Health - Amount);
+	// Défense puis bouclier, avant la vie.
+	float Left = Amount * DamageTakenFactor;
+	const float Absorbed = FMath::Min(Shield, Left);
+	Shield -= Absorbed;
+	Left -= Absorbed;
+	Health = FMath::Max(0.f, Health - Left);
 	// Envoyée tout de suite : les mobs ne sont vérifiés qu'une fois par seconde.
 	GetOwner()->ForceNetUpdate();
 	OnDamaged.Broadcast(DamageInstigator);
 	if (IsDead())
 	{
 		OnDeath.Broadcast(GetOwner());
+	}
+}
+
+void UIkkiHealthComponent::Heal(float Amount)
+{
+	if (IsDead() || Amount <= 0.f || !GetOwner()->HasAuthority())
+	{
+		return;
+	}
+	Health = FMath::Min(MaxHealth, Health + Amount);
+	GetOwner()->ForceNetUpdate();
+}
+
+void UIkkiHealthComponent::SetShield(float Points)
+{
+	if (GetOwner()->HasAuthority())
+	{
+		Shield = FMath::Max(0.f, Points);
 	}
 }
 

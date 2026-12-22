@@ -130,9 +130,19 @@
 ### UI/Inventory/
 | Classe | Rôle |
 |---|---|
-| `UIkkiInventoryScreen` | Touche I : ouvre/ferme la fenêtre, souris libre, l'avion va tout droit. |
+| `UIkkiGameWindow` (`UI/`) | Fenêtre ouverte en vol (I inventaire, K compétences) : souris libre, l'avion va tout droit ; le contrôleur en ouvre une à la fois. |
 | `SIkkiInventoryWindow` | Équipement (5 cases) + sac (6 x 5). |
-| `SIkkiItemSlot` | Une case : icône provisoire (couleur + initiales), infobulle, glisser-déposer (`FIkkiItemDragOp`). |
+| `SIkkiItemSlot` | Une case : icône provisoire (`MakeIcon`, couleur + initiales, partagée avec les compétences), infobulle, glisser-déposer (`FIkkiItemDragOp`). |
+
+### Skills/ et UI/Skills/ (étape 22)
+| Classe | Rôle |
+|---|---|
+| `FIkkiSkillDefinition` (`Data/`) | Une ligne de `Data/Competences.csv` (Id;Niveau;Nom;Classe;Effet;Puissance;Duree;Recharge;Couleur;Description). Briques : REPARATION, ATTAQUE, DEFENSE, EVASION, BOUCLIER, MISSILES. |
+| `UIkkiSkillCatalog` | Sous-système : lit le tableau ; plusieurs lignes du même Id = ses niveaux (`Find(Id, Niveau)`) ; `GetForClass`. |
+| `UIkkiSkillBar` | Sous-système : barre de raccourcis 1 à 0, une par classe, gardée sur le PC (`UIkkiSkillBarSave`) ; remplie la première fois avec les compétences de la classe. |
+| `UIkkiSkillComponent` | Sur l'avion : `UseSlot` (pilote) → le serveur vérifie (classe, recharge, vivant) et lance la brique. Buffs et recharges recopiés ; `GetBuffStats(Acteur)` = effets en cours, lus par le canon, les missiles (Frénésie = plusieurs missiles), les tirs de mobs (évasion) ; défense et bouclier passent par `UIkkiHealthComponent`. Buffs perdus à la mort. |
+| `SIkkiSkillWindow`, `SIkkiSkillSlot` | Touche K : compétences de la classe + barre ; glisser sur la barre, clic droit pour retirer. |
+| `AIkkiHUD::DrawSkillBar` (`UI/IkkiHUDSkills.cpp`) | Barre en bas de l'écran : couleur, touche, recharge, buff en cours, points de bouclier. |
 
 ## Flux des touches
 Souris / Z / S / Q / D / X / R → `UIkkiInputSetup` (actions) → `AIkkiPlayerController` → `UIkkiFlightComponent` du pawn → `AIkkiHUD` lit l'état pour l'affichage.

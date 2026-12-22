@@ -1,4 +1,4 @@
-#include "UI/Inventory/IkkiInventoryScreen.h"
+#include "UI/IkkiGameWindow.h"
 
 #include "Engine/GameInstance.h"
 #include "Engine/GameViewportClient.h"
@@ -6,8 +6,6 @@
 #include "Flight/IkkiFlightComponent.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
-#include "Inventory/IkkiInventory.h"
-#include "UI/Inventory/SIkkiInventoryWindow.h"
 
 namespace
 {
@@ -21,7 +19,7 @@ namespace
 	}
 }
 
-void UIkkiInventoryScreen::Toggle(APlayerController* Controller)
+void UIkkiGameWindow::Toggle(APlayerController* Controller, TFunctionRef<TSharedRef<SWidget>()> MakeContent)
 {
 	if (IsOpen())
 	{
@@ -29,11 +27,11 @@ void UIkkiInventoryScreen::Toggle(APlayerController* Controller)
 	}
 	else
 	{
-		Open(Controller);
+		Open(Controller, MakeContent);
 	}
 }
 
-void UIkkiInventoryScreen::Open(APlayerController* Controller)
+void UIkkiGameWindow::Open(APlayerController* Controller, TFunctionRef<TSharedRef<SWidget>()> MakeContent)
 {
 	UGameViewportClient* Viewport = Controller ? Controller->GetWorld()->GetGameViewport() : nullptr;
 	if (!Viewport)
@@ -41,10 +39,10 @@ void UIkkiInventoryScreen::Open(APlayerController* Controller)
 		return;
 	}
 	Owner = Controller;
-	Window = SNew(SIkkiInventoryWindow).Inventory(Controller->GetGameInstance()->GetSubsystem<UIkkiInventory>());
+	Window = MakeContent();
 	Viewport->AddViewportWidgetContent(Window.ToSharedRef(), 20);
 
-	// Les touches du jeu restent actives (I pour fermer), la souris sert à déplacer les objets.
+	// Les touches du jeu restent actives (la même touche ferme), la souris sert à glisser les objets.
 	FInputModeGameAndUI InputMode;
 	InputMode.SetHideCursorDuringCapture(false);
 	Controller->SetInputMode(InputMode);
@@ -52,7 +50,7 @@ void UIkkiInventoryScreen::Open(APlayerController* Controller)
 	SetSteerSuspended(Controller, true);
 }
 
-void UIkkiInventoryScreen::Close()
+void UIkkiGameWindow::Close()
 {
 	APlayerController* Controller = Owner.Get();
 	UGameViewportClient* Viewport = Controller ? Controller->GetWorld()->GetGameViewport() : nullptr;
