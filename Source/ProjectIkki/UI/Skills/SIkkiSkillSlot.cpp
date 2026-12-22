@@ -6,6 +6,7 @@
 #include "Skills/IkkiSkillCatalog.h"
 #include "UI/Inventory/SIkkiItemSlot.h"
 #include "UI/Kit/IkkiUiStyle.h"
+#include "UI/Kit/SIkkiIcon.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/SOverlay.h"
 #include "Widgets/Text/STextBlock.h"
