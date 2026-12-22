@@ -254,3 +254,4 @@
 - Fenêtre K : niveau, XP, points libres, un « + » par stat, « Rendre les points ». Les points sont gardés par armure.
 - Les compétences prennent le rang du niveau de classe : les deuxièmes lignes de `Competences.csv` passent au niveau 10.
 - Tout l'équilibrage (courbe d'XP, valeurs des stats, XP des mobs) reste à faire.
+- Retours de Ced : on rend ses points seulement au hangar (partout dans l'éditeur, pour tester) ; la fenêtre K s'ouvre aussi au hangar (touche K ou bouton Compétences).

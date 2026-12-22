@@ -34,12 +34,19 @@ void SIkkiStatPoints::Construct(const FArguments& InArgs)
 	{
 		Box->AddSlot().AutoHeight().Padding(0.f, 2.f)[ MakeStatRow(static_cast<EIkkiStat>(Index)) ];
 	}
+	// Rendre ses points : au hangar ; partout hors release, pour tester.
+	const bool bCanReset = InArgs._AtHangar || !UE_BUILD_SHIPPING;
 	Box->AddSlot().AutoHeight().Padding(0.f, IkkiUiStyle::Spacing, 0.f, 0.f)
 	[
-		SNew(SIkkiButton)
-		.Text(FText::FromString(TEXT("Rendre les points")))
-		.Width(StatTextWidth)
-		.OnClicked(FSimpleDelegate::CreateSP(this, &SIkkiStatPoints::ResetPoints))
+		bCanReset
+			? StaticCastSharedRef<SWidget>(SNew(SIkkiButton)
+				.Text(FText::FromString(TEXT("Rendre les points")))
+				.Width(StatTextWidth)
+				.OnClicked(FSimpleDelegate::CreateSP(this, &SIkkiStatPoints::ResetPoints)))
+			: StaticCastSharedRef<SWidget>(SNew(STextBlock)
+				.Text(FText::FromString(TEXT("Rendre les points : au hangar")))
+				.Font(IkkiUiStyle::BodyFont())
+				.ColorAndOpacity(IkkiUiStyle::TextDim()))
 	];
 	ChildSlot[ Box ];
 }

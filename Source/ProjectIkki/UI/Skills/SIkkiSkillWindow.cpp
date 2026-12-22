@@ -40,7 +40,7 @@ void SIkkiSkillWindow::Construct(const FArguments& InArgs)
 			[
 				SNew(SHorizontalBox)
 				+ SHorizontalBox::Slot().AutoWidth().Padding(0.f, 0.f, IkkiUiStyle::PanelPadding, 0.f)[ MakeStats(InArgs._Pawn, Class) ]
-				+ SHorizontalBox::Slot().AutoWidth().Padding(0.f, 0.f, IkkiUiStyle::PanelPadding, 0.f)[ SNew(SIkkiStatPoints).GameInstance(GameInstance) ]
+				+ SHorizontalBox::Slot().AutoWidth().Padding(0.f, 0.f, IkkiUiStyle::PanelPadding, 0.f)[ SNew(SIkkiStatPoints).GameInstance(GameInstance).AtHangar(InArgs._AtHangar) ]
 				+ SHorizontalBox::Slot().AutoWidth()
 				[
 					SNew(SVerticalBox)

@@ -142,7 +142,7 @@ Le **chasseur** peut enchaîner les tonneaux d'esquive presque sans temps de rec
 - Les points vont dans les stats : **attaque, défense, évasion, vie**. `Data/Stats.csv` donne la valeur de chaque stat à 0 point et à 500 ; le jeu calcule entre les deux.
 - La répartition est **gardée pour chaque armure** ; les points de joueur servent sur toutes.
 - Les **compétences** montent seules avec le niveau de la classe (pas de points dedans). Dans `Competences.csv`, la colonne Niveau = niveau de classe à partir duquel la ligne s'applique.
-- Choix provisoires (faciles à changer) : l'XP d'un mob va à la classe pilotée par celui qui l'abat (colonne XP de `Mobs.csv`), on ne perd rien en mourant ; on rend ses points gratuitement (pour l'instant n'importe où, au hangar plus tard).
+- Choix provisoires (faciles à changer) : l'XP d'un mob va à la classe pilotée par celui qui l'abat (colonne XP de `Mobs.csv`), on ne perd rien en mourant ; on rend ses points gratuitement, **au hangar seulement** (Ced ; partout dans l'éditeur pour tester).
 - Étape suivante : une **jauge « Flux »** que les compétences consomment (nom choisi par Claude, gardé par Ced).
 
 ## 6. Contenu technique existant (prototype 2010)

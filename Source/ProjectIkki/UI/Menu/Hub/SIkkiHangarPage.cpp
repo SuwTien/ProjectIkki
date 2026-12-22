@@ -6,6 +6,8 @@
 #include "UI/Kit/SIkkiButton.h"
 #include "UI/Kit/SIkkiPanel.h"
 #include "UI/Inventory/SIkkiInventoryWindow.h"
+#include "UI/Skills/SIkkiSkillWindow.h"
+#include "Widgets/SOverlay.h"
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/Text/STextBlock.h"
@@ -17,6 +19,7 @@ namespace
 
 void SIkkiHangarPage::Construct(const FArguments& InArgs)
 {
+	HangarInventory = InArgs._Inventory;
 	ChildSlot
 	.Padding(IkkiUiStyle::PanelPadding)
 	[
@@ -39,10 +42,19 @@ void SIkkiHangarPage::Construct(const FArguments& InArgs)
 			// Centre libre : on y voit le vaisseau qui tourne, ou l'inventaire quand il est ouvert.
 			+ SHorizontalBox::Slot().FillWidth(1.f).HAlign(HAlign_Center).VAlign(VAlign_Center)
 			[
-				SNew(SBox)
-				.Visibility(this, &SIkkiHangarPage::GetInventoryVisibility)
+				SNew(SOverlay)
+				+ SOverlay::Slot()
 				[
-					SNew(SIkkiInventoryWindow).Inventory(InArgs._Inventory).AtHangar(true)
+					SNew(SBox)
+					.Visibility(this, &SIkkiHangarPage::GetPanelVisibility, ECenterPanel::Inventory)
+					[
+						SNew(SIkkiInventoryWindow).Inventory(InArgs._Inventory).AtHangar(true)
+					]
+				]
+				+ SOverlay::Slot()
+				[
+					SAssignNew(SkillsBox, SBox)
+					.Visibility(this, &SIkkiHangarPage::GetPanelVisibility, ECenterPanel::Skills)
 				]
 			]
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
@@ -56,6 +68,10 @@ void SIkkiHangarPage::Construct(const FArguments& InArgs)
 			+ SHorizontalBox::Slot().AutoWidth().Padding(IkkiUiStyle::Spacing, 0.f)
 			[
 				SNew(SIkkiButton).Text(FText::FromString(TEXT("Inventaire (I)"))).OnClicked(FSimpleDelegate::CreateSP(this, &SIkkiHangarPage::ToggleInventory))
+			]
+			+ SHorizontalBox::Slot().AutoWidth().Padding(IkkiUiStyle::Spacing, 0.f)
+			[
+				SNew(SIkkiButton).Text(FText::FromString(TEXT("Comp\u00E9tences (K)"))).OnClicked(FSimpleDelegate::CreateSP(this, &SIkkiHangarPage::ToggleSkills))
 			]
 			+ SHorizontalBox::Slot().AutoWidth().Padding(IkkiUiStyle::Spacing, 0.f)
 			[
@@ -83,6 +99,11 @@ FReply SIkkiHangarPage::OnKeyDown(const FGeometry& MyGeometry, const FKeyEvent& 
 	if (InKeyEvent.GetKey() == EKeys::I)
 	{
 		ToggleInventory();
+		return FReply::Handled();
+	}
+	if (InKeyEvent.GetKey() == EKeys::K)
+	{
+		ToggleSkills();
 		return FReply::Handled();
 	}
 	return SCompoundWidget::OnKeyDown(MyGeometry, InKeyEvent);
@@ -154,4 +175,14 @@ TSharedRef<SWidget> SIkkiHangarPage::MakeShopList(const FIkkiOnOpenShop& OnOpenS
 		];
 	}
 	return List;
+}
+
+void SIkkiHangarPage::ToggleSkills()
+{
+	TogglePanel(ECenterPanel::Skills);
+	// Refaite à chaque ouverture : la classe a pu changer avec l'armure.
+	if (OpenPanel == ECenterPanel::Skills && SkillsBox.IsValid())
+	{
+		SkillsBox->SetContent(SNew(SIkkiSkillWindow).GameInstance(HangarInventory.IsValid() ? HangarInventory->GetGameInstance() : nullptr).AtHangar(true));
+	}
 }
