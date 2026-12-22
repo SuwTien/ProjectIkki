@@ -7,6 +7,7 @@
 #include "UI/Kit/IkkiUiStyle.h"
 #include "UI/Kit/SIkkiPanel.h"
 #include "UI/Skills/SIkkiSkillSlot.h"
+#include "UI/Skills/IkkiAircraftStats.h"
 #include "Widgets/Layout/SUniformGridPanel.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/Text/STextBlock.h"
@@ -34,11 +35,20 @@ void SIkkiSkillWindow::Construct(const FArguments& InArgs)
 		.Title(FText::FromString(TEXT("COMP\u00C9TENCES")))
 		[
 			SNew(SVerticalBox)
-			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, IkkiUiStyle::Spacing)
+			+ SVerticalBox::Slot().AutoHeight()
 			[
-				MakeSkillCaption(FString::Printf(TEXT("Comp\u00E9tences du %s"), *IkkiAircraftClass::GetName(Class).ToLower()))
+				SNew(SHorizontalBox)
+				+ SHorizontalBox::Slot().AutoWidth().Padding(0.f, 0.f, IkkiUiStyle::PanelPadding, 0.f)[ MakeStats(InArgs._Pawn, Class) ]
+				+ SHorizontalBox::Slot().AutoWidth()
+				[
+					SNew(SVerticalBox)
+					+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, IkkiUiStyle::Spacing)
+					[
+						MakeSkillCaption(FString::Printf(TEXT("Comp\u00E9tences du %s"), *IkkiAircraftClass::GetName(Class).ToLower()))
+					]
+					+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left)[ MakeSkillList(GameInstance, Class) ]
+				]
 			]
-			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left)[ MakeSkillList(GameInstance, Class) ]
 			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, IkkiUiStyle::Spacing * 2.f, 0.f, IkkiUiStyle::Spacing)
 			[
 				MakeSkillCaption(TEXT("Barre de raccourcis"))
@@ -71,6 +81,18 @@ TSharedRef<SWidget> SIkkiSkillWindow::MakeSkillList(UGameInstance* GameInstance,
 		];
 	}
 	return Grid;
+}
+
+TSharedRef<SWidget> SIkkiSkillWindow::MakeStats(APawn* Pawn, TCHAR Class) const
+{
+	// Relu à chaque image : les buffs en cours se voient tout de suite.
+	return SNew(STextBlock)
+		.Font(IkkiUiStyle::BodyFont())
+		.ColorAndOpacity(IkkiUiStyle::Text())
+		.Text_Lambda([WeakPawn = TWeakObjectPtr<APawn>(Pawn), Class]()
+		{
+			return FText::FromString(IkkiAircraftStats::Describe(WeakPawn.Get(), Class));
+		});
 }
 
 TSharedRef<SWidget> SIkkiSkillWindow::MakeBar(UGameInstance* GameInstance, TCHAR Class) const

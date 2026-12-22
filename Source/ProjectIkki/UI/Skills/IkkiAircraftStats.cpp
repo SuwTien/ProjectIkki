@@ -1,0 +1,55 @@
+#include "UI/Skills/IkkiAircraftStats.h"
+
+#include "Combat/IkkiAimComponent.h"
+#include "Combat/IkkiCannonComponent.h"
+#include "Combat/IkkiHealthComponent.h"
+#include "Combat/IkkiMissileLauncherComponent.h"
+#include "Data/IkkiItemDefinition.h"
+#include "Flight/IkkiFlightComponent.h"
+#include "GameFramework/Pawn.h"
+#include "Skills/IkkiSkillComponent.h"
+
+namespace
+{
+	/** cm/s -> km/h. */
+	constexpr float StatsCmPerSecToKmh = 0.036f;
+}
+
+FString IkkiAircraftStats::Describe(const APawn* Pawn, TCHAR Class)
+{
+	TArray<FString> Lines;
+	Lines.Add(FString::Printf(TEXT("AVION : %s"), *IkkiAircraftClass::GetName(Class).ToUpper()));
+	Lines.Add(TEXT("Niveau 1 (progression \u00E0 venir)"));
+	Lines.Add(FString());
+	if (!Pawn)
+	{
+		return FString::Join(Lines, TEXT("\n"));
+	}
+
+	const FIkkiBuffStats Buffs = UIkkiSkillComponent::GetBuffStats(Pawn);
+	if (const UIkkiHealthComponent* Health = Pawn->FindComponentByClass<UIkkiHealthComponent>())
+	{
+		Lines.Add(FString::Printf(TEXT("Vie : %d / %d"), FMath::CeilToInt(Health->GetHealth()), FMath::RoundToInt(Health->MaxHealth)));
+		Lines.Add(FString::Printf(TEXT("Bouclier : %d"), FMath::CeilToInt(Health->GetShield())));
+	}
+	if (const UIkkiFlightComponent* Flight = Pawn->FindComponentByClass<UIkkiFlightComponent>())
+	{
+		Lines.Add(FString::Printf(TEXT("Vitesse : %d km/h (rapide %d)"),
+			FMath::RoundToInt(Flight->Settings.NormalSpeed * StatsCmPerSecToKmh), FMath::RoundToInt(Flight->Settings.FastSpeed * StatsCmPerSecToKmh)));
+	}
+	if (const UIkkiCannonComponent* Cannon = Pawn->FindComponentByClass<UIkkiCannonComponent>())
+	{
+		Lines.Add(FString::Printf(TEXT("D\u00E9g\u00E2ts canon : %d par balle"), FMath::RoundToInt(Cannon->Settings.Damage * Buffs.DamageFactor)));
+	}
+	if (const UIkkiMissileLauncherComponent* Launcher = Pawn->FindComponentByClass<UIkkiMissileLauncherComponent>())
+	{
+		Lines.Add(FString::Printf(TEXT("D\u00E9g\u00E2ts missile : %d (x%d par tir)"), FMath::RoundToInt(Launcher->Settings.Damage * Buffs.DamageFactor), Buffs.MissilesPerShot));
+	}
+	if (const UIkkiAimComponent* Aim = Pawn->FindComponentByClass<UIkkiAimComponent>())
+	{
+		Lines.Add(FString::Printf(TEXT("Port\u00E9e de ciblage : %d m"), FMath::RoundToInt(Aim->Settings.Range / 100.f)));
+	}
+	Lines.Add(FString::Printf(TEXT("D\u00E9fense : %d %%"), FMath::RoundToInt((1.f - Buffs.DamageTakenFactor) * 100.f)));
+	Lines.Add(FString::Printf(TEXT("\u00C9vasion : %d %%"), FMath::RoundToInt(Buffs.EvasionChance * 100.f)));
+	return FString::Join(Lines, TEXT("\n"));
+}

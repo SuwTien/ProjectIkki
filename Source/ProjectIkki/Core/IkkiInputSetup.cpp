@@ -66,13 +66,18 @@ void UIkkiInputSetup::Build()
 		Context->MapKey(Action, Row.Key);
 	}
 
-	// Barre de compétences : touches du haut du clavier, 1 à 9 puis 0 pour la dixième case.
+	// Barre de compétences : rangée du haut du clavier, 1 à 9 puis 0 pour la dixième case.
+	// En AZERTY, Unreal voit ces touches sans Maj comme & é " ' ( - è _ ç à : on écoute les deux.
 	static const FKey SkillKeys[] = { EKeys::One, EKeys::Two, EKeys::Three, EKeys::Four, EKeys::Five,
 		EKeys::Six, EKeys::Seven, EKeys::Eight, EKeys::Nine, EKeys::Zero };
+	static const FKey SkillKeysAzerty[] = { EKeys::Ampersand, EKeys::E_AccentAigu, EKeys::Quote, EKeys::Apostrophe, EKeys::LeftParantheses,
+		EKeys::Hyphen, EKeys::E_AccentGrave, EKeys::Underscore, EKeys::C_Cedille, EKeys::A_AccentGrave };
+	static_assert(UE_ARRAY_COUNT(SkillKeys) == UE_ARRAY_COUNT(SkillKeysAzerty), "Une touche AZERTY par case");
 	for (int32 Index = 0; Index < UE_ARRAY_COUNT(SkillKeys); ++Index)
 	{
 		UInputAction* Action = MakeAction(*FString::Printf(TEXT("IA_Skill%d"), Index + 1), EInputActionValueType::Boolean);
 		SkillSlots.Add(Action);
 		Context->MapKey(Action, SkillKeys[Index]);
+		Context->MapKey(Action, SkillKeysAzerty[Index]);
 	}
 }

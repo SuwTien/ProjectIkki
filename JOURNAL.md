@@ -235,5 +235,6 @@
 - Feu vert de Ced le 22/12 à 18h14. `Data/Competences.csv` : une ligne par compétence et par niveau (Id;Niveau;Nom;Classe;Effet;Puissance;Duree;Recharge;Couleur;Description). Les compétences monteront de niveau avec l'avion (niveau 1 tant que la progression n'existe pas).
 - Briques : REPARATION, ATTAQUE (+% dégâts), DEFENSE (-% dégâts reçus), EVASION (% de chances qu'un tir ennemi rate), BOUCLIER (absorbe des points de dégâts), MISSILES (plusieurs missiles par tir).
 - Choix de Ced : Attaque, Défense, Évasion pour toutes les classes ; une par classe : Frénésie (chasseur, deux missiles par tir), Surcharge (bombardier), Bouclier (tank), Soin (support). Ordre des classes : chasseur, bombardier, tank, support.
-- Touche K : fenêtre des compétences de la classe ; on les glisse sur la barre (touches 1 à 0), une barre par classe gardée sur le PC. HUD : barre en bas avec recharge, buff en cours et bouclier.
+- Touche K : fenêtre des compétences de la classe, avec les stats de l’avion (buffs compris) ; on les glisse sur la barre (touches 1 à 0), une barre par classe gardée sur le PC. HUD : barre en bas avec recharge, buff en cours et bouclier.
 - En ligne : le serveur vérifie et lance ; buffs recopiés à tous. L'évasion se tire sur la machine du joueur visé (comme le tonneau).
+- Retour de Ced : en AZERTY, les touches 1 à 0 arrivent comme & é " ' ( … : on écoute les deux ; la touche ' ouvrait l'outil de débogage d'Unreal, déplacé sur / du pavé numérique (Config/DefaultInput.ini).

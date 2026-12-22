@@ -298,7 +298,7 @@ void AIkkiPlayerController::OnSkillWindow()
 {
 	ToggleWindow(SkillWindow, InventoryWindow, [this]() -> TSharedRef<SWidget>
 	{
-		return SNew(SIkkiSkillWindow).GameInstance(GetGameInstance());
+		return SNew(SIkkiSkillWindow).GameInstance(GetGameInstance()).Pawn(GetPawn());
 	});
 }
 
