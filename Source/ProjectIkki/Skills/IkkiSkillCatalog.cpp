@@ -7,7 +7,7 @@ DEFINE_LOG_CATEGORY_STATIC(LogIkkiSkills, Log, All);
 namespace
 {
 	/** Colonnes de Competences.csv, dans cet ordre. */
-	enum ESkillColumn : int32 { SkillColId, SkillColLevel, SkillColName, SkillColClass, SkillColEffect, SkillColPower, SkillColDuration, SkillColCooldown, SkillColColor, SkillColDescription, SkillColFlux, SkillColumnCount };
+	enum ESkillColumn : int32 { SkillColId, SkillColLevel, SkillColName, SkillColClass, SkillColEffect, SkillColPower, SkillColDuration, SkillColCooldown, SkillColColor, SkillColDescription, SkillColFlux, SkillColGroup, SkillColumnCount };
 
 	EIkkiSkillEffect ParseSkillEffect(const FString& Field)
 	{
@@ -31,6 +31,10 @@ namespace
 		if (Upper == TEXT("BOUCLIER"))
 		{
 			return EIkkiSkillEffect::Shield;
+		}
+		if (Upper == TEXT("GROUPE"))
+		{
+			return EIkkiSkillEffect::Group;
 		}
 		return Upper == TEXT("MISSILES") ? EIkkiSkillEffect::MultiMissile : EIkkiSkillEffect::None;
 	}
@@ -59,6 +63,15 @@ void UIkkiSkillCatalog::Initialize(FSubsystemCollectionBase& Collection)
 		Skill.Color = FLinearColor::FromSRGBColor(FColor::FromHex(Fields[SkillColColor]));
 		Skill.Description = Fields.IsValidIndex(SkillColDescription) ? Fields[SkillColDescription] : FString();
 		Skill.FluxCost = Fields.IsValidIndex(SkillColFlux) ? FMath::Max(0.f, IkkiCsv::ParseFloat(Fields[SkillColFlux])) : 0.f;
+		if (Fields.IsValidIndex(SkillColGroup))
+		{
+			TArray<FString> Parts;
+			Fields[SkillColGroup].ToUpper().ParseIntoArray(Parts, TEXT("+"));
+			for (const FString& Part : Parts)
+			{
+				Skill.GroupParts.Add(FName(*Part.TrimStartAndEnd()));
+			}
+		}
 		if (Skill.Effect == EIkkiSkillEffect::None)
 		{
 			UE_LOG(LogIkkiSkills, Warning, TEXT("Competences.csv : effet inconnu %s pour %s"), *Fields[SkillColEffect], *Skill.Id.ToString());
@@ -115,6 +128,15 @@ FString UIkkiSkillCatalog::GetEffectText(const FIkkiSkillDefinition& Skill)
 	case EIkkiSkillEffect::EvasionBuff: return FString::Printf(TEXT("%d %% de chances d'esquiver un tir pendant %d s"), Power, Duration);
 	case EIkkiSkillEffect::Shield: return FString::Printf(TEXT("Bouclier de %d points pendant %d s"), Power, Duration);
 	case EIkkiSkillEffect::MultiMissile: return FString::Printf(TEXT("%d salves de missiles par tir pendant %d s"), Power, Duration);
+	case EIkkiSkillEffect::Group:
+	{
+		TArray<FString> Parts;
+		for (const FName& Part : Skill.GroupParts)
+		{
+			Parts.Add(Part.ToString());
+		}
+		return FString::Printf(TEXT("Lance ensemble : %s"), *FString::Join(Parts, TEXT(" + ")));
+	}
 	default: return FString();
 	}
 }

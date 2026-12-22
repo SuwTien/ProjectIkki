@@ -36,6 +36,8 @@ private:
 	/** Cases de cette classe (créées et remplies au premier accès). */
 	TArray<FName>& GetBar(TCHAR Class);
 	void Save() const;
+	/** Retire de la barre ce que la classe ne peut plus lancer, et met à la place ses nouvelles compétences. */
+	void RemoveUnusable(TCHAR Class, TArray<FName>& Slots);
 
 	UPROPERTY()
 	TObjectPtr<UIkkiSkillBarSave> Saved;

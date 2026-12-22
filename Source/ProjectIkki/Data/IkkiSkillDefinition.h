@@ -18,7 +18,10 @@ enum class EIkkiSkillEffect : uint8
 	/** BOUCLIER : absorbe Puissance points de dégâts pendant Durée. */
 	Shield,
 	/** MISSILES : Puissance salves par tir, à une demi-seconde d'écart, pendant Durée (2 = tac, tac). */
-	MultiMissile
+	MultiMissile,
+	/** GROUPE : lance d'un coup les compétences de la colonne Groupe (« ATTAQUE+DEFENSE+EVASION »), à leur rang ;
+	 *  Durée, si elle est remplie, remplace la leur. Un seul coût en Flux et une seule recharge, ceux du groupe. */
+	Group
 };
 
 /** Une compétence, telle que décrite par une ligne de Data/Competences.csv. */
@@ -28,7 +31,8 @@ struct FIkkiSkillDefinition
 	/** Niveau de classe à partir duquel cette ligne s'applique : la compétence monte avec la classe (une ligne par rang dans le tableau). */
 	int32 Level = 1;
 	FString Name;
-	/** Classes qui peuvent l'utiliser : une ou plusieurs lettres (« T », « CBS »), ou * pour toutes. */
+	/** Classes qui peuvent l'utiliser : une ou plusieurs lettres (« T », « CBS »), * pour toutes, ou - pour aucune
+	 *  (brique lancée seulement par un groupe ou, plus tard, un objet : absente de la fenêtre et de la barre). */
 	FString AircraftClasses = TEXT("*");
 	EIkkiSkillEffect Effect = EIkkiSkillEffect::None;
 	/** Points de vie rendus, ou pourcentage du buff, selon l'effet. */
@@ -42,6 +46,8 @@ struct FIkkiSkillDefinition
 	FString Description;
 	/** Flux consommé à chaque lancement (colonne Flux). */
 	float FluxCost = 0.f;
+	/** GROUPE : ids des compétences lancées ensemble (colonne Groupe, séparés par « + »). */
+	TArray<FName> GroupParts;
 
 	bool FitsClass(TCHAR Class) const { return IkkiClassListFits(AircraftClasses, Class); }
 	/** Vrai si l'effet dure (buff) ; faux s'il est immédiat (réparation). */

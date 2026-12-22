@@ -27,6 +27,10 @@ struct FIkkiActiveBuff
 	UPROPERTY()
 	FName SkillId;
 
+	/** Compétence lancée par le joueur (le groupe, s'il vient d'un groupe ; sinon la même). */
+	UPROPERTY()
+	FName SourceId;
+
 	UPROPERTY()
 	uint8 Effect = 0;
 
@@ -69,6 +73,12 @@ class PROJECTIKKI_API UIkkiSkillComponent : public UActorComponent
 public:
 	UIkkiSkillComponent();
 
+	/**
+	 * Serveur : lance l'effet d'une compétence (au rang Level), sans barre, recharge ni Flux.
+	 * Sert à la barre (après ses vérifications) et pourra servir aux objets.
+	 */
+	void ApplySkill(const FIkkiSkillDefinition& Skill, int32 Level) { Apply(Skill, Level, Skill.Id); }
+
 	/** Pilote : lance la compétence de cette case de la barre (0..9). */
 	void UseSlot(int32 Index);
 
@@ -96,7 +106,7 @@ private:
 
 	/** Serveur : vérifie puis lance. */
 	void TryUseSkill(FName SkillId);
-	void Apply(const FIkkiSkillDefinition& Skill);
+	void Apply(const FIkkiSkillDefinition& Skill, int32 Level, FName SourceId, bool bFromGroup = false);
 	void ClearBuffs();
 	void HandleDeath(AActor* DeadActor);
 	/** Serveur : retire les buffs finis et met à jour ce qui en dépend (bouclier, dégâts reçus). */

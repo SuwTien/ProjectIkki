@@ -39,6 +39,7 @@ TArray<FName>& UIkkiSkillBar::GetBar(TCHAR Class)
 		}
 	}
 	Bar->Slots.SetNum(SlotCount);
+	RemoveUnusable(Class, Bar->Slots);
 	return Bar->Slots;
 }
 
@@ -85,4 +86,40 @@ void UIkkiSkillBar::SwapSlots(TCHAR Class, int32 IndexA, int32 IndexB)
 void UIkkiSkillBar::Save() const
 {
 	UGameplayStatics::SaveGameToSlot(Saved, SkillBarSlotName, 0);
+}
+
+void UIkkiSkillBar::RemoveUnusable(TCHAR Class, TArray<FName>& Slots)
+{
+	// Barre gardée avec des compétences retirées du tableau ou devenues briques internes (classe « - ») :
+	// on les enlève et on met à leur place les compétences de la classe absentes de la barre (le groupe de buffs...).
+	const UIkkiSkillCatalog* Catalog = GetGameInstance()->GetSubsystem<UIkkiSkillCatalog>();
+	if (!Catalog)
+	{
+		return;
+	}
+	bool bRemoved = false;
+	for (FName& Id : Slots)
+	{
+		const FIkkiSkillDefinition* Skill = Id.IsNone() ? nullptr : Catalog->Find(Id);
+		if (!Id.IsNone() && (!Skill || !Skill->FitsClass(Class)))
+		{
+			Id = NAME_None;
+			bRemoved = true;
+		}
+	}
+	if (!bRemoved)
+	{
+		return;
+	}
+	TArray<const FIkkiSkillDefinition*> Skills;
+	Catalog->GetForClass(Class, Skills);
+	for (const FIkkiSkillDefinition* Skill : Skills)
+	{
+		int32 EmptyIndex = INDEX_NONE;
+		if (!Slots.Contains(Skill->Id) && Slots.Find(NAME_None, EmptyIndex))
+		{
+			Slots[EmptyIndex] = Skill->Id;
+		}
+	}
+	Save();
 }

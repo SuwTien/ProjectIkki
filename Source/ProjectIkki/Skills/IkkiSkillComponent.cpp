@@ -97,7 +97,7 @@ void UIkkiSkillComponent::TryUseSkill(FName SkillId)
 	{
 		return;
 	}
-	Apply(*Skill);
+	Apply(*Skill, Loadout->GetClassLevel(), Skill->Id);
 
 	const float Now = GetNetTime();
 	Cooldowns.RemoveAll([SkillId](const FIkkiSkillCooldown& Cooldown) { return Cooldown.SkillId == SkillId; });
@@ -108,9 +108,25 @@ void UIkkiSkillComponent::TryUseSkill(FName SkillId)
 	GetOwner()->ForceNetUpdate();
 }
 
-void UIkkiSkillComponent::Apply(const FIkkiSkillDefinition& Skill)
+void UIkkiSkillComponent::Apply(const FIkkiSkillDefinition& Skill, int32 Level, FName SourceId, bool bFromGroup)
 {
 	UIkkiHealthComponent* Health = GetOwner()->FindComponentByClass<UIkkiHealthComponent>();
+	if (Skill.Effect == EIkkiSkillEffect::Group)
+	{
+		// Chaque compétence du groupe, à son rang ; pas de groupe dans un groupe.
+		const UIkkiSkillCatalog* Catalog = GetWorld()->GetGameInstance()->GetSubsystem<UIkkiSkillCatalog>();
+		for (const FName& PartId : Skill.GroupParts)
+		{
+			const FIkkiSkillDefinition* Part = Catalog && !bFromGroup ? Catalog->Find(PartId, Level) : nullptr;
+			if (Part && Part->Effect != EIkkiSkillEffect::Group)
+			{
+				FIkkiSkillDefinition Launched = *Part;
+				Launched.Duration = Skill.Duration > 0.f ? Skill.Duration : Part->Duration;
+				Apply(Launched, Level, SourceId, true);
+			}
+		}
+		return;
+	}
 	if (Skill.Effect == EIkkiSkillEffect::Repair)
 	{
 		if (Health)
@@ -123,6 +139,7 @@ void UIkkiSkillComponent::Apply(const FIkkiSkillDefinition& Skill)
 	ActiveBuffs.RemoveAll([&Skill](const FIkkiActiveBuff& Buff) { return Buff.SkillId == Skill.Id; });
 	FIkkiActiveBuff& Buff = ActiveBuffs.AddDefaulted_GetRef();
 	Buff.SkillId = Skill.Id;
+	Buff.SourceId = SourceId;
 	Buff.Effect = static_cast<uint8>(Skill.Effect);
 	Buff.Power = Skill.Power;
 	Buff.EndTime = GetNetTime() + Skill.Duration;
@@ -235,7 +252,7 @@ float UIkkiSkillComponent::GetBuffTimeLeft(FName SkillId) const
 {
 	for (const FIkkiActiveBuff& Buff : ActiveBuffs)
 	{
-		if (Buff.SkillId == SkillId)
+		if (Buff.SkillId == SkillId || Buff.SourceId == SkillId)
 		{
 			return FMath::Max(0.f, Buff.EndTime - GetNetTime());
 		}
