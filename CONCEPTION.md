@@ -216,7 +216,12 @@ Chaque étape est petite. Ced la teste sur son PC avant de passer à la suivante
 25. **Deux zones vraiment différentes** (Ced, 22/12) :
    - 25a. Zones et portails sortis du code : `Data/Zones.csv` (relief, plateaux et falaises, couleurs du sol par hauteur, soleil, brume, accès depuis la ville) et `Data/Portails.csv` (place et destination de chaque portail). On passe d'une zone à l'autre par les portails, et on arrive devant le portail du retour : les zones se raccordent logiquement. Vallée verte en plein jour, Canyon rouge en plateaux en fin de journée.
    - 25b. Décor propre à chaque zone (arbres et rochers dans la Vallée, pitons et arches dans le Canyon) à la place des piliers gris.
-26. **Ville** (Ced, 22/12) : boutiques ; depuis la ville, téléportation directe vers certaines zones seulement (colonne Ville de Zones.csv) ; un marchand de téléportation, payant, vers les autres villes et zones déjà débloquées. Puis une interface rangée et un écran de démarrage du jeu.
+   (25a validée le 22/12 ; 25b mise de côté : c'est surtout du visuel, les graphismes viendront plus tard.)
+26. **Ville** (Ced, 22/12) : type MMO, tous les joueurs dans la ville avec un **petit personnage** simple (on marche, pas de saut). Ville à plat (escaliers et hauteurs éventuellement plus tard), boutiques alignées dans des murs autour d'une **place bien dégagée** où les joueurs se retrouvent. Découpage :
+   - 26a. La ville et le personnage : place centrale, rues bordées de murs (futures boutiques), personnage en formes simples (ZQSD, souris = caméra derrière lui), joueurs visibles entre eux ; portail doré des zones -> ville, portail en ville -> Vallée ; « Jouer » mène en ville ; le menu d'accueil reste pour héberger, rejoindre, jouer seul.
+   - 26b. Boutiques : devant une devanture, E ouvre la fenêtre de la boutique (les boutiques actuelles et le hangar) ; places dans `Data/Boutiques.csv`.
+   - 26c. Départs : guichet vers les zones permises (colonne Ville de Zones.csv) ; plus tard, marchand de téléportation payant vers les autres villes et zones déjà débloquées.
+   Ensuite : une interface rangée et un écran de démarrage du jeu.
 
 Ensuite (ordre proposé, à confirmer avec Ced) : 14b, deux zones bien différentes (relief, couleurs, décor), ville où l'on marche avec les boutiques. Pas d'objectifs ni de missions pour l'instant : on construit et on teste. Puis vrais modèles 3D.
 

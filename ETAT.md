@@ -7,6 +7,9 @@ Fichier à lire en premier dans un nouveau fil, avec `CLAUDE.md`, `CONCEPTION.md
 - Fait : vol arcade, caméra, viseur, verrouillage, canon, missiles, relief, réseau (héberger/rejoindre par Steam), menu, hangar, portails, inventaire, objets et boutiques, craft, mobs (fiches `Mobs.csv`, groupes, attaques BOULE/MISSILE/KAMIKAZE), compétences (touche K, barre 1 à 0).
 - Étapes 23 (niveaux par avion, points, Restat payant, fenêtre à onglets) et 24 (jauge de Flux, compétences achetées par avion, groupes, icône commune game-icons.net avec lettres et LV.N) validées.
 
+- Étape 25a (zones et portails dans `Data/Zones.csv` et `Data/Portails.csv` : relief, plateaux, couleurs, soleil, brume ; arrivée devant le portail du retour) validée le 22/12 à 23h25. Dernière release : 0.10 (avant la 25a).
+- **Prochaine étape : 26a, la ville** (plan dans `CONCEPTION.md` section 8, point 26), à faire dans un nouveau fil. 25b (décor des zones) mise de côté.
+
 ## Reste à tester
 - Rejouer à deux (release 0.9.1) : bouton Rejoindre, points gris des joueurs.
 
