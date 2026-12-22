@@ -2,6 +2,7 @@
 
 #include "Inventory/IkkiInventory.h"
 #include "Inventory/IkkiItemCatalog.h"
+#include "Progression/IkkiProgression.h"
 #include "UI/Kit/IkkiUiStyle.h"
 #include "UI/Kit/SIkkiButton.h"
 #include "UI/Kit/SIkkiPanel.h"
@@ -108,7 +109,10 @@ TSharedRef<SWidget> SIkkiHangarPage::MakeClassText(UIkkiInventory* Inventory) co
 		const TCHAR Class = WeakInventory.IsValid() ? WeakInventory->GetAircraftClass() : 0;
 		const FString ClassText = Class ? FString::Printf(TEXT("Classe : %s"), *IkkiAircraftClass::GetName(Class)) : FString(TEXT("Aucune armure"));
 		const int32 Credits = WeakInventory.IsValid() ? WeakInventory->GetCredits() : 0;
-		return FText::FromString(FString::Printf(TEXT("%s\nCr\u00E9dits : %d"), *ClassText, Credits));
+		// Niveau de l'avion monté (chaque classe a le sien).
+		const UIkkiProgression* Progression = WeakInventory.IsValid() ? WeakInventory->GetGameInstance()->GetSubsystem<UIkkiProgression>() : nullptr;
+		const FString LevelText = Class && Progression ? FString::Printf(TEXT("\nNiveau : %d"), Progression->GetLevel(Class)) : FString();
+		return FText::FromString(FString::Printf(TEXT("%s%s\nCr\u00E9dits : %d"), *ClassText, *LevelText, Credits));
 	};
 	return SNew(SBox).WidthOverride(SideWidth)
 		[
