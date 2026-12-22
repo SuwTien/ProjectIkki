@@ -7,7 +7,7 @@ class SEditableTextBox;
 class SVerticalBox;
 class UIkkiOnlineSessions;
 
-/** Page Rejoindre : amis Steam connectés (bouton Rejoindre s'ils jouent), et rejoindre par IP pour les tests. */
+/** Page Rejoindre : amis Steam connectés (bouton Rejoindre pour chacun, liste relue toutes les 5 s), et rejoindre par IP pour les tests. */
 class PROJECTIKKI_API SIkkiJoinPage : public SCompoundWidget
 {
 public:
@@ -23,6 +23,7 @@ public:
 
 private:
 	void RebuildFriendList();
+	EActiveTimerReturnType AutoRefresh(double InCurrentTime, float InDeltaTime);
 	FText GetStatusText() const;
 	void JoinByAddress();
 

@@ -93,7 +93,16 @@ void AIkkiHUD::DrawTargetMarkers(const APawn& ViewedPawn)
 			// Loin : un petit point de sa couleur, pour voir où sont les mobs (Ced). Il rapetisse et s'efface
 			// en douceur avec la distance, jusqu'à disparaître à DotRange.
 			FVector2D FarOnScreen;
-			if (DistSq <= FMath::Square(DotRange) && ProjectIfInFront(Target->GetTargetLocation(), FarOnScreen))
+			if (Target->IsAlwaysVisible())
+			{
+				// Avion d'un joueur : point plein et un peu plus gros, à toute distance (test à deux du 22/12).
+				if (ProjectIfInFront(Target->GetTargetLocation(), FarOnScreen))
+				{
+					const float Size = FarDotSize + 2.f;
+					DrawRect(Target->GetMarkerColor(), FarOnScreen.X - Size * 0.5f, FarOnScreen.Y - Size * 0.5f, Size, Size);
+				}
+			}
+			else if (DistSq <= FMath::Square(DotRange) && ProjectIfInFront(Target->GetTargetLocation(), FarOnScreen))
 			{
 				// Reste bien visible longtemps, puis s'efface vite sur la fin (courbe au cube).
 				const float Fade = 1.f - FMath::Pow(FMath::GetRangePct(MarkerRange, DotRange, FMath::Sqrt(DistSq)), 3.f);

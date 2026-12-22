@@ -240,3 +240,8 @@
 - Retour de Ced : en AZERTY, les touches 1 à 0 arrivent comme & é " ' ( … : on écoute les deux ; la touche ' ouvrait l'outil de débogage d'Unreal, déplacé sur / du pavé numérique (Config/DefaultInput.ini).
 - Retours de Ced : un buff dure toute sa recharge (Duree = Recharge dans le tableau ; on pourra le perdre plus tard si un ennemi débuffe). Frénésie = plusieurs salves à une demi-seconde d'écart (tac, tac), chaque salve tire ce que l'arme tire d'habitude.
 - Validé par Ced le 22/12 à 18h38 (il demande une release pour tester en ligne avec son frère) ; fusionné dans main, release 0.9.
+
+## Correctifs après le premier test à deux (22/12/2026, branche correctif-test-a-deux)
+- Test de Ced avec son frère sur la release 0.9 : connexion difficile (chez Ced, pas de bouton Rejoindre quand son frère hébergeait, alors que l'inverse marchait) ; une fois connectés, ils se perdaient de vue (avions petits, carte immense).
+- Page Rejoindre : un bouton Rejoindre pour chaque ami connecté (« en jeu » ou « en ligne »), sans attendre que Steam dise qu'il joue ; la liste se relit toute seule toutes les 5 s.
+- Les avions des joueurs ont un point bleu plein, visible à toute distance (les mobs gardent leur point qui s'efface au loin).

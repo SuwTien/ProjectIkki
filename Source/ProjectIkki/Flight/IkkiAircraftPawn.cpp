@@ -76,6 +76,9 @@ AIkkiAircraftPawn::AIkkiAircraftPawn()
 	// Les autres joueurs peuvent cibler et abattre cet avion.
 	Health = CreateDefaultSubobject<UIkkiHealthComponent>(TEXT("Health"));
 	Targetable = CreateDefaultSubobject<UIkkiTargetableComponent>(TEXT("Targetable"));
+	// Repérable de loin à toute distance, en bleu : on retrouve les autres joueurs sur la carte.
+	Targetable->SetAlwaysVisible(true);
+	Targetable->SetMarkerColor(FLinearColor(0.3f, 0.8f, 1.f));
 
 	// Classe et équipement monté (inventaire) : changent vitesses, vie, dégâts et portée.
 	Loadout = CreateDefaultSubobject<UIkkiLoadoutComponent>(TEXT("Loadout"));

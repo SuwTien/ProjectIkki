@@ -10,9 +10,17 @@
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/Text/STextBlock.h"
 
+namespace
+{
+	/** Relecture automatique de la liste d'amis, en s. */
+	constexpr float JoinPageRefreshInterval = 5.f;
+}
+
 void SIkkiJoinPage::Construct(const FArguments& InArgs)
 {
 	Sessions = InArgs._Sessions;
+	// La liste se relit toute seule pendant qu'on est sur la page (Steam la met à jour avec du retard).
+	RegisterActiveTimer(JoinPageRefreshInterval, FWidgetActiveTimerDelegate::CreateSP(this, &SIkkiJoinPage::AutoRefresh));
 
 	ChildSlot
 	[
@@ -74,6 +82,12 @@ void SIkkiJoinPage::Construct(const FArguments& InArgs)
 	];
 }
 
+EActiveTimerReturnType SIkkiJoinPage::AutoRefresh(double InCurrentTime, float InDeltaTime)
+{
+	Refresh();
+	return EActiveTimerReturnType::Continue;
+}
+
 void SIkkiJoinPage::Refresh()
 {
 	if (UIkkiOnlineSessions* Online = Sessions.Get())
@@ -103,25 +117,21 @@ void SIkkiJoinPage::RebuildFriendList()
 				.ColorAndOpacity(Friend.bInGame ? IkkiUiStyle::Text() : IkkiUiStyle::TextDim())
 			];
 
-		if (Friend.bInGame)
-		{
-			Row->AddSlot().AutoWidth()
-			[
-				SNew(SIkkiButton)
-				.Text(FText::FromString(TEXT("Rejoindre")))
-				.OnClicked(FSimpleDelegate::CreateWeakLambda(Online, [Online, FriendId]() { Online->JoinFriend(FriendId); }))
-			];
-		}
-		else
-		{
-			Row->AddSlot().AutoWidth().VAlign(VAlign_Center)
-			[
-				SNew(STextBlock)
-				.Text(FText::FromString(TEXT("pas en jeu")))
-				.Font(IkkiUiStyle::BodyFont())
-				.ColorAndOpacity(IkkiUiStyle::TextDim())
-			];
-		}
+		// Steam met parfois du temps à dire qu'un ami joue (test du 22/12) : on propose toujours de le rejoindre ;
+		// s'il n'héberge pas, un message le dit.
+		Row->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, IkkiUiStyle::Spacing, 0.f)
+		[
+			SNew(STextBlock)
+			.Text(FText::FromString(Friend.bInGame ? TEXT("en jeu") : TEXT("en ligne")))
+			.Font(IkkiUiStyle::BodyFont())
+			.ColorAndOpacity(IkkiUiStyle::TextDim())
+		];
+		Row->AddSlot().AutoWidth()
+		[
+			SNew(SIkkiButton)
+			.Text(FText::FromString(TEXT("Rejoindre")))
+			.OnClicked(FSimpleDelegate::CreateWeakLambda(Online, [Online, FriendId]() { Online->JoinFriend(FriendId); }))
+		];
 
 		FriendList->AddSlot().AutoHeight().Padding(0.f, IkkiUiStyle::Spacing * 0.25f)[ Row ];
 	}
