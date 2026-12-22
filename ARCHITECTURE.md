@@ -38,7 +38,7 @@
 | Classe | Rôle |
 |---|---|
 | `AIkkiTown` | La ville à plat, créée par le Game Mode à la place de l'arène (`IsTownMode` : `?zone=-1` ou pas de zone demandée) : place, quatre rues bordées de murs, devantures, portails (lignes VILLE de `Portails.csv`). Répliquée, puis construite pareil sur chaque machine. Plan : `FIkkiTownSettings`. `GetSpawnTransform(Index)` = place d'arrivée. |
-| `AIkkiTownCharacter` | Petit personnage (`ACharacter`, réseau et prédiction d'Unreal) : modèle 3D choisi par `UIkkiCharacterLook` (`Data/`, chemins dans `Config/DefaultGame.ini` : Manny Simple et `ABP_Unarmed`, hors du dépôt, voir `CREDITS.md`), sinon silhouette en formes simples ; tout est accroché au mesh (lissé chez les autres joueurs), caméra derrière lui. Les joueurs se traversent. |
+| `AIkkiTownCharacter` | Petit personnage (`ACharacter`, réseau et prédiction d'Unreal) : modèle 3D choisi (`UIkkiLookComponent`, fichiers hors du dépôt, voir `CREDITS.md`), sinon silhouette en formes simples ; tout est accroché au mesh (lissé chez les autres joueurs), caméra derrière lui. Les joueurs se traversent. |
 | `UIkkiWalkComponent` | Marche selon la caméra et vue à la souris, sans saut. Réglages : `FIkkiWalkSettings`. |
 | `UIkkiWalkCycleComponent` | Balance bras et jambes de la silhouette en formes simples (arrêté avec un modèle 3D). |
 | `AIkkiHUD::DrawTown` (`UI/IkkiHUDTown.cpp`) | HUD de la ville : touches, nom des portails. |
@@ -83,6 +83,7 @@
 | `IkkiZones` (`IkkiZoneCatalog`) | Zones lues dans `Data/Zones.csv` (une ligne par zone, dans l'ordre ; `FIkkiZoneSettings` : nom, graine, hauteur, taille des collines, plaines, plateaux et falaises, trois couleurs du sol par hauteur, soleil, brume, accès depuis la ville) et leurs portails dans `Data/Portails.csv` (Zone;Vers;X;Y en mètres ; Zone = numéro ou VILLE, Vers = numéro, VILLE ou HANGAR). `IkkiZones::Town` = la ville, `IkkiZones::Menu` = le menu et son hangar. `GetDestinationName`. |
 | `IkkiZoneLighting` | Soleil (hauteur, direction, couleur, force), ciel et brume de la zone ; crée ce qui manque, propre à chaque machine. |
 | `AIkkiShipPreview` | Vaisseau du hangar : silhouette de l'avion qui tourne lentement. |
+| `AIkkiCharacterPreview` | Personnage de l'accueil : `AIkkiTownCharacter` sur un socle éclairé, qui tourne lentement. |
 | `AIkkiLootCrate` | Caisse de butin qui tourne là où un mob (caisse partagée, serveur) ou une cible (caisse locale) est tombé ; le premier avion à moins de 30 m la ramasse ; disparaît après 60 s. `Drop(World, Lieu, Source, bShared)`. |
 | `UIkkiZoneBoundsComponent` | Bords de la zone : quatre murs invisibles et un plafond (4,5 km), bloquants comme le décor ; l'avion rebondit dessus (le plafond fait redescendre le nez). Construits sur chaque machine. |
 | `UIkkiTerrainComponent` | Sol avec relief généré par le code (bruit de Perlin sur 3 tailles, plaines plates, départ plat). Même réglages = même terrain sur toutes les machines. `GetHeightAt(X, Y)`. Collision BlockAll. Réglages : `FIkkiTerrainSettings`. |
@@ -109,18 +110,28 @@
 | `SIkkiIcon`, `IkkiIconLibrary` | Icône commune de toutes les cases (objets, compétences, HUD) : image `Data/Icones/<nom>.png` (colonne Icone des tableaux, blanche, teintée de la couleur de la ligne sur fond sombre ; sans image, carré de couleur et initiales) + petit texte en bas (« LV.2 », quantité), en haut à gauche (touche) et en haut à droite (lettres, sur une image). Colonne Lettres : vide = initiales du nom, « - » = aucune, sinon le texte écrit. Images game-icons.net, CC BY 3.0 : `CREDITS.md`, et une ligne au menu d'accueil. |
 | `SIkkiTabs` | Onglets (rangée de boutons + une page visible) ; `Select`, `GetActiveIndex`, `OnTabSelected`. |
 | `SIkkiLoadingScreen` | Écran de chargement (fond sombre, texte au centre). |
+| `SIkkiConfirm` | Question avant une action sans retour (titre, explication, bouton de l'action, Annuler). |
 
 ### UI/Menu/
 | Classe | Rôle |
 |---|---|
-| `UIkkiMenuScreen` | Affiche le menu par-dessus le terrain, passe d'une page à l'autre, branche les boutons sur `UIkkiOnlineSessions`. Place le vaisseau du hangar (`AIkkiShipPreview`) devant la caméra. Créé par le contrôleur en mode menu. |
-| `SIkkiMainPage` | Accueil : Héberger, Rejoindre, Jouer seul, Hangar, Réglages, Quitter. |
+| `UIkkiMenuScreen` | Affiche le menu par-dessus le terrain, passe d'une page à l'autre, branche les boutons sur `UIkkiOnlineSessions`. Créé par le contrôleur en mode menu. |
+| `UIkkiMenuStage` | Caméra fixe du menu et ce qui est exposé devant : vaisseau (hangar) ou personnage (accueil). |
+| `SIkkiHomePage` (`Home/`) | Accueil : personnages à gauche, celui qu'on a choisi au milieu, Solo / Héberger / Rejoindre à droite ; en bas Nouveau, Réinitialiser, Effacer, Hangar, Réglages, Quitter. Sans personnage, ouvre la création. |
+| `SIkkiCharacterForm` (`Home/`) | Pop-up de création : nom et apparence (liste de `Personnages.csv`), choix définitif. |
 | `SIkkiHangarPage` (`Hub/`) | Hangar : classe (donnée par l'armure) et équipement monté à gauche ; Inventaire (I ou bouton) ouvre la fenêtre à cases au centre, seul endroit où l'armure peut changer (lu dans l'inventaire), une boutique par type d'objet à droite, centre libre pour voir le vaisseau ; Décoller, Retour. |
 | `SIkkiWorkshopPage` (`Hub/`) | Atelier : une ligne par recette (ce qu'on a / ce qu'il faut), bouton Fabriquer, crédits et résultat. Bouton Atelier du hangar. |
 | `SIkkiSellPage` (`Hub/`) | Boutique Vendre : inventaire (clic droit sur le sac = vendre) et liste des objets vendus avec Récupérer. Bouton Vendre du hangar. |
 | `SIkkiShopPage` (`Hub/`) | Boutique d'un type d'objet : liste des objets de ce type (prix, classe, niveau, effet), grisés s'ils ne vont pas à la classe. Bouton Acheter, crédits et résultat de l'achat. |
 | `SIkkiJoinPage` | Amis Steam connectés (Rejoindre si l'ami joue), Actualiser, Rejoindre par IP (tests). |
 | `SIkkiSettingsPage` (`Settings/`) | Onglets Graphismes (`SIkkiGraphicsTab` : qualité Bas à Épique, plein écran ou fenêtre), Gameplay (`SIkkiGameplayTab` : sensibilité de la souris), Touches (`SIkkiKeysTab` : liste lue dans `UIkkiInputSetup::GetKeyHelp`). |
+
+### Characters/
+| Classe | Rôle |
+|---|---|
+| `UIkkiCharacterRoster` (+ `UIkkiRosterSave`) | Sous-système, gardé sur le PC : personnages du joueur (8 max) et dernier choisi ; `Create`, `Select`, `ResetActive`, `EraseActive`. **Seul endroit** qui sait dans quel fichier est la progression de chacun : inventaire, niveaux, compétences et barre passent par `LoadSave` / `StoreSave` (noms dans `IkkiCharacterSaves`) et se relisent à `OnCharacterChanged`. Le personnage 0 garde les fichiers d'avant : le premier créé reprend l'ancienne partie. |
+| `UIkkiLookCatalog`, `FIkkiCharacterLook` (`Data/`) | Apparences proposées, lues dans `Data/Personnages.csv` (Id;Nom;Modele;Animation) : une ligne de plus = un personnage de plus. |
+| `UIkkiLookComponent` | Sur le personnage de la ville : le joueur annonce son apparence au serveur, qui la vérifie et la recopie à tous. |
 
 ### Inventory/
 | Classe | Rôle |

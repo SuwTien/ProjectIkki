@@ -1,15 +1,13 @@
 #include "Progression/IkkiProgression.h"
 
+#include "Characters/IkkiCharacterRoster.h"
 #include "Data/IkkiItemDefinition.h"
 #include "Engine/GameInstance.h"
 #include "Inventory/IkkiInventory.h"
-#include "Kismet/GameplayStatics.h"
 #include "Progression/IkkiProgressionRules.h"
 
 namespace
 {
-	const FString ProgressionSlotName = TEXT("IkkiProgression");
-
 	int32 SumAllocatedPoints(const TArray<int32>& Points)
 	{
 		int32 Total = 0;
@@ -26,11 +24,20 @@ void UIkkiProgression::Initialize(FSubsystemCollectionBase& Collection)
 	Super::Initialize(Collection);
 	Collection.InitializeDependency<UIkkiProgressionRules>();
 	Collection.InitializeDependency<UIkkiInventory>();
-	Saved = Cast<UIkkiProgressionSave>(UGameplayStatics::LoadGameFromSlot(ProgressionSlotName, 0));
-	if (!Saved)
-	{
-		Saved = Cast<UIkkiProgressionSave>(UGameplayStatics::CreateSaveGameObject(UIkkiProgressionSave::StaticClass()));
-	}
+	Collection.InitializeDependency<UIkkiCharacterRoster>();
+	Load();
+	GetGameInstance()->GetSubsystem<UIkkiCharacterRoster>()->OnCharacterChanged.AddUObject(this, &UIkkiProgression::Reload);
+}
+
+void UIkkiProgression::Load()
+{
+	Saved = GetGameInstance()->GetSubsystem<UIkkiCharacterRoster>()->LoadOrCreateSave<UIkkiProgressionSave>(IkkiCharacterSaves::Progression);
+}
+
+void UIkkiProgression::Reload()
+{
+	Load();
+	OnChanged.Broadcast();
 }
 
 const FIkkiClassProgress* UIkkiProgression::FindClass(TCHAR Class) const
@@ -155,5 +162,5 @@ UIkkiProgression::ERefundResult UIkkiProgression::RefundPoint(FName ArmorId, EIk
 
 void UIkkiProgression::Save() const
 {
-	UGameplayStatics::SaveGameToSlot(Saved, ProgressionSlotName, 0);
+	GetGameInstance()->GetSubsystem<UIkkiCharacterRoster>()->StoreSave(Saved, IkkiCharacterSaves::Progression);
 }

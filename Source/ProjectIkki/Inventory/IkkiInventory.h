@@ -15,7 +15,7 @@ struct FIkkiSlotRef
 DECLARE_MULTICAST_DELEGATE(FIkkiOnInventoryChanged);
 
 /**
- * Inventaire du joueur : un sac de cases et une case d'équipement par type (canon, missile, moteur,
+ * Inventaire du personnage choisi (UIkkiCharacterRoster) : un sac de cases et une case d'équipement par type (canon, missile, moteur,
  * blindage, électronique). Gardé sur le PC entre les parties. Local pour l'instant ; le serveur
  * en sera responsable quand les objets changeront les stats en ligne.
  */
@@ -127,6 +127,8 @@ private:
 	void EnsureArmorMounted(TCHAR PreferredClass);
 	static bool IsArmorSlot(const FIkkiSlotRef& Slot);
 	void Load();
+	/** Un autre personnage est choisi : son inventaire remplace celui-ci. */
+	void Reload();
 	void Save() const;
 
 	TArray<FName> Bag;

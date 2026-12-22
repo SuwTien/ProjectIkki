@@ -35,7 +35,10 @@ public:
 private:
 	/** Cases de cette classe (créées et remplies au premier accès). */
 	TArray<FName>& GetBar(TCHAR Class);
+	void Load();
 	void Save() const;
+	/** Un autre personnage est choisi : relire sa sauvegarde. */
+	void Reload();
 	/** Retire de la barre ce que la classe ne peut plus lancer (compétence retirée du tableau ou cachée). */
 	void RemoveUnusable(TCHAR Class, TArray<FName>& Slots);
 

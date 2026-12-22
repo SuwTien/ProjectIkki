@@ -1,23 +1,27 @@
 #include "Skills/IkkiSkillBar.h"
 
+#include "Characters/IkkiCharacterRoster.h"
 #include "Engine/GameInstance.h"
-#include "Kismet/GameplayStatics.h"
 #include "Skills/IkkiSkillCatalog.h"
-
-namespace
-{
-	const FString SkillBarSlotName = TEXT("IkkiSkillBar");
-}
 
 void UIkkiSkillBar::Initialize(FSubsystemCollectionBase& Collection)
 {
 	Super::Initialize(Collection);
 	Collection.InitializeDependency<UIkkiSkillCatalog>();
-	Saved = Cast<UIkkiSkillBarSave>(UGameplayStatics::LoadGameFromSlot(SkillBarSlotName, 0));
-	if (!Saved)
-	{
-		Saved = Cast<UIkkiSkillBarSave>(UGameplayStatics::CreateSaveGameObject(UIkkiSkillBarSave::StaticClass()));
-	}
+	Collection.InitializeDependency<UIkkiCharacterRoster>();
+	Load();
+	GetGameInstance()->GetSubsystem<UIkkiCharacterRoster>()->OnCharacterChanged.AddUObject(this, &UIkkiSkillBar::Reload);
+}
+
+void UIkkiSkillBar::Load()
+{
+	Saved = GetGameInstance()->GetSubsystem<UIkkiCharacterRoster>()->LoadOrCreateSave<UIkkiSkillBarSave>(IkkiCharacterSaves::SkillBar);
+}
+
+void UIkkiSkillBar::Reload()
+{
+	Load();
+	OnChanged.Broadcast();
 }
 
 TArray<FName>& UIkkiSkillBar::GetBar(TCHAR Class)
@@ -76,7 +80,7 @@ void UIkkiSkillBar::SwapSlots(TCHAR Class, int32 IndexA, int32 IndexB)
 
 void UIkkiSkillBar::Save() const
 {
-	UGameplayStatics::SaveGameToSlot(Saved, SkillBarSlotName, 0);
+	GetGameInstance()->GetSubsystem<UIkkiCharacterRoster>()->StoreSave(Saved, IkkiCharacterSaves::SkillBar);
 }
 
 void UIkkiSkillBar::RemoveUnusable(TCHAR Class, TArray<FName>& Slots)

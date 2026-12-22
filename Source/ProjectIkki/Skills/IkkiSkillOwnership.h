@@ -39,7 +39,10 @@ public:
 	FIkkiOnSkillsOwnedChanged OnChanged;
 
 private:
+	void Load();
 	void Save() const;
+	/** Un autre personnage est choisi : relire sa sauvegarde. */
+	void Reload();
 
 	UPROPERTY()
 	TObjectPtr<UIkkiSkillOwnershipSave> Saved;

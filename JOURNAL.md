@@ -291,3 +291,10 @@
 - `Portails.csv` accepte VILLE dans la colonne Zone et HANGAR dans la colonne Vers.
 - En ligne, un portail emmène toujours tout le groupe, ville comprise ; le portail du hangar fait quitter la partie à celui qui le prend.
 - Ced (23h39) : « très bien comme début ». À sa demande, Manny Simple d'Unreal remplace le personnage en formes simples ; il doit rester facile à changer (deux chemins dans `Config/DefaultGame.ini`). Fichiers d'Epic gardés sur le PC, hors du dépôt public.
+
+## Étape 27 : accueil et choix du personnage (22/12/2026, branche claude/project-thread-hptxbh, à la suite de la 26a)
+- Demande de Ced (23h53) : partir du début, comme si on se connectait avec son personnage. Page d'accueil avec les personnages à gauche, celui qu'on a choisi qui tourne au milieu, Solo / Héberger / Rejoindre à droite, Nouveau / Réinitialiser / Effacer en bas ; le dernier choisi est mémorisé ; on arrive en ville.
+- Ced (23h54) : « Nouveau » ouvre une pop-up avec une liste de personnages, Manny et Quinn pour commencer ; choix définitif.
+- Les apparences sont dans `Data/Personnages.csv`, à la place des deux chemins de `DefaultGame.ini`. En ligne, chacun voit le personnage choisi par les autres.
+- Choix de Claude, à confirmer par Ced : chaque personnage a sa propre progression (avions, niveaux, crédits, objets, compétences). Le premier créé reprend la partie d'avant.
+- Le hangar reste accessible par un bouton de l'accueil, en attendant les boutiques en ville (26b).

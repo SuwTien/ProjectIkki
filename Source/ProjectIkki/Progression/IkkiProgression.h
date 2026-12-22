@@ -51,7 +51,10 @@ private:
 	const FIkkiClassProgress* FindClass(TCHAR Class) const;
 	FIkkiStatAllocation& GetAllocation(FName ArmorId);
 	const FIkkiStatAllocation* FindAllocation(FName ArmorId) const;
+	void Load();
 	void Save() const;
+	/** Un autre personnage est choisi : relire sa sauvegarde. */
+	void Reload();
 
 	UPROPERTY()
 	TObjectPtr<UIkkiProgressionSave> Saved;

@@ -7,11 +7,12 @@
 class UCameraComponent;
 class USpringArmComponent;
 class UStaticMeshComponent;
+class UIkkiLookComponent;
 class UIkkiWalkComponent;
 class UIkkiWalkCycleComponent;
 
 /**
- * Petit personnage du joueur en ville. Il ne fait qu'assembler : modèle 3D (UIkkiCharacterLook), ou silhouette
+ * Petit personnage du joueur en ville. Il ne fait qu'assembler : modèle 3D choisi (UIkkiLookComponent), ou silhouette
  * en formes simples si le modèle n'est pas installé,
  * caméra derrière lui, marche (UIkkiWalkComponent) et balancement des membres.
  */
@@ -26,14 +27,18 @@ public:
 	/** Demi-hauteur du personnage, en cm. */
 	static constexpr float HalfHeight = 90.f;
 
+	UIkkiLookComponent* GetLook() const { return Look; }
+
 protected:
 	virtual void BeginPlay() override;
 
 private:
 	/** Silhouette de secours, en formes simples. */
 	void CreateBody();
+	/** Affiche l'apparence choisie, ou la silhouette si son modèle manque. */
+	void ShowLook();
 	/** Met le modèle 3D et ses animations. Faux s'ils ne sont pas installés sur cette machine. */
-	bool ApplyLook();
+	bool ApplyModel();
 	void PaintBody();
 	/** Un bras ou une jambe, accroché par le haut pour se balancer. */
 	void CreateLimb(const TCHAR* PivotName, const TCHAR* BlockName, const FVector& PivotLocation, float Width, float Length,
@@ -68,4 +73,7 @@ private:
 
 	UPROPERTY(VisibleAnywhere, Category = "Ikki")
 	TObjectPtr<UIkkiWalkCycleComponent> WalkCycle;
+
+	UPROPERTY(VisibleAnywhere, Category = "Ikki")
+	TObjectPtr<UIkkiLookComponent> Look;
 };

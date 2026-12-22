@@ -1,12 +1,11 @@
 #include "Inventory/IkkiInventory.h"
 
+#include "Characters/IkkiCharacterRoster.h"
 #include "Inventory/IkkiInventorySave.h"
 #include "Inventory/IkkiItemCatalog.h"
-#include "Kismet/GameplayStatics.h"
 
 namespace
 {
-	const TCHAR* const InventorySlotName = TEXT("IkkiInventory");
 	constexpr int32 EquipmentCount = IkkiEquipmentSlotCount;
 	constexpr int32 InventoryStartingCredits = 1000;
 }
@@ -14,12 +13,17 @@ namespace
 void UIkkiInventory::Initialize(FSubsystemCollectionBase& Collection)
 {
 	Collection.InitializeDependency<UIkkiItemCatalog>();
+	Collection.InitializeDependency<UIkkiCharacterRoster>();
 	Super::Initialize(Collection);
 
-	Bag.Init(NAME_None, BagSize);
-	BagCounts.Init(0, BagSize);
-	Equipped.Init(NAME_None, EquipmentCount);
 	Load();
+	GetGameInstance()->GetSubsystem<UIkkiCharacterRoster>()->OnCharacterChanged.AddUObject(this, &UIkkiInventory::Reload);
+}
+
+void UIkkiInventory::Reload()
+{
+	Load();
+	OnChanged.Broadcast();
 }
 
 FName& UIkkiInventory::At(const FIkkiSlotRef& Slot)
@@ -203,7 +207,12 @@ UIkkiInventory::EBuyResult UIkkiInventory::Buy(const FIkkiItemDefinition& Item)
 
 void UIkkiInventory::Load()
 {
-	const UIkkiInventorySave* Saved = Cast<UIkkiInventorySave>(UGameplayStatics::LoadGameFromSlot(InventorySlotName, 0));
+	Bag.Init(NAME_None, BagSize);
+	BagCounts.Init(0, BagSize);
+	Equipped.Init(NAME_None, EquipmentCount);
+	SoldItems.Reset();
+
+	const UIkkiInventorySave* Saved = GetGameInstance()->GetSubsystem<UIkkiCharacterRoster>()->LoadSave<UIkkiInventorySave>(IkkiCharacterSaves::Inventory);
 	if (!Saved)
 	{
 		Credits = InventoryStartingCredits;
@@ -247,5 +256,5 @@ void UIkkiInventory::Save() const
 	Saved->BagCounts = BagCounts;
 	Saved->Equipped = Equipped;
 	Saved->Credits = Credits;
-	UGameplayStatics::SaveGameToSlot(Saved, InventorySlotName, 0);
+	GetGameInstance()->GetSubsystem<UIkkiCharacterRoster>()->StoreSave(Saved, IkkiCharacterSaves::Inventory);
 }

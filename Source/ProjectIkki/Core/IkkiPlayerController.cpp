@@ -43,11 +43,10 @@ void AIkkiPlayerController::BeginPlay()
 
 	MouseSensitivity = UIkkiUserSettings::Load()->MouseSensitivity;
 
-	// Menu d'accueil : vue sur le terrain depuis le ciel, souris libre pour cliquer.
+	// Menu d'accueil (il pose sa propre caméra).
 	const AIkkiGameMode* GameMode = GetWorld()->GetAuthGameMode<AIkkiGameMode>();
 	if (GameMode && GameMode->IsMenuMode())
 	{
-		SetInitialLocationAndRotation(FVector(-60000.f, -20000.f, 30000.f), FRotator(-12.f, 15.f, 0.f));
 		MenuScreen = NewObject<UIkkiMenuScreen>(this);
 		MenuScreen->Show(this);
 		return;

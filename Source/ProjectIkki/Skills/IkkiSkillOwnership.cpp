@@ -1,15 +1,10 @@
 #include "Skills/IkkiSkillOwnership.h"
 
+#include "Characters/IkkiCharacterRoster.h"
 #include "Engine/GameInstance.h"
 #include "Inventory/IkkiInventory.h"
-#include "Kismet/GameplayStatics.h"
 #include "Progression/IkkiProgression.h"
 #include "Skills/IkkiSkillCatalog.h"
-
-namespace
-{
-	const FString SkillOwnershipSlotName = TEXT("IkkiSkills");
-}
 
 void UIkkiSkillOwnership::Initialize(FSubsystemCollectionBase& Collection)
 {
@@ -17,11 +12,20 @@ void UIkkiSkillOwnership::Initialize(FSubsystemCollectionBase& Collection)
 	Collection.InitializeDependency<UIkkiSkillCatalog>();
 	Collection.InitializeDependency<UIkkiInventory>();
 	Collection.InitializeDependency<UIkkiProgression>();
-	Saved = Cast<UIkkiSkillOwnershipSave>(UGameplayStatics::LoadGameFromSlot(SkillOwnershipSlotName, 0));
-	if (!Saved)
-	{
-		Saved = Cast<UIkkiSkillOwnershipSave>(UGameplayStatics::CreateSaveGameObject(UIkkiSkillOwnershipSave::StaticClass()));
-	}
+	Collection.InitializeDependency<UIkkiCharacterRoster>();
+	Load();
+	GetGameInstance()->GetSubsystem<UIkkiCharacterRoster>()->OnCharacterChanged.AddUObject(this, &UIkkiSkillOwnership::Reload);
+}
+
+void UIkkiSkillOwnership::Load()
+{
+	Saved = GetGameInstance()->GetSubsystem<UIkkiCharacterRoster>()->LoadOrCreateSave<UIkkiSkillOwnershipSave>(IkkiCharacterSaves::Skills);
+}
+
+void UIkkiSkillOwnership::Reload()
+{
+	Load();
+	OnChanged.Broadcast();
 }
 
 int32 UIkkiSkillOwnership::GetOwnedRank(TCHAR Class, FName SkillId) const
@@ -108,5 +112,5 @@ UIkkiSkillOwnership::EBuyResult UIkkiSkillOwnership::BuyNext(TCHAR Class, FName 
 
 void UIkkiSkillOwnership::Save() const
 {
-	UGameplayStatics::SaveGameToSlot(Saved, SkillOwnershipSlotName, 0);
+	GetGameInstance()->GetSubsystem<UIkkiCharacterRoster>()->StoreSave(Saved, IkkiCharacterSaves::Skills);
 }

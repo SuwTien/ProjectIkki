@@ -8,7 +8,8 @@ class APlayerController;
 class SWidget;
 class SWidgetSwitcher;
 class SIkkiJoinPage;
-class AIkkiShipPreview;
+class SIkkiHomePage;
+class UIkkiMenuStage;
 class SIkkiShopPage;
 class SIkkiHangarPage;
 
@@ -36,16 +37,21 @@ private:
 	void Quit();
 	void OpenHangar();
 	void OpenShop(int32 ItemType);
-	void LeaveHangar();
-	void ShowShipPreview(bool bShow);
+	void OpenHome();
+	void OpenSettings();
+	/** Personnage exposé au milieu de l'accueil ; None = personne. */
+	void ShowCharacter(FName LookId);
 
 	TWeakObjectPtr<APlayerController> Owner;
 	TSharedPtr<SWidget> Root;
 	TSharedPtr<SWidgetSwitcher> Pages;
 	TSharedPtr<SIkkiJoinPage> JoinPage;
 
-	/** Vaisseau exposé au centre du hangar (dans le décor, devant la caméra du menu). */
-	TWeakObjectPtr<AIkkiShipPreview> ShipPreview;
+	/** Vaisseau ou personnage exposé dans le décor. */
+	UPROPERTY()
+	TObjectPtr<UIkkiMenuStage> Stage;
+
+	TSharedPtr<SIkkiHomePage> HomePage;
 	TSharedPtr<SIkkiShopPage> ShopPageWidget;
 	TSharedPtr<SIkkiHangarPage> HangarPageWidget;
 };

@@ -2,11 +2,13 @@
 
 #include "Animation/AnimInstance.h"
 #include "Camera/CameraComponent.h"
+#include "Characters/IkkiLookCatalog.h"
+#include "Characters/IkkiLookComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Core/IkkiVisualLibrary.h"
-#include "Data/IkkiCharacterLook.h"
+#include "Engine/GameInstance.h"
 #include "Engine/SkeletalMesh.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "Town/IkkiWalkComponent.h"
@@ -37,6 +39,7 @@ AIkkiTownCharacter::AIkkiTownCharacter()
 
 	Walk = CreateDefaultSubobject<UIkkiWalkComponent>(TEXT("Walk"));
 	WalkCycle = CreateDefaultSubobject<UIkkiWalkCycleComponent>(TEXT("WalkCycle"));
+	Look = CreateDefaultSubobject<UIkkiLookComponent>(TEXT("Look"));
 }
 
 void AIkkiTownCharacter::CreateBody()
@@ -77,27 +80,30 @@ void AIkkiTownCharacter::BeginPlay()
 {
 	Super::BeginPlay();
 
-	if (ApplyLook())
-	{
-		ShapeRoot->SetVisibility(false, true);
-		WalkCycle->SetComponentTickEnabled(false);
-	}
-	else
-	{
-		PaintBody();
-	}
+	PaintBody();
+	Look->OnChanged.AddUObject(this, &AIkkiTownCharacter::ShowLook);
+	ShowLook();
 }
 
-bool AIkkiTownCharacter::ApplyLook()
+void AIkkiTownCharacter::ShowLook()
 {
-	const UIkkiCharacterLook* Look = GetDefault<UIkkiCharacterLook>();
-	USkeletalMesh* Model = Look->Mesh.LoadSynchronous();
+	const bool bHasModel = ApplyModel();
+	ShapeRoot->SetVisibility(!bHasModel, true);
+	WalkCycle->SetComponentTickEnabled(!bHasModel);
+}
+
+bool AIkkiTownCharacter::ApplyModel()
+{
+	const UGameInstance* GameInstance = GetGameInstance();
+	const UIkkiLookCatalog* Catalog = GameInstance ? GameInstance->GetSubsystem<UIkkiLookCatalog>() : nullptr;
+	const FIkkiCharacterLook* Chosen = Catalog ? Catalog->FindOrDefault(Look->GetLookId()) : nullptr;
+	USkeletalMesh* Model = Chosen ? Chosen->Mesh.LoadSynchronous() : nullptr;
+	GetMesh()->SetSkeletalMesh(Model);
 	if (!Model)
 	{
 		return false;
 	}
-	GetMesh()->SetSkeletalMesh(Model);
-	if (UClass* Animation = Look->Animation.LoadSynchronous())
+	if (UClass* Animation = Chosen->Animation.LoadSynchronous())
 	{
 		GetMesh()->SetAnimInstanceClass(Animation);
 	}
