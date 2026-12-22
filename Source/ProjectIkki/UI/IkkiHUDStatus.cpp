@@ -102,8 +102,15 @@ void AIkkiHUD::DrawStatusTexts(const APawn& ViewedPawn, const UIkkiFlightCompone
 	const UIkkiRecoveryComponent* Recovery = ViewedPawn.FindComponentByClass<UIkkiRecoveryComponent>();
 	if (Recovery && Recovery->IsDowned())
 	{
-		const FString DownText = FString::Printf(TEXT("Abattu !  R\u00E9apparition dans %d s"), FMath::CeilToInt(Recovery->GetRespawnTimeLeft()));
-		DrawText(DownText, IkkiHudColors::Red, ScreenCenter.X - 220.f, ScreenCenter.Y - 120.f, nullptr, 2.f);
+		// Gros « ABATTU » bien centré (Ced), et le compte à rebours dessous.
+		const FString Title = TEXT("ABATTU");
+		const FString Countdown = FString::Printf(TEXT("R\u00E9apparition dans %d s"), FMath::CeilToInt(Recovery->GetRespawnTimeLeft()));
+		float TitleWidth = 0.f, TitleHeight = 0.f, CountWidth = 0.f, CountHeight = 0.f;
+		GetTextSize(Title, TitleWidth, TitleHeight, nullptr, 5.f);
+		GetTextSize(Countdown, CountWidth, CountHeight, nullptr, 2.f);
+		DrawRect(FLinearColor(0.f, 0.f, 0.f, 0.35f), 0.f, ScreenCenter.Y - TitleHeight - 20.f, Canvas->ClipX, TitleHeight + CountHeight + 40.f);
+		DrawText(Title, IkkiHudColors::Red, ScreenCenter.X - TitleWidth * 0.5f, ScreenCenter.Y - TitleHeight - 10.f, nullptr, 5.f);
+		DrawText(Countdown, IkkiHudColors::Light, ScreenCenter.X - CountWidth * 0.5f, ScreenCenter.Y + 5.f, nullptr, 2.f);
 	}
 }
 
