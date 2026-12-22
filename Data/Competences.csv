@@ -5,7 +5,7 @@ DEFENSE;1;Défense;*;DEFENSE;20;30;30;4080E0;Tu encaisses moins de dégâts.;30;
 DEFENSE;10;Défense;*;DEFENSE;30;30;30;4080E0;Tu encaisses moins de dégâts.;30;;3000;
 EVASION;1;Évasion;*;EVASION;20;30;30;E0E040;Les tirs ennemis te ratent plus souvent.;30;;300;
 EVASION;10;Évasion;*;EVASION;30;30;30;E0E040;Les tirs ennemis te ratent plus souvent.;30;;3000;
-RENFORT;1;Renfort;*;GROUPE;0;;30;F08040;Attaque, défense et évasion d'un coup.;60;ATTAQUE+DEFENSE+EVASION;800;
+RENFORT;2;Renfort;*;GROUPE;0;;30;F08040;Attaque, défense et évasion d'un coup.;60;ATTAQUE+DEFENSE+EVASION;800;
 FRENESIE;1;Frénésie;C;MISSILES;2;40;40;FF8020;Deux missiles à chaque tir.;40;;400;
 FRENESIE;10;Frénésie;C;MISSILES;2;35;35;FF8020;Deux missiles à chaque tir.;40;;3000;
 SURCHARGE;1;Surcharge;B;ATTAQUE;50;40;40;C040E0;Armes en surchauffe : dégâts très augmentés.;40;;400;
