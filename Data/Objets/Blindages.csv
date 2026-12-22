@@ -1,5 +1,5 @@
 ﻿Id;Nom;Classe;Niveau;Valeur;Prix;Couleur;Description;Icone;Lettres
-BLINDAGE_C1;Coque légère;C;1;80;300;8A97A8;Légère, peu protectrice;breastplate;
-BLINDAGE_B1;Coque renforcée;B;1;150;550;707A88;Tient les coups;breastplate;
-BLINDAGE_S1;Coque modulaire;S;1;110;450;7C8898;Bonne protection;breastplate;
-BLINDAGE_T1;Blindage lourd;T;1;220;800;5E6878;Le plus protecteur;breastplate;
+BLINDAGE_C1;Coque légère;C;1;80;300;8A97A8;Légère, peu protectrice;breastplate;C
+BLINDAGE_B1;Coque renforcée;B;1;150;550;707A88;Tient les coups;breastplate;B
+BLINDAGE_S1;Coque modulaire;S;1;110;450;7C8898;Bonne protection;breastplate;S
+BLINDAGE_T1;Blindage lourd;T;1;220;800;5E6878;Le plus protecteur;breastplate;T

@@ -1,2 +1,2 @@
 ﻿Id;Nom;Classe;Niveau;Valeur;Prix;Couleur;Description;Icone;Lettres
-MISSILE_1;Missile standard;*;1;70;400;F0F0F0;Missile de tous les avions;rocket;
+MISSILE_1;Missile standard;*;1;70;400;F0F0F0;Missile de tous les avions;missile-swarm;-

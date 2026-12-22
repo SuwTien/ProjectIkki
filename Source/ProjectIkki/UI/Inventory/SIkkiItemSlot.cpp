@@ -56,13 +56,19 @@ void SIkkiItemSlot::Construct(const FArguments& InArgs)
 			// Nombre d'une pile de matériaux en bas de l'icône.
 			MakeIcon(TAttribute<FSlateColor>(this, &SIkkiItemSlot::GetIconColor), TAttribute<FText>(this, &SIkkiItemSlot::GetShortName),
 				TAttribute<FName>::CreateLambda([this]() { const FIkkiItemDefinition* Item = GetItem(); return Item ? Item->Icon : FName(); }),
-				TAttribute<FText>(this, &SIkkiItemSlot::GetCountText))
+				TAttribute<FText>(this, &SIkkiItemSlot::GetBottomText))
 		]
 	];
 }
 
-FText SIkkiItemSlot::GetCountText() const
+FText SIkkiItemSlot::GetBottomText() const
 {
+	// Équipement : son niveau ; matériaux : la quantité de la pile.
+	const FIkkiItemDefinition* Item = GetItem();
+	if (Item && Item->Type < EIkkiItemType::Material)
+	{
+		return FText::FromString(FString::Printf(TEXT("Niv. %d"), Item->Level));
+	}
 	const UIkkiInventory* Owner = Inventory.Get();
 	const int32 Count = Owner ? Owner->GetCount(SlotRef) : 0;
 	return Count > 1 ? FText::AsNumber(Count) : FText::GetEmpty();

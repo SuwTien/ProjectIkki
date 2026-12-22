@@ -57,7 +57,7 @@ private:
 	const FIkkiItemDefinition* GetItem() const;
 	FSlateColor GetIconColor() const;
 	FText GetShortName() const;
-	FText GetCountText() const;
+	FText GetBottomText() const;
 	FText GetTooltip() const;
 	bool FitsAircraft(const FIkkiItemDefinition& Item) const;
 
