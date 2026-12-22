@@ -296,5 +296,5 @@
 - Demande de Ced (23h53) : partir du début, comme si on se connectait avec son personnage. Page d'accueil avec les personnages à gauche, celui qu'on a choisi qui tourne au milieu, Solo / Héberger / Rejoindre à droite, Nouveau / Réinitialiser / Effacer en bas ; le dernier choisi est mémorisé ; on arrive en ville.
 - Ced (23h54) : « Nouveau » ouvre une pop-up avec une liste de personnages, Manny et Quinn pour commencer ; choix définitif.
 - Les apparences sont dans `Data/Personnages.csv`, à la place des deux chemins de `DefaultGame.ini`. En ligne, chacun voit le personnage choisi par les autres.
-- Choix de Claude, à confirmer par Ced : chaque personnage a sa propre progression (avions, niveaux, crédits, objets, compétences). Le premier créé reprend la partie d'avant.
+- Confirmé par Ced (0h05) : chaque personnage a sa propre progression (avions, niveaux, crédits, objets, compétences). Le premier créé reprend la partie d'avant.
 - Le hangar reste accessible par un bouton de l'accueil, en attendant les boutiques en ville (26b).
