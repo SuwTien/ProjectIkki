@@ -14,7 +14,7 @@ namespace
 	/** Le serveur range les buffs finis quelques fois par seconde. */
 	constexpr float SkillRefreshInterval = 0.2f;
 	/** Plafonds : jamais invincible ni intouchable. */
-	constexpr float SkillMaxDamageReduction = 0.9f;
+	constexpr float SkillMaxDamageReduction = 0.85f;
 	constexpr float SkillMaxEvasion = 0.9f;
 }
 

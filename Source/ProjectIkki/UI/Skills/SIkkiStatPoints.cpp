@@ -109,9 +109,8 @@ FString SIkkiStatPoints::DescribeLevel() const
 	const FString Xp = Level >= Rules->GetMaxLevel()
 		? FString(TEXT("niveau maximum"))
 		: FString::Printf(TEXT("XP %d / %d"), Progression->GetXp(Class), Rules->GetXpToNext(Level));
-	return FString::Printf(TEXT("%s niveau %d   (%s)\nNiveau de joueur %d\nPoints libres : %d de classe, %d de joueur"),
-		*IkkiAircraftClass::GetName(Class), Level, *Xp, Progression->GetPlayerPoints(),
-		Progression->GetFreeClassPoints(ArmorId, Class), Progression->GetFreePlayerPoints(ArmorId));
+	return FString::Printf(TEXT("%s niveau %d   (%s)\nPoints \u00E0 placer : %d"),
+		*IkkiAircraftClass::GetName(Class), Level, *Xp, Progression->GetFreePoints(ArmorId, Class));
 }
 
 FString SIkkiStatPoints::DescribeStat(EIkkiStat Stat) const
@@ -122,10 +121,12 @@ FString SIkkiStatPoints::DescribeStat(EIkkiStat Stat) const
 	{
 		return FString();
 	}
-	const FIkkiStatDefinition& Definition = Rules->GetStat(Stat);
+	const TCHAR Class = GetClass();
+	const FIkkiStatDefinition& Definition = Rules->GetStat(Class, Stat);
 	const int32 Points = Progression->GetStatPoints(GetArmorId(), Stat);
-	return FString::Printf(TEXT("%s : %d pt  (+%s %s)"), *Definition.Name, Points,
-		*FString::SanitizeFloat(FMath::RoundToFloat(Rules->GetStatValue(Stat, Points) * 10.f) / 10.f, 0), *Definition.Unit);
+	return FString::Printf(TEXT("%s : %d pt  (+%s %s, max %s)"), *Definition.Name, Points,
+		*FString::SanitizeFloat(FMath::RoundToFloat(Rules->GetStatValue(Class, Stat, Points) * 10.f) / 10.f, 0), *Definition.Unit,
+		*FString::SanitizeFloat(Definition.ValueAtMax, 0));
 }
 
 void SIkkiStatPoints::AddPoint(EIkkiStat Stat) const

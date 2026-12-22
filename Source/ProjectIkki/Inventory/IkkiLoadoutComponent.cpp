@@ -162,11 +162,11 @@ void UIkkiLoadoutComponent::ServerSetLoadout_Implementation(const FIkkiLoadout& 
 			Checked.Equipped[Type] = Item->Id;
 		}
 	}
-	// Progression : dans les limites des règles (niveau maximum, points au maximum).
+	// Progression : dans les limites des règles (niveau maximum, points gagnés à ce niveau).
 	const UIkkiProgressionRules* Rules = GetLoadoutSubsystem<UIkkiProgressionRules>(*this);
 	const int32 MaxLevel = Rules ? Rules->GetMaxLevel() : 1;
-	const int32 MaxPoints = Rules ? Rules->GetMaxPoints() : 0;
 	Checked.ClassLevel = FMath::Clamp(Requested.ClassLevel, 1, MaxLevel);
+	const int32 MaxPoints = Rules ? Rules->GetPointsAtLevel(Checked.ClassLevel) : 0;
 	int32 TotalPoints = 0;
 	Checked.StatPoints.Init(0, IkkiStatCount);
 	for (int32 Index = 0; Index < IkkiStatCount && Requested.StatPoints.IsValidIndex(Index); ++Index)
@@ -233,5 +233,5 @@ float UIkkiLoadoutComponent::GetStatValue(EIkkiStat Stat) const
 {
 	const UIkkiProgressionRules* Rules = GetLoadoutSubsystem<UIkkiProgressionRules>(*this);
 	const int32 Index = static_cast<int32>(Stat);
-	return Rules && Loadout.StatPoints.IsValidIndex(Index) ? Rules->GetStatValue(Stat, Loadout.StatPoints[Index]) : 0.f;
+	return Rules && Loadout.StatPoints.IsValidIndex(Index) ? Rules->GetStatValue(GetAircraftClass(), Stat, Loadout.StatPoints[Index]) : 0.f;
 }

@@ -6,10 +6,12 @@
 #include "IkkiProgressionRules.generated.h"
 
 /**
- * Règles de progression, lues dans Data/ : Niveaux.csv (Niveau;XP : expérience pour passer au niveau suivant)
- * et Stats.csv (Id;Nom;A0;AMax;Unite : valeur d'une stat avec 0 point et avec le maximum de points).
- * Chaque niveau de classe donne 1 point de classe et 1 point de joueur : au maximum, NiveauMax points de classe
- * et 4 x NiveauMax points de joueur, soit 5 x NiveauMax points sur un avion (500 pour 100 niveaux).
+ * Règles de progression, lues dans Data/ :
+ * - Niveaux.csv (Niveau;XP;Points) : XP pour passer au niveau suivant (vide au dernier), points à placer gagnés
+ *   en atteignant ce niveau. Le niveau maximum est la dernière ligne.
+ * - Stats.csv (Id;Nom;Classe;A0;AMax;Unite) : pour chaque classe (C, B, T, S, ou * pour toutes), valeur d'une stat
+ *   avec 0 point et avec le maximum de points (GetMaxPoints) ; le jeu calcule entre les deux.
+ * Chaque avion (classe) a son niveau ; pas de niveau de joueur.
  */
 UCLASS()
 class PROJECTIKKI_API UIkkiProgressionRules : public UGameInstanceSubsystem
@@ -19,24 +21,41 @@ class PROJECTIKKI_API UIkkiProgressionRules : public UGameInstanceSubsystem
 public:
 	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
 
-	int32 GetMaxLevel() const { return XpToNext.Num() + 1; }
+	int32 GetMaxLevel() const { return Levels.Num(); }
 
 	/** Expérience pour passer du niveau Level au suivant (0 au niveau maximum). */
 	int32 GetXpToNext(int32 Level) const;
 
-	/** Points qu'un avion peut avoir au maximum dans ses stats (classe + joueur). */
-	int32 GetMaxPoints() const;
+	/** Points à placer gagnés en tout au niveau Level. */
+	int32 GetPointsAtLevel(int32 Level) const;
 
-	const FIkkiStatDefinition& GetStat(EIkkiStat Stat) const { return Stats[static_cast<int32>(Stat)]; }
+	/** Points au niveau maximum : une stat avec tous ces points vaut sa valeur AMax. */
+	int32 GetMaxPoints() const { return GetPointsAtLevel(GetMaxLevel()); }
 
-	/** Valeur d'une stat avec ce nombre de points (entre la valeur à 0 et celle au maximum). */
-	float GetStatValue(EIkkiStat Stat, int32 Points) const;
+	/** La stat pour cette classe (ligne de la classe, sinon ligne « * »). */
+	const FIkkiStatDefinition& GetStat(TCHAR Class, EIkkiStat Stat) const;
+
+	/** Valeur d'une stat pour cette classe avec ce nombre de points. */
+	float GetStatValue(TCHAR Class, EIkkiStat Stat, int32 Points) const;
 
 private:
 	void ReadLevels();
 	void ReadStats();
 
+	struct FLevelRow
+	{
+		int32 XpToNext = 0;
+		int32 Points = 0;
+	};
+
 	/** Index = niveau - 1. */
-	TArray<int32> XpToNext;
-	FIkkiStatDefinition Stats[IkkiStatCount];
+	TArray<FLevelRow> Levels;
+
+	struct FClassStats
+	{
+		FIkkiStatDefinition Stats[IkkiStatCount];
+	};
+
+	/** Clé : lettre de la classe, ou '*'. */
+	TMap<TCHAR, FClassStats> StatsByClass;
 };

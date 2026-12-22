@@ -9,10 +9,10 @@
 DECLARE_MULTICAST_DELEGATE(FIkkiOnProgressionChanged);
 
 /**
- * Progression du joueur, gardée sur le PC : chaque classe a son niveau (1 à NiveauMax) et son expérience.
- * Chaque niveau de classe vaut 1 point de classe (pour cette classe) et 1 point de joueur (pour toutes).
- * Les points se placent dans les stats (attaque, défense, évasion, vie) ; la répartition est gardée pour
- * chaque armure et revient quand on la remonte. Les compétences montent seules avec le niveau de la classe.
+ * Progression du joueur, gardée sur le PC : chaque avion (classe) a son niveau (1 à NiveauMax) et son expérience.
+ * Chaque niveau donne des points (Niveaux.csv, 5 par niveau) à placer dans les stats (attaque, défense, évasion, vie) ;
+ * la répartition est gardée pour chaque armure et revient quand on la remonte. Les compétences montent seules
+ * avec le niveau de l'avion.
  */
 UCLASS()
 class PROJECTIKKI_API UIkkiProgression : public UGameInstanceSubsystem
@@ -25,20 +25,16 @@ public:
 	int32 GetLevel(TCHAR Class) const;
 	int32 GetXp(TCHAR Class) const;
 
-	/** Niveau de joueur : total des niveaux de classe gagnés = points de joueur gagnés. */
-	int32 GetPlayerPoints() const;
-
 	/** Ajoute de l'expérience à une classe ; renvoie le nombre de niveaux gagnés. */
 	int32 AddXp(TCHAR Class, int32 Amount);
 
-	/** Points libres pour cette armure (de classe : ceux de sa classe ; de joueur : communs). */
-	int32 GetFreeClassPoints(FName ArmorId, TCHAR Class) const;
-	int32 GetFreePlayerPoints(FName ArmorId) const;
+	/** Points pas encore placés pour cette armure (de cette classe). */
+	int32 GetFreePoints(FName ArmorId, TCHAR Class) const;
 
-	/** Points placés dans une stat pour cette armure (classe + joueur). */
+	/** Points placés dans une stat pour cette armure. */
 	int32 GetStatPoints(FName ArmorId, EIkkiStat Stat) const;
 
-	/** Place un point libre dans une stat : un point de classe s'il en reste, sinon un point de joueur. */
+	/** Place un point libre dans une stat. */
 	bool AddPoint(FName ArmorId, TCHAR Class, EIkkiStat Stat);
 
 	/** Rend tous les points de cette armure (gratuit). */

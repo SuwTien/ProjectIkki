@@ -1,20 +1,23 @@
 #include "Progression/IkkiProgressionRules.h"
 
 #include "Core/IkkiCsv.h"
-#include "Data/IkkiItemDefinition.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogIkkiProgression, Log, All);
 
 namespace
 {
-	/** Colonnes de Stats.csv. */
-	enum EStatColumn : int32 { StatColId, StatColName, StatColAtZero, StatColAtMax, StatColUnit, StatColumnCount };
+	/** Colonnes de Niveaux.csv et de Stats.csv. */
+	enum ELevelColumn : int32 { LevelColLevel, LevelColXp, LevelColPoints };
+	enum EStatColumn : int32 { StatColId, StatColName, StatColClass, StatColAtZero, StatColAtMax, StatColUnit };
 
 	/** Identifiants des stats dans Stats.csv, dans l'ordre de EIkkiStat. */
 	const TCHAR* const StatCsvIds[IkkiStatCount] = { TEXT("ATTAQUE"), TEXT("DEFENSE"), TEXT("EVASION"), TEXT("VIE") };
 
-	/** Si Niveaux.csv manque : 100 niveaux, même courbe que le tableau livré. */
+	/** Si Niveaux.csv manque : 100 niveaux, 5 points par niveau, même courbe d'XP que le tableau livré. */
 	constexpr int32 ProgressionFallbackMaxLevel = 100;
+	constexpr int32 ProgressionFallbackPoints = 5;
+
+	constexpr TCHAR AllClassesKey = TEXT('*');
 }
 
 void UIkkiProgressionRules::Initialize(FSubsystemCollectionBase& Collection)
@@ -29,24 +32,36 @@ void UIkkiProgressionRules::ReadLevels()
 {
 	TArray<TArray<FString>> Rows;
 	IkkiCsv::ReadRows(IkkiCsv::GetDataPath(TEXT("Niveaux.csv")), Rows);
-	TMap<int32, int32> ByLevel;
+	TMap<int32, FLevelRow> ByLevel;
 	int32 Highest = 0;
 	for (const TArray<FString>& Fields : Rows)
 	{
-		if (Fields.Num() >= 2 && !Fields[0].IsEmpty())
+		const int32 Level = Fields.IsValidIndex(LevelColLevel) ? FCString::Atoi(*Fields[LevelColLevel]) : 0;
+		if (Level <= 0)
 		{
-			const int32 Level = FCString::Atoi(*Fields[0]);
-			ByLevel.Add(Level, FMath::Max(1, FMath::RoundToInt(IkkiCsv::ParseFloat(Fields[1]))));
-			Highest = FMath::Max(Highest, Level);
+			continue;
 		}
+		FLevelRow Row;
+		Row.XpToNext = Fields.IsValidIndex(LevelColXp) ? FMath::Max(0, FMath::RoundToInt(IkkiCsv::ParseFloat(Fields[LevelColXp]))) : 0;
+		Row.Points = Fields.IsValidIndex(LevelColPoints) ? FMath::Max(0, FCString::Atoi(*Fields[LevelColPoints])) : ProgressionFallbackPoints;
+		ByLevel.Add(Level, Row);
+		Highest = FMath::Max(Highest, Level);
 	}
-	// Une ligne par niveau, sauf le dernier (on ne le dépasse pas).
-	const int32 Count = Highest > 0 ? Highest : ProgressionFallbackMaxLevel - 1;
-	XpToNext.SetNum(Count);
+	const int32 Count = Highest > 0 ? Highest : ProgressionFallbackMaxLevel;
+	Levels.SetNum(Count);
 	for (int32 Index = 0; Index < Count; ++Index)
 	{
-		const int32* Xp = ByLevel.Find(Index + 1);
-		XpToNext[Index] = Xp ? *Xp : FMath::RoundToInt(50.f + 10.f * FMath::Pow(float(Index), 1.5f));
+		if (const FLevelRow* Row = ByLevel.Find(Index + 1))
+		{
+			Levels[Index] = *Row;
+		}
+		else
+		{
+			Levels[Index].XpToNext = FMath::RoundToInt(50.f + 10.f * FMath::Pow(float(Index), 1.5f));
+			Levels[Index].Points = ProgressionFallbackPoints;
+		}
+		// Une ligne sans XP bloquerait la montée : 1 au minimum, sauf au dernier niveau.
+		Levels[Index].XpToNext = Index + 1 < Count ? FMath::Max(1, Levels[Index].XpToNext) : 0;
 	}
 }
 
@@ -56,46 +71,69 @@ void UIkkiProgressionRules::ReadStats()
 	IkkiCsv::ReadRows(IkkiCsv::GetDataPath(TEXT("Stats.csv")), Rows);
 	for (const TArray<FString>& Fields : Rows)
 	{
-		if (Fields.Num() < StatColUnit)
+		if (!Fields.IsValidIndex(StatColAtMax))
 		{
 			continue;
 		}
 		for (int32 Index = 0; Index < IkkiStatCount; ++Index)
 		{
-			if (Fields[StatColId].ToUpper() == StatCsvIds[Index])
+			if (Fields[StatColId].ToUpper() != StatCsvIds[Index])
 			{
-				FIkkiStatDefinition& Stat = Stats[Index];
-				Stat.Name = Fields[StatColName];
-				Stat.ValueAtZero = IkkiCsv::ParseFloat(Fields[StatColAtZero]);
-				Stat.ValueAtMax = IkkiCsv::ParseFloat(Fields[StatColAtMax]);
-				Stat.Unit = Fields.IsValidIndex(StatColUnit) ? Fields[StatColUnit] : FString();
+				continue;
+			}
+			FIkkiStatDefinition Stat;
+			Stat.Name = Fields[StatColName];
+			Stat.ValueAtZero = IkkiCsv::ParseFloat(Fields[StatColAtZero]);
+			Stat.ValueAtMax = IkkiCsv::ParseFloat(Fields[StatColAtMax]);
+			Stat.Unit = Fields.IsValidIndex(StatColUnit) ? Fields[StatColUnit] : FString();
+			// Une ligne peut viser plusieurs classes (« TS ») ou toutes (« * »).
+			const FString Classes = Fields[StatColClass].IsEmpty() ? FString(TEXT("*")) : Fields[StatColClass].ToUpper();
+			for (const TCHAR Class : Classes)
+			{
+				StatsByClass.FindOrAdd(Class).Stats[Index] = Stat;
 			}
 		}
 	}
+	// Ligne « * » de secours, pour qu'une stat ait toujours un nom.
+	FClassStats& Fallback = StatsByClass.FindOrAdd(AllClassesKey);
 	for (int32 Index = 0; Index < IkkiStatCount; ++Index)
 	{
-		if (Stats[Index].Name.IsEmpty())
+		if (Fallback.Stats[Index].Name.IsEmpty())
 		{
-			Stats[Index].Name = StatCsvIds[Index];
-			UE_LOG(LogIkkiProgression, Warning, TEXT("Stats.csv : pas de ligne %s"), StatCsvIds[Index]);
+			Fallback.Stats[Index].Name = StatCsvIds[Index];
 		}
 	}
 }
 
 int32 UIkkiProgressionRules::GetXpToNext(int32 Level) const
 {
-	return XpToNext.IsValidIndex(Level - 1) ? XpToNext[Level - 1] : 0;
+	return Levels.IsValidIndex(Level - 1) ? Levels[Level - 1].XpToNext : 0;
 }
 
-int32 UIkkiProgressionRules::GetMaxPoints() const
+int32 UIkkiProgressionRules::GetPointsAtLevel(int32 Level) const
 {
-	// Points de classe (une classe) + points de joueur (toutes les classes).
-	return GetMaxLevel() * (1 + UE_ARRAY_COUNT(IkkiAircraftClass::All));
+	int32 Total = 0;
+	for (int32 Index = 0; Index < Level && Index < Levels.Num(); ++Index)
+	{
+		Total += Levels[Index].Points;
+	}
+	return Total;
 }
 
-float UIkkiProgressionRules::GetStatValue(EIkkiStat Stat, int32 Points) const
+const FIkkiStatDefinition& UIkkiProgressionRules::GetStat(TCHAR Class, EIkkiStat Stat) const
 {
-	const FIkkiStatDefinition& Definition = GetStat(Stat);
+	const int32 Index = static_cast<int32>(Stat);
+	const FClassStats* ForClass = StatsByClass.Find(Class);
+	if (ForClass && !ForClass->Stats[Index].Name.IsEmpty())
+	{
+		return ForClass->Stats[Index];
+	}
+	return StatsByClass.FindChecked(AllClassesKey).Stats[Index];
+}
+
+float UIkkiProgressionRules::GetStatValue(TCHAR Class, EIkkiStat Stat, int32 Points) const
+{
+	const FIkkiStatDefinition& Definition = GetStat(Class, Stat);
 	const float Alpha = FMath::Clamp(float(Points) / FMath::Max(1, GetMaxPoints()), 0.f, 1.f);
 	return FMath::Lerp(Definition.ValueAtZero, Definition.ValueAtMax, Alpha);
 }

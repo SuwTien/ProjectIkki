@@ -18,17 +18,14 @@ struct FIkkiClassProgress
 	int32 Xp = 0;
 };
 
-/** Points placés pour une armure : points de classe et points de joueur, par stat (ordre de EIkkiStat). */
+/** Points placés pour une armure, par stat (ordre de EIkkiStat). */
 USTRUCT()
 struct FIkkiStatAllocation
 {
 	GENERATED_BODY()
 
 	UPROPERTY()
-	TArray<int32> ClassPoints;
-
-	UPROPERTY()
-	TArray<int32> PlayerPoints;
+	TArray<int32> Points;
 };
 
 /** Progression enregistrée sur le PC : niveaux par classe (clé : lettre), points par armure (clé : id de l'armure). */

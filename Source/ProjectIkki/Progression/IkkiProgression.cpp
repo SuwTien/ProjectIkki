@@ -48,16 +48,6 @@ int32 UIkkiProgression::GetXp(TCHAR Class) const
 	return Progress ? Progress->Xp : 0;
 }
 
-int32 UIkkiProgression::GetPlayerPoints() const
-{
-	int32 Total = 0;
-	for (const TCHAR Class : IkkiAircraftClass::All)
-	{
-		Total += GetLevel(Class);
-	}
-	return Total;
-}
-
 int32 UIkkiProgression::AddXp(TCHAR Class, int32 Amount)
 {
 	const UIkkiProgressionRules* Rules = GetGameInstance()->GetSubsystem<UIkkiProgressionRules>();
@@ -91,48 +81,32 @@ const FIkkiStatAllocation* UIkkiProgression::FindAllocation(FName ArmorId) const
 FIkkiStatAllocation& UIkkiProgression::GetAllocation(FName ArmorId)
 {
 	FIkkiStatAllocation& Allocation = Saved->Allocations.FindOrAdd(ArmorId);
-	Allocation.ClassPoints.SetNumZeroed(IkkiStatCount);
-	Allocation.PlayerPoints.SetNumZeroed(IkkiStatCount);
+	Allocation.Points.SetNumZeroed(IkkiStatCount);
 	return Allocation;
 }
 
-int32 UIkkiProgression::GetFreeClassPoints(FName ArmorId, TCHAR Class) const
+int32 UIkkiProgression::GetFreePoints(FName ArmorId, TCHAR Class) const
 {
+	const UIkkiProgressionRules* Rules = GetGameInstance()->GetSubsystem<UIkkiProgressionRules>();
 	const FIkkiStatAllocation* Allocation = FindAllocation(ArmorId);
-	return FMath::Max(0, GetLevel(Class) - (Allocation ? SumAllocatedPoints(Allocation->ClassPoints) : 0));
-}
-
-int32 UIkkiProgression::GetFreePlayerPoints(FName ArmorId) const
-{
-	const FIkkiStatAllocation* Allocation = FindAllocation(ArmorId);
-	return FMath::Max(0, GetPlayerPoints() - (Allocation ? SumAllocatedPoints(Allocation->PlayerPoints) : 0));
+	const int32 Earned = Rules ? Rules->GetPointsAtLevel(GetLevel(Class)) : 0;
+	return FMath::Max(0, Earned - (Allocation ? SumAllocatedPoints(Allocation->Points) : 0));
 }
 
 int32 UIkkiProgression::GetStatPoints(FName ArmorId, EIkkiStat Stat) const
 {
 	const FIkkiStatAllocation* Allocation = FindAllocation(ArmorId);
 	const int32 Index = static_cast<int32>(Stat);
-	if (!Allocation)
-	{
-		return 0;
-	}
-	return (Allocation->ClassPoints.IsValidIndex(Index) ? Allocation->ClassPoints[Index] : 0)
-		+ (Allocation->PlayerPoints.IsValidIndex(Index) ? Allocation->PlayerPoints[Index] : 0);
+	return Allocation && Allocation->Points.IsValidIndex(Index) ? Allocation->Points[Index] : 0;
 }
 
 bool UIkkiProgression::AddPoint(FName ArmorId, TCHAR Class, EIkkiStat Stat)
 {
-	if (ArmorId.IsNone() || Stat == EIkkiStat::Count)
+	if (ArmorId.IsNone() || Stat == EIkkiStat::Count || GetFreePoints(ArmorId, Class) <= 0)
 	{
 		return false;
 	}
-	const bool bPlayerPoint = GetFreeClassPoints(ArmorId, Class) == 0;
-	if (bPlayerPoint && GetFreePlayerPoints(ArmorId) == 0)
-	{
-		return false;
-	}
-	FIkkiStatAllocation& Allocation = GetAllocation(ArmorId);
-	++(bPlayerPoint ? Allocation.PlayerPoints : Allocation.ClassPoints)[static_cast<int32>(Stat)];
+	++GetAllocation(ArmorId).Points[static_cast<int32>(Stat)];
 	Save();
 	OnChanged.Broadcast();
 	return true;

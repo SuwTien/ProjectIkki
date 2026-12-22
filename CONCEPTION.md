@@ -138,9 +138,11 @@ Le **chasseur** peut enchaîner les tonneaux d'esquive presque sans temps de rec
 
 ### Règles des niveaux (Ced, 22/12/2026, étape 23)
 
-- Chaque classe monte de niveau séparément, jusqu'au niveau 100. Chaque niveau de classe donne **1 point de classe** (pour cette classe) et **1 point de joueur** (pour toutes les classes). Au maximum : 100 + 400 = **500 points** sur un avion.
-- Les points vont dans les stats : **attaque, défense, évasion, vie**. `Data/Stats.csv` donne la valeur de chaque stat à 0 point et à 500 ; le jeu calcule entre les deux.
-- La répartition est **gardée pour chaque armure** ; les points de joueur servent sur toutes.
+- Chaque avion (classe) monte de niveau séparément, jusqu'au niveau 100. **Pas de niveau de joueur** (Ced, 22/12 19h30). Chaque niveau donne **5 points** à placer : **500 points** au maximum (`Data/Niveaux.csv`, colonne Points).
+- Les points vont dans les stats : **attaque, défense, évasion, vie** (et **Flux** quand la jauge existera). `Data/Stats.csv` donne, **pour chaque classe**, la valeur de chaque stat à 0 point et à 500 ; le jeu calcule entre les deux.
+- Profils (Ced) : chasseur beaucoup d'attaque et d'évasion, très peu de défense ; bombardier moyen partout ; tank fort en attaque et défense, peu d'évasion, beaucoup de vie ; support beaucoup de défense, très peu d'attaque et d'évasion, beaucoup de Flux ; Flux moyen pour les autres.
+- Plafonds : 85 % de dégâts en moins au plus (points + buff), 90 % d'évasion au plus : jamais invincible.
+- La répartition est **gardée pour chaque armure**.
 - Les **compétences** montent seules avec le niveau de la classe (pas de points dedans). Dans `Competences.csv`, la colonne Niveau = niveau de classe à partir duquel la ligne s'applique.
 - Choix provisoires (faciles à changer) : l'XP d'un mob va à la classe pilotée par celui qui l'abat (colonne XP de `Mobs.csv`), on ne perd rien en mourant ; on rend ses points gratuitement, **au hangar seulement** (Ced ; partout dans l'éditeur pour tester).
 - Étape suivante : une **jauge « Flux »** que les compétences consomment (nom choisi par Claude, gardé par Ced).

@@ -8,8 +8,8 @@ class UGameInstance;
 class UIkkiProgression;
 
 /**
- * Panneau de progression (fenêtre K) : niveau et expérience de la classe, points libres
- * (de classe et de joueur), une ligne par stat avec un bouton « + », et un bouton pour rendre les points
+ * Panneau de progression (onglet Niveau et stats) : niveau et expérience de l'avion, points à placer,
+ * une ligne par stat avec un bouton « + », et un bouton pour rendre les points
  * (au hangar seulement dans les releases).
  * Les points vont à l'armure montée. Tout est relu à chaque image.
  */
