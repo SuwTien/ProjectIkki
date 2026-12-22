@@ -1,0 +1,36 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Components/ActorComponent.h"
+#include "IkkiFluxComponent.generated.h"
+
+/**
+ * Sur l'avion : la jauge de Flux que les compétences consomment. Sa taille vient de la stat FLUX (points placés,
+ * Stats.csv), sa recharge de Data/Flux.csv. Le serveur la tient (recharge, dépense) ; le pilote la reçoit pour son HUD.
+ */
+UCLASS(ClassGroup = (Ikki), meta = (BlueprintSpawnableComponent))
+class PROJECTIKKI_API UIkkiFluxComponent : public UActorComponent
+{
+	GENERATED_BODY()
+
+public:
+	UIkkiFluxComponent();
+
+	virtual void BeginPlay() override;
+	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+
+	float GetFlux() const { return Flux; }
+	float GetMaxFlux() const;
+
+	/** Serveur : retire ce Flux s'il y en a assez. */
+	bool TryConsume(float Amount);
+
+private:
+	/** Flux restant (le serveur le tient, le pilote le reçoit). */
+	UPROPERTY(Replicated)
+	float Flux = 0.f;
+
+	/** La jauge part pleine la première fois qu'on connaît sa taille. */
+	bool bFilled = false;
+};

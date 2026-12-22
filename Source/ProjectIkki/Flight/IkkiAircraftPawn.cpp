@@ -24,6 +24,7 @@
 #include "Combat/IkkiMobShotReceiverComponent.h"
 #include "Network/IkkiNetSyncComponent.h"
 #include "Progression/IkkiXpReceiverComponent.h"
+#include "Skills/IkkiFluxComponent.h"
 #include "Skills/IkkiSkillComponent.h"
 
 AIkkiAircraftPawn::AIkkiAircraftPawn()
@@ -93,6 +94,9 @@ AIkkiAircraftPawn::AIkkiAircraftPawn()
 
 	// Expérience des mobs abattus.
 	XpReceiver = CreateDefaultSubobject<UIkkiXpReceiverComponent>(TEXT("XpReceiver"));
+
+	// Flux : la jauge des compétences.
+	FluxGauge = CreateDefaultSubobject<UIkkiFluxComponent>(TEXT("FluxGauge"));
 }
 
 void AIkkiAircraftPawn::BeginPlay()

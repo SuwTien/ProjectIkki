@@ -5,13 +5,12 @@ Fichier à lire en premier dans un nouveau fil, avec `CLAUDE.md`, `CONCEPTION.md
 ## Où on en est
 - Branche `main` = tout ce qui est validé par Ced : étapes 0 à 22 et les correctifs du premier test à deux. Dernière release : **0.9.1** (`J:\DEV\CLAUDE\ProjectIkki_Release\ProjectIkki-0.9.1-Windows.zip`).
 - Fait : vol arcade, caméra, viseur, verrouillage, canon, missiles, relief, réseau (héberger/rejoindre par Steam), menu, hangar, portails, inventaire, objets et boutiques, craft, mobs (fiches `Mobs.csv`, groupes, attaques BOULE/MISSILE/KAMIKAZE), compétences (touche K, barre 1 à 0).
-- En cours : **étape 23, niveaux et points** (branche `etape-23-niveaux`), à tester par Ced.
+- Étape 23 (niveaux par avion, points, Restat payant, fenêtre de l'avion à onglets) validée. En cours : **étape 24, jauge de Flux** (branche `etape-24-flux`).
 
 ## Reste à tester
 - Rejouer à deux (release 0.9.1) : bouton Rejoindre, points gris des joueurs.
 
 ## Prochaines étapes possibles (à choisir avec Ced, une à la fois)
-- Jauge « Flux » que les compétences consomment (juste après les niveaux).
 - Équilibrage (XP, stats, mobs), deux zones bien différentes, ville où l'on marche, compétences pour les mobs, vrais modèles 3D.
 
 ## Façon de travailler

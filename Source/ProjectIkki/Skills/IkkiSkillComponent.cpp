@@ -6,6 +6,7 @@
 #include "GameFramework/GameStateBase.h"
 #include "Inventory/IkkiLoadoutComponent.h"
 #include "Net/UnrealNetwork.h"
+#include "Skills/IkkiFluxComponent.h"
 #include "Skills/IkkiSkillBar.h"
 #include "Skills/IkkiSkillCatalog.h"
 
@@ -87,6 +88,12 @@ void UIkkiSkillComponent::TryUseSkill(FName SkillId)
 	const FIkkiSkillDefinition* Skill = Catalog && Loadout ? Catalog->Find(SkillId, Loadout->GetClassLevel()) : nullptr;
 	float Unused;
 	if (!Skill || !Loadout || !Skill->FitsClass(Loadout->GetAircraftClass()) || (Health && Health->IsDead()) || GetCooldownLeft(SkillId, Unused) > 0.f)
+	{
+		return;
+	}
+	// Chaque lancement coûte du Flux.
+	UIkkiFluxComponent* FluxGauge = GetOwner()->FindComponentByClass<UIkkiFluxComponent>();
+	if (FluxGauge && !FluxGauge->TryConsume(Skill->FluxCost))
 	{
 		return;
 	}

@@ -145,7 +145,7 @@ FString SIkkiStatPoints::DescribeStat(EIkkiStat Stat) const
 	const TCHAR Class = GetClass();
 	const FIkkiStatDefinition& Definition = Rules->GetStat(Class, Stat);
 	const int32 Points = Progression->GetStatPoints(GetArmorId(), Stat);
-	return FString::Printf(TEXT("%s : %d pt  (+%s %s, max %s)"), *Definition.Name, Points,
+	return FString::Printf(TEXT("%s : %d pt  (%s %s, max %s)"), *Definition.Name, Points,
 		*FString::SanitizeFloat(FMath::RoundToFloat(Rules->GetStatValue(Class, Stat, Points) * 10.f) / 10.f, 0), *Definition.Unit,
 		*FString::SanitizeFloat(Definition.ValueAtMax, 0));
 }

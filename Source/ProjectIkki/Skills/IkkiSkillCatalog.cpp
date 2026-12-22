@@ -7,7 +7,7 @@ DEFINE_LOG_CATEGORY_STATIC(LogIkkiSkills, Log, All);
 namespace
 {
 	/** Colonnes de Competences.csv, dans cet ordre. */
-	enum ESkillColumn : int32 { SkillColId, SkillColLevel, SkillColName, SkillColClass, SkillColEffect, SkillColPower, SkillColDuration, SkillColCooldown, SkillColColor, SkillColDescription, SkillColumnCount };
+	enum ESkillColumn : int32 { SkillColId, SkillColLevel, SkillColName, SkillColClass, SkillColEffect, SkillColPower, SkillColDuration, SkillColCooldown, SkillColColor, SkillColDescription, SkillColFlux, SkillColumnCount };
 
 	EIkkiSkillEffect ParseSkillEffect(const FString& Field)
 	{
@@ -58,6 +58,7 @@ void UIkkiSkillCatalog::Initialize(FSubsystemCollectionBase& Collection)
 		Skill.Cooldown = FMath::Max(0.5f, IkkiCsv::ParseFloat(Fields[SkillColCooldown]));
 		Skill.Color = FLinearColor::FromSRGBColor(FColor::FromHex(Fields[SkillColColor]));
 		Skill.Description = Fields.IsValidIndex(SkillColDescription) ? Fields[SkillColDescription] : FString();
+		Skill.FluxCost = Fields.IsValidIndex(SkillColFlux) ? FMath::Max(0.f, IkkiCsv::ParseFloat(Fields[SkillColFlux])) : 0.f;
 		if (Skill.Effect == EIkkiSkillEffect::None)
 		{
 			UE_LOG(LogIkkiSkills, Warning, TEXT("Competences.csv : effet inconnu %s pour %s"), *Fields[SkillColEffect], *Skill.Id.ToString());

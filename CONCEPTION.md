@@ -146,7 +146,7 @@ Le **chasseur** peut enchaîner les tonneaux d'esquive presque sans temps de rec
 - **Reprendre un point** (bouton « − », au hangar) coûte quelque chose, pour faire réfléchir même un joueur riche : `Data/Reprise.csv` donne le prix par palier de points déjà repris avec l'armure (crédits ou n'importe quel objet, et la quantité). Idée de Ced : une ressource à farmer, celle des mobs de base pour les 20 premiers points, celle de mobs plus forts ensuite. Pour tester : des crédits partout (50, puis 150 après 20 points, 400 après 50). Placer un point (« + ») reste gratuit.
 - Les **compétences** montent seules avec le niveau de la classe (pas de points dedans). Dans `Competences.csv`, la colonne Niveau = niveau de classe à partir duquel la ligne s'applique.
 - Choix provisoires (faciles à changer) : l'XP d'un mob va à la classe pilotée par celui qui l'abat (colonne XP de `Mobs.csv`), on ne perd rien en mourant ; on reprend ses points au hangar seulement, contre un prix (voir plus bas ; partout dans l'éditeur pour tester).
-- Étape suivante : une **jauge « Flux »** que les compétences consomment (nom choisi par Claude, gardé par Ced).
+- **Flux** (étape 24, nom gardé par Ced) : jauge que chaque compétence consomme (colonne Flux de `Competences.csv`), rechargée seule en vol (`Data/Flux.csv`, par classe), agrandie par les points (stat FLUX : 100 au départ, 200 à 500 points, 300 pour le support). Support : jauge plus grande et recharge plus rapide.
 
 ## 6. Contenu technique existant (prototype 2010)
 

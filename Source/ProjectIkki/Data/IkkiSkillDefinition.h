@@ -40,6 +40,8 @@ struct FIkkiSkillDefinition
 	/** Couleur de l'icône provisoire. */
 	FLinearColor Color = FLinearColor::White;
 	FString Description;
+	/** Flux consommé à chaque lancement (colonne Flux). */
+	float FluxCost = 0.f;
 
 	bool FitsClass(TCHAR Class) const { return IkkiClassListFits(AircraftClasses, Class); }
 	/** Vrai si l'effet dure (buff) ; faux s'il est immédiat (réparation). */

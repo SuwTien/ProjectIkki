@@ -7,6 +7,7 @@
 #include "Data/IkkiItemDefinition.h"
 #include "Flight/IkkiFlightComponent.h"
 #include "GameFramework/Pawn.h"
+#include "Skills/IkkiFluxComponent.h"
 #include "Skills/IkkiSkillComponent.h"
 
 namespace
@@ -30,6 +31,10 @@ FString IkkiAircraftStats::Describe(const APawn* Pawn, TCHAR Class)
 	{
 		Lines.Add(FString::Printf(TEXT("Vie : %d / %d"), FMath::CeilToInt(Health->GetHealth()), FMath::RoundToInt(Health->MaxHealth)));
 		Lines.Add(FString::Printf(TEXT("Bouclier : %d"), FMath::CeilToInt(Health->GetShield())));
+	}
+	if (const UIkkiFluxComponent* FluxGauge = Pawn->FindComponentByClass<UIkkiFluxComponent>())
+	{
+		Lines.Add(FString::Printf(TEXT("Flux : %d / %d"), FMath::FloorToInt(FluxGauge->GetFlux()), FMath::RoundToInt(FluxGauge->GetMaxFlux())));
 	}
 	if (const UIkkiFlightComponent* Flight = Pawn->FindComponentByClass<UIkkiFlightComponent>())
 	{

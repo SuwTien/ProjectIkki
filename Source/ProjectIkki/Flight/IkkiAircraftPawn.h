@@ -27,6 +27,7 @@ class UIkkiLootReceiverComponent;
 class UIkkiMobShotReceiverComponent;
 class UIkkiSkillComponent;
 class UIkkiXpReceiverComponent;
+class UIkkiFluxComponent;
 
 /**
  * Avion du joueur. Il ne fait qu'assembler ses composants :
@@ -120,4 +121,8 @@ private:
 	/** Expérience des mobs abattus, vers la progression du joueur. */
 	UPROPERTY(VisibleAnywhere, Category = "Ikki")
 	TObjectPtr<UIkkiXpReceiverComponent> XpReceiver;
+
+	/** Jauge de Flux, que les compétences consomment. */
+	UPROPERTY(VisibleAnywhere, Category = "Ikki")
+	TObjectPtr<UIkkiFluxComponent> FluxGauge;
 };

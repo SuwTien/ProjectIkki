@@ -142,6 +142,7 @@
 | `UIkkiSkillCatalog` | Sous-système : lit le tableau ; plusieurs lignes du même Id = ses niveaux (`Find(Id, Niveau)`) ; `GetForClass`. |
 | `UIkkiSkillBar` | Sous-système : barre de raccourcis 1 à 0, une par classe, gardée sur le PC (`UIkkiSkillBarSave`) ; remplie la première fois avec les compétences de la classe. |
 | `UIkkiSkillComponent` | Sur l'avion : `UseSlot` (pilote) → le serveur vérifie (classe, recharge, vivant) et lance la brique. Buffs et recharges recopiés ; `GetBuffStats(Acteur)` = effets en cours, lus par le canon, les missiles (Frénésie = plusieurs missiles), les tirs de mobs (évasion) ; défense et bouclier passent par `UIkkiHealthComponent`. Buffs perdus à la mort. |
+| `UIkkiFluxComponent` | Sur l'avion : jauge de Flux (étape 24). Taille = stat FLUX (points, `Stats.csv`, A0 = jauge de départ), recharge = `UIkkiFluxRules` (`Data/Flux.csv` Classe;Recharge par seconde). Le serveur recharge et dépense (`TryConsume`, appelé par `UIkkiSkillComponent` avec la colonne Flux de `Competences.csv`) ; le pilote reçoit la valeur (COND_OwnerOnly). HUD : barre violette au-dessus des compétences, case voilée s'il manque du Flux. |
 | `SIkkiSkillsPage`, `SIkkiSkillSlot` | Onglet Compétences : compétences de la classe + barre ; glisser sur la barre, clic droit pour retirer. |
 | `SIkkiStatsPage` | Onglet Niveau et stats : stats de l'avion en direct (`IkkiAircraftStats`) + `SIkkiStatPoints`. |
 | `AIkkiHUD::DrawSkillBar` (`UI/IkkiHUDSkills.cpp`) | Barre en bas de l'écran : couleur, touche, recharge, buff en cours, points de bouclier. |

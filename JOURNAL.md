@@ -260,3 +260,9 @@
 - Ced (19h37) : reprendre un point doit coûter. Boutons « + » (gratuit) et « − » (payant, au hangar) sur chaque stat ; le bouton « Rendre les points » disparaît. Prix dans `Data/Reprise.csv`, par palier de points déjà repris avec l'armure : crédits ou n'importe quel objet. Pour tester, des crédits : 50, puis 150 au-delà de 20 points repris, 400 au-delà de 50.
 - Ced : un bouton **Restat** à enfoncer pour que les « − » soient cliquables (sinon grisés), pour ne pas payer par erreur.
 - Validé par Ced le 22/12 à 19h47 (« ça fonctionne », mise en page plus tard) ; fusionné dans main.
+
+## Étape 24 : jauge de Flux (22/12/2026, branche etape-24-flux)
+- Feu vert de Ced le 22/12 à 19h47. Chaque compétence coûte du Flux (nouvelle colonne Flux de `Competences.csv` : buffs communs et Soin 30, Frénésie, Surcharge et Bouclier 40).
+- La jauge se recharge seule en vol (`Data/Flux.csv` : 5 par seconde, support 8) ; sa taille est une stat où l'on place des points (FLUX dans `Stats.csv` : 100 au départ, 200 à 500 points, support 300).
+- HUD : barre violette « Flux » au-dessus des compétences ; une case voilée de violet s'il manque du Flux. Le coût s'affiche dans l'info-bulle de la compétence.
+- Au passage : la barre du HUD prend le rang de la compétence au niveau de l'avion.

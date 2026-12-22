@@ -13,6 +13,8 @@ enum class EIkkiStat : uint8
 	Evasion,
 	/** Points de vie en plus. */
 	Health,
+	/** Taille de la jauge de Flux, que les compétences consomment (A0 = jauge de départ). */
+	Flux,
 	Count
 };
 

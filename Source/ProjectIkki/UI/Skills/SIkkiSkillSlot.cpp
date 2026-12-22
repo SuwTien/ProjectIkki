@@ -97,8 +97,8 @@ FText SIkkiSkillSlot::GetTooltip() const
 	{
 		return FText::GetEmpty();
 	}
-	return FText::FromString(FString::Printf(TEXT("%s (rang du niveau %d)\n%s\nRecharge %d s - avion : %s\n%s%s"),
-		*Skill->Name, Skill->Level, *UIkkiSkillCatalog::GetEffectText(*Skill), FMath::RoundToInt(Skill->Cooldown),
+	return FText::FromString(FString::Printf(TEXT("%s (rang du niveau %d)\n%s\nFlux %d - recharge %d s - avion : %s\n%s%s"),
+		*Skill->Name, Skill->Level, *UIkkiSkillCatalog::GetEffectText(*Skill), FMath::RoundToInt(Skill->FluxCost), FMath::RoundToInt(Skill->Cooldown),
 		*IkkiAircraftClass::DescribeClasses(Skill->AircraftClasses), *Skill->Description,
 		IsBarSlot() ? TEXT("\nClic droit : retirer de la barre") : TEXT("\nGlisser sur la barre (touches 1 \u00E0 0)")));
 }

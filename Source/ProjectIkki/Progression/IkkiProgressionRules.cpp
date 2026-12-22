@@ -11,7 +11,7 @@ namespace
 	enum EStatColumn : int32 { StatColId, StatColName, StatColClass, StatColAtZero, StatColAtMax, StatColUnit };
 
 	/** Identifiants des stats dans Stats.csv, dans l'ordre de EIkkiStat. */
-	const TCHAR* const StatCsvIds[IkkiStatCount] = { TEXT("ATTAQUE"), TEXT("DEFENSE"), TEXT("EVASION"), TEXT("VIE") };
+	const TCHAR* const StatCsvIds[IkkiStatCount] = { TEXT("ATTAQUE"), TEXT("DEFENSE"), TEXT("EVASION"), TEXT("VIE"), TEXT("FLUX") };
 
 	/** Si Niveaux.csv manque : 100 niveaux, 5 points par niveau, même courbe d'XP que le tableau livré. */
 	constexpr int32 ProgressionFallbackMaxLevel = 100;
