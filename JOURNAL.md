@@ -229,6 +229,8 @@
 - Mort du joueur : gros « GAME OVER » au centre de l’écran (Ced, clin d’œil aux vieux joueurs), compte à rebours dessous.
 - Validé par Ced le 22/12 à 1h05 (« il va être temps de faire une petite release ») ; fusionné dans main, release 0.8.
 
+## Correctif : tirs et kamikazes à travers le sol (22/12/2026, branche correctif-tirs-sol)
+- Vu par Ced sur la release 0.8 : des mobs semblaient traverser le sol. C'étaient les Frelons kamikazes (et les missiles) qui, après avoir raté l'avion, filaient tout droit à travers le relief. Maintenant, un tir ou un kamikaze qui touche le relief ou le décor s'y arrête et disparaît.
 ## Étape 22 : compétences (22/12/2026, branche etape-22-competences)
 - Feu vert de Ced le 22/12 à 18h14. `Data/Competences.csv` : une ligne par compétence et par niveau (Id;Niveau;Nom;Classe;Effet;Puissance;Duree;Recharge;Couleur;Description). Les compétences monteront de niveau avec l'avion (niveau 1 tant que la progression n'existe pas).
 - Briques : REPARATION, ATTAQUE (+% dégâts), DEFENSE (-% dégâts reçus), EVASION (% de chances qu'un tir ennemi rate), BOUCLIER (absorbe des points de dégâts), MISSILES (plusieurs missiles par tir).
