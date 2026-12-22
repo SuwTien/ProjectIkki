@@ -102,8 +102,8 @@ void AIkkiHUD::DrawStatusTexts(const APawn& ViewedPawn, const UIkkiFlightCompone
 	const UIkkiRecoveryComponent* Recovery = ViewedPawn.FindComponentByClass<UIkkiRecoveryComponent>();
 	if (Recovery && Recovery->IsDowned())
 	{
-		// Gros « ABATTU » bien centré (Ced), et le compte à rebours dessous.
-		const FString Title = TEXT("ABATTU");
+		// Gros « GAME OVER » bien centré, clin d’œil aux vieux jeux (Ced), et le compte à rebours dessous.
+		const FString Title = TEXT("GAME OVER");
 		const FString Countdown = FString::Printf(TEXT("R\u00E9apparition dans %d s"), FMath::CeilToInt(Recovery->GetRespawnTimeLeft()));
 		float TitleWidth = 0.f, TitleHeight = 0.f, CountWidth = 0.f, CountHeight = 0.f;
 		GetTextSize(Title, TitleWidth, TitleHeight, nullptr, 5.f);
