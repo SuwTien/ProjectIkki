@@ -313,3 +313,6 @@
 ## Nettoyage : l'ancienne page Hangar (23/12/2026)
 - Ced (0h24), après avoir testé l'accueil et les boutiques (« c'est excellent ») : le bouton Hangar de l'accueil et sa page n'ont plus lieu d'être. Retirés, avec le vaisseau qui tournait. Tout ce qu'on y faisait se fait en ville : armure et reprise de points au Hangar, achats, atelier et rachat chez les marchands, décollage par le portail.
 - Le portail bleu de la ville, qui menait à cette page, s'appelle maintenant « Accueil » : il sert à changer de personnage (`ACCUEIL` dans `Portails.csv`).
+
+## Portails rapprochés (23/12/2026)
+- Demande de Ced (0h32) : en ville, le portail de la Vallée verte plus près du centre (trop long de traverser toute la place) : il passe de 80 à 15 m, derrière le coffre. Le Canyon rouge ne garde que le portail vers la Vallée verte ; c'est elle qui ramène en ville. Seul `Data/Portails.csv` change.
