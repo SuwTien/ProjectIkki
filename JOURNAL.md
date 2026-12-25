@@ -347,3 +347,8 @@
 - 28b : G accroche l'avion au chef (à moins de 1 km) ou le décroche. Place en V derrière lui, mêmes mouvements ; la souris tourne la vue (40° sur les côtés, 25° en hauteur) pour viser et tirer. Chacun garde son tonneau. On se décroche tout seul si le chef change, est abattu ou s'éloigne.
 - 28c : colonne Cible dans `Competences.csv`. Le Soin vise JOUEUR : touche, puis clic sur une bulle ou sur un joueur entouré en vert ; deuxième appui = soi ; clic dans le vide ou Échap = annuler. Un membre se soigne de partout sur la map, un autre joueur à moins de 2 km. Pendant le choix, l'avion va tout droit.
 - Les autres compétences restent sur soi : il suffit de remplir leur case Cible pour changer.
+
+## Retouches de l'étape 28c (25/12/2026, à tester)
+- Ced : plus de recharge sur le Soin (Recharge 0 accepté dans le CSV, seul le Flux limite).
+- Ced : une touche pour lancer la compétence choisie sur soi, celle à gauche du 1, repérée par sa place pour marcher sur tous les claviers (`IkkiKeyboard`). Le jeu ne l'indique nulle part. Unreal s'en servait pour sa console, déplacée sur F10.
+- Ced : son propre nom n'apparaît plus dans la liste pendant le choix. La même touche de compétence une deuxième fois annule.

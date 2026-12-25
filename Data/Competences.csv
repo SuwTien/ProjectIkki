@@ -12,5 +12,5 @@ SURCHARGE;1;Surcharge;B;ATTAQUE;50;40;40;C040E0;Armes en surchauffe : dégâts t
 SURCHARGE;10;Surcharge;B;ATTAQUE;70;40;40;C040E0;Armes en surchauffe : dégâts très augmentés.;40;;3000;;overdrive;;
 BOUCLIER;1;Bouclier;T;BOUCLIER;150;40;40;40C0E0;Un bouclier absorbe les dégâts avant ta vie.;40;;400;;energy-shield;;
 BOUCLIER;10;Bouclier;T;BOUCLIER;250;40;40;40C0E0;Un bouclier absorbe les dégâts avant ta vie.;40;;3000;;energy-shield;;
-SOIN;1;Soin;S;REPARATION;80;0;20;40C060;Répare un avion tout de suite : le tien ou celui d'un autre joueur.;30;;400;;heart-bottle;;JOUEUR
-SOIN;10;Soin;S;REPARATION;120;0;18;40C060;Répare un avion tout de suite : le tien ou celui d'un autre joueur.;30;;3000;;heart-bottle;;JOUEUR
+SOIN;1;Soin;S;REPARATION;80;0;0;40C060;Répare un avion tout de suite : le tien ou celui d'un autre joueur.;30;;400;;heart-bottle;;JOUEUR
+SOIN;10;Soin;S;REPARATION;120;0;0;40C060;Répare un avion tout de suite : le tien ou celui d'un autre joueur.;30;;3000;;heart-bottle;;JOUEUR

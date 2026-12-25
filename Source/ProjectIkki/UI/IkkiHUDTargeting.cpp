@@ -43,7 +43,7 @@ void AIkkiHUD::DrawSkillTargets(const UIkkiSkillTargetingComponent& Targeting)
 	{
 		return;
 	}
-	const FString Help = FString::Printf(TEXT("%s : cliquez sur un joueur, ou la m\u00EAme touche pour vous. \u00C9chap : annuler"), *Skill->Name);
+	const FString Help = FString::Printf(TEXT("%s : cliquez sur un joueur. \u00C9chap : annuler"), *Skill->Name);
 	float Width = 0.f, Height = 0.f;
 	GetTextSize(Help, Width, Height, nullptr, 1.6f);
 	DrawText(Help, IkkiHudColors::Green, ScreenCenter.X - Width * 0.5f, Canvas->ClipY * 0.72f, nullptr, 1.6f);

@@ -1,5 +1,6 @@
 #include "Core/IkkiInputSetup.h"
 
+#include "Core/IkkiKeyboard.h"
 #include "InputAction.h"
 #include "InputCoreTypes.h"
 #include "InputMappingContext.h"
@@ -68,6 +69,10 @@ void UIkkiInputSetup::Build()
 		this->*Row.Action = Action;
 		Context->MapKey(Action, Row.Key);
 	}
+
+	// Hors de GetKeyRows : cette touche ne doit pas apparaître dans l'onglet « Touches » (Ced).
+	SelfCast = MakeAction(TEXT("IA_SelfCast"), EInputActionValueType::Boolean);
+	Context->MapKey(SelfCast, IkkiKeyboard::GetKeyLeftOfOne());
 
 	// Barre de compétences : rangée du haut du clavier, 1 à 9 puis 0 pour la dixième case.
 	// En AZERTY, Unreal voit ces touches sans Maj comme & é " ' ( - è _ ç à : on écoute les deux.

@@ -141,6 +141,7 @@ void AIkkiPlayerController::SetupInputComponent()
 	Input->BindAction(InputSetup->Formation, ETriggerEvent::Started, this, &AIkkiPlayerController::OnFormation);
 	Input->BindAction(InputSetup->FormationFlight, ETriggerEvent::Started, this, &AIkkiPlayerController::OnFormationFlight);
 	Input->BindAction(InputSetup->Interact, ETriggerEvent::Started, this, &AIkkiPlayerController::OnInteract);
+	Input->BindAction(InputSetup->SelfCast, ETriggerEvent::Started, SkillTargeting.Get(), &UIkkiSkillTargetingComponent::ConfirmSelf);
 	for (const UInputAction* SkillAction : InputSetup->SkillSlots)
 	{
 		Input->BindAction(SkillAction, ETriggerEvent::Started, this, &AIkkiPlayerController::OnSkillSlot);

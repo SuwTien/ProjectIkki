@@ -49,7 +49,7 @@ void UIkkiSkillTargetingComponent::PressSlot(int32 Index, bool bCanChoose)
 	}
 	if (IsChoosing() && PendingSlot == Index)
 	{
-		Launch(GetOwnPawn()); // Deuxième appui : sur soi.
+		Cancel(); // Deuxième appui : on renonce.
 		return;
 	}
 	if (Skill->Target == EIkkiSkillTarget::Self)
@@ -80,6 +80,14 @@ void UIkkiSkillTargetingComponent::ConfirmAtMouse()
 	else
 	{
 		Cancel();
+	}
+}
+
+void UIkkiSkillTargetingComponent::ConfirmSelf()
+{
+	if (IsChoosing())
+	{
+		Launch(GetOwnPawn());
 	}
 }
 

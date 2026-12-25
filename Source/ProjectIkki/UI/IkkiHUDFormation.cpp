@@ -46,29 +46,21 @@ void AIkkiHUD::DrawFormation()
 	// Pas soi-même : ses propres infos sont déjà dans le HUD (Ced).
 	TArray<AIkkiPlayerState*> Others = Formation.Members;
 	Others.RemoveAll([Player](const AIkkiPlayerState* Member) { return Member == Player; });
-	// Sauf pendant le choix d'une cible, pour pouvoir cliquer sur soi.
-	TArray<const AIkkiPlayerState*> Cards;
-	if (GetActiveTargeting() && Player)
-	{
-		Cards.Add(Player);
-	}
-	Cards.Append(Others);
-	if (Cards.IsEmpty())
+	if (Others.IsEmpty())
 	{
 		return;
 	}
 
 	float TotalHeight = 0.f;
-	for (const AIkkiPlayerState* Member : Cards)
+	for (const AIkkiPlayerState* Member : Others)
 	{
 		TotalHeight += GetFormationCardHeight(FindMemberHealth(*Member)) + FormationCardGap;
 	}
 	// Petit écran : la liste remonte pour rester entière.
 	float Top = FMath::Max(0.f, FMath::Min(FormationCardsTop, Canvas->ClipY - TotalHeight));
-	for (const AIkkiPlayerState* Member : Cards)
+	for (const AIkkiPlayerState* Member : Others)
 	{
-		const APawn* MemberPawn = Member->GetPawn();
-		if (MemberPawn && Member != Player)
+		if (const APawn* MemberPawn = Member->GetPawn())
 		{
 			const float LabelHeight = MemberPawn->IsA<AIkkiTownCharacter>() ? 130.f : 450.f;
 			DrawWorldLabel(Member->GetPlayerName(), MemberPawn->GetActorLocation() + FVector(0.f, 0.f, LabelHeight), IkkiHudColors::Green, 1.2f);

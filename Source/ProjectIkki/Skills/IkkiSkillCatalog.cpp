@@ -69,7 +69,7 @@ void UIkkiSkillCatalog::Initialize(FSubsystemCollectionBase& Collection)
 		Skill.Effect = ParseSkillEffect(Fields[SkillColEffect]);
 		Skill.Power = FMath::Max(0.f, IkkiCsv::ParseFloat(Fields[SkillColPower]));
 		Skill.Duration = FMath::Max(0.f, IkkiCsv::ParseFloat(Fields[SkillColDuration]));
-		Skill.Cooldown = FMath::Max(0.5f, IkkiCsv::ParseFloat(Fields[SkillColCooldown]));
+		Skill.Cooldown = FMath::Max(0.f, IkkiCsv::ParseFloat(Fields[SkillColCooldown])); // 0 : pas de recharge, seul le Flux limite.
 		Skill.Color = FLinearColor::FromSRGBColor(FColor::FromHex(Fields[SkillColColor]));
 		Skill.Description = Fields.IsValidIndex(SkillColDescription) ? Fields[SkillColDescription] : FString();
 		Skill.FluxCost = Fields.IsValidIndex(SkillColFlux) ? FMath::Max(0.f, IkkiCsv::ParseFloat(Fields[SkillColFlux])) : 0.f;

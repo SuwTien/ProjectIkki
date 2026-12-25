@@ -226,7 +226,7 @@ Chaque étape est petite. Ced la teste sur son PC avant de passer à la suivante
 28. **Formations** (Ced, 25/12) : un chef et jusqu'à 5 autres joueurs.
    - 28a. Fenêtre sur la touche F : créer une formation (avec ou sans mot de passe), inviter un joueur (il accepte ou refuse), chercher une formation et y entrer, quitter ; le chef peut exclure ou nommer un autre chef. Membres et vie à l'écran. La formation reste en place au changement de map.
    - 28b. Vol en formation, très arcade : une touche fixe l'avion sur le chef, qui que ce soit, et il reproduit ses mouvements ; on peut toujours viser, dans un angle limité.
-   - 28c. Compétences lancées sur un autre joueur : on choisit la compétence, puis on clique sur le nom d'un membre dans la liste à gauche, ou sur n'importe quel joueur à l'écran ; la même touche une deuxième fois = sur soi. Modulaire : colonne « Cible » de `Data/Competences.csv` (SOI, MEMBRE, JOUEUR). On commence par le soin (Ced).
+   - 28c. Compétences lancées sur un autre joueur : on choisit la compétence, puis on clique sur le nom d'un membre dans la liste à gauche, ou sur n'importe quel joueur à l'écran ; la touche à gauche du 1 = sur soi (secrète : le jeu n'en parle nulle part). On ne voit pas son propre nom dans la liste. Modulaire : colonne « Cible » de `Data/Competences.csv` (SOI, MEMBRE, JOUEUR). On commence par le soin (Ced).
    - Plus tard : buffs sur les autres, retrait d'un mauvais buff (quand il y aura des debuffs), XP partagée.
 
 Ensuite (ordre proposé, à confirmer avec Ced) : 14b, deux zones bien différentes (relief, couleurs, décor), ville où l'on marche avec les boutiques. Pas d'objectifs ni de missions pour l'instant : on construit et on teste. Puis vrais modèles 3D.

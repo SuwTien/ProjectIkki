@@ -98,6 +98,10 @@ public:
 	UPROPERTY()
 	TArray<TObjectPtr<UInputAction>> SkillSlots;
 
+	/** Touche à gauche du 1 : la compétence qui attend une cible part sur soi. Secrète : absente de l'onglet « Touches » (Ced). */
+	UPROPERTY()
+	TObjectPtr<UInputAction> SelfCast;
+
 	/** Échap : menu (Reprendre, Accueil, Quitter le jeu), ou ferme la fenêtre ouverte. */
 	UPROPERTY()
 	TObjectPtr<UInputAction> Menu;
