@@ -36,7 +36,7 @@ namespace
 			{ &UIkkiInputSetup::ToggleHorizon, TEXT("IA_ToggleHorizon"), EInputActionValueType::Boolean, EKeys::X, TEXT("Horizon auto / mode libre") },
 			{ &UIkkiInputSetup::Relevel, TEXT("IA_Relevel"), EInputActionValueType::Boolean, EKeys::R, TEXT("Vue arri\u00E8re, remise \u00E0 plat") },
 			{ &UIkkiInputSetup::Zoom, TEXT("IA_Zoom"), EInputActionValueType::Axis1D, EKeys::MouseWheelAxis, TEXT("Zoom (pendant la vue arri\u00E8re)") },
-			{ &UIkkiInputSetup::Lock, TEXT("IA_Lock"), EInputActionValueType::Boolean, EKeys::LeftShift, TEXT("Cibler") },
+			{ &UIkkiInputSetup::Lock, TEXT("IA_Lock"), EInputActionValueType::Boolean, EKeys::LeftShift, TEXT("Cibler, ou courir en ville (maintenir)") },
 			{ &UIkkiInputSetup::Fire, TEXT("IA_Fire"), EInputActionValueType::Boolean, EKeys::LeftMouseButton, TEXT("Canon") },
 			{ &UIkkiInputSetup::Missile, TEXT("IA_Missile"), EInputActionValueType::Boolean, EKeys::RightMouseButton, TEXT("Missile") },
 			{ &UIkkiInputSetup::Inventory, TEXT("IA_Inventory"), EInputActionValueType::Boolean, EKeys::I, TEXT("Inventaire") },

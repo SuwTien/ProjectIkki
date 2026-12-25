@@ -39,7 +39,7 @@
 |---|---|
 | `AIkkiTown` | La ville à plat, créée par le Game Mode à la place de l'arène (`IsTownMode` : `?zone=-1` ou pas de zone demandée) : place, quatre rues bordées de murs, emplacements de boutiques numérotés (voir `IkkiTown.h`), portails (lignes VILLE de `Portails.csv`). Répliquée, puis construite pareil sur chaque machine. Plan : `FIkkiTownSettings`. `GetSpawnTransform(Index)` = place d'arrivée. |
 | `AIkkiTownCharacter` | Petit personnage (`ACharacter`, réseau et prédiction d'Unreal) : modèle 3D choisi (`UIkkiLookComponent`, fichiers hors du dépôt, voir `CREDITS.md`), sinon silhouette en formes simples ; tout est accroché au mesh (lissé chez les autres joueurs), caméra derrière lui. Les joueurs se traversent. |
-| `UIkkiWalkComponent` | Marche selon la caméra et vue à la souris, sans saut. Réglages : `FIkkiWalkSettings`. |
+| `UIkkiWalkComponent` | Marche, course (Shift, la touche Cibler) selon la caméra et vue à la souris, sans saut. Marcher = commande réduite, prédite par Unreal. Réglages : `FIkkiWalkSettings`. |
 | `UIkkiWalkCycleComponent` | Balance bras et jambes de la silhouette en formes simples (arrêté avec un modèle 3D). |
 | `IkkiShops` (`IkkiShopCatalog`) | Boutiques lues dans `Data/Boutiques.csv` (`FIkkiTownShop`) : Place;Nom;Genre;Types;Couleur;Personnage. Genre = OBJETS, COMPETENCES, COFFRE, VENDRE, ATELIER, HANGAR ou WARP ; Types = types d'objets vendus, séparés par « + ». Une ligne de plus = une boutique de plus. Place 0 = milieu de la place. |
 | `AIkkiShopStand` | Une boutique : renfoncement dans le mur, comptoir, auvent et marchand (ou le coffre, à la place 0), et le plan invisible qui reçoit le clic (il ne répond qu'au canal Visibility). Créée par `AIkkiTown` sur chaque machine, sans réseau. |

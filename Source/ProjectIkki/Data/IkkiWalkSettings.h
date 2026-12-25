@@ -13,6 +13,10 @@ struct PROJECTIKKI_API FIkkiWalkSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Marche")
 	float WalkSpeed = 650.f;
 
+	/** Vitesse de course (touche gardée enfoncée), en cm/s. Au moins la vitesse de marche. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Marche")
+	float RunSpeed = 1200.f;
+
 	/** Vitesse à laquelle le personnage se tourne vers où il marche, en degrés/s. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Marche")
 	float TurnSpeed = 720.f;

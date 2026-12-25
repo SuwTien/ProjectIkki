@@ -116,6 +116,7 @@ void AIkkiPlayerController::SetupInputComponent()
 	Input->BindAction(InputSetup->Relevel, ETriggerEvent::Completed, this, &AIkkiPlayerController::OnRelevelReleased);
 	Input->BindAction(InputSetup->Zoom, ETriggerEvent::Triggered, this, &AIkkiPlayerController::OnZoom);
 	Input->BindAction(InputSetup->Lock, ETriggerEvent::Started, this, &AIkkiPlayerController::OnLock);
+	Input->BindAction(InputSetup->Lock, ETriggerEvent::Completed, this, &AIkkiPlayerController::OnLockReleased);
 	Input->BindAction(InputSetup->Fire, ETriggerEvent::Started, this, &AIkkiPlayerController::OnFirePressed);
 	Input->BindAction(InputSetup->Fire, ETriggerEvent::Completed, this, &AIkkiPlayerController::OnFireReleased);
 	// Clic droit gardé enfoncé : un missile à chaque fin de recharge (Triggered revient à chaque image).
@@ -271,9 +272,22 @@ void AIkkiPlayerController::OnZoom(const FInputActionValue& Value)
 
 void AIkkiPlayerController::OnLock()
 {
+	// La même touche fait courir, en ville.
+	if (UIkkiWalkComponent* Walk = GetPawnComponent<UIkkiWalkComponent>())
+	{
+		Walk->SetRunning(true);
+	}
 	if (UIkkiAimComponent* Aim = GetPawnComponent<UIkkiAimComponent>())
 	{
 		Aim->ToggleLock();
+	}
+}
+
+void AIkkiPlayerController::OnLockReleased()
+{
+	if (UIkkiWalkComponent* Walk = GetPawnComponent<UIkkiWalkComponent>())
+	{
+		Walk->SetRunning(false);
 	}
 }
 

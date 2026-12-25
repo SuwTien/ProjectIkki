@@ -334,3 +334,6 @@
 - `Zones.csv` : colonne Ville = proposée par le warp shop, nouvelle colonne Ouverte = accessible dès le départ. Les deux maps sont ouvertes ; mettre 0 pour voir une map verrouillée.
 - Les portails ne regardent pas encore si la map est débloquée.
 - À plusieurs, le départ passe par le même chemin que les portails, donc par le vote du groupe quand sa branche sera fusionnée.
+
+## Courir en ville (25/12/2026, branche claude/project-thread-eci4v3)
+- Demande de Ced (18h12) : courir en ville avec Shift. Touche maintenue : 12 m/s au lieu de 6,5 (`FIkkiWalkSettings::RunSpeed`). En vol, Shift cible toujours.

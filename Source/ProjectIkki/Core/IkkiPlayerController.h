@@ -69,6 +69,7 @@ private:
 
 	void OnZoom(const FInputActionValue& Value);
 	void OnLock();
+	void OnLockReleased();
 	void OnFirePressed();
 	void OnFireReleased();
 	void OnMissile();
