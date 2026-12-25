@@ -33,3 +33,4 @@ Fermer l'éditeur avant de compiler, sinon Live Coding bloque la compilation.
 - Le dépôt local du PC est la référence ; Claude travaille depuis une copie cloud et pousse une branche `etape-N`, que le PC récupère.
 - Steam (appli test 480) : en Shipping, mettre un `steam_appid.txt` contenant `480` à côté de l'exe (`ProjectIkki\Binaries\Win64\`) dans la release, sinon Steam relance l'appli 480 (Spacewar). Steam ne marche pas dans l'éditeur : tester à plusieurs dans l'éditeur passe par le réseau IP.
 - Le plugin AndroidFileServer est désactivé dans le .uproject : sinon l'éditeur écrit un SecurityToken dans `Config/DefaultEngine.ini`, à ne jamais pousser sur le dépôt public.
+- Maillage construit par le code (`UProceduralMeshComponent`) avec collision : redéfinir `GetMeshId` avec une empreinte du contenu, comme `UIkkiTerrainComponent`. Sinon l'éditeur ressert depuis son cache (DDC) la collision d'un ancien maillage, sans aucune erreur.

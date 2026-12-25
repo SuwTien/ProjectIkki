@@ -394,3 +394,8 @@
 - Ced (23h50) inverse deux barres : le boost au milieu en bas, au-dessus des compétences, pour le voir quand on s'en sert ; le Flux sous le cadran.
 - Le lieu et les crédits passent en haut à droite.
 - Bug vu par Ced (23h52) : toutes les boîtes du HUD étaient vides, et les noms au-dessus des joueurs et des mobs ne s'affichaient sans doute pas non plus. Le Canvas n'écrit rien sans `UFont`, même avec une police Slate valable : `FIkkiHudPaint::Text` lui en donne un.
+
+## Correctif : collision avec les collines (25/12/2026, à tester)
+- Ced (23h47) : l'avion traverse le sol de la Vallée verte.
+- Cause : dans l'éditeur, Unreal gardait en cache la collision d'un ancien relief (sommets de 150 m, contre 2000 m affichés). Juste en plaine, 13 fois trop basse dans les collines. Aucun réglage de vol n'était en cause.
+- `UIkkiTerrainComponent::GetMeshId` donne une empreinte du maillage : un relief différent a sa propre collision.

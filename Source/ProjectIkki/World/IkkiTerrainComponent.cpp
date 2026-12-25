@@ -2,6 +2,7 @@
 
 #include "Core/IkkiVisualLibrary.h"
 #include "Data/IkkiZoneSettings.h"
+#include "Hash/CityHash.h"
 
 namespace
 {
@@ -86,6 +87,22 @@ FVector UIkkiTerrainComponent::GetNormalAt(float X, float Y, float Step) const
 	const float DX = GetHeightAt(X + Step, Y) - GetHeightAt(X - Step, Y);
 	const float DY = GetHeightAt(X, Y + Step) - GetHeightAt(X, Y - Step);
 	return FVector(-DX, -DY, 2.f * Step).GetSafeNormal();
+}
+
+void UIkkiTerrainComponent::GetMeshId(FString& OutMeshId)
+{
+	uint64 Hash = 0;
+	for (int32 Index = 0; Index < GetNumSections(); ++Index)
+	{
+		const FProcMeshSection& Section = *GetProcMeshSection(Index);
+		for (const FProcMeshVertex& Vertex : Section.ProcVertexBuffer)
+		{
+			Hash = CityHash64WithSeed(reinterpret_cast<const char*>(&Vertex.Position), sizeof(Vertex.Position), Hash);
+		}
+		Hash = CityHash64WithSeed(reinterpret_cast<const char*>(Section.ProcIndexBuffer.GetData()),
+			Section.ProcIndexBuffer.Num() * Section.ProcIndexBuffer.GetTypeSize(), Hash);
+	}
+	OutMeshId = FString::Printf(TEXT("IkkiTerrain_%016llx"), Hash);
 }
 
 void UIkkiTerrainComponent::BuildTerrain()

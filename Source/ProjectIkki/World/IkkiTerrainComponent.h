@@ -28,6 +28,13 @@ public:
 
 	float GetHalfSize() const { return Settings.Size * 0.5f; }
 
+	/**
+	 * Empreinte du maillage, pour le cache de collisions de l'éditeur (DDC). Sans elle, tous les terrains ont la même clé
+	 * et Unreal ressert la collision d'un ancien relief. Calculée sur le contenu : elle change avec les réglages,
+	 * avec la formule de GetHeightAt, et à chaque section ajoutée.
+	 */
+	virtual void GetMeshId(FString& OutMeshId) override;
+
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ikki")
 	FIkkiTerrainSettings Settings;
 
