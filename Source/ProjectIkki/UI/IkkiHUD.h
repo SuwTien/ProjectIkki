@@ -5,6 +5,7 @@
 #include "IkkiHUD.generated.h"
 
 class APawn;
+class AIkkiPlayerState;
 class AIkkiRaceCourse;
 class UIkkiFlightComponent;
 
@@ -47,6 +48,8 @@ private:
 	void DrawStatusTexts(const APawn& ViewedPawn, const UIkkiFlightComponent& Flight);
 	/** Membres de la formation du joueur (en ville et en vol). */
 	void DrawFormation();
+	/** Bulle d'un membre : nom, vie, bouclier. Retourne sa hauteur. */
+	float DrawFormationCard(const AIkkiPlayerState& Member, bool bLeader, float Top);
 	void DrawBoostGauge(const APawn& ViewedPawn, float Top);
 	/** Barre de compétences en bas de l'écran : touches, recharges, buffs en cours, bouclier. */
 	void DrawSkillBar(const APawn& ViewedPawn);

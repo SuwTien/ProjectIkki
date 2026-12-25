@@ -205,7 +205,7 @@ Souris / Z / S / Q / D / X / R → `UIkkiInputSetup` (actions) → `AIkkiPlayerC
 | `AIkkiPlayerState` (`Core/`) | Porte la formation du joueur, recopiée à tous ; `CopyProperties` la garde au changement de map. |
 | `UIkkiFormationComponent` | Sur le contrôleur : demandes au serveur (créer, rejoindre, quitter, inviter, exclure, nommer chef), invitation par `OpenQuestion`, messages par `UIkkiWarpComponent::ClientShowMessage`. |
 | `SIkkiFormationWindow` (`UI/Formation/`) | Fenêtre de la touche F, en ville et en vol. |
-| `AIkkiHUD::DrawFormation` (`UI/IkkiHUDFormation.cpp`) | Membres et vie en haut à droite, nom au-dessus de chacun. |
+| `AIkkiHUD::DrawFormation` (`UI/IkkiHUDFormation.cpp`) | Une bulle par membre à gauche (nom, vie, bouclier), et son nom au-dessus de lui. |
 
 ### Network/
 | Classe | Rôle |

@@ -9,7 +9,34 @@
 #include "Town/IkkiTownCharacter.h"
 #include "UI/IkkiHUDColors.h"
 
-// Formation du joueur : liste des membres et leur vie en haut à droite, nom au-dessus de chacun.
+// Formation du joueur : une bulle par membre à gauche (nom, vie, bouclier), et son nom au-dessus de lui.
+
+namespace
+{
+	constexpr float FormationCardLeft = 40.f;
+	/** Sous les textes d'état du vol. */
+	constexpr float FormationCardsTop = 440.f;
+	constexpr float FormationCardWidth = 240.f;
+	constexpr float FormationCardGap = 6.f;
+	constexpr float FormationCardPadding = 8.f;
+	constexpr float FormationNameHeight = 20.f;
+	constexpr float FormationHealthBarHeight = 9.f;
+	constexpr float FormationShieldBarHeight = 6.f;
+	constexpr float FormationBarGap = 3.f;
+
+	/** En ville, pas de vie : la bulle ne contient que le nom. */
+	const UIkkiHealthComponent* FindMemberHealth(const AIkkiPlayerState& Member)
+	{
+		const APawn* Pawn = Member.GetPawn();
+		return Pawn ? Pawn->FindComponentByClass<UIkkiHealthComponent>() : nullptr;
+	}
+
+	float GetFormationCardHeight(const UIkkiHealthComponent* Health)
+	{
+		const float Bars = Health ? FormationHealthBarHeight + FormationShieldBarHeight + FormationBarGap * 2.f : 0.f;
+		return FormationNameHeight + Bars + FormationCardPadding * 2.f;
+	}
+}
 
 void AIkkiHUD::DrawFormation()
 {
@@ -20,35 +47,57 @@ void AIkkiHUD::DrawFormation()
 		return;
 	}
 
-	constexpr float Width = 220.f;
-	const float Left = Canvas->ClipX - Width - 40.f;
-	float Top = 40.f;
-	DrawText(FString::Printf(TEXT("Formation %d/%d (F)"), Formation.Members.Num(), IkkiFormations::MaxMembers), IkkiHudColors::Green, Left, Top, nullptr, 1.3f);
-	Top += 32.f;
+	float TotalHeight = 0.f;
 	for (const AIkkiPlayerState* Member : Formation.Members)
 	{
-		FString Name = Member->GetPlayerName();
+		TotalHeight += GetFormationCardHeight(FindMemberHealth(*Member)) + FormationCardGap;
+	}
+	// Petit écran : la liste remonte pour rester entière.
+	float Top = FMath::Max(0.f, FMath::Min(FormationCardsTop, Canvas->ClipY - TotalHeight));
+	for (const AIkkiPlayerState* Member : Formation.Members)
+	{
 		const APawn* MemberPawn = Member->GetPawn();
 		if (Member != Player && MemberPawn)
 		{
 			const float LabelHeight = MemberPawn->IsA<AIkkiTownCharacter>() ? 130.f : 450.f;
-			DrawWorldLabel(Name, MemberPawn->GetActorLocation() + FVector(0.f, 0.f, LabelHeight), IkkiHudColors::Green, 1.2f);
+			DrawWorldLabel(Member->GetPlayerName(), MemberPawn->GetActorLocation() + FVector(0.f, 0.f, LabelHeight), IkkiHudColors::Green, 1.2f);
 		}
-
-		if (Member == Formation.GetLeader())
-		{
-			Name += TEXT(" (chef)");
-		}
-		DrawText(Name, FLinearColor::White, Left, Top, nullptr, 1.2f);
-		Top += 24.f;
-		// Pas de vie en ville.
-		if (const UIkkiHealthComponent* Health = MemberPawn ? MemberPawn->FindComponentByClass<UIkkiHealthComponent>() : nullptr)
-		{
-			const float Ratio = FMath::Clamp(Health->GetHealthRatio(), 0.f, 1.f);
-			DrawRect(FLinearColor(0.f, 0.f, 0.f, 0.5f), Left, Top, Width, 8.f);
-			DrawRect(Ratio < 0.3f ? IkkiHudColors::Red : IkkiHudColors::Green, Left, Top, Width * Ratio, 8.f);
-			Top += 14.f;
-		}
-		Top += 4.f;
+		Top += DrawFormationCard(*Member, Member == Formation.GetLeader(), Top) + FormationCardGap;
 	}
+}
+
+float AIkkiHUD::DrawFormationCard(const AIkkiPlayerState& Member, bool bLeader, float Top)
+{
+	const UIkkiHealthComponent* Health = FindMemberHealth(Member);
+	const float Height = GetFormationCardHeight(Health);
+	DrawRect(FLinearColor(0.f, 0.f, 0.f, 0.5f), FormationCardLeft, Top, FormationCardWidth, Height);
+	// Trait au bord de la bulle : jaune pour le chef.
+	DrawRect(bLeader ? IkkiHudColors::Yellow : IkkiHudColors::Green, FormationCardLeft, Top, 4.f, Height);
+
+	const float Left = FormationCardLeft + FormationCardPadding + 4.f;
+	const float Width = FormationCardWidth - FormationCardPadding * 2.f - 4.f;
+	float Y = Top + FormationCardPadding;
+	DrawText(Member.GetPlayerName() + (bLeader ? TEXT(" (chef)") : TEXT("")), FLinearColor::White, Left, Y, nullptr, 1.1f);
+	if (!Health)
+	{
+		return Height;
+	}
+
+	const FString Points = FString::FromInt(FMath::CeilToInt(Health->GetHealth()));
+	float PointsWidth = 0.f, PointsHeight = 0.f;
+	GetTextSize(Points, PointsWidth, PointsHeight, nullptr, 1.1f);
+	DrawText(Points, FLinearColor::White, Left + Width - PointsWidth, Y, nullptr, 1.1f);
+
+	const FLinearColor EmptyBar(1.f, 1.f, 1.f, 0.12f);
+	const float HealthRatio = FMath::Clamp(Health->GetHealthRatio(), 0.f, 1.f);
+	Y += FormationNameHeight + FormationBarGap;
+	DrawRect(EmptyBar, Left, Y, Width, FormationHealthBarHeight);
+	DrawRect(HealthRatio < 0.3f ? IkkiHudColors::Red : IkkiHudColors::Green, Left, Y, Width * HealthRatio, FormationHealthBarHeight);
+
+	// Bouclier à la même échelle que la vie : aussi long = autant de points.
+	const float ShieldRatio = FMath::Clamp(Health->GetShield() / FMath::Max(1.f, Health->MaxHealth), 0.f, 1.f);
+	Y += FormationHealthBarHeight + FormationBarGap;
+	DrawRect(EmptyBar, Left, Y, Width, FormationShieldBarHeight);
+	DrawRect(IkkiHudColors::Blue, Left, Y, Width * ShieldRatio, FormationShieldBarHeight);
+	return Height;
 }
