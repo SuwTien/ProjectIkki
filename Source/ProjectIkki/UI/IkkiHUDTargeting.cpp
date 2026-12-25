@@ -60,10 +60,6 @@ void AIkkiHUD::DrawSkillTargets(const UIkkiSkillTargetingComponent& Targeting)
 			continue;
 		}
 		DrawCircle(OnScreen, TargetPickRadius, IkkiHudColors::Green, 32);
-		if (!IkkiFormations::AreTogether(Own, Player)) // Les membres ont déjà leur nom.
-		{
-			DrawWorldLabel(Player->GetPlayerName(), Pawn->GetActorLocation() + FVector(0.f, 0.f, 450.f), IkkiHudColors::Green, 1.2f);
-		}
 		const FVector2D Half(TargetPickRadius, TargetPickRadius);
 		ClickablePlayers.Emplace(FBox2D(OnScreen - Half, OnScreen + Half), Player);
 	}

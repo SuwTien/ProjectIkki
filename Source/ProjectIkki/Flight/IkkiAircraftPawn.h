@@ -22,6 +22,7 @@ class UIkkiStrafeComponent;
 class UIkkiNetSyncComponent;
 class UIkkiHealthComponent;
 class UIkkiTargetableComponent;
+class UIkkiNameTagComponent;
 class UIkkiLoadoutComponent;
 class UIkkiLootReceiverComponent;
 class UIkkiMobShotReceiverComponent;
@@ -105,6 +106,10 @@ private:
 
 	UPROPERTY(VisibleAnywhere, Category = "Ikki")
 	TObjectPtr<UIkkiTargetableComponent> Targetable;
+
+	/** Nom affiché au-dessus. */
+	UPROPERTY(VisibleAnywhere, Category = "Ikki")
+	TObjectPtr<UIkkiNameTagComponent> NameTag;
 
 	UPROPERTY(VisibleAnywhere, Category = "Ikki")
 	TObjectPtr<UIkkiLoadoutComponent> Loadout;

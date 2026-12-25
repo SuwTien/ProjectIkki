@@ -20,7 +20,7 @@ class UIkkiSkillTargetingComponent;
  * - course : chrono en haut, flèche verte vers le prochain anneau.
  * Réparti en plusieurs fichiers : IkkiHUD.cpp (cercles, cibles), IkkiHUDStatus.cpp (textes, course),
  * IkkiHUDShapes.cpp (formes de base, traînées), IkkiHUDSkills.cpp (compétences), IkkiHUDTown.cpp (ville),
- * IkkiHUDFormation.cpp (formation).
+ * IkkiHUDFormation.cpp (formation), IkkiHUDNames.cpp (noms des joueurs et des mobs).
  * Ne calcule pas la visée lui-même : il lit UIkkiAimComponent.
  */
 UCLASS()
@@ -42,6 +42,10 @@ private:
 	void DrawShopNames(const APawn& ViewedPawn);
 	/** Texte centré au-dessus d'un point du monde, s'il est devant la caméra. */
 	void DrawWorldLabel(const FString& Text, const FVector& WorldLocation, const FLinearColor& Color, float Scale);
+	/** Nom (et niveau) au-dessus des autres joueurs et des mobs, en ville comme en vol (UIkkiNameTagComponent). */
+	void DrawNameTags(const APawn& ViewedPawn);
+	/** Bottom : milieu du bas du texte. Size : taille des lettres pour un écran de 1080 lignes. */
+	void DrawNameTag(const FString& Text, const FVector2D& Bottom, const FLinearColor& Color, float Size);
 	void DrawSteerCircle(const UIkkiFlightComponent& Flight);
 	void DrawAimCircle(const APawn& ViewedPawn);
 	void DrawTargetMarkers(const APawn& ViewedPawn);

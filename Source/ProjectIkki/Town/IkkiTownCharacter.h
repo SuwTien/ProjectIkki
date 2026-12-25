@@ -11,6 +11,7 @@ class UIkkiInteractComponent;
 class UIkkiLookComponent;
 class UIkkiWalkComponent;
 class UIkkiWalkCycleComponent;
+class UIkkiNameTagComponent;
 
 /**
  * Petit personnage du joueur en ville. Il ne fait qu'assembler : modèle 3D choisi (UIkkiLookComponent), ou silhouette
@@ -80,4 +81,8 @@ private:
 
 	UPROPERTY(VisibleAnywhere, Category = "Ikki")
 	TObjectPtr<UIkkiInteractComponent> Interact;
+
+	/** Nom affiché au-dessus. */
+	UPROPERTY(VisibleAnywhere, Category = "Ikki")
+	TObjectPtr<UIkkiNameTagComponent> NameTag;
 };

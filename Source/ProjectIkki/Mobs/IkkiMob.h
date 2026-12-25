@@ -13,6 +13,7 @@ class UIkkiHealthComponent;
 class UIkkiTargetableComponent;
 class UIkkiTerrainComponent;
 class UIkkiMobAttackComponent;
+class UIkkiNameTagComponent;
 
 /**
  * Base des mobs : se balade de point en point, sans tirer. On peut le cibler et l'abattre ; il lâche son butin
@@ -106,6 +107,13 @@ private:
 	UPROPERTY(Replicated)
 	float MaxHealth = 150.f;
 
+	/** Nom et niveau de la fiche, recopiés aux joueurs (étiquette au-dessus du mob). */
+	UPROPERTY(Replicated)
+	FString MobName;
+
+	UPROPERTY(Replicated)
+	int32 MobLevel = 0;
+
 	mutable TWeakObjectPtr<UIkkiTerrainComponent> Terrain;
 	FTimerHandle RespawnTimer;
 	FTimerHandle FleeTimer;
@@ -123,4 +131,8 @@ private:
 	/** Comportement et attaque de la fiche (Data/Attaques.csv). */
 	UPROPERTY(VisibleAnywhere, Category = "Ikki")
 	TObjectPtr<UIkkiMobAttackComponent> Attack;
+
+	/** Nom affiché au-dessus. */
+	UPROPERTY(VisibleAnywhere, Category = "Ikki")
+	TObjectPtr<UIkkiNameTagComponent> NameTag;
 };

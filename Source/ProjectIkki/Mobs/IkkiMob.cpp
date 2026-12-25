@@ -15,6 +15,7 @@
 #include "TimerManager.h"
 #include "World/IkkiLootCrate.h"
 #include "World/IkkiTerrainComponent.h"
+#include "UI/NameTags/IkkiNameTagComponent.h"
 
 namespace
 {
@@ -35,6 +36,8 @@ AIkkiMob::AIkkiMob()
 	Targetable = CreateDefaultSubobject<UIkkiTargetableComponent>(TEXT("Targetable"));
 	Health = CreateDefaultSubobject<UIkkiHealthComponent>(TEXT("Health"));
 	Attack = CreateDefaultSubobject<UIkkiMobAttackComponent>(TEXT("Attack"));
+	NameTag = CreateDefaultSubobject<UIkkiNameTagComponent>(TEXT("NameTag"));
+	NameTag->SetKind(EIkkiNameTagKind::Mob);
 
 	// Réseau : la position n'est pas envoyée, seulement le chemin (quelques octets à chaque nouveau bout).
 	// Toujours recopié, visible de loin. Peu de vérifications par seconde (200 mobs par zone) :
@@ -64,6 +67,8 @@ void AIkkiMob::Setup(const FIkkiMobSettings& InSettings, UIkkiTerrainComponent* 
 	Color = Settings.Color;
 	MaxHealth = Settings.MaxHealth;
 	MobScale = Settings.Scale;
+	MobName = Settings.Name;
+	MobLevel = Settings.Level;
 	Attack->Setup(Settings);
 }
 
@@ -87,6 +92,8 @@ void AIkkiMob::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetime
 	DOREPLIFETIME(AIkkiMob, Color);
 	DOREPLIFETIME(AIkkiMob, MaxHealth);
 	DOREPLIFETIME(AIkkiMob, MobScale);
+	DOREPLIFETIME(AIkkiMob, MobName);
+	DOREPLIFETIME(AIkkiMob, MobLevel);
 }
 
 void AIkkiMob::BeginPlay()
@@ -101,6 +108,8 @@ void AIkkiMob::BeginPlay()
 		UIkkiVisualLibrary::ApplyColor(Block, Color);
 	}
 	Targetable->SetMarkerColor(Color);
+	NameTag->SetDisplayName(MobName);
+	NameTag->SetLevel(MobLevel);
 	if (HasAuthority())
 	{
 		Health->OnDeath.AddUObject(this, &AIkkiMob::HandleDeath);

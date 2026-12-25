@@ -34,6 +34,8 @@ public:
 	virtual UClass* GetDefaultPawnClassForController_Implementation(AController* InController) override;
 	virtual APawn* SpawnDefaultPawnFor_Implementation(AController* NewPlayer, AActor* StartSpot) override;
 	virtual void Logout(AController* Exiting) override;
+	/** Nom annoncé par un joueur (celui de son personnage), coupé à la longueur permise. */
+	virtual void ChangeName(AController* Controller, const FString& NewName, bool bNameChange) override;
 	virtual void FinishRestartPlayer(AController* NewPlayer, const FRotator& StartRotation) override;
 
 private:

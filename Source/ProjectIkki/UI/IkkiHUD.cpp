@@ -33,6 +33,7 @@ void AIkkiHUD::DrawHUD()
 	}
 
 	ScreenCenter = FVector2D(Canvas->ClipX * 0.5f, Canvas->ClipY * 0.5f);
+	DrawNameTags(*ViewedPawn); // En premier : le reste du HUD passe par-dessus.
 	DrawWarpMessage();
 	DrawFormation();
 	if (ViewedPawn->IsA<AIkkiTownCharacter>())

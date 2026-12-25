@@ -72,6 +72,8 @@
 | Classe | Rôle |
 |---|---|
 | `AIkkiHUD` | HUD sur Canvas : grand cercle de la souris, cercle de visée central (rouge si une cible est visée), carré ou flèche sur les cibles, textes, jauge de boost. Course : chrono, flèche verte vers le prochain anneau. Trois fichiers : `IkkiHUD.cpp`, `IkkiHUDStatus.cpp`, `IkkiHUDShapes.cpp` ; couleurs dans `IkkiHUDColors.h`. |
+| `UIkkiNameTagComponent` (`NameTags/`) | À poser sur tout ce qui a un nom au-dessus de lui (personnage de la ville, avion, mob) : dit le nom et le niveau. `AIkkiHUD::DrawNameTags` (`IkkiHUDNames.cpp`) dessine toutes les étiquettes ; joueurs en blanc, mobs selon l'écart de niveau. |
+| `UIkkiNameTagRules` (`NameTags/`) | Sous-système : tailles et distances des noms (`Data/Etiquettes.csv`, une ligne par genre : VILLE, VOL, MOB) et couleur selon l'écart de niveau mob - joueur (`Data/CouleursNiveau.csv`). |
 | `UIkkiAimComponent` (`Combat/`) | Visée arcade et ciblage (Maj) : cible du cône central de la vue et à portée ; garde la cible ciblée jusqu'à la portée. Indépendant de l'écran (refaisable par le serveur). |
 | `UIkkiCannonComponent` (`Combat/`) | Canon (clic gauche maintenu) : rafale ; touche assurée sur la cible ciblée si elle est dans le cercle. Garde les traînées pour le HUD. En ligne : le tireur décide de la touche, `ServerFire` (fiable) fait vérifier la portée (marge x1,5) et appliquer les dégâts par le serveur, `MulticastShot` montre la balle aux autres. |
 | `UIkkiHealthComponent` (`Combat/`) | Points de vie (répliqués), `OnDeath`. Seule la machine qui fait autorité sur l'acteur les change (serveur pour les avions, chaque joueur pour ses cibles d'entraînement locales). |

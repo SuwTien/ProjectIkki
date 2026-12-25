@@ -1,6 +1,7 @@
 #include "Core/IkkiPlayerController.h"
 
 #include "Camera/IkkiCameraComponent.h"
+#include "Characters/IkkiCharacterRoster.h"
 #include "Combat/IkkiAimComponent.h"
 #include "Combat/IkkiCannonComponent.h"
 #include "Combat/IkkiMissileLauncherComponent.h"
@@ -9,6 +10,7 @@
 #include "Core/IkkiUserSettings.h"
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
+#include "Engine/GameInstance.h"
 #include "Engine/LocalPlayer.h"
 #include "Flight/IkkiBoostComponent.h"
 #include "Flight/IkkiFlightComponent.h"
@@ -67,6 +69,12 @@ void AIkkiPlayerController::BeginPlay()
 		// Voyage en groupe : le joueur garde son sous-système mais change de contrôleur, on retire les touches de l'ancien.
 		Subsystem->ClearAllMappings();
 		Subsystem->AddMappingContext(InputSetup->Context, 0);
+	}
+
+	// Le joueur porte le nom de son personnage, partout (au-dessus de lui, formation, votes), au lieu de son nom Steam.
+	if (const FIkkiCharacter* Character = GetGameInstance()->GetSubsystem<UIkkiCharacterRoster>()->GetActive())
+	{
+		SetName(Character->Name);
 	}
 
 	SetInputMode(FInputModeGameOnly());
