@@ -2,6 +2,7 @@
 
 #include "CanvasItem.h"
 #include "Engine/Canvas.h"
+#include "Engine/Font.h"
 #include "Engine/Texture2D.h"
 #include "Fonts/FontMeasure.h"
 #include "Framework/Application/SlateApplication.h"
@@ -18,6 +19,22 @@ namespace
 	constexpr float HudPanelGlow = 8.f;
 	constexpr float HudChipPadding = 16.f;
 	constexpr int32 HudGaugeSteps = 10;
+
+	/**
+	 * Le Canvas refuse de dessiner un texte sans UFont, même quand la police de la charte (un fichier .ttf) est donnée.
+	 * Celle-ci est vide : elle dit seulement « police dessinée à la volée », les lettres viennent de la charte.
+	 */
+	const UFont* GetHudRuntimeFont()
+	{
+		static UFont* Font = nullptr;
+		if (!Font)
+		{
+			Font = NewObject<UFont>();
+			Font->FontCacheType = EFontCacheType::Runtime;
+			Font->AddToRoot();
+		}
+		return Font;
+	}
 }
 
 FIkkiHudPaint::FIkkiHudPaint(UCanvas& InCanvas)
@@ -56,6 +73,7 @@ void FIkkiHudPaint::Text(const FString& Content, const FVector2D& Position, cons
 	}
 	const float Left = Align > 0.f ? Position.X - Measure(Content, Font).X * Align : Position.X;
 	FCanvasTextItem Item(FVector2D(FMath::RoundToFloat(Left * Scale), FMath::RoundToFloat(Position.Y * Scale)), FText::FromString(Content), ToScreen(Font), Color);
+	Item.Font = GetHudRuntimeFont();
 	Item.EnableShadow(FLinearColor(0.f, 0.f, 0.f, 0.8f * Color.A));
 	Canvas.DrawItem(Item);
 }
