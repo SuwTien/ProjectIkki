@@ -16,6 +16,7 @@
 #include "Progression/IkkiProgressionRules.h"
 #include "Skills/IkkiSkillCatalog.h"
 #include "Skills/IkkiSkillOwnership.h"
+#include "UI/NameTags/IkkiNameTagComponent.h"
 
 namespace
 {
@@ -257,6 +258,10 @@ void UIkkiLoadoutComponent::ApplyLoadout()
 	if (UIkkiAimComponent* Aim = OwningActor->FindComponentByClass<UIkkiAimComponent>())
 	{
 		Aim->Settings.Range = BaseRange * Stats.RangeFactor;
+	}
+	if (UIkkiNameTagComponent* NameTag = OwningActor->FindComponentByClass<UIkkiNameTagComponent>())
+	{
+		NameTag->SetLevel(Loadout.ClassLevel);
 	}
 }
 

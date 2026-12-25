@@ -56,6 +56,10 @@ struct PROJECTIKKI_API FIkkiMobSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Mob")
 	int32 Xp = 0;
 
+	/** Niveau affiché à côté du nom (colonne Niveau ; 0 ou vide = pas de niveau). Ne change pas le combat. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Mob")
+	int32 Level = 0;
+
 	/** Attaque (ligne de Data/Attaques.csv), recopiée ici à la lecture des fiches. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Mob")
 	FIkkiMobAttack Attack;

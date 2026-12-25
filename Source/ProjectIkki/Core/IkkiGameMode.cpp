@@ -1,5 +1,6 @@
 #include "Core/IkkiGameMode.h"
 
+#include "Characters/IkkiCharacterRoster.h"
 #include "Characters/IkkiPlaceMemory.h"
 #include "Core/IkkiPlayerController.h"
 #include "Core/IkkiPlayerState.h"
@@ -91,6 +92,11 @@ void AIkkiGameMode::Logout(AController* Exiting)
 		Formation->NotifyPlayerLeft();
 	}
 	Super::Logout(Exiting);
+}
+
+void AIkkiGameMode::ChangeName(AController* Controller, const FString& NewName, bool bNameChange)
+{
+	Super::ChangeName(Controller, NewName.Left(UIkkiCharacterRoster::MaxNameLength), bNameChange);
 }
 
 void AIkkiGameMode::ResumeLocalPlayer()

@@ -14,6 +14,7 @@
 #include "Town/IkkiInteractComponent.h"
 #include "Town/IkkiWalkComponent.h"
 #include "Town/IkkiWalkCycleComponent.h"
+#include "UI/NameTags/IkkiNameTagComponent.h"
 
 AIkkiTownCharacter::AIkkiTownCharacter()
 {
@@ -42,6 +43,8 @@ AIkkiTownCharacter::AIkkiTownCharacter()
 	WalkCycle = CreateDefaultSubobject<UIkkiWalkCycleComponent>(TEXT("WalkCycle"));
 	Look = CreateDefaultSubobject<UIkkiLookComponent>(TEXT("Look"));
 	Interact = CreateDefaultSubobject<UIkkiInteractComponent>(TEXT("Interact"));
+	NameTag = CreateDefaultSubobject<UIkkiNameTagComponent>(TEXT("NameTag"));
+	NameTag->SetKind(EIkkiNameTagKind::TownPlayer);
 }
 
 void AIkkiTownCharacter::CreateBody()

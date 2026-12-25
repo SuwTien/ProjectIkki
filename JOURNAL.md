@@ -363,6 +363,13 @@
 ## Courir en ville (25/12/2026, branche claude/project-thread-eci4v3)
 - Demande de Ced (18h12) : courir en ville avec Shift. Touche maintenue : 12 m/s au lieu de 6,5 (`FIkkiWalkSettings::RunSpeed`). En vol, Shift cible toujours.
 
+## Noms au-dessus des joueurs et des mobs (25/12/2026, branche claude/project-thread-tg567j, à tester)
+- Demande de Ced (18h17) : le nom au-dessus des joueurs, en ville et sur les maps, et au-dessus des mobs avec leur niveau, d'une couleur selon l'écart avec le niveau du joueur. Un seul système pour tous.
+- Le nom rétrécit un peu avec la distance, reste lisible, puis s'efface. Réglages dans `Data/Etiquettes.csv`, couleurs dans `Data/CouleursNiveau.csv`.
+- `Mobs.csv` : nouvelle colonne Niveau, seulement affichée (elle ne change pas la force du mob). Valeurs provisoires.
+- Joueurs : deux couleurs seulement (Ced, 18h18), blanc pour sa nation, rouge pour l'autre. Les nations n'existent pas encore : tous les joueurs sont en blanc.
+- Choix provisoires : un joueur porte le nom de son personnage au lieu de son nom Steam, partout ; le niveau de l'avion est écrit en vol ; un membre de la formation garde son nom à toute distance.
+
 ## Étape 29a : style Hologramme et structure commune des boutiques (25/12/2026, branche claude/project-thread-dive1p, à tester)
 - Demande de Ced (18h10) : travailler le côté graphique de l'interface et une vraie structure pour les boutiques, « une impression de beau jeu » ; un peu futuriste, science-fiction, mais arcade : des choses sérieuses et d'autres moins.
 - Trois maquettes proposées, Ced choisit la A, « Hologramme » (18h15).

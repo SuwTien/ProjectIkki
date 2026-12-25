@@ -7,10 +7,9 @@
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "Skills/IkkiSkillTargetingComponent.h"
-#include "Town/IkkiTownCharacter.h"
 #include "UI/IkkiHUDColors.h"
 
-// Formation du joueur : une bulle par autre membre à gauche (nom, vie, bouclier), et son nom au-dessus de lui.
+// Formation du joueur : une bulle par autre membre à gauche (nom, vie, bouclier). Le nom au-dessus de lui : IkkiHUDNames.cpp.
 
 namespace
 {
@@ -60,11 +59,6 @@ void AIkkiHUD::DrawFormation()
 	float Top = FMath::Max(0.f, FMath::Min(FormationCardsTop, Canvas->ClipY - TotalHeight));
 	for (const AIkkiPlayerState* Member : Others)
 	{
-		if (const APawn* MemberPawn = Member->GetPawn())
-		{
-			const float LabelHeight = MemberPawn->IsA<AIkkiTownCharacter>() ? 130.f : 450.f;
-			DrawWorldLabel(Member->GetPlayerName(), MemberPawn->GetActorLocation() + FVector(0.f, 0.f, LabelHeight), IkkiHudColors::Green, 1.2f);
-		}
 		Top += DrawFormationCard(*Member, Member == Formation.GetLeader(), Top) + FormationCardGap;
 	}
 }

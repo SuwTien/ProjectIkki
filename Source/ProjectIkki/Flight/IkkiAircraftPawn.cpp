@@ -27,6 +27,7 @@
 #include "Progression/IkkiXpReceiverComponent.h"
 #include "Skills/IkkiFluxComponent.h"
 #include "Skills/IkkiSkillComponent.h"
+#include "UI/NameTags/IkkiNameTagComponent.h"
 
 AIkkiAircraftPawn::AIkkiAircraftPawn()
 {
@@ -102,6 +103,8 @@ AIkkiAircraftPawn::AIkkiAircraftPawn()
 	FluxGauge = CreateDefaultSubobject<UIkkiFluxComponent>(TEXT("FluxGauge"));
 
 	FormationFlight = CreateDefaultSubobject<UIkkiFormationFlightComponent>(TEXT("FormationFlight"));
+	NameTag = CreateDefaultSubobject<UIkkiNameTagComponent>(TEXT("NameTag"));
+	NameTag->SetKind(EIkkiNameTagKind::FlyingPlayer);
 }
 
 void AIkkiAircraftPawn::BeginPlay()
