@@ -267,7 +267,9 @@ Consigne de Ced (19/12/2026) : **très modulaire**, et **jamais deux fois la mê
 
 Idées notées en passant, **non décidées**, à reprendre seulement si besoin.
 
-- **Missions** (Ced, 25/12) : elles demandent par exemple de crafter des objets, avec des drops pris sur les mobs de la map ; arrivé à un certain stade, une mission envoie dans la map suivante et la débloque (`UIkkiZoneUnlocks::Unlock`).
+- **Missions** (Ced, 25/12) :
+  - **Principales** : elles demandent par exemple de crafter des objets, avec des drops pris sur les mobs de la map ; arrivé à un certain stade, une mission envoie dans la map suivante et la débloque (`UIkkiZoneUnlocks::Unlock`).
+  - **Secondaires** : surtout du farm, par exemple rapporter des drops à un PNJ.
 - **Options** : réglage de la sensibilité de la souris dans le jeu (Ced la trouve un peu lente).
 - Évasion : la chance d'esquive de l'armure pourrait augmenter un peu après chaque coup reçu.
 - Hub : une page avec son vaisseau au centre, ses équipements, et des boutons vers les boutiques (sous-pages).
