@@ -321,8 +321,9 @@
 ## Release 0.11 (23/12/2026)
 - Demandée par Ced (0h38) pour tester la ville en ligne avec son frère ; faite depuis main (3cb7792), 320 Mo. Contient les étapes 25a, 26a, 26b et 27, le nettoyage de l'accueil et les portails. Le guichet de départ (26c) attend.
 
-## Menu Échap et reprise au même endroit (25/12/2026, branche claude/project-thread-48m5uy, à tester)
+## Menu Échap et reprise au même endroit (25/12/2026, branche claude/project-thread-48m5uy)
 - Demande de Ced : Échap, en ville ou sur une map, ouvre une page avec « Quitter le jeu » au lieu de quitter ; en revenant dans le jeu, on est là où on l'a quitté, le vaisseau au même endroit.
 - Page : Reprendre, Retour à l'accueil, Quitter le jeu. Échap la referme. Le jeu continue derrière, comme pour l'inventaire (l'avion va tout droit).
 - Reprise par personnage, en vol comme en ville, avec Solo et Héberger. L'avion repart à plat, dans le même cap. Qui rejoint une partie arrive au départ de la zone, comme avant.
 - Avion abattu : il réapparaît toujours au départ de la zone, pas à l'endroit de la reprise.
+- Validé par Ced le 25/12 à 17h00 (« super, ça marche impeccable ») ; fusionné dans main.
