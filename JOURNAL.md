@@ -376,3 +376,7 @@
 - Tous les menus prennent la charte (`IkkiUiStyle`, `Data/Interface/`). Boutiques : même cadre partout, cartes et détail pour les objets et l'atelier, une phrase par marchand (colonne Phrase de `Boutiques.csv`, facultative).
 - En ville : même stand pour toutes, teinté par la couleur du tableau. Boutique ouverte = la vue se tourne vers le marchand, la page est à droite.
 - Pas encore fait : le HUD de vol, le robot du Bric-à-brac.
+
+## Release 0.12 (25/12/2026)
+- Demandée par Ced (18h30) après son essai seul : style Hologramme, warp shop et touche « sur soi » lui conviennent ; il finira les autres tests au fil du temps.
+- Faite depuis 1393670 (claude/project-thread-dive1p), 321 Mo : warp shop, course, noms, Hologramme, formations, vote du groupe, menu Échap et reprise. Lancée 45 s sans affichage ni Steam, sans plantage. Rien n'a été essayé à deux.
