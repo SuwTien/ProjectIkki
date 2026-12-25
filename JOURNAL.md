@@ -327,3 +327,10 @@
 - Reprise par personnage, en vol comme en ville, avec Solo et Héberger. L'avion repart à plat, dans le même cap. Qui rejoint une partie arrive au départ de la zone, comme avant.
 - Avion abattu : il réapparaît toujours au départ de la zone, pas à l'endroit de la reprise.
 - Validé par Ced le 25/12 à 17h00 (« super, ça marche impeccable ») ; fusionné dans main.
+
+## Étape 26c : warp shop (25/12/2026, branche claude/project-thread-eci4v3)
+- Demande de Ced (18h05) : un « warp shop » en ville, avec simplement la liste des maps existantes ; prévoir dès maintenant que les maps se débloquent au fur et à mesure. Plus tard, ce sont des missions qui les débloqueront.
+- Une ligne de plus dans `Data/Boutiques.csv` (genre WARP). Gratuit pour l'instant. Une map verrouillée reste affichée, éteinte.
+- `Zones.csv` : colonne Ville = proposée par le warp shop, nouvelle colonne Ouverte = accessible dès le départ. Les deux maps sont ouvertes ; mettre 0 pour voir une map verrouillée.
+- Les portails ne regardent pas encore si la map est débloquée.
+- À plusieurs, le départ passe par le même chemin que les portails, donc par le vote du groupe quand sa branche sera fusionnée.

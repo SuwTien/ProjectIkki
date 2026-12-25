@@ -41,11 +41,12 @@
 | `AIkkiTownCharacter` | Petit personnage (`ACharacter`, réseau et prédiction d'Unreal) : modèle 3D choisi (`UIkkiLookComponent`, fichiers hors du dépôt, voir `CREDITS.md`), sinon silhouette en formes simples ; tout est accroché au mesh (lissé chez les autres joueurs), caméra derrière lui. Les joueurs se traversent. |
 | `UIkkiWalkComponent` | Marche selon la caméra et vue à la souris, sans saut. Réglages : `FIkkiWalkSettings`. |
 | `UIkkiWalkCycleComponent` | Balance bras et jambes de la silhouette en formes simples (arrêté avec un modèle 3D). |
-| `IkkiShops` (`IkkiShopCatalog`) | Boutiques lues dans `Data/Boutiques.csv` (`FIkkiTownShop`) : Place;Nom;Genre;Types;Couleur;Personnage. Genre = OBJETS, COMPETENCES, COFFRE, VENDRE, ATELIER ou HANGAR ; Types = types d'objets vendus, séparés par « + ». Une ligne de plus = une boutique de plus. Place 0 = milieu de la place. |
+| `IkkiShops` (`IkkiShopCatalog`) | Boutiques lues dans `Data/Boutiques.csv` (`FIkkiTownShop`) : Place;Nom;Genre;Types;Couleur;Personnage. Genre = OBJETS, COMPETENCES, COFFRE, VENDRE, ATELIER, HANGAR ou WARP ; Types = types d'objets vendus, séparés par « + ». Une ligne de plus = une boutique de plus. Place 0 = milieu de la place. |
 | `AIkkiShopStand` | Une boutique : renfoncement dans le mur, comptoir, auvent et marchand (ou le coffre, à la place 0), et le plan invisible qui reçoit le clic (il ne répond qu'au canal Visibility). Créée par `AIkkiTown` sur chaque machine, sans réseau. |
 | `AIkkiMerchant` | Le marchand : `AIkkiTownCharacter` immobile et non répliqué, apparence de la colonne Personnage. |
 | `UIkkiInteractComponent` | Sur le personnage : boutique visée à moins de 20 m, selon le cap de la caméra seulement (`GetAimedShop`). |
 | `SIkkiShopWindow`, `SIkkiChestPage` (`UI/Town/`) | Fenêtre d'une boutique de la ville : choisit la page selon le genre, en réutilisant la fenêtre de l'avion pour le hangar ; page du coffre (coffre et sac côte à côte). |
+| `SIkkiWarpPage` (`UI/Town/`) | Page du warp shop : un bouton par map (colonne Ville de `Zones.csv`), éteinte si le personnage ne l'a pas débloquée. Le clic ferme la fenêtre et appelle `UIkkiWarpComponent::RequestWarp`, comme un portail. |
 | `AIkkiHUD::DrawTown` (`UI/IkkiHUDTown.cpp`) | HUD de la ville : touches, nom des portails et des boutiques. |
 
 ### Data/
@@ -85,7 +86,8 @@
 |---|---|
 | `AIkkiTestArena` | Terrain d'essai : sol de 20 km avec relief (`UIkkiTerrainComponent`), bords (`UIkkiZoneBoundsComponent`), piliers (instances) posés sur le relief, lumière + ciel si absents ; le serveur y fait apparaître les mobs volants. `GetHalfSize` donne la limite de la zone. Place cinq cibles d'entraînement et la course. |
 | `AIkkiWarpPortal` | Portail (anneau, réduit en ville par son échelle ; violet vers une zone, doré vers la ville, bleu vers l'accueil, pour changer de personnage). L'avion ou le personnage local qui le traverse appelle `UIkkiWarpComponent::RequestWarp`. |
-| `IkkiZones` (`IkkiZoneCatalog`) | Zones lues dans `Data/Zones.csv` (une ligne par zone, dans l'ordre ; `FIkkiZoneSettings` : nom, graine, hauteur, taille des collines, plaines, plateaux et falaises, trois couleurs du sol par hauteur, soleil, brume, accès depuis la ville) et leurs portails dans `Data/Portails.csv` (Zone;Vers;X;Y en mètres ; Zone = numéro ou VILLE, Vers = numéro, VILLE ou ACCUEIL). `IkkiZones::Town` = la ville, `IkkiZones::Menu` = l'accueil. `GetDestinationName`. |
+| `IkkiZones` (`IkkiZoneCatalog`) | Zones lues dans `Data/Zones.csv` (une ligne par zone, dans l'ordre ; `FIkkiZoneSettings` : nom, graine, hauteur, taille des collines, plaines, plateaux et falaises, trois couleurs du sol par hauteur, soleil, brume, Ville = proposée par le warp shop, Ouverte = accessible dès le départ) et leurs portails dans `Data/Portails.csv` (Zone;Vers;X;Y en mètres ; Zone = numéro ou VILLE, Vers = numéro, VILLE ou ACCUEIL). `IkkiZones::Town` = la ville, `IkkiZones::Menu` = l'accueil. `GetDestinationName`. |
+| `UIkkiZoneUnlocks` (+ `UIkkiZoneUnlockSave`) | Sous-système : maps ouvertes au personnage choisi (colonne Ouverte, plus celles débloquées, une sauvegarde par personnage). `IsUnlocked`, `Unlock` (à appeler par les futures missions). Seul le warp shop le consulte ; les portails, non. |
 | `IkkiZoneLighting` | Soleil (hauteur, direction, couleur, force), ciel et brume de la zone ; crée ce qui manque, propre à chaque machine. |
 | `AIkkiCharacterPreview` | Personnage de l'accueil : `AIkkiTownCharacter` sur un socle éclairé, qui tourne lentement. |
 | `AIkkiLootCrate` | Caisse de butin qui tourne là où un mob (caisse partagée, serveur) ou une cible (caisse locale) est tombé ; le premier avion à moins de 30 m la ramasse ; disparaît après 60 s. `Drop(World, Lieu, Source, bShared)`. |
