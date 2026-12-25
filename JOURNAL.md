@@ -410,4 +410,8 @@
 
 ## Perte de vie contre tout le décor (26/12/2026, à tester)
 - Ced (00h28) : la perte de vie marche sur le sol, il la veut sur tout ce qu'on touche, poteaux compris.
-- La règle ne regarde plus le type d'obstacle : tout ce qui arrête l'avion compte. Seule exception, choix de Claude : les murs et le plafond invisibles de la zone.
+- La règle ne regarde plus le type d'obstacle : tout ce qui arrête l'avion compte. Seule exception, confirmée par Ced : les murs et le plafond invisibles de la zone.
+
+## Release 0.14 (26/12/2026)
+- Demandée par Ced (00h32). Faite depuis d974032, 321 Mo : la 0.13, plus la perte de vie contre tout le décor.
+- Lancée 45 s sans affichage ni Steam, sans plantage. Rien n'a été essayé à deux, et elle n'est pas sur itch.io.
