@@ -133,7 +133,7 @@ private:
 	UPROPERTY(VisibleAnywhere, Category = "Ikki")
 	TObjectPtr<UIkkiFluxComponent> FluxGauge;
 
-	/** Vie perdue en heurtant le sol. */
+	/** Vie perdue en heurtant le décor. */
 	UPROPERTY(VisibleAnywhere, Category = "Ikki")
 	TObjectPtr<UIkkiCrashDamageComponent> CrashDamage;
 

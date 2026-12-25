@@ -24,7 +24,7 @@ public:
 
 	/** Serveur : retire des points. DamageInstigator = l'acteur qui a tiré (un mob qui riposte s'en sert). */
 	void ApplyDamage(float Amount, AActor* DamageInstigator = nullptr);
-	/** Serveur : pareil, sans tenir compte de la défense (choc contre le sol). Le bouclier absorbe quand même. */
+	/** Serveur : pareil, sans tenir compte de la défense (choc contre le décor). Le bouclier absorbe quand même. */
 	void ApplyRawDamage(float Amount, AActor* DamageInstigator = nullptr);
 	void ResetHealth();
 

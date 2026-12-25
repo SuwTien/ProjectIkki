@@ -3,7 +3,7 @@
 #include "CoreMinimal.h"
 #include "IkkiCrashSettings.generated.h"
 
-/** Réglages de la perte de vie quand l'avion heurte le sol. */
+/** Réglages de la perte de vie quand l'avion heurte le décor. */
 USTRUCT(BlueprintType)
 struct PROJECTIKKI_API FIkkiCrashSettings
 {
@@ -17,7 +17,7 @@ struct PROJECTIKKI_API FIkkiCrashSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Choc")
 	float MinFrontal = 0.15f;
 
-	/** Glisser le long d'une pente ne compte que pour un choc : il faut l'avoir quittée depuis ce temps, en s. */
+	/** Glisser le long d'un obstacle ne compte que pour un choc : il faut l'avoir quitté depuis ce temps, en s. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Choc")
 	float RepeatDelay = 1.f;
 };

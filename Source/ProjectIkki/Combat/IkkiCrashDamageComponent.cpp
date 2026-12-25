@@ -1,11 +1,12 @@
 #include "Combat/IkkiCrashDamageComponent.h"
 
 #include "Combat/IkkiHealthComponent.h"
+#include "Components/PrimitiveComponent.h"
 #include "Engine/HitResult.h"
 #include "Engine/World.h"
 #include "Flight/IkkiFlightComponent.h"
 #include "GameFramework/Actor.h"
-#include "World/IkkiTerrainComponent.h"
+#include "World/IkkiZoneBoundsComponent.h"
 
 namespace
 {
@@ -29,8 +30,10 @@ void UIkkiCrashDamageComponent::BeginPlay()
 
 void UIkkiCrashDamageComponent::HandleImpact(const FHitResult& Hit, float Frontal)
 {
-	// Le sol seulement : pas les colonnes ni les murs invisibles de la zone.
-	if (Frontal < Settings.MinFrontal || !Cast<UIkkiTerrainComponent>(Hit.GetComponent()))
+	// Tout ce qui arrête l'avion compte, sauf les limites de la zone : on ne les voit pas venir.
+	const UPrimitiveComponent* Obstacle = Hit.GetComponent();
+	const bool bZoneLimit = Obstacle && Cast<UIkkiZoneBoundsComponent>(Obstacle->GetAttachParent());
+	if (Frontal < Settings.MinFrontal || bZoneLimit)
 	{
 		return;
 	}

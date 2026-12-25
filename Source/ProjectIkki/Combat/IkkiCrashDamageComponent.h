@@ -8,7 +8,7 @@
 struct FHitResult;
 
 /**
- * Sur l'avion : heurter le sol coûte une part de la vie. La machine du pilote voit le choc (c'est elle qui
+ * Sur l'avion : heurter le décor (sol, colonnes...) coûte une part de la vie. La machine du pilote voit le choc (c'est elle qui
  * fait voler l'avion) et l'annonce au serveur, qui retire les points.
  */
 UCLASS(ClassGroup = (Ikki), meta = (BlueprintSpawnableComponent))
@@ -32,7 +32,7 @@ private:
 	UFUNCTION(Server, Reliable)
 	void ServerReportCrash();
 
-	/** Machine du pilote : dernier contact franc avec le sol. */
+	/** Machine du pilote : dernier contact franc avec le décor. */
 	double LastContactTime = -1000.0;
 
 	/** Serveur : dernier choc compté. */

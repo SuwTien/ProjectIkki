@@ -32,7 +32,7 @@
 | `UIkkiGroundSkimComponent` | Rase-mottes : mesure la hauteur sous l'avion et donne un bonus de vitesse près du sol. |
 | `UIkkiCameraComponent` (`Camera/`) | R maintenu : vue arrière (bras de caméra tourné de 180°, passage rapide), la souris tourne la caméra sur 360°. Le contrôleur suspend en même temps la direction de l'avion et lance la remise à plat. |
 | `UIkkiHorizonComponent` | Horizon : mode automatique (remet à plat tout le temps, au plus 115°/s, plus doux quand le nez est loin de l'horizontale) ou libre (X) avec redressement progressif tant que R est maintenu. Calcule seulement la correction de roulis ; le vol l'applique. |
-| `UIkkiCrashDamageComponent` (`Combat/`) | Heurter le sol coûte une part de la vie (un sixième). Écoute `UIkkiFlightComponent::OnImpact` chez le pilote et l'annonce au serveur, qui retire les points. Rase-mottes et colonnes : rien. Réglages : `FIkkiCrashSettings`. |
+| `UIkkiCrashDamageComponent` (`Combat/`) | Heurter le décor (sol, colonnes, et tout obstacle ajouté plus tard) coûte une part de la vie (un sixième). Écoute `UIkkiFlightComponent::OnImpact` chez le pilote et l'annonce au serveur, qui retire les points. Rase-mottes et limites invisibles de la zone : rien. Réglages : `FIkkiCrashSettings`. |
 | `UIkkiRecoveryComponent` | Altitude de départ ; réapparition au départ si l'avion sort de la zone (sol de l'arène, plafond, sous le sol) ou reste bloqué 1,5 s. |
 | `EIkkiThrottle` | Slow / Normal / Fast. |
 
@@ -55,7 +55,7 @@
 | Type | Rôle |
 |---|---|
 | `FIkkiFlightSettings` | Réglages du vol (vitesses, virages, souris, chocs). Futur contenu des Data Assets par classe d'avion. |
-| `FIkkiCrashSettings` | Choc contre le sol : part de vie perdue, angle minimal, délai entre deux chocs. |
+| `FIkkiCrashSettings` | Choc contre le décor : part de vie perdue, angle minimal, délai entre deux chocs. |
 | `FIkkiHorizonSettings` | Force et vitesse de remise à plat, angle par pression sur R. |
 | `FIkkiStrafeSettings` | Réglages du strafe (vitesse, accélération, inclinaison). |
 | `FIkkiRollSettings` | Tonneau : délai du double appui, durée, écart, recharge. |
