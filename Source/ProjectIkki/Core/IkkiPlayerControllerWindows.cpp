@@ -8,6 +8,7 @@
 #include "Town/IkkiInteractComponent.h"
 #include "Town/IkkiShopStand.h"
 #include "UI/IkkiGameWindow.h"
+#include "UI/Kit/SIkkiConfirm.h"
 #include "UI/SIkkiAircraftWindow.h"
 #include "UI/SIkkiPauseMenu.h"
 #include "UI/Town/SIkkiShopWindow.h"
@@ -23,6 +24,47 @@ void AIkkiPlayerController::CloseWindow()
 	if (IsWindowOpen())
 	{
 		GameWindow->Close();
+	}
+	if (PendingAnswer)
+	{
+		AnswerQuestion(false);
+	}
+}
+
+void AIkkiPlayerController::OpenQuestion(const FText& Title, const FText& Message, TFunction<void(bool)> OnAnswer)
+{
+	OpenWindow([&]() -> TSharedRef<SWidget>
+	{
+		return SNew(SIkkiConfirm)
+			.Title(Title)
+			.Message(Message)
+			.ConfirmText(FText::FromString(TEXT("Oui")))
+			.CancelText(FText::FromString(TEXT("Non")))
+			.OnConfirm(FSimpleDelegate::CreateUObject(this, &AIkkiPlayerController::AnswerQuestion, true))
+			.OnCancel(FSimpleDelegate::CreateUObject(this, &AIkkiPlayerController::AnswerQuestion, false));
+	});
+	AircraftContent.Reset();
+	PendingAnswer = MoveTemp(OnAnswer);
+}
+
+void AIkkiPlayerController::AnswerQuestion(bool bAccepted)
+{
+	// Vidée d'abord : fermer la fenêtre ne doit pas répondre une deuxième fois.
+	const TFunction<void(bool)> Answer = MoveTemp(PendingAnswer);
+	PendingAnswer = nullptr;
+	CloseWindow();
+	if (Answer)
+	{
+		Answer(bAccepted);
+	}
+}
+
+void AIkkiPlayerController::CancelQuestion()
+{
+	if (PendingAnswer)
+	{
+		PendingAnswer = nullptr;
+		CloseWindow();
 	}
 }
 

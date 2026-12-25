@@ -29,6 +29,14 @@ class PROJECTIKKI_API AIkkiPlayerController : public APlayerController
 public:
 	AIkkiPlayerController();
 
+	virtual void PreClientTravel(const FString& PendingURL, ETravelType TravelType, bool bIsSeamlessTravel) override;
+
+	/** Pop-up oui / non pendant le jeu. La fermer autrement (Échap, autre fenêtre) vaut un non. */
+	void OpenQuestion(const FText& Title, const FText& Message, TFunction<void(bool)> OnAnswer);
+
+	/** Ferme la question sans répondre (elle n'a plus lieu d'être). */
+	void CancelQuestion();
+
 protected:
 	virtual void BeginPlay() override;
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
@@ -98,6 +106,10 @@ private:
 	bool IsWindowOpen() const;
 	void OpenWindow(TFunctionRef<TSharedRef<SWidget>()> MakeContent);
 	void CloseWindow();
+	void AnswerQuestion(bool bAccepted);
+
+	/** Réponse attendue par la question ouverte (vide sinon). */
+	TFunction<void(bool)> PendingAnswer;
 
 	/** La fenêtre ouverte en jeu : avion (I : équipement, K : compétences) ou boutique de la ville. */
 	UPROPERTY()

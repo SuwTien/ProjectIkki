@@ -40,7 +40,7 @@ void AIkkiWarpPortal::Tick(float DeltaSeconds)
 
 	// Seul l'avion (ou le personnage) du joueur de cette machine déclenche (chaque joueur gère son propre passage).
 	const APawn* Pawn = UGameplayStatics::GetPlayerPawn(this, 0);
-	if (!Pawn || bTriggered)
+	if (!Pawn)
 	{
 		return;
 	}
@@ -51,7 +51,6 @@ void AIkkiWarpPortal::Tick(float DeltaSeconds)
 		const APlayerController* Controller = Cast<APlayerController>(Pawn->GetController());
 		if (UIkkiWarpComponent* Warp = Controller ? Controller->FindComponentByClass<UIkkiWarpComponent>() : nullptr)
 		{
-			bTriggered = true;
 			Warp->RequestWarp(Destination);
 		}
 	}

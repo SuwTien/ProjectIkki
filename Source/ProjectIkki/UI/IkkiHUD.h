@@ -31,6 +31,8 @@ public:
 private:
 	/** En ville : pas de viseur, seulement les touches et le nom des portails et des boutiques. */
 	void DrawTown(const APawn& ViewedPawn);
+	/** Vote du groupe pour un voyage : attente ou résultat, en ville comme en vol. */
+	void DrawWarpMessage();
 	void DrawShopNames(const APawn& ViewedPawn);
 	/** Texte centré au-dessus d'un point du monde, s'il est devant la caméra. */
 	void DrawWorldLabel(const FString& Text, const FVector& WorldLocation, const FLinearColor& Color, float Scale);

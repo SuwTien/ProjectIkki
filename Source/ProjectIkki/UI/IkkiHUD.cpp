@@ -30,6 +30,7 @@ void AIkkiHUD::DrawHUD()
 	}
 
 	ScreenCenter = FVector2D(Canvas->ClipX * 0.5f, Canvas->ClipY * 0.5f);
+	DrawWarpMessage();
 	if (ViewedPawn->IsA<AIkkiTownCharacter>())
 	{
 		DrawTown(*ViewedPawn);

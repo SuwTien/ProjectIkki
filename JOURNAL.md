@@ -326,3 +326,10 @@
 - Page : Reprendre, Retour à l'accueil, Quitter le jeu. Échap la referme. Le jeu continue derrière, comme pour l'inventaire (l'avion va tout droit).
 - Reprise par personnage, en vol comme en ville, avec Solo et Héberger. L'avion repart à plat, dans le même cap. Qui rejoint une partie arrive au départ de la zone, comme avant.
 - Avion abattu : il réapparaît toujours au départ de la zone, pas à l'endroit de la reprise.
+
+## Voyage à deux : vote du groupe (25/12/2026, branche claude/project-thread-09y3to, à compiler et à tester)
+- Test à deux de Ced avec son frère : dès que l'un change de map, l'invité est renvoyé hors de la partie. Cause probable : l'ancien voyage coupait la connexion, et l'invité devait se reconnecter par Steam pendant que l'hôte chargeait encore. Le voyage garde maintenant la connexion ouverte.
+- Demande de Ced : quand un joueur passe un portail, un pop-up demande aux autres s'ils acceptent ; si tout le monde dit oui, le groupe part ensemble.
+- Choix provisoires : passer le portail vaut un oui ; fermer le pop-up vaut un non ; 20 s pour répondre. Le portail Accueil reste individuel : si c'est l'hôte qui le prend, la partie s'arrête pour tous.
+- Chacun sur sa map : écarté pour l'instant (un serveur Unreal ne fait tourner qu'une map à la fois).
+- Construit à la suite du menu Échap (claude/project-thread-48m5uy).

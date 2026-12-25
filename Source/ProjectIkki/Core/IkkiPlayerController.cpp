@@ -60,6 +60,8 @@ void AIkkiPlayerController::BeginPlay()
 	if (UEnhancedInputLocalPlayerSubsystem* Subsystem =
 		ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(GetLocalPlayer()))
 	{
+		// Voyage en groupe : le joueur garde son sous-système mais change de contrôleur, on retire les touches de l'ancien.
+		Subsystem->ClearAllMappings();
 		Subsystem->AddMappingContext(InputSetup->Context, 0);
 	}
 
@@ -80,8 +82,17 @@ void AIkkiPlayerController::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	{
 		MenuScreen->Hide();
 	}
+	CancelQuestion();
 	CloseWindow();
 	Super::EndPlay(EndPlayReason);
+}
+
+void AIkkiPlayerController::PreClientTravel(const FString& PendingURL, ETravelType TravelType, bool bIsSeamlessTravel)
+{
+	Super::PreClientTravel(PendingURL, TravelType, bIsSeamlessTravel);
+	CancelQuestion();
+	CloseWindow();
+	Warp->NotifyGroupTravel(PendingURL);
 }
 
 void AIkkiPlayerController::SetupInputComponent()

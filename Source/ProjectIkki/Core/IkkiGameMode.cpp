@@ -7,6 +7,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "EngineUtils.h"
 #include "Flight/IkkiAircraftPawn.h"
+#include "Network/IkkiWarpVoteComponent.h"
 #include "Town/IkkiTown.h"
 #include "Town/IkkiTownCharacter.h"
 #include "UI/IkkiHUD.h"
@@ -18,6 +19,11 @@ AIkkiGameMode::AIkkiGameMode()
 	DefaultPawnClass = AIkkiAircraftPawn::StaticClass();
 	PlayerControllerClass = AIkkiPlayerController::StaticClass();
 	HUDClass = AIkkiHUD::StaticClass();
+	WarpVote = CreateDefaultSubobject<UIkkiWarpVoteComponent>(TEXT("WarpVote"));
+
+	// Changement de zone sans couper la connexion : sinon chaque joueur doit se reconnecter pendant que l'hôte
+	// charge encore, et par Steam il est renvoyé à l'accueil (test à deux du 25/12).
+	bUseSeamlessTravel = true;
 }
 
 void AIkkiGameMode::InitGame(const FString& MapName, const FString& Options, FString& ErrorMessage)
