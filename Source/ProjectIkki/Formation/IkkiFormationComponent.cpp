@@ -47,7 +47,7 @@ bool UIkkiFormationComponent::HasPendingInvite() const
 bool UIkkiFormationComponent::CanCommand(const AIkkiPlayerState* Member) const
 {
 	const AIkkiPlayerState* Player = GetPlayer();
-	return Player && Member && Member != Player && Member->GetFormation().Id == Player->GetFormation().Id && IkkiFormations::IsLeader(Player);
+	return Player && Member && Member != Player && IkkiFormations::AreTogether(Player, Member) && IkkiFormations::IsLeader(Player);
 }
 
 void UIkkiFormationComponent::ServerCreate_Implementation(const FString& Password)

@@ -6,6 +6,7 @@
 #include "Formation/IkkiFormations.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
+#include "Skills/IkkiSkillTargetingComponent.h"
 #include "Town/IkkiTownCharacter.h"
 #include "UI/IkkiHUDColors.h"
 
@@ -45,21 +46,29 @@ void AIkkiHUD::DrawFormation()
 	// Pas soi-même : ses propres infos sont déjà dans le HUD (Ced).
 	TArray<AIkkiPlayerState*> Others = Formation.Members;
 	Others.RemoveAll([Player](const AIkkiPlayerState* Member) { return Member == Player; });
-	if (Others.IsEmpty())
+	// Sauf pendant le choix d'une cible, pour pouvoir cliquer sur soi.
+	TArray<const AIkkiPlayerState*> Cards;
+	if (GetActiveTargeting() && Player)
+	{
+		Cards.Add(Player);
+	}
+	Cards.Append(Others);
+	if (Cards.IsEmpty())
 	{
 		return;
 	}
 
 	float TotalHeight = 0.f;
-	for (const AIkkiPlayerState* Member : Others)
+	for (const AIkkiPlayerState* Member : Cards)
 	{
 		TotalHeight += GetFormationCardHeight(FindMemberHealth(*Member)) + FormationCardGap;
 	}
 	// Petit écran : la liste remonte pour rester entière.
 	float Top = FMath::Max(0.f, FMath::Min(FormationCardsTop, Canvas->ClipY - TotalHeight));
-	for (const AIkkiPlayerState* Member : Others)
+	for (const AIkkiPlayerState* Member : Cards)
 	{
-		if (const APawn* MemberPawn = Member->GetPawn())
+		const APawn* MemberPawn = Member->GetPawn();
+		if (MemberPawn && Member != Player)
 		{
 			const float LabelHeight = MemberPawn->IsA<AIkkiTownCharacter>() ? 130.f : 450.f;
 			DrawWorldLabel(Member->GetPlayerName(), MemberPawn->GetActorLocation() + FVector(0.f, 0.f, LabelHeight), IkkiHudColors::Green, 1.2f);
@@ -72,7 +81,14 @@ float AIkkiHUD::DrawFormationCard(const AIkkiPlayerState& Member, bool bLeader, 
 {
 	const UIkkiHealthComponent* Health = FindMemberHealth(Member);
 	const float Height = GetFormationCardHeight(Health);
-	DrawRect(FLinearColor(0.f, 0.f, 0.f, 0.5f), FormationCardLeft, Top, FormationCardWidth, Height);
+	const UIkkiSkillTargetingComponent* Targeting = GetActiveTargeting();
+	const bool bClickable = Targeting && Targeting->CanPick(Member.GetPawn());
+	if (bClickable)
+	{
+		const FVector2D Corner(FormationCardLeft, Top);
+		ClickablePlayers.Emplace(FBox2D(Corner, Corner + FVector2D(FormationCardWidth, Height)), &Member);
+	}
+	DrawRect(bClickable ? FLinearColor(0.f, 0.35f, 0.1f, 0.7f) : FLinearColor(0.f, 0.f, 0.f, 0.5f), FormationCardLeft, Top, FormationCardWidth, Height);
 	// Trait au bord de la bulle : jaune pour le chef.
 	DrawRect(bLeader ? IkkiHudColors::Yellow : IkkiHudColors::Green, FormationCardLeft, Top, 4.f, Height);
 

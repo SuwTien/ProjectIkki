@@ -9,6 +9,7 @@
 #include "Flight/IkkiRollComponent.h"
 #include "Combat/IkkiHealthComponent.h"
 #include "Combat/IkkiMissileLauncherComponent.h"
+#include "Formation/IkkiFormationFlightComponent.h"
 #include "GameFramework/Pawn.h"
 #include "Data/IkkiItemDefinition.h"
 #include "Engine/GameInstance.h"
@@ -33,7 +34,12 @@ void AIkkiHUD::DrawStatusTexts(const APawn& ViewedPawn, const UIkkiFlightCompone
 		ThrottleNames[static_cast<int32>(Flight.GetThrottle())]);
 	DrawText(SpeedText, FLinearColor::White, 40.f, 40.f, nullptr, 1.5f);
 
-	if (const UIkkiHorizonComponent* Horizon = ViewedPawn.FindComponentByClass<UIkkiHorizonComponent>())
+	const UIkkiFormationFlightComponent* FormationFlight = ViewedPawn.FindComponentByClass<UIkkiFormationFlightComponent>();
+	if (FormationFlight && FormationFlight->IsFollowing())
+	{
+		DrawText(TEXT("Accroch\u00E9 au chef : la souris vise (G : se d\u00E9crocher)"), IkkiHudColors::Green, 40.f, 75.f, nullptr, 1.2f);
+	}
+	else if (const UIkkiHorizonComponent* Horizon = ViewedPawn.FindComponentByClass<UIkkiHorizonComponent>())
 	{
 		const FString Mode = Horizon->IsAutoHorizon() ? TEXT("Horizon automatique (X)") : TEXT("Mode libre (X) - R maintenu : vue arriere et remise a plat");
 		DrawText(Mode, FLinearColor::White, 40.f, 75.f, nullptr, 1.2f);

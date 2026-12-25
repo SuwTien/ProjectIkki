@@ -29,6 +29,8 @@ namespace IkkiFormations
 	PROJECTIKKI_API void GetAll(const UWorld& World, TArray<FIkkiFormation>& OutFormations);
 	/** Formation de ce joueur ; sans membre s'il n'en a pas. */
 	PROJECTIKKI_API FIkkiFormation GetFormationOf(const AIkkiPlayerState* Player);
+	/** Vrai si les deux joueurs sont dans la même formation. */
+	PROJECTIKKI_API bool AreTogether(const AIkkiPlayerState* A, const AIkkiPlayerState* B);
 	PROJECTIKKI_API bool IsLeader(const AIkkiPlayerState* Player);
 
 	// Changements, sur le serveur. Retour : ce qui empêche l'action, vide = faite.

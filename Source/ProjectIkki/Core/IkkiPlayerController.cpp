@@ -16,6 +16,7 @@
 #include "Flight/IkkiRollComponent.h"
 #include "Flight/IkkiStrafeComponent.h"
 #include "Formation/IkkiFormationComponent.h"
+#include "Formation/IkkiFormationFlightComponent.h"
 #include "GameFramework/Pawn.h"
 #include "InputAction.h"
 #include "InputActionValue.h"
@@ -24,7 +25,7 @@
 #include "Town/IkkiWalkComponent.h"
 #include "UI/IkkiGameWindow.h"
 #include "Inventory/IkkiInventory.h"
-#include "Skills/IkkiSkillComponent.h"
+#include "Skills/IkkiSkillTargetingComponent.h"
 #include "UI/Menu/IkkiMenuScreen.h"
 
 namespace
@@ -37,6 +38,7 @@ AIkkiPlayerController::AIkkiPlayerController()
 {
 	Warp = CreateDefaultSubobject<UIkkiWarpComponent>(TEXT("Warp"));
 	Formation = CreateDefaultSubobject<UIkkiFormationComponent>(TEXT("Formation"));
+	SkillTargeting = CreateDefaultSubobject<UIkkiSkillTargetingComponent>(TEXT("SkillTargeting"));
 }
 
 void AIkkiPlayerController::BeginPlay()
@@ -137,6 +139,7 @@ void AIkkiPlayerController::SetupInputComponent()
 	Input->BindAction(InputSetup->Inventory, ETriggerEvent::Started, this, &AIkkiPlayerController::OnInventory);
 	Input->BindAction(InputSetup->SkillWindow, ETriggerEvent::Started, this, &AIkkiPlayerController::OnSkillWindow);
 	Input->BindAction(InputSetup->Formation, ETriggerEvent::Started, this, &AIkkiPlayerController::OnFormation);
+	Input->BindAction(InputSetup->FormationFlight, ETriggerEvent::Started, this, &AIkkiPlayerController::OnFormationFlight);
 	Input->BindAction(InputSetup->Interact, ETriggerEvent::Started, this, &AIkkiPlayerController::OnInteract);
 	for (const UInputAction* SkillAction : InputSetup->SkillSlots)
 	{
@@ -293,6 +296,11 @@ void AIkkiPlayerController::OnLock()
 
 void AIkkiPlayerController::OnFirePressed()
 {
+	if (SkillTargeting->IsChoosing())
+	{
+		SkillTargeting->ConfirmAtMouse();
+		return;
+	}
 	OpenAimedShop(); // En ville seulement : l'avion n'a pas de boutique devant lui.
 	if (UIkkiCannonComponent* Cannon = GetPawnComponent<UIkkiCannonComponent>())
 	{
@@ -316,10 +324,17 @@ void AIkkiPlayerController::OnMissile()
 	}
 }
 
+void AIkkiPlayerController::OnFormationFlight()
+{
+	if (UIkkiFormationFlightComponent* FormationFlight = GetPawnComponent<UIkkiFormationFlightComponent>())
+	{
+		FormationFlight->Toggle();
+	}
+}
+
 void AIkkiPlayerController::OnSkillSlot(const FInputActionInstance& Instance)
 {
-	UIkkiSkillComponent* SkillUser = GetPawnComponent<UIkkiSkillComponent>();
-	if (!InputSetup || !SkillUser)
+	if (!InputSetup)
 	{
 		return;
 	}
@@ -327,7 +342,7 @@ void AIkkiPlayerController::OnSkillSlot(const FInputActionInstance& Instance)
 	{
 		if (InputSetup->SkillSlots[Index].Get() == Instance.GetSourceAction())
 		{
-			SkillUser->UseSlot(Index);
+			SkillTargeting->PressSlot(Index, !IsWindowOpen());
 			return;
 		}
 	}

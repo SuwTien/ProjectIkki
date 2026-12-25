@@ -5,6 +5,7 @@
 #include "Engine/GameInstance.h"
 #include "Kismet/KismetSystemLibrary.h"
 #include "Network/IkkiWarpComponent.h"
+#include "Skills/IkkiSkillTargetingComponent.h"
 #include "Town/IkkiInteractComponent.h"
 #include "Town/IkkiShopStand.h"
 #include "UI/Formation/SIkkiFormationWindow.h"
@@ -75,6 +76,7 @@ void AIkkiPlayerController::OpenWindow(TFunctionRef<TSharedRef<SWidget>()> MakeC
 	{
 		GameWindow = NewObject<UIkkiGameWindow>(this);
 	}
+	SkillTargeting->Cancel();
 	CloseWindow(); // Une seule fenêtre à la fois.
 	GameWindow->Toggle(this, MakeContent);
 }
@@ -159,6 +161,11 @@ void AIkkiPlayerController::OpenAimedShop()
 
 void AIkkiPlayerController::OnEscape()
 {
+	if (SkillTargeting->IsChoosing())
+	{
+		SkillTargeting->Cancel();
+		return;
+	}
 	// Une fenêtre ouverte (le menu aussi) se ferme d'abord. Dans l'éditeur, Échap arrête déjà la partie.
 	if (IsWindowOpen())
 	{

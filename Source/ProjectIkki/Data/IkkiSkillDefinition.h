@@ -24,6 +24,17 @@ enum class EIkkiSkillEffect : uint8
 	Group
 };
 
+/** Qui une compétence peut viser (colonne Cible). Sans cible choisie, elle va toujours sur soi. */
+enum class EIkkiSkillTarget : uint8
+{
+	/** SOI, ou case vide : lancée tout de suite sur soi. */
+	Self,
+	/** MEMBRE : soi ou un membre de sa formation, à toute distance sur la même map. */
+	Member,
+	/** JOUEUR : soi, un membre de sa formation, ou n'importe quel joueur assez proche. */
+	Player
+};
+
 /** Une compétence, telle que décrite par une ligne de Data/Competences.csv. */
 struct FIkkiSkillDefinition
 {
@@ -37,6 +48,7 @@ struct FIkkiSkillDefinition
 	 *  (brique lancée seulement par un groupe ou, plus tard, un objet : absente de la fenêtre et de la barre). */
 	FString AircraftClasses = TEXT("*");
 	EIkkiSkillEffect Effect = EIkkiSkillEffect::None;
+	EIkkiSkillTarget Target = EIkkiSkillTarget::Self;
 	/** Points de vie rendus, ou pourcentage du buff, selon l'effet. */
 	float Power = 0.f;
 	/** Durée du buff, en s (0 pour un effet immédiat). */

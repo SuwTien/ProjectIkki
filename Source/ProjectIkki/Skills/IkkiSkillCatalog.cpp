@@ -7,7 +7,7 @@ DEFINE_LOG_CATEGORY_STATIC(LogIkkiSkills, Log, All);
 namespace
 {
 	/** Colonnes de Competences.csv, dans cet ordre. */
-	enum ESkillColumn : int32 { SkillColId, SkillColLevel, SkillColName, SkillColClass, SkillColEffect, SkillColPower, SkillColDuration, SkillColCooldown, SkillColColor, SkillColDescription, SkillColFlux, SkillColGroup, SkillColPrice, SkillColFree, SkillColIcon, SkillColLetters, SkillColumnCount };
+	enum ESkillColumn : int32 { SkillColId, SkillColLevel, SkillColName, SkillColClass, SkillColEffect, SkillColPower, SkillColDuration, SkillColCooldown, SkillColColor, SkillColDescription, SkillColFlux, SkillColGroup, SkillColPrice, SkillColFree, SkillColIcon, SkillColLetters, SkillColTarget, SkillColumnCount };
 
 	EIkkiSkillEffect ParseSkillEffect(const FString& Field)
 	{
@@ -38,6 +38,16 @@ namespace
 		}
 		return Upper == TEXT("MISSILES") ? EIkkiSkillEffect::MultiMissile : EIkkiSkillEffect::None;
 	}
+
+	EIkkiSkillTarget ParseSkillTarget(const FString& Field)
+	{
+		const FString Upper = Field.TrimStartAndEnd().ToUpper();
+		if (Upper == TEXT("MEMBRE"))
+		{
+			return EIkkiSkillTarget::Member;
+		}
+		return Upper == TEXT("JOUEUR") ? EIkkiSkillTarget::Player : EIkkiSkillTarget::Self;
+	}
 }
 
 void UIkkiSkillCatalog::Initialize(FSubsystemCollectionBase& Collection)
@@ -67,6 +77,7 @@ void UIkkiSkillCatalog::Initialize(FSubsystemCollectionBase& Collection)
 		Skill.bFree = Fields.IsValidIndex(SkillColFree) && Fields[SkillColFree].ToUpper() == TEXT("OUI");
 		Skill.Icon = Fields.IsValidIndex(SkillColIcon) && !Fields[SkillColIcon].IsEmpty() ? FName(*Fields[SkillColIcon]) : NAME_None;
 		Skill.Letters = Fields.IsValidIndex(SkillColLetters) ? Fields[SkillColLetters].TrimStartAndEnd() : FString();
+		Skill.Target = Fields.IsValidIndex(SkillColTarget) ? ParseSkillTarget(Fields[SkillColTarget]) : EIkkiSkillTarget::Self;
 		if (Fields.IsValidIndex(SkillColGroup))
 		{
 			TArray<FString> Parts;

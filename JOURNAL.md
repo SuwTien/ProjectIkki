@@ -341,3 +341,9 @@
 - Trouvé au passage : un avion à plus de 150 m d'un invité disparaissait de son écran (réglage par défaut d'Unreal). Les avions des joueurs restent maintenant visibles à toute distance.
 - Ced testera à deux avec son frère, sans joueur simulé.
 - Premier essai de Ced le 25/12 à 17h15 (« pas mal ») : il veut la liste des membres à gauche, une bulle par joueur avec sa vie et son bouclier. Fait. Le bouclier est à la même échelle que la vie. On ne se voit pas soi-même dans la liste : ses infos sont déjà dans le HUD.
+
+## Étapes 28b et 28c : vol en formation et soin ciblé (25/12/2026, branche claude/project-thread-aksl63, à tester)
+- Ced (17h18) laisse Claude organiser la suite de ce qui a été dit.
+- 28b : G accroche l'avion au chef (à moins de 1 km) ou le décroche. Place en V derrière lui, mêmes mouvements ; la souris tourne la vue (40° sur les côtés, 25° en hauteur) pour viser et tirer. Chacun garde son tonneau. On se décroche tout seul si le chef change, est abattu ou s'éloigne.
+- 28c : colonne Cible dans `Competences.csv`. Le Soin vise JOUEUR : touche, puis clic sur une bulle ou sur un joueur entouré en vert ; deuxième appui = soi ; clic dans le vide ou Échap = annuler. Un membre se soigne de partout sur la map, un autre joueur à moins de 2 km. Pendant le choix, l'avion va tout droit.
+- Les autres compétences restent sur soi : il suffit de remplir leur case Cible pour changer.

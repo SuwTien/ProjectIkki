@@ -7,10 +7,13 @@
 #include "IkkiFlightComponent.generated.h"
 
 class UIkkiBoostComponent;
+class UIkkiCameraComponent;
+class UIkkiFormationFlightComponent;
 class UIkkiGroundSkimComponent;
 class UIkkiHorizonComponent;
 class UIkkiRollComponent;
 class UIkkiStrafeComponent;
+struct FIkkiFormationStep;
 
 /**
  * Vol de base : vitesse (trois régimes), direction à la souris, inclinaison dans les virages.
@@ -21,6 +24,7 @@ class UIkkiStrafeComponent;
  * le boost et le bonus du rase-mottes, et gère les chocs.
  * L'orientation est un quaternion libre : boucles complètes et vol sur le dos possibles.
  * Tangage et lacet tournent autour des axes de l'avion ; l'horizon (s'il existe) corrige le roulis.
+ * En formation (UIkkiFormationFlightComponent), il va à la place donnée et la souris ne fait que viser.
  * L'inclinaison des virages et du strafe n'est appliquée qu'au visuel.
  */
 UCLASS(ClassGroup = (Ikki), meta = (BlueprintSpawnableComponent))
@@ -53,6 +57,9 @@ public:
 	/** Replace l'avion : position, cap, à plat, curseur au centre, vitesse normale. */
 	void ResetState(const FVector& Location, float NewYaw);
 
+	/** Inclinaison affichée (virage, strafe, tonneau), en degrés. */
+	float GetVisualRoll() const;
+
 	float GetSpeed() const { return Speed; }
 	EIkkiThrottle GetThrottle() const { return Throttle; }
 
@@ -67,7 +74,13 @@ private:
 
 	void UpdateSpeed(float DeltaTime);
 	void UpdateRotation(float DeltaTime);
+	/** Applique l'orientation, et l'inclinaison (avec le tonneau) sur le visuel. */
+	void ApplyRotation();
 	void Move(float DeltaTime);
+	/** Déplace en glissant le long des obstacles ; OutHit = le choc, s'il y en a un. */
+	void SweepMove(const FVector& Delta, FHitResult& OutHit);
+	void SetFollowing(bool bNewFollowing);
+	void FollowFormation(const FIkkiFormationStep& Step, float DeltaTime);
 	void HandleImpact(const FHitResult& Hit);
 
 	TWeakObjectPtr<USceneComponent> VisualRoot;
@@ -82,6 +95,11 @@ private:
 	TWeakObjectPtr<UIkkiRollComponent> Roll;
 	TWeakObjectPtr<UIkkiBoostComponent> Boost;
 	TWeakObjectPtr<UIkkiGroundSkimComponent> GroundSkim;
+
+	/** Vol en formation facultatif, et la caméra qu'il laisse viser. */
+	TWeakObjectPtr<UIkkiFormationFlightComponent> FormationFlight;
+	TWeakObjectPtr<UIkkiCameraComponent> CameraControl;
+	bool bFollowing = false;
 
 	FVector2D SteerCursor = FVector2D::ZeroVector;
 	bool bSteerSuspended = false;

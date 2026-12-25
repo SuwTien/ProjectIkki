@@ -1,11 +1,16 @@
 #include "Skills/IkkiSkillComponent.h"
 
 #include "Combat/IkkiHealthComponent.h"
+#include "Core/IkkiPlayerState.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
+#include "Formation/IkkiFormations.h"
+#include "GameFramework/Controller.h"
 #include "GameFramework/GameStateBase.h"
+#include "GameFramework/Pawn.h"
 #include "Inventory/IkkiLoadoutComponent.h"
 #include "Net/UnrealNetwork.h"
+#include "Network/IkkiWarpComponent.h"
 #include "Skills/IkkiFluxComponent.h"
 #include "Skills/IkkiSkillBar.h"
 #include "Skills/IkkiSkillCatalog.h"
@@ -17,6 +22,22 @@ namespace
 	/** Plafonds : jamais invincible ni intouchable. */
 	constexpr float SkillMaxDamageReduction = 0.85f;
 	constexpr float SkillMaxEvasion = 0.9f;
+	/** Portée sur un joueur hors de sa formation, en cm. */
+	constexpr float SkillPlayerTargetRange = 200000.f;
+	constexpr float SkillTargetMessageDuration = 3.f;
+
+	/** Serveur : dit au joueur visé qui lui lance quoi. */
+	void TellTarget(const AActor& Caster, const AActor& Target, const FIkkiSkillDefinition& Skill)
+	{
+		const APawn* CasterPawn = Cast<APawn>(&Caster);
+		const APawn* TargetPawn = Cast<APawn>(&Target);
+		const AController* Controller = TargetPawn ? TargetPawn->GetController() : nullptr;
+		UIkkiWarpComponent* Messages = Controller ? Controller->FindComponentByClass<UIkkiWarpComponent>() : nullptr;
+		if (Messages && CasterPawn && CasterPawn->GetPlayerState())
+		{
+			Messages->ClientShowMessage(FString::Printf(TEXT("%s vous lance %s."), *CasterPawn->GetPlayerState()->GetPlayerName(), *Skill.Name), SkillTargetMessageDuration);
+		}
+	}
 }
 
 UIkkiSkillComponent::UIkkiSkillComponent()
@@ -50,45 +71,80 @@ float UIkkiSkillComponent::GetNetTime() const
 	return static_cast<float>(GameState ? GameState->GetServerWorldTimeSeconds() : GetWorld()->GetTimeSeconds());
 }
 
-void UIkkiSkillComponent::UseSlot(int32 Index)
+const FIkkiSkillDefinition* UIkkiSkillComponent::FindOwnedSkill(FName SkillId) const
+{
+	const UIkkiSkillCatalog* Catalog = GetWorld()->GetGameInstance()->GetSubsystem<UIkkiSkillCatalog>();
+	const UIkkiLoadoutComponent* Loadout = GetOwner()->FindComponentByClass<UIkkiLoadoutComponent>();
+	const int32 Rank = Loadout ? Loadout->GetSkillRank(SkillId) : 0;
+	const FIkkiSkillDefinition* Skill = Catalog && Rank > 0 ? Catalog->FindRank(SkillId, Rank) : nullptr;
+	return Skill && Skill->FitsClass(Loadout->GetAircraftClass()) ? Skill : nullptr;
+}
+
+const FIkkiSkillDefinition* UIkkiSkillComponent::FindReadySlotSkill(int32 Index) const
 {
 	const UIkkiLoadoutComponent* Loadout = GetOwner()->FindComponentByClass<UIkkiLoadoutComponent>();
 	UIkkiSkillBar* Bar = GetWorld()->GetGameInstance()->GetSubsystem<UIkkiSkillBar>();
 	if (!Loadout || !Bar || !Loadout->GetAircraftClass())
 	{
-		return;
+		return nullptr;
 	}
 	const FName SkillId = Bar->GetSlot(Loadout->GetAircraftClass(), Index);
 	float Unused;
-	if (SkillId.IsNone() || GetCooldownLeft(SkillId, Unused) > 0.f)
+	const FIkkiSkillDefinition* Skill = !SkillId.IsNone() && GetCooldownLeft(SkillId, Unused) <= 0.f ? FindOwnedSkill(SkillId) : nullptr;
+	const UIkkiFluxComponent* FluxGauge = GetOwner()->FindComponentByClass<UIkkiFluxComponent>();
+	return Skill && (!FluxGauge || FluxGauge->GetFlux() >= Skill->FluxCost) ? Skill : nullptr;
+}
+
+bool UIkkiSkillComponent::CanTarget(const AActor& Caster, const AActor& Target, EIkkiSkillTarget Rule)
+{
+	if (&Caster == &Target)
 	{
-		return;
+		return true;
 	}
+	const APawn* CasterPawn = Cast<APawn>(&Caster);
+	const APawn* TargetPawn = Cast<APawn>(&Target);
+	const UIkkiHealthComponent* Health = Target.FindComponentByClass<UIkkiHealthComponent>();
+	if (Rule == EIkkiSkillTarget::Self || !CasterPawn || !TargetPawn || !Health || Health->IsDead() || !Target.FindComponentByClass<UIkkiSkillComponent>())
+	{
+		return false;
+	}
+	if (IkkiFormations::AreTogether(CasterPawn->GetPlayerState<AIkkiPlayerState>(), TargetPawn->GetPlayerState<AIkkiPlayerState>()))
+	{
+		return true;
+	}
+	return Rule == EIkkiSkillTarget::Player
+		&& FVector::DistSquared(Caster.GetActorLocation(), Target.GetActorLocation()) <= FMath::Square(SkillPlayerTargetRange);
+}
+
+void UIkkiSkillComponent::UseSkill(FName SkillId, AActor* Target)
+{
 	if (GetOwner()->HasAuthority())
 	{
-		TryUseSkill(SkillId);
+		TryUseSkill(SkillId, Target);
 	}
 	else
 	{
-		ServerUseSkill(SkillId);
+		ServerUseSkill(SkillId, Target);
 	}
 }
 
-void UIkkiSkillComponent::ServerUseSkill_Implementation(FName SkillId)
+void UIkkiSkillComponent::ServerUseSkill_Implementation(FName SkillId, AActor* Target)
 {
-	TryUseSkill(SkillId);
+	TryUseSkill(SkillId, Target);
 }
 
-void UIkkiSkillComponent::TryUseSkill(FName SkillId)
+void UIkkiSkillComponent::TryUseSkill(FName SkillId, AActor* Target)
 {
-	const UIkkiSkillCatalog* Catalog = GetWorld()->GetGameInstance()->GetSubsystem<UIkkiSkillCatalog>();
-	const UIkkiLoadoutComponent* Loadout = GetOwner()->FindComponentByClass<UIkkiLoadoutComponent>();
-	const UIkkiHealthComponent* Health = GetOwner()->FindComponentByClass<UIkkiHealthComponent>();
 	// La compétence au rang acheté (pas achetée : rien).
-	const int32 Rank = Loadout ? Loadout->GetSkillRank(SkillId) : 0;
-	const FIkkiSkillDefinition* Skill = Catalog && Rank > 0 ? Catalog->FindRank(SkillId, Rank) : nullptr;
+	const FIkkiSkillDefinition* Skill = FindOwnedSkill(SkillId);
+	const UIkkiHealthComponent* Health = GetOwner()->FindComponentByClass<UIkkiHealthComponent>();
 	float Unused;
-	if (!Skill || !Loadout || !Skill->FitsClass(Loadout->GetAircraftClass()) || (Health && Health->IsDead()) || GetCooldownLeft(SkillId, Unused) > 0.f)
+	if (!Skill || (Health && Health->IsDead()) || GetCooldownLeft(SkillId, Unused) > 0.f)
+	{
+		return;
+	}
+	// Cible partie, abattue ou trop loin entre-temps : rien n'est dépensé.
+	if (!Target || !CanTarget(*GetOwner(), *Target, Skill->Target))
 	{
 		return;
 	}
@@ -98,7 +154,12 @@ void UIkkiSkillComponent::TryUseSkill(FName SkillId)
 	{
 		return;
 	}
-	Apply(*Skill, Skill->Id);
+	Target->FindComponentByClass<UIkkiSkillComponent>()->Apply(*Skill, Skill->Id, *GetOwner());
+	if (Target != GetOwner())
+	{
+		TellTarget(*GetOwner(), *Target, *Skill);
+		Target->ForceNetUpdate();
+	}
 
 	const float Now = GetNetTime();
 	Cooldowns.RemoveAll([SkillId](const FIkkiSkillCooldown& Cooldown) { return Cooldown.SkillId == SkillId; });
@@ -109,14 +170,14 @@ void UIkkiSkillComponent::TryUseSkill(FName SkillId)
 	GetOwner()->ForceNetUpdate();
 }
 
-void UIkkiSkillComponent::Apply(const FIkkiSkillDefinition& Skill, FName SourceId, bool bFromGroup)
+void UIkkiSkillComponent::Apply(const FIkkiSkillDefinition& Skill, FName SourceId, const AActor& Caster, bool bFromGroup)
 {
 	UIkkiHealthComponent* Health = GetOwner()->FindComponentByClass<UIkkiHealthComponent>();
 	if (Skill.Effect == EIkkiSkillEffect::Group)
 	{
 		// Chaque compétence du groupe, au rang acheté (pas achetée : sautée) ; pas de groupe dans un groupe.
 		const UIkkiSkillCatalog* Catalog = GetWorld()->GetGameInstance()->GetSubsystem<UIkkiSkillCatalog>();
-		const UIkkiLoadoutComponent* Loadout = GetOwner()->FindComponentByClass<UIkkiLoadoutComponent>();
+		const UIkkiLoadoutComponent* Loadout = Caster.FindComponentByClass<UIkkiLoadoutComponent>();
 		for (const FName& PartId : Skill.GroupParts)
 		{
 			const int32 PartRank = Loadout ? Loadout->GetSkillRank(PartId) : 0;
@@ -125,7 +186,7 @@ void UIkkiSkillComponent::Apply(const FIkkiSkillDefinition& Skill, FName SourceI
 			{
 				FIkkiSkillDefinition Launched = *Part;
 				Launched.Duration = Skill.Duration > 0.f ? Skill.Duration : Part->Duration;
-				Apply(Launched, SourceId, true);
+				Apply(Launched, SourceId, Caster, true);
 			}
 		}
 		return;

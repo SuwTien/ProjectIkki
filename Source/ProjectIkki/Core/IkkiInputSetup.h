@@ -86,6 +86,10 @@ public:
 	UPROPERTY()
 	TObjectPtr<UInputAction> Formation;
 
+	/** G : s'accrocher au chef de la formation, ou se décrocher. */
+	UPROPERTY()
+	TObjectPtr<UInputAction> FormationFlight;
+
 	/** E : ouvrir la boutique visée, en ville ; fermer la fenêtre ouverte. */
 	UPROPERTY()
 	TObjectPtr<UInputAction> Interact;

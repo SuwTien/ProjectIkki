@@ -43,11 +43,27 @@ void UIkkiGameWindow::Open(APlayerController* Controller, TFunctionRef<TSharedRe
 	Viewport->AddViewportWidgetContent(Window.ToSharedRef(), 20);
 
 	// Les touches du jeu restent actives (la même touche ferme), la souris sert à glisser les objets.
-	FInputModeGameAndUI InputMode;
-	InputMode.SetHideCursorDuringCapture(false);
-	Controller->SetInputMode(InputMode);
-	Controller->bShowMouseCursor = true;
-	SetSteerSuspended(Controller, true);
+	FreeMouse(Controller, true);
+}
+
+void UIkkiGameWindow::FreeMouse(APlayerController* Controller, bool bFree)
+{
+	if (!Controller)
+	{
+		return;
+	}
+	if (bFree)
+	{
+		FInputModeGameAndUI InputMode;
+		InputMode.SetHideCursorDuringCapture(false);
+		Controller->SetInputMode(InputMode);
+	}
+	else
+	{
+		Controller->SetInputMode(FInputModeGameOnly());
+	}
+	Controller->bShowMouseCursor = bFree;
+	SetSteerSuspended(Controller, bFree);
 }
 
 void UIkkiGameWindow::Close()
@@ -59,10 +75,5 @@ void UIkkiGameWindow::Close()
 		Viewport->RemoveViewportWidgetContent(Window.ToSharedRef());
 	}
 	Window.Reset();
-	if (Controller)
-	{
-		Controller->SetInputMode(FInputModeGameOnly());
-		Controller->bShowMouseCursor = false;
-		SetSteerSuspended(Controller, false);
-	}
+	FreeMouse(Controller, false);
 }

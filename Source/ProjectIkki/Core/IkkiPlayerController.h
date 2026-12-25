@@ -17,6 +17,7 @@ class UIkkiInputSetup;
 class UIkkiMenuScreen;
 class UIkkiWarpComponent;
 class UIkkiFormationComponent;
+class UIkkiSkillTargetingComponent;
 class UIkkiGameWindow;
 class SIkkiAircraftWindow;
 class SIkkiFormationWindow;
@@ -97,6 +98,7 @@ private:
 	void OnInventory();
 	void OnSkillWindow();
 	void OnFormation();
+	void OnFormationFlight();
 	/** E : ouvre la boutique visée, ou ferme la fenêtre ouverte. */
 	void OnInteract();
 	/** Touche 1 à 0 : la case de la barre qui correspond à l'action. */
@@ -130,6 +132,10 @@ private:
 	/** Créer, rejoindre, inviter : demandes de formation. */
 	UPROPERTY(VisibleAnywhere, Category = "Ikki")
 	TObjectPtr<UIkkiFormationComponent> Formation;
+
+	/** Choix de la cible d'une compétence. */
+	UPROPERTY(VisibleAnywhere, Category = "Ikki")
+	TObjectPtr<UIkkiSkillTargetingComponent> SkillTargeting;
 
 	/** Voyages par les portails. */
 	UPROPERTY(VisibleAnywhere, Category = "Ikki")

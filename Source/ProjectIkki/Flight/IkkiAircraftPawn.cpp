@@ -18,6 +18,7 @@
 #include "Flight/IkkiRecoveryComponent.h"
 #include "Flight/IkkiRollComponent.h"
 #include "Flight/IkkiStrafeComponent.h"
+#include "Formation/IkkiFormationFlightComponent.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "Inventory/IkkiLoadoutComponent.h"
 #include "Inventory/IkkiLootReceiverComponent.h"
@@ -99,6 +100,8 @@ AIkkiAircraftPawn::AIkkiAircraftPawn()
 
 	// Flux : la jauge des compétences.
 	FluxGauge = CreateDefaultSubobject<UIkkiFluxComponent>(TEXT("FluxGauge"));
+
+	FormationFlight = CreateDefaultSubobject<UIkkiFormationFlightComponent>(TEXT("FormationFlight"));
 }
 
 void AIkkiAircraftPawn::BeginPlay()

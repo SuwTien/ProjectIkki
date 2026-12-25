@@ -66,6 +66,11 @@ FIkkiFormation IkkiFormations::GetFormationOf(const AIkkiPlayerState* Player)
 	return FIkkiFormation();
 }
 
+bool IkkiFormations::AreTogether(const AIkkiPlayerState* A, const AIkkiPlayerState* B)
+{
+	return A && B && A->GetFormation().Id != 0 && A->GetFormation().Id == B->GetFormation().Id;
+}
+
 bool IkkiFormations::IsLeader(const AIkkiPlayerState* Player)
 {
 	return Player && GetFormationOf(Player).GetLeader() == Player;

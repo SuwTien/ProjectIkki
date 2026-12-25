@@ -8,6 +8,7 @@ class APawn;
 class AIkkiPlayerState;
 class AIkkiRaceCourse;
 class UIkkiFlightComponent;
+class UIkkiSkillTargetingComponent;
 
 /**
  * HUD dessiné sur le Canvas (CONCEPTION.md, section 4) :
@@ -30,6 +31,9 @@ class PROJECTIKKI_API AIkkiHUD : public AHUD
 public:
 	virtual void DrawHUD() override;
 
+	/** Joueur dont la bulle ou l'avion est sous ce point de l'écran, pendant le choix d'une cible ; sinon nullptr. */
+	const AIkkiPlayerState* FindPlayerAt(const FVector2D& ScreenPosition) const;
+
 private:
 	/** En ville : pas de viseur, seulement les touches et le nom des portails et des boutiques. */
 	void DrawTown(const APawn& ViewedPawn);
@@ -48,6 +52,9 @@ private:
 	void DrawStatusTexts(const APawn& ViewedPawn, const UIkkiFlightComponent& Flight);
 	/** Les autres membres de la formation du joueur (en ville et en vol). */
 	void DrawFormation();
+	/** Pendant le choix d'une cible : consigne, et cercle autour des joueurs qu'on peut viser. */
+	void DrawSkillTargets(const UIkkiSkillTargetingComponent& Targeting);
+	const UIkkiSkillTargetingComponent* GetActiveTargeting() const;
 	/** Bulle d'un membre : nom, vie, bouclier. Retourne sa hauteur. */
 	float DrawFormationCard(const AIkkiPlayerState& Member, bool bLeader, float Top);
 	void DrawBoostGauge(const APawn& ViewedPawn, float Top);
@@ -70,6 +77,9 @@ private:
 
 	/** Rayon à l'écran d'un cône de demi-angle donné autour du centre de la vue. */
 	float AngleToScreenRadius(float HalfAngleDegrees) const;
+
+	/** Zones cliquables de cette image (choix d'une cible). */
+	TArray<TPair<FBox2D, TWeakObjectPtr<const AIkkiPlayerState>>> ClickablePlayers;
 
 	FVector2D ScreenCenter = FVector2D::ZeroVector;
 	float SteerRadius = 0.f;

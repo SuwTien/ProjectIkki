@@ -62,7 +62,7 @@ struct FIkkiSkillCooldown
 /**
  * Compétences de l'avion : le pilote appuie sur une touche de la barre (1 à 0), le serveur vérifie
  * (compétence de sa classe, rechargée, avion en vie) puis lance la brique : réparation tout de suite,
- * ou buff pour quelques secondes. Les buffs sont recopiés à tous : chaque machine en tire les mêmes
+ * ou buff pour quelques secondes, sur soi ou sur le joueur choisi (UIkkiSkillTargetingComponent). Les buffs sont recopiés à tous : chaque machine en tire les mêmes
  * effets (GetBuffStats), que le canon, les missiles, la vie et les tirs de mobs consultent.
  */
 UCLASS(ClassGroup = (Ikki), meta = (BlueprintSpawnableComponent))
@@ -77,10 +77,19 @@ public:
 	 * Serveur : lance l'effet d'une compétence (ce rang-là), sans barre, recharge ni Flux ; un groupe lance
 	 * chacune de ses compétences au rang acheté. Sert à la barre (après ses vérifications) et pourra servir aux objets.
 	 */
-	void ApplySkill(const FIkkiSkillDefinition& Skill) { Apply(Skill, Skill.Id); }
+	void ApplySkill(const FIkkiSkillDefinition& Skill) { Apply(Skill, Skill.Id, *GetOwner()); }
 
-	/** Pilote : lance la compétence de cette case de la barre (0..9). */
-	void UseSlot(int32 Index);
+	/** Pilote : compétence de cette case de la barre (0..9), achetée, rechargée, avec assez de Flux ; sinon nullptr. */
+	const FIkkiSkillDefinition* FindReadySlotSkill(int32 Index) const;
+
+	/** Compétence au rang acheté, ou nullptr. */
+	const FIkkiSkillDefinition* FindOwnedSkill(FName SkillId) const;
+
+	/** Pilote : demande au serveur de lancer cette compétence sur cet avion (le sien ou un autre). */
+	void UseSkill(FName SkillId, AActor* Target);
+
+	/** Vrai si Caster peut viser Target. Même règle pour l'affichage et pour le serveur. */
+	static bool CanTarget(const AActor& Caster, const AActor& Target, EIkkiSkillTarget Rule);
 
 	/** Effets des buffs en cours sur cet acteur (valeurs neutres s'il n'a pas de compétences). */
 	static FIkkiBuffStats GetBuffStats(const AActor* Actor);
@@ -102,11 +111,12 @@ protected:
 
 private:
 	UFUNCTION(Server, Reliable)
-	void ServerUseSkill(FName SkillId);
+	void ServerUseSkill(FName SkillId, AActor* Target);
 
 	/** Serveur : vérifie puis lance. */
-	void TryUseSkill(FName SkillId);
-	void Apply(const FIkkiSkillDefinition& Skill, FName SourceId, bool bFromGroup = false);
+	void TryUseSkill(FName SkillId, AActor* Target);
+	/** Effet sur cet avion. Caster = qui lance : les rangs d'un groupe sont les siens. */
+	void Apply(const FIkkiSkillDefinition& Skill, FName SourceId, const AActor& Caster, bool bFromGroup = false);
 	void ClearBuffs();
 	void HandleDeath(AActor* DeadActor);
 	/** Serveur : retire les buffs finis et met à jour ce qui en dépend (bouclier, dégâts reçus). */

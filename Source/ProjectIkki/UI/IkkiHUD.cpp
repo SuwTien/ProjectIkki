@@ -15,13 +15,16 @@
 #include "Flight/IkkiGroundSkimComponent.h"
 #include "Flight/IkkiHorizonComponent.h"
 #include "Flight/IkkiRollComponent.h"
+#include "Core/IkkiPlayerState.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
+#include "Skills/IkkiSkillTargetingComponent.h"
 #include "Town/IkkiTownCharacter.h"
 
 void AIkkiHUD::DrawHUD()
 {
 	Super::DrawHUD();
+	ClickablePlayers.Reset();
 
 	const APawn* ViewedPawn = PlayerOwner ? PlayerOwner->GetPawn() : nullptr;
 	if (!ViewedPawn || !Canvas || !PlayerOwner->PlayerCameraManager)
@@ -53,6 +56,10 @@ void AIkkiHUD::DrawHUD()
 	DrawRaceMarker();
 	DrawStatusTexts(*ViewedPawn, *Flight);
 	DrawSkillBar(*ViewedPawn);
+	if (const UIkkiSkillTargetingComponent* Targeting = GetActiveTargeting())
+	{
+		DrawSkillTargets(*Targeting);
+	}
 }
 
 void AIkkiHUD::DrawSteerCircle(const UIkkiFlightComponent& Flight)
