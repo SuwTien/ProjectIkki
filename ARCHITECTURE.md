@@ -197,6 +197,16 @@ Souris / Z / S / Q / D / X / R → `UIkkiInputSetup` (actions) → `AIkkiPlayerC
 - `Config/DefaultEngine.ini` : `AIkkiGameMode` est le mode de jeu par défaut.
 - `Config/DefaultInput.ini` : Enhanced Input activé.
 
+### Formation/ (étape 28)
+| Classe | Rôle |
+|---|---|
+| `IkkiFormations` | **Seul endroit** des règles : 6 joueurs au plus, chef = plus petit rang, mot de passe. Lecture partout (`GetAll`, `GetFormationOf`, `IsLeader`), changements sur le serveur (`Create`, `Join`, `Leave`, `MakeLeader`). |
+| `FIkkiFormationMembership` | Place d'un joueur : numéro de formation, rang, mot de passe demandé ou non. Le mot de passe lui-même reste sur le serveur. |
+| `AIkkiPlayerState` (`Core/`) | Porte la formation du joueur, recopiée à tous ; `CopyProperties` la garde au changement de map. |
+| `UIkkiFormationComponent` | Sur le contrôleur : demandes au serveur (créer, rejoindre, quitter, inviter, exclure, nommer chef), invitation par `OpenQuestion`, messages par `UIkkiWarpComponent::ClientShowMessage`. |
+| `SIkkiFormationWindow` (`UI/Formation/`) | Fenêtre de la touche F, en ville et en vol. |
+| `AIkkiHUD::DrawFormation` (`UI/IkkiHUDFormation.cpp`) | Membres et vie en haut à droite, nom au-dessus de chacun. |
+
 ### Network/
 | Classe | Rôle |
 |---|---|

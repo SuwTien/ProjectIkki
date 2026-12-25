@@ -15,6 +15,7 @@
 #include "Flight/IkkiHorizonComponent.h"
 #include "Flight/IkkiRollComponent.h"
 #include "Flight/IkkiStrafeComponent.h"
+#include "Formation/IkkiFormationComponent.h"
 #include "GameFramework/Pawn.h"
 #include "InputAction.h"
 #include "InputActionValue.h"
@@ -35,6 +36,7 @@ namespace
 AIkkiPlayerController::AIkkiPlayerController()
 {
 	Warp = CreateDefaultSubobject<UIkkiWarpComponent>(TEXT("Warp"));
+	Formation = CreateDefaultSubobject<UIkkiFormationComponent>(TEXT("Formation"));
 }
 
 void AIkkiPlayerController::BeginPlay()
@@ -134,6 +136,7 @@ void AIkkiPlayerController::SetupInputComponent()
 	Input->BindAction(InputSetup->Menu, ETriggerEvent::Started, this, &AIkkiPlayerController::OnEscape);
 	Input->BindAction(InputSetup->Inventory, ETriggerEvent::Started, this, &AIkkiPlayerController::OnInventory);
 	Input->BindAction(InputSetup->SkillWindow, ETriggerEvent::Started, this, &AIkkiPlayerController::OnSkillWindow);
+	Input->BindAction(InputSetup->Formation, ETriggerEvent::Started, this, &AIkkiPlayerController::OnFormation);
 	Input->BindAction(InputSetup->Interact, ETriggerEvent::Started, this, &AIkkiPlayerController::OnInteract);
 	for (const UInputAction* SkillAction : InputSetup->SkillSlots)
 	{

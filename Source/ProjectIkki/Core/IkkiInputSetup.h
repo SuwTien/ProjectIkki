@@ -82,6 +82,10 @@ public:
 	UPROPERTY()
 	TObjectPtr<UInputAction> SkillWindow;
 
+	/** F : ouvrir ou fermer la fenêtre Formation. */
+	UPROPERTY()
+	TObjectPtr<UInputAction> Formation;
+
 	/** E : ouvrir la boutique visée, en ville ; fermer la fenêtre ouverte. */
 	UPROPERTY()
 	TObjectPtr<UInputAction> Interact;

@@ -17,7 +17,8 @@ class UIkkiFlightComponent;
  * - textes (vitesse, horizon, tonneau, missile, rase-mottes) et jauge de boost ;
  * - course : chrono en haut, flèche verte vers le prochain anneau.
  * Réparti en plusieurs fichiers : IkkiHUD.cpp (cercles, cibles), IkkiHUDStatus.cpp (textes, course),
- * IkkiHUDShapes.cpp (formes de base, traînées), IkkiHUDSkills.cpp (compétences), IkkiHUDTown.cpp (ville).
+ * IkkiHUDShapes.cpp (formes de base, traînées), IkkiHUDSkills.cpp (compétences), IkkiHUDTown.cpp (ville),
+ * IkkiHUDFormation.cpp (formation).
  * Ne calcule pas la visée lui-même : il lit UIkkiAimComponent.
  */
 UCLASS()
@@ -44,6 +45,8 @@ private:
 	void DrawMissileTrails();
 	void DrawWorldLine(const FVector& Start, const FVector& End, const FLinearColor& Color, float Thickness);
 	void DrawStatusTexts(const APawn& ViewedPawn, const UIkkiFlightComponent& Flight);
+	/** Membres de la formation du joueur (en ville et en vol). */
+	void DrawFormation();
 	void DrawBoostGauge(const APawn& ViewedPawn, float Top);
 	/** Barre de compétences en bas de l'écran : touches, recharges, buffs en cours, bouclier. */
 	void DrawSkillBar(const APawn& ViewedPawn);

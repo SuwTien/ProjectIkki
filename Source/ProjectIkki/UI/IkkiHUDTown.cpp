@@ -16,7 +16,7 @@
 void AIkkiHUD::DrawTown(const APawn& ViewedPawn)
 {
 	DrawText(IkkiZones::GetDestinationName(IkkiZones::Town), FLinearColor::White, 40.f, 40.f, nullptr, 1.5f);
-	DrawText(TEXT("ZQSD : marcher   Souris : regarder   Clic ou E : ouvrir une boutique   I : \u00E9quipement   K : comp\u00E9tences"),
+	DrawText(TEXT("ZQSD : marcher   Souris : regarder   Clic ou E : ouvrir une boutique   I : \u00E9quipement   K : comp\u00E9tences   F : formation"),
 		FLinearColor::White, 40.f, 75.f, nullptr, 1.2f);
 
 	for (TActorIterator<AIkkiWarpPortal> It(GetWorld()); It; ++It)

@@ -16,8 +16,10 @@ class UIkkiInputSetup;
  */
 class UIkkiMenuScreen;
 class UIkkiWarpComponent;
+class UIkkiFormationComponent;
 class UIkkiGameWindow;
 class SIkkiAircraftWindow;
+class SIkkiFormationWindow;
 struct FInputActionInstance;
 class SWidget;
 
@@ -33,6 +35,9 @@ public:
 
 	/** Pop-up oui / non pendant le jeu. La fermer autrement (Échap, autre fenêtre) vaut un non. */
 	void OpenQuestion(const FText& Title, const FText& Message, TFunction<void(bool)> OnAnswer);
+
+	/** Une question attend sa réponse. */
+	bool HasQuestion() const { return static_cast<bool>(PendingAnswer); }
 
 	/** Ferme la question sans répondre (elle n'a plus lieu d'être). */
 	void CancelQuestion();
@@ -91,6 +96,7 @@ private:
 
 	void OnInventory();
 	void OnSkillWindow();
+	void OnFormation();
 	/** E : ouvre la boutique visée, ou ferme la fenêtre ouverte. */
 	void OnInteract();
 	/** Touche 1 à 0 : la case de la barre qui correspond à l'action. */
@@ -117,6 +123,13 @@ private:
 
 	/** Fenêtre de l'avion affichée dedans (nul sinon), pour changer d'onglet sans la refaire. */
 	TWeakPtr<SIkkiAircraftWindow> AircraftContent;
+
+	/** Fenêtre Formation affichée (nul sinon) : la même touche la ferme. */
+	TWeakPtr<SIkkiFormationWindow> FormationContent;
+
+	/** Créer, rejoindre, inviter : demandes de formation. */
+	UPROPERTY(VisibleAnywhere, Category = "Ikki")
+	TObjectPtr<UIkkiFormationComponent> Formation;
 
 	/** Voyages par les portails. */
 	UPROPERTY(VisibleAnywhere, Category = "Ikki")

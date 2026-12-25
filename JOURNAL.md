@@ -333,3 +333,10 @@
 - Demande de Ced : quand un joueur passe un portail, un pop-up demande aux autres s'ils acceptent ; si tout le monde dit oui, le groupe part ensemble.
 - Choix provisoires : passer le portail vaut un oui ; fermer le pop-up vaut un non ; 20 s pour répondre. Le portail Accueil reste individuel : si c'est l'hôte qui le prend, la partie s'arrête pour tous.
 - Chacun sur sa map : écarté pour l'instant (un serveur Unreal ne fait tourner qu'une map à la fois).
+
+## Étape 28a : les formations (25/12/2026, branche claude/project-thread-aksl63, à tester)
+- Demande de Ced : un menu sur la touche F pour voir sa formation, en créer une, inviter des joueurs, ou en chercher une et y entrer, avec ou sans mot de passe. Un chef et jusqu'à 5 autres joueurs.
+- Partie du vote du groupe aux portails (claude/project-thread-09y3to), dont elle réutilise le pop-up Oui / Non.
+- Choix provisoires : seul le chef invite ; inviter sans formation en crée une sans mot de passe ; un invité n'a pas besoin du mot de passe ; 30 s pour répondre ; si le chef part, le plus ancien membre le remplace.
+- Trouvé au passage : un avion à plus de 150 m d'un invité disparaissait de son écran (réglage par défaut d'Unreal). Les avions des joueurs restent maintenant visibles à toute distance.
+- Ced testera à deux avec son frère, sans joueur simulé.

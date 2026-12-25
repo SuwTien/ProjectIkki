@@ -223,6 +223,10 @@ Chaque étape est petite. Ced la teste sur son PC avant de passer à la suivante
    - 26c. Départs : guichet vers les zones permises (colonne Ville de Zones.csv) ; plus tard, marchand de téléportation payant vers les autres villes et zones déjà débloquées.
    Ensuite : une interface rangée.
 27. **Accueil et personnages** (Ced, 22/12) : on lance le jeu, on choisit son personnage (le dernier choisi est mémorisé), puis Solo, Héberger ou Rejoindre, et on arrive en ville. Page d'accueil : noms à gauche, personnage qui tourne au milieu, les trois boutons à droite, Nouveau / Réinitialiser / Effacer en bas. « Nouveau » ouvre une pop-up avec la liste des personnages (Manny et Quinn pour commencer) ; le choix est définitif. Peu de personnalisation du personnage : ce sont les avions qu'on personnalisera. Plus tard, le personnage viendra du serveur.
+28. **Formations** (Ced, 25/12) : un chef et jusqu'à 5 autres joueurs.
+   - 28a. Fenêtre sur la touche F : créer une formation (avec ou sans mot de passe), inviter un joueur (il accepte ou refuse), chercher une formation et y entrer, quitter ; le chef peut exclure ou nommer un autre chef. Membres et vie à l'écran. La formation reste en place au changement de map.
+   - 28b. Vol en formation, très arcade : une touche fixe l'avion sur le chef, qui que ce soit, et il reproduit ses mouvements ; on peut toujours viser, dans un angle limité.
+   - Plus tard : soin d'un membre en cliquant sur son nom (support), XP partagée.
 
 Ensuite (ordre proposé, à confirmer avec Ced) : 14b, deux zones bien différentes (relief, couleurs, décor), ville où l'on marche avec les boutiques. Pas d'objectifs ni de missions pour l'instant : on construit et on teste. Puis vrais modèles 3D.
 

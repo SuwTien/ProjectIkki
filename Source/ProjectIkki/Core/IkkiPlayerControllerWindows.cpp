@@ -7,6 +7,7 @@
 #include "Network/IkkiWarpComponent.h"
 #include "Town/IkkiInteractComponent.h"
 #include "Town/IkkiShopStand.h"
+#include "UI/Formation/SIkkiFormationWindow.h"
 #include "UI/IkkiGameWindow.h"
 #include "UI/Kit/SIkkiConfirm.h"
 #include "UI/SIkkiAircraftWindow.h"
@@ -109,6 +110,22 @@ void AIkkiPlayerController::OnInventory()
 void AIkkiPlayerController::OnSkillWindow()
 {
 	ToggleAircraftTab(SIkkiAircraftWindow::TabSkills);
+}
+
+void AIkkiPlayerController::OnFormation()
+{
+	if (IsWindowOpen() && FormationContent.IsValid())
+	{
+		CloseWindow();
+		return;
+	}
+	AircraftContent.Reset();
+	OpenWindow([this]() -> TSharedRef<SWidget>
+	{
+		const TSharedRef<SIkkiFormationWindow> Window = SNew(SIkkiFormationWindow).Formation(Formation);
+		FormationContent = Window;
+		return Window;
+	});
 }
 
 void AIkkiPlayerController::OnInteract()
