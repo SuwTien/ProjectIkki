@@ -403,3 +403,7 @@
 ## Perte de vie contre le sol (26/12/2026, à tester)
 - Demande de Ced (00h15) : perdre un peu de vie quand on heurte le sol, « un cinquième ou un sixième ». Un sixième pour commencer.
 - Choix de Claude : la défense ne réduit pas la perte, mais le bouclier l'absorbe. Frôler le sol (moins de 9 degrés environ) ne coûte rien, pour garder le rase-mottes. Glisser sur une pente compte pour un seul choc. Colonnes et murs invisibles : rien.
+
+## Release 0.13 (26/12/2026)
+- Demandée par Ced (00h16). Faite depuis 8c59dcc, 321 Mo : la 0.12, plus l'interface de vol et son cadran (29b, 29c), la collision du sol réparée et la perte d'un sixième de la vie contre le sol.
+- Lancée 45 s sans affichage ni Steam, sans plantage. Rien n'a été essayé à deux, et elle n'est pas sur itch.io.
