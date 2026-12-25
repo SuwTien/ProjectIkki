@@ -19,6 +19,8 @@ class PROJECTIKKI_API UIkkiGameWindow : public UObject
 public:
 	void Toggle(APlayerController* Controller, TFunctionRef<TSharedRef<SWidget>()> MakeContent);
 	void Close();
+	/** Libère la souris (l'avion va tout droit) ou la rend au jeu. Les touches du jeu restent actives. */
+	static void FreeMouse(APlayerController* Controller, bool bFree);
 	bool IsOpen() const { return Window.IsValid(); }
 
 private:

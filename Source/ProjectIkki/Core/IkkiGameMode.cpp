@@ -2,11 +2,14 @@
 
 #include "Characters/IkkiPlaceMemory.h"
 #include "Core/IkkiPlayerController.h"
+#include "Core/IkkiPlayerState.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "Kismet/GameplayStatics.h"
 #include "EngineUtils.h"
 #include "Flight/IkkiAircraftPawn.h"
+#include "Formation/IkkiFormationComponent.h"
+#include "Network/IkkiWarpVoteComponent.h"
 #include "Town/IkkiTown.h"
 #include "Town/IkkiTownCharacter.h"
 #include "UI/IkkiHUD.h"
@@ -17,7 +20,13 @@ AIkkiGameMode::AIkkiGameMode()
 {
 	DefaultPawnClass = AIkkiAircraftPawn::StaticClass();
 	PlayerControllerClass = AIkkiPlayerController::StaticClass();
+	PlayerStateClass = AIkkiPlayerState::StaticClass();
 	HUDClass = AIkkiHUD::StaticClass();
+	WarpVote = CreateDefaultSubobject<UIkkiWarpVoteComponent>(TEXT("WarpVote"));
+
+	// Changement de zone sans couper la connexion : sinon chaque joueur doit se reconnecter pendant que l'hôte
+	// charge encore, et par Steam il est renvoyé à l'accueil (test à deux du 25/12).
+	bUseSeamlessTravel = true;
 }
 
 void AIkkiGameMode::InitGame(const FString& MapName, const FString& Options, FString& ErrorMessage)
@@ -72,6 +81,16 @@ void AIkkiGameMode::FinishRestartPlayer(AController* NewPlayer, const FRotator& 
 {
 	Super::FinishRestartPlayer(NewPlayer, StartRotation);
 	ResumeLocalPlayer();
+}
+
+void AIkkiGameMode::Logout(AController* Exiting)
+{
+	// Un joueur quitte la partie (pas un changement de map) : ses coéquipiers sont prévenus.
+	if (UIkkiFormationComponent* Formation = Exiting ? Exiting->FindComponentByClass<UIkkiFormationComponent>() : nullptr)
+	{
+		Formation->NotifyPlayerLeft();
+	}
+	Super::Logout(Exiting);
 }
 
 void AIkkiGameMode::ResumeLocalPlayer()

@@ -9,12 +9,15 @@
 #include "Flight/IkkiRollComponent.h"
 #include "Combat/IkkiHealthComponent.h"
 #include "Combat/IkkiMissileLauncherComponent.h"
+#include "Formation/IkkiFormationFlightComponent.h"
 #include "GameFramework/Pawn.h"
 #include "Data/IkkiItemDefinition.h"
 #include "Engine/GameInstance.h"
 #include "Inventory/IkkiInventory.h"
 #include "Inventory/IkkiLoadoutComponent.h"
 #include "Inventory/IkkiLootReceiverComponent.h"
+#include "Network/IkkiWarpComponent.h"
+#include "GameFramework/PlayerController.h"
 #include "Progression/IkkiXpReceiverComponent.h"
 #include "UI/IkkiHUDColors.h"
 #include "World/IkkiRaceCourse.h"
@@ -31,7 +34,12 @@ void AIkkiHUD::DrawStatusTexts(const APawn& ViewedPawn, const UIkkiFlightCompone
 		ThrottleNames[static_cast<int32>(Flight.GetThrottle())]);
 	DrawText(SpeedText, FLinearColor::White, 40.f, 40.f, nullptr, 1.5f);
 
-	if (const UIkkiHorizonComponent* Horizon = ViewedPawn.FindComponentByClass<UIkkiHorizonComponent>())
+	const UIkkiFormationFlightComponent* FormationFlight = ViewedPawn.FindComponentByClass<UIkkiFormationFlightComponent>();
+	if (FormationFlight && FormationFlight->IsFollowing())
+	{
+		DrawText(TEXT("Accroch\u00E9 au chef : la souris vise (G : se d\u00E9crocher)"), IkkiHudColors::Green, 40.f, 75.f, nullptr, 1.2f);
+	}
+	else if (const UIkkiHorizonComponent* Horizon = ViewedPawn.FindComponentByClass<UIkkiHorizonComponent>())
 	{
 		const FString Mode = Horizon->IsAutoHorizon() ? TEXT("Horizon automatique (X)") : TEXT("Mode libre (X) - R maintenu : vue arriere et remise a plat");
 		DrawText(Mode, FLinearColor::White, 40.f, 75.f, nullptr, 1.2f);
@@ -125,6 +133,18 @@ void AIkkiHUD::DrawStatusTexts(const APawn& ViewedPawn, const UIkkiFlightCompone
 		DrawRect(FLinearColor(0.f, 0.f, 0.f, 0.35f), 0.f, ScreenCenter.Y - TitleHeight - 20.f, Canvas->ClipX, TitleHeight + CountHeight + 40.f);
 		DrawText(Title, IkkiHudColors::Red, ScreenCenter.X - TitleWidth * 0.5f, ScreenCenter.Y - TitleHeight - 10.f, nullptr, 5.f);
 		DrawText(Countdown, IkkiHudColors::Light, ScreenCenter.X - CountWidth * 0.5f, ScreenCenter.Y + 5.f, nullptr, 2.f);
+	}
+}
+
+void AIkkiHUD::DrawWarpMessage()
+{
+	const UIkkiWarpComponent* Warp = PlayerOwner->FindComponentByClass<UIkkiWarpComponent>();
+	const FString Message = Warp ? Warp->GetRecentMessage() : FString();
+	if (!Message.IsEmpty())
+	{
+		float Width = 0.f, Height = 0.f;
+		GetTextSize(Message, Width, Height, nullptr, 1.8f);
+		DrawText(Message, IkkiHudColors::Yellow, (Canvas->ClipX - Width) * 0.5f, Canvas->ClipY * 0.14f, nullptr, 1.8f);
 	}
 }
 

@@ -28,6 +28,7 @@ class UIkkiMobShotReceiverComponent;
 class UIkkiSkillComponent;
 class UIkkiXpReceiverComponent;
 class UIkkiFluxComponent;
+class UIkkiFormationFlightComponent;
 
 /**
  * Avion du joueur. Il ne fait qu'assembler ses composants :
@@ -125,4 +126,8 @@ private:
 	/** Jauge de Flux, que les compétences consomment. */
 	UPROPERTY(VisibleAnywhere, Category = "Ikki")
 	TObjectPtr<UIkkiFluxComponent> FluxGauge;
+
+	/** Vol accroché au chef de la formation. */
+	UPROPERTY(VisibleAnywhere, Category = "Ikki")
+	TObjectPtr<UIkkiFormationFlightComponent> FormationFlight;
 };

@@ -328,6 +328,31 @@
 - Avion abattu : il réapparaît toujours au départ de la zone, pas à l'endroit de la reprise.
 - Validé par Ced le 25/12 à 17h00 (« super, ça marche impeccable ») ; fusionné dans main.
 
+## Voyage à deux : vote du groupe (25/12/2026, branche claude/project-thread-09y3to, à compiler et à tester)
+- Test à deux de Ced avec son frère : dès que l'un change de map, l'invité est renvoyé hors de la partie. Cause probable : l'ancien voyage coupait la connexion, et l'invité devait se reconnecter par Steam pendant que l'hôte chargeait encore. Le voyage garde maintenant la connexion ouverte.
+- Demande de Ced : quand un joueur passe un portail, un pop-up demande aux autres s'ils acceptent ; si tout le monde dit oui, le groupe part ensemble.
+- Choix provisoires : passer le portail vaut un oui ; fermer le pop-up vaut un non ; 20 s pour répondre. Le portail Accueil reste individuel : si c'est l'hôte qui le prend, la partie s'arrête pour tous.
+- Chacun sur sa map : écarté pour l'instant (un serveur Unreal ne fait tourner qu'une map à la fois).
+
+## Étape 28a : les formations (25/12/2026, branche claude/project-thread-aksl63, à tester)
+- Demande de Ced : un menu sur la touche F pour voir sa formation, en créer une, inviter des joueurs, ou en chercher une et y entrer, avec ou sans mot de passe. Un chef et jusqu'à 5 autres joueurs.
+- Partie du vote du groupe aux portails (claude/project-thread-09y3to), dont elle réutilise le pop-up Oui / Non.
+- Choix provisoires : seul le chef invite ; inviter sans formation en crée une sans mot de passe ; un invité n'a pas besoin du mot de passe ; 30 s pour répondre ; si le chef part, le plus ancien membre le remplace.
+- Trouvé au passage : un avion à plus de 150 m d'un invité disparaissait de son écran (réglage par défaut d'Unreal). Les avions des joueurs restent maintenant visibles à toute distance.
+- Ced testera à deux avec son frère, sans joueur simulé.
+- Premier essai de Ced le 25/12 à 17h15 (« pas mal ») : il veut la liste des membres à gauche, une bulle par joueur avec sa vie et son bouclier. Fait. Le bouclier est à la même échelle que la vie. On ne se voit pas soi-même dans la liste : ses infos sont déjà dans le HUD.
+
+## Étapes 28b et 28c : vol en formation et soin ciblé (25/12/2026, branche claude/project-thread-aksl63, à tester)
+- Ced (17h18) laisse Claude organiser la suite de ce qui a été dit.
+- 28b : G accroche l'avion au chef (à moins de 1 km) ou le décroche. Place en V derrière lui, mêmes mouvements ; la souris tourne la vue (40° sur les côtés, 25° en hauteur) pour viser et tirer. Chacun garde son tonneau. On se décroche tout seul si le chef change, est abattu ou s'éloigne.
+- 28c : colonne Cible dans `Competences.csv`. Le Soin vise JOUEUR : touche, puis clic sur une bulle ou sur un joueur entouré en vert ; deuxième appui = soi ; clic dans le vide ou Échap = annuler. Un membre se soigne de partout sur la map, un autre joueur à moins de 2 km. Pendant le choix, l'avion va tout droit.
+- Les autres compétences restent sur soi : il suffit de remplir leur case Cible pour changer.
+
+## Retouches de l'étape 28c (25/12/2026, à tester)
+- Ced : plus de recharge sur le Soin (Recharge 0 accepté dans le CSV, seul le Flux limite).
+- Ced : une touche pour lancer la compétence choisie sur soi, celle à gauche du 1, repérée par sa place pour marcher sur tous les claviers (`IkkiKeyboard`). Le jeu ne l'indique nulle part. Unreal s'en servait pour sa console, déplacée sur F10.
+- Ced : son propre nom n'apparaît plus dans la liste pendant le choix. La même touche de compétence une deuxième fois annule.
+
 ## Étape 26c : warp shop (25/12/2026, branche claude/project-thread-eci4v3)
 - Demande de Ced (18h05) : un « warp shop » en ville, avec simplement la liste des maps existantes ; prévoir dès maintenant que les maps se débloquent au fur et à mesure. Plus tard, ce sont des missions qui les débloqueront.
 - Une ligne de plus dans `Data/Boutiques.csv` (genre WARP). Gratuit pour l'instant. Une map verrouillée reste affichée, éteinte.

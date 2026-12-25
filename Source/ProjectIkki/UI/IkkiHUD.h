@@ -5,8 +5,10 @@
 #include "IkkiHUD.generated.h"
 
 class APawn;
+class AIkkiPlayerState;
 class AIkkiRaceCourse;
 class UIkkiFlightComponent;
+class UIkkiSkillTargetingComponent;
 
 /**
  * HUD dessiné sur le Canvas (CONCEPTION.md, section 4) :
@@ -17,7 +19,8 @@ class UIkkiFlightComponent;
  * - textes (vitesse, horizon, tonneau, missile, rase-mottes) et jauge de boost ;
  * - course : chrono en haut, flèche verte vers le prochain anneau.
  * Réparti en plusieurs fichiers : IkkiHUD.cpp (cercles, cibles), IkkiHUDStatus.cpp (textes, course),
- * IkkiHUDShapes.cpp (formes de base, traînées), IkkiHUDSkills.cpp (compétences), IkkiHUDTown.cpp (ville).
+ * IkkiHUDShapes.cpp (formes de base, traînées), IkkiHUDSkills.cpp (compétences), IkkiHUDTown.cpp (ville),
+ * IkkiHUDFormation.cpp (formation).
  * Ne calcule pas la visée lui-même : il lit UIkkiAimComponent.
  */
 UCLASS()
@@ -28,9 +31,14 @@ class PROJECTIKKI_API AIkkiHUD : public AHUD
 public:
 	virtual void DrawHUD() override;
 
+	/** Joueur dont la bulle ou l'avion est sous ce point de l'écran, pendant le choix d'une cible ; sinon nullptr. */
+	const AIkkiPlayerState* FindPlayerAt(const FVector2D& ScreenPosition) const;
+
 private:
 	/** En ville : pas de viseur, seulement les touches et le nom des portails et des boutiques. */
 	void DrawTown(const APawn& ViewedPawn);
+	/** Vote du groupe pour un voyage : attente ou résultat, en ville comme en vol. */
+	void DrawWarpMessage();
 	void DrawShopNames(const APawn& ViewedPawn);
 	/** Texte centré au-dessus d'un point du monde, s'il est devant la caméra. */
 	void DrawWorldLabel(const FString& Text, const FVector& WorldLocation, const FLinearColor& Color, float Scale);
@@ -42,6 +50,13 @@ private:
 	void DrawMissileTrails();
 	void DrawWorldLine(const FVector& Start, const FVector& End, const FLinearColor& Color, float Thickness);
 	void DrawStatusTexts(const APawn& ViewedPawn, const UIkkiFlightComponent& Flight);
+	/** Les autres membres de la formation du joueur (en ville et en vol). */
+	void DrawFormation();
+	/** Pendant le choix d'une cible : consigne, et cercle autour des joueurs qu'on peut viser. */
+	void DrawSkillTargets(const UIkkiSkillTargetingComponent& Targeting);
+	const UIkkiSkillTargetingComponent* GetActiveTargeting() const;
+	/** Bulle d'un membre : nom, vie, bouclier. Retourne sa hauteur. */
+	float DrawFormationCard(const AIkkiPlayerState& Member, bool bLeader, float Top);
 	void DrawBoostGauge(const APawn& ViewedPawn, float Top);
 	/** Barre de compétences en bas de l'écran : touches, recharges, buffs en cours, bouclier. */
 	void DrawSkillBar(const APawn& ViewedPawn);
@@ -62,6 +77,9 @@ private:
 
 	/** Rayon à l'écran d'un cône de demi-angle donné autour du centre de la vue. */
 	float AngleToScreenRadius(float HalfAngleDegrees) const;
+
+	/** Zones cliquables de cette image (choix d'une cible). */
+	TArray<TPair<FBox2D, TWeakObjectPtr<const AIkkiPlayerState>>> ClickablePlayers;
 
 	FVector2D ScreenCenter = FVector2D::ZeroVector;
 	float SteerRadius = 0.f;

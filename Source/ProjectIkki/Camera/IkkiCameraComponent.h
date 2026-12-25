@@ -28,6 +28,9 @@ public:
 
 	bool IsLookBackHeld() const { return bLookBackHeld; }
 
+	/** Vol en formation : la vue s'écarte du nez pour viser, en degrés (droite, haut). Inactif : vue normale. */
+	void SetAimOffset(bool bActive, const FVector2D& Degrees);
+
 	/** Molette, utilisée seulement pendant la vue arrière : positif = rapprocher. */
 	void AddZoomInput(float WheelDelta);
 
@@ -42,6 +45,7 @@ private:
 	TWeakObjectPtr<USpringArmComponent> Arm;
 
 	bool bLookBackHeld = false;
+	bool bAimOffset = false;
 
 	/** Longueur du bras en vue normale, lue sur l'avion au démarrage. */
 	float NormalArmLength = 0.f;

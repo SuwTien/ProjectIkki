@@ -39,5 +39,4 @@ private:
 	int32 Destination = 0;
 	FVector LastPawnLocation = FVector::ZeroVector;
 	bool bHasLastLocation = false;
-	bool bTriggered = false;
 };

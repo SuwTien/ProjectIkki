@@ -1,5 +1,6 @@
 #include "Flight/IkkiFlightComponent.h"
 
+#include "Camera/IkkiCameraComponent.h"
 #include "Components/SceneComponent.h"
 #include "Core/IkkiFlightMath.h"
 #include "Core/IkkiNetLibrary.h"
@@ -8,6 +9,7 @@
 #include "Flight/IkkiHorizonComponent.h"
 #include "Flight/IkkiRollComponent.h"
 #include "Flight/IkkiStrafeComponent.h"
+#include "Formation/IkkiFormationFlightComponent.h"
 #include "GameFramework/Actor.h"
 
 UIkkiFlightComponent::UIkkiFlightComponent()
@@ -57,6 +59,11 @@ void UIkkiFlightComponent::ResetState(const FVector& Location, float NewYaw)
 	{
 		BoostComponent->ResetBoost();
 	}
+	if (UIkkiFormationFlightComponent* FormationComponent = FormationFlight.Get())
+	{
+		FormationComponent->Stop();
+	}
+	SetFollowing(false);
 
 	GetOwner()->SetActorLocationAndRotation(Location, Orientation);
 	if (USceneComponent* Visual = VisualRoot.Get())
@@ -76,6 +83,8 @@ void UIkkiFlightComponent::BeginPlay()
 	Roll = GetOwner()->FindComponentByClass<UIkkiRollComponent>();
 	Boost = GetOwner()->FindComponentByClass<UIkkiBoostComponent>();
 	GroundSkim = GetOwner()->FindComponentByClass<UIkkiGroundSkimComponent>();
+	FormationFlight = GetOwner()->FindComponentByClass<UIkkiFormationFlightComponent>();
+	CameraControl = GetOwner()->FindComponentByClass<UIkkiCameraComponent>();
 
 	// Ces composants se mettent à jour avant que le vol ne déplace l'avion.
 	for (UActorComponent* Helper : TArray<UActorComponent*>{ Strafe.Get(), Roll.Get(), Boost.Get(), GroundSkim.Get() })
@@ -94,6 +103,14 @@ void UIkkiFlightComponent::TickComponent(float DeltaTime, ELevelTick TickType, F
 	// L'avion d'un autre joueur ne vole pas ici : il suit les positions reçues (UIkkiNetSyncComponent).
 	if (!IkkiNet::IsLocallySimulated(GetOwner()))
 	{
+		return;
+	}
+
+	FIkkiFormationStep Step;
+	SetFollowing(FormationFlight.IsValid() && FormationFlight->ComputeStep(DeltaTime, Step));
+	if (bFollowing)
+	{
+		FollowFormation(Step, DeltaTime);
 		return;
 	}
 
@@ -167,11 +184,58 @@ void UIkkiFlightComponent::UpdateRotation(float DeltaTime)
 	const float TargetBank = FMath::Clamp(Steer.X * Settings.MaxBankAngle + StrafeBank, -Settings.MaxBankAngle, Settings.MaxBankAngle);
 	Bank = FMath::FInterpTo(Bank, TargetBank, DeltaTime, Settings.BankInterpSpeed);
 
+	ApplyRotation();
+}
+
+void UIkkiFlightComponent::ApplyRotation()
+{
 	GetOwner()->SetActorRotation(Orientation);
 	if (USceneComponent* Visual = VisualRoot.Get())
 	{
 		const float RollAngle = Roll.IsValid() ? Roll->GetVisualRoll() : 0.f;
 		Visual->SetRelativeRotation(FRotator(0.f, 0.f, Bank + RollAngle));
+	}
+}
+
+float UIkkiFlightComponent::GetVisualRoll() const
+{
+	return VisualRoot.IsValid() ? VisualRoot->GetRelativeRotation().Roll : 0.f;
+}
+
+void UIkkiFlightComponent::SetFollowing(bool bNewFollowing)
+{
+	if (bFollowing == bNewFollowing)
+	{
+		return;
+	}
+	// La souris change de rôle (diriger / viser) : on repart du centre, sans virage brusque.
+	bFollowing = bNewFollowing;
+	SteerCursor = FVector2D::ZeroVector;
+	if (UIkkiCameraComponent* Camera = CameraControl.Get())
+	{
+		Camera->SetAimOffset(false, FVector2D::ZeroVector);
+	}
+}
+
+void UIkkiFlightComponent::FollowFormation(const FIkkiFormationStep& Step, float DeltaTime)
+{
+	Orientation = Step.Rotation;
+	// Au-delà de l'inclinaison d'un virage, le chef fait un tonneau : chacun fait les siens (ils esquivent).
+	const float TargetBank = FMath::Abs(Step.Bank) <= Settings.MaxBankAngle + 1.f ? Step.Bank : 0.f;
+	Bank = FMath::FInterpTo(Bank, TargetBank, DeltaTime, Settings.BankInterpSpeed);
+	ApplyRotation();
+
+	const FVector Before = GetOwner()->GetActorLocation();
+	FHitResult Hit;
+	SweepMove(Step.Location - Before, Hit);
+	// Vitesse réelle : en se décrochant, l'avion continue sur sa lancée.
+	Speed = FVector::Dist(GetOwner()->GetActorLocation(), Before) / FMath::Max(DeltaTime, KINDA_SMALL_NUMBER);
+
+	if (UIkkiCameraComponent* Camera = CameraControl.Get())
+	{
+		const FVector2D Aim = GetEffectiveSteer();
+		const FIkkiFormationFlightSettings& Limits = FormationFlight->Settings;
+		Camera->SetAimOffset(true, FVector2D(Aim.X * Limits.MaxAimYaw, (Settings.bInvertPitch ? -Aim.Y : Aim.Y) * Limits.MaxAimPitch));
 	}
 }
 
@@ -181,28 +245,35 @@ void UIkkiFlightComponent::Move(float DeltaTime)
 	const float LateralSpeed = (Strafe.IsValid() ? Strafe->GetLateralSpeed() : 0.f)
 		+ (Roll.IsValid() ? Roll->GetLateralSpeed() : 0.f);
 	const FVector Velocity = OwningActor->GetActorForwardVector() * Speed + OwningActor->GetActorRightVector() * LateralSpeed;
-	const FVector Delta = Velocity * DeltaTime;
 
+	FHitResult Hit;
+	SweepMove(Velocity * DeltaTime, Hit);
+	if (Hit.bBlockingHit)
+	{
+		HandleImpact(Hit);
+	}
+}
+
+void UIkkiFlightComponent::SweepMove(const FVector& Delta, FHitResult& OutHit)
+{
 	// Collision par sphère (comme l'ancien jeu : pas de collision au polygone près).
 	// En cas de choc, l'avion glisse le long de l'obstacle au lieu de s'arrêter net.
-	FHitResult Hit;
-	OwningActor->AddActorWorldOffset(Delta, true, &Hit);
-	if (!Hit.bBlockingHit)
+	AActor* OwningActor = GetOwner();
+	OwningActor->AddActorWorldOffset(Delta, true, &OutHit);
+	if (!OutHit.bBlockingHit)
 	{
 		return;
 	}
 
 	// Déjà enfoncé dans un obstacle : on ressort d'abord, sans test de collision.
-	if (Hit.bStartPenetrating)
+	if (OutHit.bStartPenetrating)
 	{
-		OwningActor->AddActorWorldOffset(Hit.Normal * (Hit.PenetrationDepth + 10.f), false);
-		HandleImpact(Hit);
+		OwningActor->AddActorWorldOffset(OutHit.Normal * (OutHit.PenetrationDepth + 10.f), false);
 		return;
 	}
 
-	const FVector Remaining = Delta * (1.f - Hit.Time);
-	OwningActor->AddActorWorldOffset(FVector::VectorPlaneProject(Remaining, Hit.Normal), true);
-	HandleImpact(Hit);
+	const FVector Remaining = Delta * (1.f - OutHit.Time);
+	OwningActor->AddActorWorldOffset(FVector::VectorPlaneProject(Remaining, OutHit.Normal), true);
 }
 
 void UIkkiFlightComponent::HandleImpact(const FHitResult& Hit)

@@ -43,6 +43,16 @@ void UIkkiCameraComponent::SetLookBackHeld(bool bHeld)
 	TargetPitch = 0.f;
 }
 
+void UIkkiCameraComponent::SetAimOffset(bool bActive, const FVector2D& Degrees)
+{
+	bAimOffset = bActive;
+	if (!bLookBackHeld)
+	{
+		TargetYaw = bActive ? Degrees.X : 0.f;
+		TargetPitch = bActive ? Degrees.Y : 0.f;
+	}
+}
+
 void UIkkiCameraComponent::AddZoomInput(float WheelDelta)
 {
 	if (!bLookBackHeld)
@@ -88,7 +98,7 @@ void UIkkiCameraComponent::TickComponent(float DeltaTime, ELevelTick TickType, F
 	SpringArm->CameraLagSpeed = 1.f / FMath::Max(CurrentLagInverse, KINDA_SMALL_NUMBER);
 
 	// Le retard de rotation ralentirait la vue arrière : seulement en vue normale.
-	const bool bNormalView = !bLookBackHeld && FMath::Abs(CurrentYaw) < 1.f && FMath::Abs(CurrentPitch) < 1.f;
+	const bool bNormalView = !bLookBackHeld && (bAimOffset || (FMath::Abs(CurrentYaw) < 1.f && FMath::Abs(CurrentPitch) < 1.f));
 	SpringArm->bEnableCameraRotationLag = bNormalView;
 	SpringArm->CameraRotationLagSpeed = Settings.FollowRotationLagSpeed;
 }

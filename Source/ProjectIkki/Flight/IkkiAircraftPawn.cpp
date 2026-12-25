@@ -18,6 +18,7 @@
 #include "Flight/IkkiRecoveryComponent.h"
 #include "Flight/IkkiRollComponent.h"
 #include "Flight/IkkiStrafeComponent.h"
+#include "Formation/IkkiFormationFlightComponent.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "Inventory/IkkiLoadoutComponent.h"
 #include "Inventory/IkkiLootReceiverComponent.h"
@@ -41,6 +42,8 @@ AIkkiAircraftPawn::AIkkiAircraftPawn()
 	bReplicates = true;
 	SetReplicateMovement(false);
 	SetNetUpdateFrequency(30.f);
+	// Sinon Unreal retire l'avion des autres écrans au-delà de 150 m : plus de point au loin, ni de vie dans la formation.
+	bAlwaysRelevant = true;
 
 	VisualRoot = CreateDefaultSubobject<USceneComponent>(TEXT("VisualRoot"));
 	VisualRoot->SetupAttachment(Collision);
@@ -97,6 +100,8 @@ AIkkiAircraftPawn::AIkkiAircraftPawn()
 
 	// Flux : la jauge des compétences.
 	FluxGauge = CreateDefaultSubobject<UIkkiFluxComponent>(TEXT("FluxGauge"));
+
+	FormationFlight = CreateDefaultSubobject<UIkkiFormationFlightComponent>(TEXT("FormationFlight"));
 }
 
 void AIkkiAircraftPawn::BeginPlay()

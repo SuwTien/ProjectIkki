@@ -82,6 +82,14 @@ public:
 	UPROPERTY()
 	TObjectPtr<UInputAction> SkillWindow;
 
+	/** F : ouvrir ou fermer la fenêtre Formation. */
+	UPROPERTY()
+	TObjectPtr<UInputAction> Formation;
+
+	/** G : s'accrocher au chef de la formation, ou se décrocher. */
+	UPROPERTY()
+	TObjectPtr<UInputAction> FormationFlight;
+
 	/** E : ouvrir la boutique visée, en ville ; fermer la fenêtre ouverte. */
 	UPROPERTY()
 	TObjectPtr<UInputAction> Interact;
@@ -89,6 +97,10 @@ public:
 	/** Touches 1 à 9 puis 0 : les dix cases de la barre de compétences (index 0..9). */
 	UPROPERTY()
 	TArray<TObjectPtr<UInputAction>> SkillSlots;
+
+	/** Touche à gauche du 1 : la compétence qui attend une cible part sur soi. Secrète : absente de l'onglet « Touches » (Ced). */
+	UPROPERTY()
+	TObjectPtr<UInputAction> SelfCast;
 
 	/** Échap : menu (Reprendre, Accueil, Quitter le jeu), ou ferme la fenêtre ouverte. */
 	UPROPERTY()

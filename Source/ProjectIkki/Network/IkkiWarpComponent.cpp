@@ -1,9 +1,12 @@
 #include "Network/IkkiWarpComponent.h"
 
+#include "Core/IkkiPlayerController.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/World.h"
+#include "GameFramework/GameModeBase.h"
 #include "GameFramework/PlayerController.h"
 #include "Kismet/GameplayStatics.h"
+#include "Network/IkkiWarpVoteComponent.h"
 #include "TimerManager.h"
 #include "Town/IkkiTown.h"
 #include "UI/Kit/SIkkiLoadingScreen.h"
@@ -41,44 +44,100 @@ void UIkkiWarpComponent::BeginPlay()
 
 void UIkkiWarpComponent::RequestWarp(int32 Destination)
 {
-	ShowLoading(FText::FromString(FString::Printf(TEXT("Chargement : %s"), *IkkiZones::GetDestinationName(Destination))));
+	if (TravelTimer.IsValid())
+	{
+		return; // Déjà en route.
+	}
 	if (Destination == IkkiZones::Menu)
 	{
 		// Page d'accueil, pour changer de personnage. En ligne, on quitte la partie.
 		PendingUrl = WarpGameMap;
-		bPendingServerTravel = false;
 	}
 	else if (GetNetMode() == NM_Standalone)
 	{
-		PendingUrl = MakeZoneUrl(TEXT("solo"), Destination);
-		bPendingServerTravel = false;
-	}
-	else if (GetOwner()->HasAuthority())
-	{
-		PendingUrl = MakeZoneUrl(TEXT("listen"), Destination);
-		bPendingServerTravel = true;
+		PendingUrl = MakeZoneUrl(GetWorld(), TEXT("solo"), Destination);
 	}
 	else
 	{
-		ServerRequestWarp(Destination);
+		ServerRequestWarp(Destination); // Chez l'hôte, exécuté directement.
 		return;
 	}
 
+	ShowLoading(Destination);
 	GetWorld()->GetTimerManager().SetTimer(TravelTimer, this, &UIkkiWarpComponent::TravelNow, LoadingScreenDelay, false);
 }
 
 void UIkkiWarpComponent::ServerRequestWarp_Implementation(int32 Destination)
 {
-	// Un joueur a passé un portail : le serveur emmène tout le groupe (zone ou ville).
-	if (!GetWorld()->IsInSeamlessTravel())
+	const AGameModeBase* GameMode = GetWorld()->GetAuthGameMode();
+	APlayerController* Player = Cast<APlayerController>(GetOwner());
+	UIkkiWarpVoteComponent* Vote = GameMode ? GameMode->FindComponentByClass<UIkkiWarpVoteComponent>() : nullptr;
+	if (Vote && Player && Destination >= IkkiZones::Town && Destination < IkkiZones::GetCount())
 	{
-		GetWorld()->ServerTravel(MakeZoneUrl(TEXT("listen"), FMath::Clamp(Destination, IkkiZones::Town, IkkiZones::GetCount() - 1)));
+		Vote->Request(*Player, Destination);
 	}
 }
 
-FString UIkkiWarpComponent::MakeZoneUrl(const TCHAR* Mode, int32 Destination) const
+void UIkkiWarpComponent::ServerAnswerWarp_Implementation(bool bAccepted)
 {
-	return FString::Printf(TEXT("%s?%s?zone=%d?from=%d"), WarpGameMap, Mode, Destination, GetCurrentZone(GetWorld()));
+	const AGameModeBase* GameMode = GetWorld()->GetAuthGameMode();
+	APlayerController* Player = Cast<APlayerController>(GetOwner());
+	UIkkiWarpVoteComponent* Vote = GameMode ? GameMode->FindComponentByClass<UIkkiWarpVoteComponent>() : nullptr;
+	if (Vote && Player)
+	{
+		Vote->Answer(*Player, bAccepted);
+	}
+}
+
+void UIkkiWarpComponent::ClientAskWarp_Implementation(const FString& RequesterName, int32 Destination)
+{
+	if (AIkkiPlayerController* Controller = Cast<AIkkiPlayerController>(GetOwner()))
+	{
+		Controller->OpenQuestion(FText::FromString(TEXT("VOYAGE DU GROUPE")),
+			FText::FromString(FString::Printf(TEXT("%s veut partir : %s.\nAcceptez-vous ?"), *RequesterName, *IkkiZones::GetDestinationName(Destination))),
+			[WeakThis = TWeakObjectPtr<UIkkiWarpComponent>(this)](bool bAccepted)
+			{
+				if (UIkkiWarpComponent* Self = WeakThis.Get())
+				{
+					Self->ServerAnswerWarp(bAccepted);
+				}
+			});
+	}
+}
+
+void UIkkiWarpComponent::ClientEndVote_Implementation(const FString& Reason, float Duration)
+{
+	if (AIkkiPlayerController* Controller = Cast<AIkkiPlayerController>(GetOwner()))
+	{
+		Controller->CancelQuestion();
+	}
+	ClientShowMessage_Implementation(Reason, Duration);
+}
+
+void UIkkiWarpComponent::ClientShowMessage_Implementation(const FString& Text, float Duration)
+{
+	Message = Text;
+	MessageEndTime = GetWorld()->GetTimeSeconds() + Duration;
+}
+
+FString UIkkiWarpComponent::GetRecentMessage() const
+{
+	return GetWorld() && GetWorld()->GetTimeSeconds() < MessageEndTime ? Message : FString();
+}
+
+void UIkkiWarpComponent::NotifyGroupTravel(const FString& Url)
+{
+	const int32 OptionsStart = Url.Find(TEXT("?"));
+	const FString Options = OptionsStart == INDEX_NONE ? FString() : Url.Mid(OptionsStart);
+	if (UGameplayStatics::HasOption(Options, TEXT("zone")))
+	{
+		ShowLoading(UGameplayStatics::GetIntOption(Options, TEXT("zone"), IkkiZones::Town));
+	}
+}
+
+FString UIkkiWarpComponent::MakeZoneUrl(const UWorld* World, const TCHAR* Mode, int32 Destination)
+{
+	return FString::Printf(TEXT("%s?%s?zone=%d?from=%d"), WarpGameMap, Mode, Destination, GetCurrentZone(World));
 }
 
 int32 UIkkiWarpComponent::GetCurrentZone(const UWorld* World)
@@ -97,23 +156,19 @@ int32 UIkkiWarpComponent::GetCurrentZone(const UWorld* World)
 
 void UIkkiWarpComponent::TravelNow()
 {
-	if (bPendingServerTravel)
-	{
-		GetWorld()->ServerTravel(PendingUrl);
-		return;
-	}
 	const int32 OptionsStart = PendingUrl.Find(TEXT("?"));
 	const FString Map = OptionsStart == INDEX_NONE ? PendingUrl : PendingUrl.Left(OptionsStart);
 	const FString Options = OptionsStart == INDEX_NONE ? FString() : PendingUrl.Mid(OptionsStart + 1);
 	UGameplayStatics::OpenLevel(this, FName(*Map), true, Options);
 }
 
-void UIkkiWarpComponent::ShowLoading(const FText& Text)
+void UIkkiWarpComponent::ShowLoading(int32 Destination)
 {
 	if (UGameViewportClient* Viewport = GetWorld()->GetGameViewport())
 	{
 		HideLoading();
-		const TSharedRef<SWidget> Screen = SNew(SIkkiLoadingScreen).Text(Text);
+		const FString Text = FString::Printf(TEXT("Chargement : %s"), *IkkiZones::GetDestinationName(Destination));
+		const TSharedRef<SWidget> Screen = SNew(SIkkiLoadingScreen).Text(FText::FromString(Text));
 		Viewport->AddViewportWidgetContent(Screen, 100);
 		WarpLoadingScreens.Add(Viewport, Screen);
 	}

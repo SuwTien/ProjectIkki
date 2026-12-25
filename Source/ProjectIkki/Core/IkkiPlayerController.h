@@ -16,8 +16,11 @@ class UIkkiInputSetup;
  */
 class UIkkiMenuScreen;
 class UIkkiWarpComponent;
+class UIkkiFormationComponent;
+class UIkkiSkillTargetingComponent;
 class UIkkiGameWindow;
 class SIkkiAircraftWindow;
+class SIkkiFormationWindow;
 struct FInputActionInstance;
 class SWidget;
 
@@ -28,6 +31,17 @@ class PROJECTIKKI_API AIkkiPlayerController : public APlayerController
 
 public:
 	AIkkiPlayerController();
+
+	virtual void PreClientTravel(const FString& PendingURL, ETravelType TravelType, bool bIsSeamlessTravel) override;
+
+	/** Pop-up oui / non pendant le jeu. La fermer autrement (Échap, autre fenêtre) vaut un non. */
+	void OpenQuestion(const FText& Title, const FText& Message, TFunction<void(bool)> OnAnswer);
+
+	/** Une question attend sa réponse. */
+	bool HasQuestion() const { return static_cast<bool>(PendingAnswer); }
+
+	/** Ferme la question sans répondre (elle n'a plus lieu d'être). */
+	void CancelQuestion();
 
 protected:
 	virtual void BeginPlay() override;
@@ -84,6 +98,8 @@ private:
 
 	void OnInventory();
 	void OnSkillWindow();
+	void OnFormation();
+	void OnFormationFlight();
 	/** E : ouvre la boutique visée, ou ferme la fenêtre ouverte. */
 	void OnInteract();
 	/** Touche 1 à 0 : la case de la barre qui correspond à l'action. */
@@ -99,6 +115,10 @@ private:
 	bool IsWindowOpen() const;
 	void OpenWindow(TFunctionRef<TSharedRef<SWidget>()> MakeContent);
 	void CloseWindow();
+	void AnswerQuestion(bool bAccepted);
+
+	/** Réponse attendue par la question ouverte (vide sinon). */
+	TFunction<void(bool)> PendingAnswer;
 
 	/** La fenêtre ouverte en jeu : avion (I : équipement, K : compétences) ou boutique de la ville. */
 	UPROPERTY()
@@ -106,6 +126,17 @@ private:
 
 	/** Fenêtre de l'avion affichée dedans (nul sinon), pour changer d'onglet sans la refaire. */
 	TWeakPtr<SIkkiAircraftWindow> AircraftContent;
+
+	/** Fenêtre Formation affichée (nul sinon) : la même touche la ferme. */
+	TWeakPtr<SIkkiFormationWindow> FormationContent;
+
+	/** Créer, rejoindre, inviter : demandes de formation. */
+	UPROPERTY(VisibleAnywhere, Category = "Ikki")
+	TObjectPtr<UIkkiFormationComponent> Formation;
+
+	/** Choix de la cible d'une compétence. */
+	UPROPERTY(VisibleAnywhere, Category = "Ikki")
+	TObjectPtr<UIkkiSkillTargetingComponent> SkillTargeting;
 
 	/** Voyages par les portails. */
 	UPROPERTY(VisibleAnywhere, Category = "Ikki")

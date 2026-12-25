@@ -1,5 +1,6 @@
 #include "Core/IkkiInputSetup.h"
 
+#include "Core/IkkiKeyboard.h"
 #include "InputAction.h"
 #include "InputCoreTypes.h"
 #include "InputMappingContext.h"
@@ -41,6 +42,8 @@ namespace
 			{ &UIkkiInputSetup::Missile, TEXT("IA_Missile"), EInputActionValueType::Boolean, EKeys::RightMouseButton, TEXT("Missile") },
 			{ &UIkkiInputSetup::Inventory, TEXT("IA_Inventory"), EInputActionValueType::Boolean, EKeys::I, TEXT("Inventaire") },
 			{ &UIkkiInputSetup::SkillWindow, TEXT("IA_SkillWindow"), EInputActionValueType::Boolean, EKeys::K, TEXT("Comp\u00E9tences") },
+			{ &UIkkiInputSetup::Formation, TEXT("IA_Formation"), EInputActionValueType::Boolean, EKeys::F, TEXT("Formation") },
+			{ &UIkkiInputSetup::FormationFlight, TEXT("IA_FormationFlight"), EInputActionValueType::Boolean, EKeys::G, TEXT("S'accrocher au chef de la formation, ou se d\u00E9crocher") },
 			{ &UIkkiInputSetup::Interact, TEXT("IA_Interact"), EInputActionValueType::Boolean, EKeys::E, TEXT("Ouvrir une boutique, en ville (ou clic gauche)") },
 			{ &UIkkiInputSetup::Menu, TEXT("IA_Menu"), EInputActionValueType::Boolean, EKeys::Escape, TEXT("Menu, ou fermer la fen\u00EAtre") },
 		};
@@ -66,6 +69,10 @@ void UIkkiInputSetup::Build()
 		this->*Row.Action = Action;
 		Context->MapKey(Action, Row.Key);
 	}
+
+	// Hors de GetKeyRows : cette touche ne doit pas apparaître dans l'onglet « Touches » (Ced).
+	SelfCast = MakeAction(TEXT("IA_SelfCast"), EInputActionValueType::Boolean);
+	Context->MapKey(SelfCast, IkkiKeyboard::GetKeyLeftOfOne());
 
 	// Barre de compétences : rangée du haut du clavier, 1 à 9 puis 0 pour la dixième case.
 	// En AZERTY, Unreal voit ces touches sans Maj comme & é " ' ( - è _ ç à : on écoute les deux.

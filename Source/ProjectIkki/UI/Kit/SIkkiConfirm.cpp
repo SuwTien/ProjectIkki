@@ -31,7 +31,7 @@ void SIkkiConfirm::Construct(const FArguments& InArgs)
 				]
 				+ SHorizontalBox::Slot().AutoWidth().Padding(IkkiUiStyle::Spacing * 0.5f, 0.f)
 				[
-					SNew(SIkkiButton).Text(FText::FromString(TEXT("Annuler"))).OnClicked(InArgs._OnCancel)
+					SNew(SIkkiButton).Text(InArgs._CancelText).OnClicked(InArgs._OnCancel)
 				]
 			]
 		]

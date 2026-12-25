@@ -4,6 +4,8 @@
 #include "GameFramework/GameModeBase.h"
 #include "IkkiGameMode.generated.h"
 
+class UIkkiWarpVoteComponent;
+
 /**
  * Mode de jeu de Project Ikki : désigne l'avion du joueur, son contrôleur et le HUD,
  * et ajoute le terrain de la zone, ou la ville (où l'avion devient un petit personnage).
@@ -31,6 +33,7 @@ public:
 
 	virtual UClass* GetDefaultPawnClassForController_Implementation(AController* InController) override;
 	virtual APawn* SpawnDefaultPawnFor_Implementation(AController* NewPlayer, AActor* StartSpot) override;
+	virtual void Logout(AController* Exiting) override;
 	virtual void FinishRestartPlayer(AController* NewPlayer, const FRotator& StartRotation) override;
 
 private:
@@ -40,6 +43,10 @@ private:
 	/** Écart entre les avions des joueurs au départ, en cm (pour ne pas apparaître l'un dans l'autre). */
 	UPROPERTY(EditAnywhere, Category = "Ikki")
 	float SpawnSpacing = 3000.f;
+
+	/** Vote du groupe quand un joueur passe un portail. */
+	UPROPERTY(VisibleAnywhere, Category = "Ikki")
+	TObjectPtr<UIkkiWarpVoteComponent> WarpVote;
 
 	int32 SpawnedPlayers = 0;
 	bool bMenuRequested = false;

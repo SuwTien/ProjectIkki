@@ -5,9 +5,12 @@
 #include "Engine/GameInstance.h"
 #include "Kismet/KismetSystemLibrary.h"
 #include "Network/IkkiWarpComponent.h"
+#include "Skills/IkkiSkillTargetingComponent.h"
 #include "Town/IkkiInteractComponent.h"
 #include "Town/IkkiShopStand.h"
+#include "UI/Formation/SIkkiFormationWindow.h"
 #include "UI/IkkiGameWindow.h"
+#include "UI/Kit/SIkkiConfirm.h"
 #include "UI/SIkkiAircraftWindow.h"
 #include "UI/SIkkiPauseMenu.h"
 #include "UI/Town/SIkkiShopWindow.h"
@@ -24,6 +27,47 @@ void AIkkiPlayerController::CloseWindow()
 	{
 		GameWindow->Close();
 	}
+	if (PendingAnswer)
+	{
+		AnswerQuestion(false);
+	}
+}
+
+void AIkkiPlayerController::OpenQuestion(const FText& Title, const FText& Message, TFunction<void(bool)> OnAnswer)
+{
+	OpenWindow([&]() -> TSharedRef<SWidget>
+	{
+		return SNew(SIkkiConfirm)
+			.Title(Title)
+			.Message(Message)
+			.ConfirmText(FText::FromString(TEXT("Oui")))
+			.CancelText(FText::FromString(TEXT("Non")))
+			.OnConfirm(FSimpleDelegate::CreateUObject(this, &AIkkiPlayerController::AnswerQuestion, true))
+			.OnCancel(FSimpleDelegate::CreateUObject(this, &AIkkiPlayerController::AnswerQuestion, false));
+	});
+	AircraftContent.Reset();
+	PendingAnswer = MoveTemp(OnAnswer);
+}
+
+void AIkkiPlayerController::AnswerQuestion(bool bAccepted)
+{
+	// Vidée d'abord : fermer la fenêtre ne doit pas répondre une deuxième fois.
+	const TFunction<void(bool)> Answer = MoveTemp(PendingAnswer);
+	PendingAnswer = nullptr;
+	CloseWindow();
+	if (Answer)
+	{
+		Answer(bAccepted);
+	}
+}
+
+void AIkkiPlayerController::CancelQuestion()
+{
+	if (PendingAnswer)
+	{
+		PendingAnswer = nullptr;
+		CloseWindow();
+	}
 }
 
 void AIkkiPlayerController::OpenWindow(TFunctionRef<TSharedRef<SWidget>()> MakeContent)
@@ -32,6 +76,7 @@ void AIkkiPlayerController::OpenWindow(TFunctionRef<TSharedRef<SWidget>()> MakeC
 	{
 		GameWindow = NewObject<UIkkiGameWindow>(this);
 	}
+	SkillTargeting->Cancel();
 	CloseWindow(); // Une seule fenêtre à la fois.
 	GameWindow->Toggle(this, MakeContent);
 }
@@ -69,6 +114,22 @@ void AIkkiPlayerController::OnSkillWindow()
 	ToggleAircraftTab(SIkkiAircraftWindow::TabSkills);
 }
 
+void AIkkiPlayerController::OnFormation()
+{
+	if (IsWindowOpen() && FormationContent.IsValid())
+	{
+		CloseWindow();
+		return;
+	}
+	AircraftContent.Reset();
+	OpenWindow([this]() -> TSharedRef<SWidget>
+	{
+		const TSharedRef<SIkkiFormationWindow> Window = SNew(SIkkiFormationWindow).Formation(Formation);
+		FormationContent = Window;
+		return Window;
+	});
+}
+
 void AIkkiPlayerController::OnInteract()
 {
 	if (IsWindowOpen())
@@ -100,6 +161,11 @@ void AIkkiPlayerController::OpenAimedShop()
 
 void AIkkiPlayerController::OnEscape()
 {
+	if (SkillTargeting->IsChoosing())
+	{
+		SkillTargeting->Cancel();
+		return;
+	}
 	// Une fenêtre ouverte (le menu aussi) se ferme d'abord. Dans l'éditeur, Échap arrête déjà la partie.
 	if (IsWindowOpen())
 	{
