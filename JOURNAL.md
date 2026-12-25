@@ -340,4 +340,4 @@
 - Choix provisoires : seul le chef invite ; inviter sans formation en crée une sans mot de passe ; un invité n'a pas besoin du mot de passe ; 30 s pour répondre ; si le chef part, le plus ancien membre le remplace.
 - Trouvé au passage : un avion à plus de 150 m d'un invité disparaissait de son écran (réglage par défaut d'Unreal). Les avions des joueurs restent maintenant visibles à toute distance.
 - Ced testera à deux avec son frère, sans joueur simulé.
-- Premier essai de Ced le 25/12 à 17h15 (« pas mal ») : il veut la liste des membres à gauche, une bulle par joueur avec sa vie et son bouclier. Fait. Le bouclier est à la même échelle que la vie.
+- Premier essai de Ced le 25/12 à 17h15 (« pas mal ») : il veut la liste des membres à gauche, une bulle par joueur avec sa vie et son bouclier. Fait. Le bouclier est à la même échelle que la vie. On ne se voit pas soi-même dans la liste : ses infos sont déjà dans le HUD.

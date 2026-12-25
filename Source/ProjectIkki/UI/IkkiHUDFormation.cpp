@@ -9,7 +9,7 @@
 #include "Town/IkkiTownCharacter.h"
 #include "UI/IkkiHUDColors.h"
 
-// Formation du joueur : une bulle par membre à gauche (nom, vie, bouclier), et son nom au-dessus de lui.
+// Formation du joueur : une bulle par autre membre à gauche (nom, vie, bouclier), et son nom au-dessus de lui.
 
 namespace
 {
@@ -42,22 +42,24 @@ void AIkkiHUD::DrawFormation()
 {
 	const AIkkiPlayerState* Player = PlayerOwner->GetPlayerState<AIkkiPlayerState>();
 	const FIkkiFormation Formation = IkkiFormations::GetFormationOf(Player);
-	if (Formation.Members.IsEmpty())
+	// Pas soi-même : ses propres infos sont déjà dans le HUD (Ced).
+	TArray<AIkkiPlayerState*> Others = Formation.Members;
+	Others.RemoveAll([Player](const AIkkiPlayerState* Member) { return Member == Player; });
+	if (Others.IsEmpty())
 	{
 		return;
 	}
 
 	float TotalHeight = 0.f;
-	for (const AIkkiPlayerState* Member : Formation.Members)
+	for (const AIkkiPlayerState* Member : Others)
 	{
 		TotalHeight += GetFormationCardHeight(FindMemberHealth(*Member)) + FormationCardGap;
 	}
 	// Petit écran : la liste remonte pour rester entière.
 	float Top = FMath::Max(0.f, FMath::Min(FormationCardsTop, Canvas->ClipY - TotalHeight));
-	for (const AIkkiPlayerState* Member : Formation.Members)
+	for (const AIkkiPlayerState* Member : Others)
 	{
-		const APawn* MemberPawn = Member->GetPawn();
-		if (Member != Player && MemberPawn)
+		if (const APawn* MemberPawn = Member->GetPawn())
 		{
 			const float LabelHeight = MemberPawn->IsA<AIkkiTownCharacter>() ? 130.f : 450.f;
 			DrawWorldLabel(Member->GetPlayerName(), MemberPawn->GetActorLocation() + FVector(0.f, 0.f, LabelHeight), IkkiHudColors::Green, 1.2f);

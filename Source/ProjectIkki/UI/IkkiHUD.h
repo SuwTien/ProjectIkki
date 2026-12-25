@@ -46,7 +46,7 @@ private:
 	void DrawMissileTrails();
 	void DrawWorldLine(const FVector& Start, const FVector& End, const FLinearColor& Color, float Thickness);
 	void DrawStatusTexts(const APawn& ViewedPawn, const UIkkiFlightComponent& Flight);
-	/** Membres de la formation du joueur (en ville et en vol). */
+	/** Les autres membres de la formation du joueur (en ville et en vol). */
 	void DrawFormation();
 	/** Bulle d'un membre : nom, vie, bouclier. Retourne sa hauteur. */
 	float DrawFormationCard(const AIkkiPlayerState& Member, bool bLeader, float Top);
