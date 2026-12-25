@@ -391,4 +391,5 @@
 - Essai de Ced (23h47) : il ne comprend que le boost ; vie et bouclier se confondent, il veut des chiffres. Il ne voit pas quand il est touché.
 - Son idée : un cercle en haut à gauche, vie en rouge à gauche et bouclier à droite, remplis de bas en haut, le boost en ligne dessous et le Flux en ligne à droite.
 - Coup reçu : bords de l'écran rouges (vie) ou bleus (bouclier), points perdus en grand à côté du cadran, et la part perdue reste blanche un instant.
-- Le lieu et les crédits passent en haut à droite. La jauge de Flux n'est plus au-dessus des compétences.
+- Ced (23h50) inverse deux barres : le boost au milieu en bas, au-dessus des compétences, pour le voir quand on s'en sert ; le Flux sous le cadran.
+- Le lieu et les crédits passent en haut à droite.

@@ -42,6 +42,7 @@ void AIkkiHUD::DrawFlightPanels(const APawn& ViewedPawn, const UIkkiFlightCompon
 	const TActorIterator<AIkkiTestArena> Arena(GetWorld());
 	DrawPlacePanel(Arena ? Arena->GetZoneName() : FString());
 	DrawVitals(ViewedPawn);
+	DrawBoost(ViewedPawn);
 	DrawSpeedPanel(ViewedPawn, Flight);
 	DrawFlightMode(ViewedPawn);
 }

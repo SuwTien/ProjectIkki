@@ -14,7 +14,7 @@
 #include "UI/Kit/IkkiUiStyle.h"
 
 // Cadran en haut à gauche (idée de Ced) : vie en rouge à gauche, bouclier à droite, de bas en haut ;
-// Flux debout à droite, boost couché dessous. Et les coups reçus.
+// Flux dessous. Boost au milieu en bas, pour le voir pendant qu'on s'en sert. Et les coups reçus.
 
 namespace
 {
@@ -70,32 +70,39 @@ void AIkkiHUD::DrawVitals(const APawn& ViewedPawn)
 	}
 	Paint.Image(IkkiIconLibrary::LoadDataTexture(TEXT("Interface/cadran_trait.png")), DialCorner, FVector2D(DialSize, DialSize), IkkiUiStyle::Line());
 
-	// Flux des compétences, debout à droite du cadran.
-	const float FluxLeft = DialCorner.X + DialSize + 6.f;
+	// Flux des compétences, couché dessous.
+	const float FluxTop = DialCorner.Y + DialSize + 8.f;
+	const float FluxWidth = DialSize - 16.f;
 	if (const UIkkiFluxComponent* Flux = ViewedPawn.FindComponentByClass<UIkkiFluxComponent>())
 	{
-		Paint.Gauge(FVector2D(FluxLeft, Center.Y - 100.f), FVector2D(16.f, 200.f), Flux->GetFlux() / FMath::Max(1.f, Flux->GetMaxFlux()), IkkiHudColors::Violet);
-		Paint.Text(TEXT("FLUX"), FVector2D(FluxLeft + 24.f, Center.Y + 62.f), SmallFont, IkkiUiStyle::Text());
-		Paint.Text(FString::FromInt(FMath::FloorToInt(Flux->GetFlux())), FVector2D(FluxLeft + 24.f, Center.Y + 77.f), IkkiUiStyle::ButtonFont(), IkkiUiStyle::Text());
-	}
-
-	// Boost, couché dessous.
-	const float BoostTop = DialCorner.Y + DialSize + 8.f;
-	const float BoostWidth = FluxLeft + 16.f - FIkkiHudPaint::ScreenMargin;
-	if (const UIkkiBoostComponent* Boost = ViewedPawn.FindComponentByClass<UIkkiBoostComponent>())
-	{
-		const FLinearColor Color = Boost->IsExhausted() ? IkkiHudColors::Red : (Boost->IsBoosting() ? IkkiHudColors::Yellow : IkkiHudColors::Orange);
-		Paint.Gauge(FVector2D(FIkkiHudPaint::ScreenMargin, BoostTop), FVector2D(BoostWidth, 16.f), Boost->GetReserveRatio(), Color);
-		Paint.Text(TEXT("BOOST"), FVector2D(FIkkiHudPaint::ScreenMargin, BoostTop + 18.f), SmallFont, IkkiUiStyle::Text());
+		Paint.Gauge(FVector2D(FIkkiHudPaint::ScreenMargin, FluxTop), FVector2D(FluxWidth, 16.f), Flux->GetFlux() / FMath::Max(1.f, Flux->GetMaxFlux()), IkkiHudColors::Violet);
+		Paint.Text(FString::Printf(TEXT("FLUX %d"), FMath::FloorToInt(Flux->GetFlux())), FVector2D(FIkkiHudPaint::ScreenMargin, FluxTop + 18.f), SmallFont, IkkiUiStyle::Text());
 	}
 
 	// Classe de l'avion (choisie au hangar) : seuls les objets de cette classe ont un effet.
 	const UIkkiLoadoutComponent* Loadout = ViewedPawn.FindComponentByClass<UIkkiLoadoutComponent>();
 	if (Loadout && Loadout->GetAircraftClass() != 0)
 	{
-		Paint.Text(FString::Printf(TEXT("%s   niveau %d"), *IkkiAircraftClass::GetName(Loadout->GetAircraftClass()), Loadout->GetClassLevel()),
-			FVector2D(FIkkiHudPaint::ScreenMargin + BoostWidth, BoostTop + 18.f), SmallFont, IkkiUiStyle::Text(), 1.f);
+		Paint.Text(FString::Printf(TEXT("%s  niv. %d"), *IkkiAircraftClass::GetName(Loadout->GetAircraftClass()), Loadout->GetClassLevel()),
+			FVector2D(FIkkiHudPaint::ScreenMargin + FluxWidth, FluxTop + 18.f), SmallFont, IkkiUiStyle::Text(), 1.f);
 	}
+}
+
+void AIkkiHUD::DrawBoost(const APawn& ViewedPawn)
+{
+	const UIkkiBoostComponent* Boost = ViewedPawn.FindComponentByClass<UIkkiBoostComponent>();
+	if (!Boost)
+	{
+		return;
+	}
+	const FIkkiHudPaint Paint(*Canvas);
+	const FVector2D Size(543.f, 16.f); // Largeur de la barre de compétences, juste dessous.
+	const FVector2D Corner((Paint.GetScreenWidth() - Size.X) * 0.5f, 972.f);
+	const FLinearColor Color = Boost->IsExhausted() ? IkkiHudColors::Red : (Boost->IsBoosting() ? IkkiHudColors::Yellow : IkkiHudColors::Orange);
+	Paint.Gauge(Corner, Size, Boost->GetReserveRatio(), Color);
+	Paint.Text(TEXT("BOOST"), Corner - FVector2D(0.f, 20.f), IkkiUiStyle::SmallFont(), IkkiUiStyle::Text());
+	Paint.Text(Boost->IsExhausted() ? FString(TEXT("vide")) : FString::Printf(TEXT("%d %%"), FMath::RoundToInt(Boost->GetReserveRatio() * 100.f)),
+		Corner + FVector2D(Size.X, -20.f), IkkiUiStyle::SmallFont(), IkkiUiStyle::Text(), 1.f);
 }
 
 void AIkkiHUD::DrawHitFeedback()
@@ -115,7 +122,7 @@ void AIkkiHUD::DrawHitFeedback()
 	// Points perdus à côté du cadran : la vie en rouge, le bouclier en bleu dessous.
 	const FSlateFontInfo Font = FIkkiHudPaint::Resize(IkkiUiStyle::TitleFont(), 36.f);
 	const float Opacity = FMath::Min(1.f, Strength * 2.f);
-	const FVector2D Position = DialCorner + FVector2D(DialSize + 44.f, 16.f);
+	const FVector2D Position = DialCorner + FVector2D(DialSize + 20.f, 16.f);
 	if (bHealthHit)
 	{
 		Paint.Text(FString::Printf(TEXT("-%d vie"), FMath::CeilToInt(HitFeedback.GetHealthPoints())), Position, Font, IkkiHudColors::Red.CopyWithNewOpacity(Opacity));

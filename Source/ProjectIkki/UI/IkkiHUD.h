@@ -59,8 +59,10 @@ private:
 	void DrawFlightPanels(const APawn& ViewedPawn, const UIkkiFlightComponent& Flight);
 	/** En haut à droite : nom du lieu et crédits, en ville comme en vol. */
 	void DrawPlacePanel(const FString& PlaceName);
-	/** Cadran en haut à gauche : vie, bouclier, Flux, boost, classe. */
+	/** Cadran en haut à gauche : vie, bouclier, Flux, classe. */
 	void DrawVitals(const APawn& ViewedPawn);
+	/** Au milieu en bas, au-dessus des compétences. */
+	void DrawBoost(const APawn& ViewedPawn);
 	/** Coup reçu : bords de l'écran et points perdus. */
 	void DrawHitFeedback();
 	/** En bas à droite : vitesse, altitude, gaz, recharges du missile et du tonneau. */
