@@ -419,7 +419,8 @@
 ## Étape 30a : ravitaillement en ville (26/12/2026, branche claude/project-thread-qq9phe, à tester)
 - Demande de Ced (00h40) : une fenêtre qui s'ouvre au retour en ville pour racheter vie, bouclier, Flux et armes, vraiment pas cher au début ; plus tard, des pads dans les maps.
 - Avant, l'avion était neuf à chaque map et les armes tiraient sans compter : il n'y avait rien à racheter. L'usure est maintenant gardée par personnage, d'une map à l'autre et d'une partie à l'autre.
-- Choix de Claude : 2000 balles et 60 missiles ; un bouclier par avion (C 60, B 80, S 100, T 150) qui ne remonte pas en vol ; plein complet à 60 crédits (Flux compris, qui se recharge toujours seul en vol). Pas assez de crédits : on remplit ce qu'ils permettent.
+- Choix de Claude : 2000 balles et 60 missiles ; un bouclier par avion (C 60, B 80, S 100, T 150) ; plein complet à 60 crédits (Flux compris, qui se recharge toujours seul en vol). Pas assez de crédits : on remplit ce qu'ils permettent.
 - Abattu : vie et bouclier pleins comme avant, et au moins 25 % de munitions.
 - Marchand « Ravitaillement » à la place 13, pour y revenir après avoir fermé la fenêtre.
 - Balles et missiles restants affichés en bas à droite en vol.
+- Ced (26/12, 00h50) : en vol, la vie remonte d'un point par seconde et le bouclier de cinq (colonne Recharge de `Data/Ravitaillement.csv`).

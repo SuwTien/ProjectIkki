@@ -31,11 +31,14 @@ public:
 	/** Serveur : rend des points de vie (sans dépasser le maximum). */
 	void Heal(float Amount);
 
+	/** Serveur : ce qui remonte tout seul (vie, et bouclier de l'avion), sans dépasser les maximums. */
+	void Regenerate(float HealthPoints, float HullShieldPoints);
+
 	/** Serveur : bouclier de la compétence BOUCLIER, usé avant celui de l'avion. */
 	void SetSkillShield(float Points);
 	float GetSkillShield() const { return SkillShield; }
 
-	/** Bouclier de l'avion : ne remonte pas en vol, se rachète en ville. Part restante, de 0 à 1. */
+	/** Bouclier de l'avion : remonte doucement en vol (Regenerate), se rachète en ville. Part restante, de 0 à 1. */
 	float GetHullShieldRatio() const { return MaxHullShield > 0.f ? HullShield / MaxHullShield : 1.f; }
 	/** Taille du bouclier de l'avion (0 = aucun, comme les mobs), en gardant la même part. Appelé sur toutes les machines. */
 	void SetMaxHullShield(float NewMax);

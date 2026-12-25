@@ -68,6 +68,16 @@ void UIkkiHealthComponent::Heal(float Amount)
 	GetOwner()->ForceNetUpdate();
 }
 
+void UIkkiHealthComponent::Regenerate(float HealthPoints, float HullShieldPoints)
+{
+	if (IsDead() || !GetOwner()->HasAuthority())
+	{
+		return;
+	}
+	Health = FMath::Min(MaxHealth, Health + HealthPoints);
+	HullShield = FMath::Min(MaxHullShield, HullShield + HullShieldPoints);
+}
+
 void UIkkiHealthComponent::SetSkillShield(float Points)
 {
 	if (GetOwner()->HasAuthority())

@@ -12,11 +12,13 @@ struct FIkkiSupplyRule
 	int32 Maximum = 0;
 	/** Crédits pour passer de vide à plein. */
 	int32 FullPrice = 0;
+	/** Points regagnés par seconde en vol (vie et bouclier ; celle du Flux est dans Flux.csv). */
+	float Recharge = 0.f;
 };
 
 /**
- * Ravitaillement, lu dans Data/Ravitaillement.csv (Element;Classe;Maximum;Prix) : taille du bouclier et des réserves
- * de munitions, et prix d'un plein, pour chaque classe d'avion (C, B, T, S, ou * pour toutes).
+ * Ravitaillement, lu dans Data/Ravitaillement.csv (Element;Classe;Maximum;Prix;Recharge) : taille du bouclier et des réserves
+ * de munitions, prix d'un plein et recharge en vol, pour chaque classe d'avion (C, B, T, S, ou * pour toutes).
  */
 UCLASS()
 class PROJECTIKKI_API UIkkiSupplyRules : public UGameInstanceSubsystem

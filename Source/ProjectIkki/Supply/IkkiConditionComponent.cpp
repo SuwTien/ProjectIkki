@@ -11,11 +11,15 @@
 #include "Net/UnrealNetwork.h"
 #include "Skills/IkkiFluxComponent.h"
 #include "Supply/IkkiAircraftCondition.h"
+#include "Supply/IkkiSupplyRules.h"
 
 namespace
 {
 	/** Écriture sur le disque de temps en temps (coupure, plantage), en s ; et toujours en quittant la map. */
 	constexpr float ConditionSaveInterval = 10.f;
+
+	/** La vie et le bouclier remontent par petits pas, en s : peu d'envois sur le réseau. */
+	constexpr float ConditionRegenInterval = 1.f;
 
 	/** Munitions minimales après avoir été abattu : sans crédits, on n'est jamais désarmé pour de bon. */
 	constexpr float ConditionRespawnAmmo = 0.25f;
@@ -43,6 +47,7 @@ void UIkkiConditionComponent::GetLifetimeReplicatedProps(TArray<FLifetimePropert
 void UIkkiConditionComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
 {
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
+	Regenerate(DeltaTime);
 	if (!IkkiNet::IsLocallySimulated(GetOwner()))
 	{
 		return;
@@ -68,6 +73,28 @@ void UIkkiConditionComponent::TickComponent(float DeltaTime, ELevelTick TickType
 		TimeToSave = ConditionSaveInterval;
 		GetStoredCondition(*this)->Save();
 	}
+}
+
+void UIkkiConditionComponent::Regenerate(float DeltaTime)
+{
+	if (!GetOwner()->HasAuthority() || !bRestored)
+	{
+		return;
+	}
+	TimeToRegenerate += DeltaTime;
+	if (TimeToRegenerate < ConditionRegenInterval)
+	{
+		return;
+	}
+	UIkkiHealthComponent* Health = GetOwner()->FindComponentByClass<UIkkiHealthComponent>();
+	const UIkkiLoadoutComponent* Loadout = GetOwner()->FindComponentByClass<UIkkiLoadoutComponent>();
+	const UIkkiSupplyRules* Rules = GetWorld()->GetGameInstance()->GetSubsystem<UIkkiSupplyRules>();
+	if (Health && Loadout && Rules)
+	{
+		const TCHAR Class = Loadout->GetAircraftClass();
+		Health->Regenerate(Rules->Get(EIkkiSupply::Health, Class).Recharge * TimeToRegenerate, Rules->Get(EIkkiSupply::Shield, Class).Recharge * TimeToRegenerate);
+	}
+	TimeToRegenerate = 0.f;
 }
 
 void UIkkiConditionComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)

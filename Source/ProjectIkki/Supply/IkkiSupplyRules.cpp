@@ -6,7 +6,7 @@ DEFINE_LOG_CATEGORY_STATIC(LogIkkiSupply, Log, All);
 
 namespace
 {
-	enum ESupplyColumn : int32 { SupplyColElement, SupplyColClass, SupplyColMaximum, SupplyColPrice, SupplyColumnCount };
+	enum ESupplyColumn : int32 { SupplyColElement, SupplyColClass, SupplyColMaximum, SupplyColPrice, SupplyColumnCount, SupplyColRecharge = SupplyColumnCount };
 
 	/** Mots de la colonne Element, dans l'ordre de EIkkiSupply. */
 	const TCHAR* const SupplyWords[IkkiSupplyCount] = { TEXT("VIE"), TEXT("BOUCLIER"), TEXT("FLUX"), TEXT("CANON"), TEXT("MISSILE") };
@@ -36,6 +36,8 @@ void UIkkiSupplyRules::Initialize(FSubsystemCollectionBase& Collection)
 		FIkkiSupplyRule Rule;
 		Rule.Maximum = FMath::Max(0, FCString::Atoi(*Fields[SupplyColMaximum]));
 		Rule.FullPrice = FMath::Max(0, FCString::Atoi(*Fields[SupplyColPrice]));
+		// Colonne facultative.
+		Rule.Recharge = Fields.IsValidIndex(SupplyColRecharge) ? FMath::Max(0.f, IkkiCsv::ParseFloat(Fields[SupplyColRecharge])) : 0.f;
 		for (const TCHAR Class : Fields[SupplyColClass].ToUpper())
 		{
 			Rules[Supply].Add(Class, Rule);

@@ -170,11 +170,11 @@
 | Classe | Rôle |
 |---|---|
 | `EIkkiSupply`, `FIkkiAmmo` (`Data/IkkiSupply.h`) | Ce qui s'use et se rachète (vie, bouclier, Flux, balles, missiles) ; réserve de munitions d'une arme (`Ammo` du canon et du lance-missiles, comptée chez le pilote). |
-| `UIkkiSupplyRules` | Sous-système : `Data/Ravitaillement.csv` (Element;Classe;Maximum;Prix ; Prix = de vide à plein ; Maximum vide = réglé ailleurs). `UIkkiLoadoutComponent` applique les maximums. |
+| `UIkkiSupplyRules` | Sous-système : `Data/Ravitaillement.csv` (Element;Classe;Maximum;Prix;Recharge ; Recharge = points par seconde en vol ; Prix = de vide à plein ; Maximum vide = réglé ailleurs). `UIkkiLoadoutComponent` applique les maximums. |
 | `UIkkiAircraftCondition` (+ `UIkkiAircraftConditionSave`) | Sous-système, gardé sur le PC par personnage : état de l'avion entre deux maps, en parts de 0 à 1 ; `GetPrice`, `Buy`, `BuyAll` (selon les crédits s'il n'y en a pas assez). |
-| `UIkkiConditionComponent` | Sur l'avion : le pilote envoie l'état gardé au serveur en arrivant (une fois par map), puis note l'état pendant le vol. Après avoir été abattu : au moins 25 % de munitions. |
+| `UIkkiConditionComponent` | Sur l'avion : le pilote envoie l'état gardé au serveur en arrivant (une fois par map), puis note l'état pendant le vol. Le serveur y fait remonter vie et bouclier. Après avoir été abattu : au moins 25 % de munitions. |
 | `SIkkiSupplyPage` (`UI/Town/`) | Page de rachat : fenêtre à l'arrivée en ville (`AIkkiPlayerController::OfferSupplies`, seulement s'il manque quelque chose) et boutique de genre RAVITAILLEMENT. |
-- Bouclier : `UIkkiHealthComponent` a le bouclier de l'avion (`HullShield`, ne remonte pas en vol) et celui de la compétence (`SkillShield`, usé en premier). `GetShield` = les deux.
+- Bouclier : `UIkkiHealthComponent` a le bouclier de l'avion (`HullShield`, remonte en vol) et celui de la compétence (`SkillShield`, usé en premier). `GetShield` = les deux.
 
 ### UI/Inventory/
 | Classe | Rôle |

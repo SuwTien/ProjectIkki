@@ -7,6 +7,7 @@
 /**
  * Sur l'avion : l'usure passe d'une map à l'autre. En arrivant, le pilote envoie au serveur l'état gardé sur son PC
  * (UIkkiAircraftCondition), une fois l'équipement connu ; ensuite il y note l'état de l'avion pendant le vol.
+ * Le serveur y fait aussi remonter la vie et le bouclier (colonne Recharge de Ravitaillement.csv).
  * Les munitions sont comptées chez le pilote seulement, comme les tirs.
  */
 UCLASS(ClassGroup = (Ikki), meta = (BlueprintSpawnableComponent))
@@ -29,6 +30,8 @@ protected:
 private:
 	/** Pilote : envoie l'état gardé et remet ses munitions. */
 	void Restore();
+	/** Serveur : vie et bouclier qui remontent, une fois par seconde. */
+	void Regenerate(float DeltaTime);
 	/** Pilote : note l'état actuel. */
 	void Record();
 	/** Pilote : remonte chaque arme au moins à cette part. */
@@ -44,4 +47,5 @@ private:
 	bool bSent = false;
 	bool bWasDead = false;
 	float TimeToSave = 0.f;
+	float TimeToRegenerate = 0.f;
 };
