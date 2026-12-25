@@ -67,11 +67,12 @@ void FIkkiHudPaint::Rect(const FVector2D& Position, const FVector2D& Size, const
 	Canvas.DrawItem(Item);
 }
 
-void FIkkiHudPaint::Image(UTexture2D* Texture, const FVector2D& Position, const FVector2D& Size, const FLinearColor& Color) const
+void FIkkiHudPaint::Image(UTexture2D* Texture, const FVector2D& Position, const FVector2D& Size, const FLinearColor& Color,
+	const FVector2D& ImageStart, const FVector2D& ImageEnd) const
 {
 	if (Texture && Texture->GetResource())
 	{
-		FCanvasTileItem Item(Position * Scale, Texture->GetResource(), Size * Scale, Color);
+		FCanvasTileItem Item(Position * Scale, Texture->GetResource(), Size * Scale, ImageStart, ImageEnd, Color);
 		Item.BlendMode = SE_BLEND_Translucent;
 		Canvas.DrawItem(Item);
 	}
@@ -139,18 +140,34 @@ void FIkkiHudPaint::Chip(const FString& Content, const FVector2D& Position, cons
 
 void FIkkiHudPaint::Gauge(const FVector2D& Position, const FVector2D& Size, float Ratio, const FLinearColor& Color) const
 {
-	const float Filled = Size.X * FMath::Clamp(Ratio, 0.f, 1.f);
-	Rect(Position, Size, IkkiUiStyle::Card().CopyWithNewOpacity(0.7f));
+	const bool bUpward = Size.Y > Size.X;
+	const float Length = bUpward ? Size.Y : Size.X;
+	const float Thickness = bUpward ? Size.X : Size.Y;
+	const float Filled = Length * FMath::Clamp(Ratio, 0.f, 1.f);
+	// Une tranche de la jauge, de Start à End dans sa longueur, sur une part de son épaisseur.
+	const auto DrawSlice = [&](float Start, float End, float ThicknessPart, const FLinearColor& SliceColor)
+	{
+		if (bUpward)
+		{
+			Rect(Position + FVector2D(0.f, Length - End), FVector2D(Thickness * ThicknessPart, End - Start), SliceColor);
+		}
+		else
+		{
+			Rect(Position + FVector2D(Start, 0.f), FVector2D(End - Start, Thickness * ThicknessPart), SliceColor);
+		}
+	};
+
+	DrawSlice(0.f, Length, 1.f, IkkiUiStyle::Card().CopyWithNewOpacity(0.7f));
 	if (Filled > 0.f)
 	{
-		Rect(Position, FVector2D(Filled, Size.Y), Color.CopyWithNewOpacity(0.85f * Color.A));
-		// Reflet en haut, et bout lumineux.
-		Rect(Position, FVector2D(Filled, Size.Y * 0.35f), FLinearColor(1.f, 1.f, 1.f, 0.18f * Color.A));
-		const float Tip = FMath::Min(3.f, Filled);
-		Rect(Position + FVector2D(Filled - Tip, 0.f), FVector2D(Tip, Size.Y), FLinearColor(1.f, 1.f, 1.f, 0.8f * Color.A));
+		DrawSlice(0.f, Filled, 1.f, Color.CopyWithNewOpacity(0.85f * Color.A));
+		// Reflet sur un bord, et bout lumineux.
+		DrawSlice(0.f, Filled, 0.35f, FLinearColor(1.f, 1.f, 1.f, 0.18f * Color.A));
+		DrawSlice(FMath::Max(0.f, Filled - 3.f), Filled, 1.f, FLinearColor(1.f, 1.f, 1.f, 0.8f * Color.A));
 	}
 	for (int32 Step = 1; Step < HudGaugeSteps; ++Step)
 	{
-		Rect(Position + FVector2D(Size.X * Step / HudGaugeSteps - 1.f, 0.f), FVector2D(2.f, Size.Y), IkkiUiStyle::Background().CopyWithNewOpacity(0.7f));
+		const float Mark = Length * Step / HudGaugeSteps;
+		DrawSlice(Mark - 1.f, Mark + 1.f, 1.f, IkkiUiStyle::Background().CopyWithNewOpacity(0.7f));
 	}
 }

@@ -15,9 +15,9 @@
 
 namespace
 {
-	/** Sous le panneau du lieu et les messages de butin ; au-dessus du panneau de l'avion. */
-	constexpr float FormationCardsTop = 216.f;
-	constexpr float FormationCardsBottom = 860.f;
+	/** Sous le cadran et les messages de butin. */
+	constexpr float FormationCardsTop = 430.f;
+	constexpr float FormationCardsBottom = 1048.f;
 	constexpr float FormationCardWidth = 260.f;
 	constexpr float FormationCardGap = 6.f;
 	constexpr float FormationCardPadding = 14.f;
@@ -57,7 +57,7 @@ void AIkkiHUD::DrawFormation()
 	{
 		TotalHeight += GetFormationCardHeight(FindMemberHealth(*Member)) + FormationCardGap;
 	}
-	// Longue liste : elle remonte pour ne pas passer sur le panneau de l'avion.
+	// Longue liste : elle remonte pour rester entière.
 	float Top = FMath::Max(0.f, FMath::Min(FormationCardsTop, FormationCardsBottom - TotalHeight));
 	for (const AIkkiPlayerState* Member : Others)
 	{

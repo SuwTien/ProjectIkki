@@ -386,3 +386,9 @@
 - En bas à gauche l'avion (classe, vie, bouclier, boost), en bas à droite la vitesse, l'altitude, les gaz, les recharges du missile et du tonneau, en haut à gauche le lieu et les crédits. Butin et XP en étiquettes sous le lieu.
 - Barre de compétences, formation, course, messages, GAME OVER, noms et aide de la ville passent à la même charte et à la même police. Tout suit maintenant la taille de l'écran.
 - La jauge de vie et son panneau clignotent en rouge sous 30 %. L'altitude est comptée depuis le niveau zéro de la carte, pas depuis le sol.
+
+## Étape 29c : cadran de vie et de bouclier (25/12/2026, branche claude/project-thread-dive1p, à tester)
+- Essai de Ced (23h47) : il ne comprend que le boost ; vie et bouclier se confondent, il veut des chiffres. Il ne voit pas quand il est touché.
+- Son idée : un cercle en haut à gauche, vie en rouge à gauche et bouclier à droite, remplis de bas en haut, le boost en ligne dessous et le Flux en ligne à droite.
+- Coup reçu : bords de l'écran rouges (vie) ou bleus (bouclier), points perdus en grand à côté du cadran, et la part perdue reste blanche un instant.
+- Le lieu et les crédits passent en haut à droite. La jauge de Flux n'est plus au-dessus des compétences.

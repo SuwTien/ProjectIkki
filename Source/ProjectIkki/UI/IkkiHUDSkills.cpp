@@ -22,9 +22,6 @@ namespace
 {
 	constexpr float HudSkillSize = 48.f;
 	constexpr float HudSkillGap = 7.f;
-	/** Jauge de Flux, juste au-dessus de la barre. */
-	constexpr float HudFluxHeight = 9.f;
-	const FLinearColor HudFluxColor(0.55f, 0.35f, 1.f);
 	const FVector2D HudSkillBox(HudSkillSize, HudSkillSize);
 
 	/** Texte centré dans une case. */
@@ -53,17 +50,7 @@ void AIkkiHUD::DrawSkillBar(const APawn& ViewedPawn)
 	const float Top = FIkkiHudPaint::ScreenHeight - FIkkiHudPaint::ScreenMargin - HudSkillSize;
 	const FSlateFontInfo TinyFont = FIkkiHudPaint::Resize(IkkiUiStyle::SmallFont(), 9.f);
 
-	// Jauge de Flux sur toute la largeur de la barre.
 	const UIkkiFluxComponent* FluxGauge = ViewedPawn.FindComponentByClass<UIkkiFluxComponent>();
-	if (FluxGauge)
-	{
-		const float FluxTop = Top - 10.f - HudFluxHeight;
-		Paint.Gauge(FVector2D(Left, FluxTop), FVector2D(Width, HudFluxHeight), FluxGauge->GetFlux() / FMath::Max(1.f, FluxGauge->GetMaxFlux()), HudFluxColor);
-		Paint.Text(TEXT("FLUX"), FVector2D(Left, FluxTop - 20.f), IkkiUiStyle::SmallFont(), IkkiUiStyle::TextDim());
-		Paint.Text(FString::Printf(TEXT("%d / %d"), FMath::FloorToInt(FluxGauge->GetFlux()), FMath::RoundToInt(FluxGauge->GetMaxFlux())),
-			FVector2D(Left + Width, FluxTop - 20.f), IkkiUiStyle::SmallFont(), IkkiUiStyle::Text(), 1.f);
-	}
-
 	for (int32 Index = 0; Index < UIkkiSkillBar::SlotCount; ++Index)
 	{
 		const FVector2D Corner(Left + Index * (HudSkillSize + HudSkillGap), Top);

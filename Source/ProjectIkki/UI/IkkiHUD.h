@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/HUD.h"
+#include "UI/Hud/IkkiHitFeedback.h"
 #include "IkkiHUD.generated.h"
 
 class APawn;
@@ -16,9 +17,9 @@ class UIkkiSkillTargetingComponent;
  * - cercle de visée au centre de l'écran, rouge quand une cible à portée est dedans ;
  * - carré sur les cibles dans le grand cercle, flèche au bord pour les autres ;
  * - gros triangle rouge et vie sur la cible ciblée (Maj) ; traînées du canon ;
- * - panneaux au style Hologramme : lieu et crédits, état de l'avion, vitesse et recharges ;
+ * - panneaux au style Hologramme : cadran de l'avion, lieu et crédits, vitesse et recharges ;
  * - course : chrono en haut, flèche verte vers le prochain anneau.
- * Réparti en plusieurs fichiers : IkkiHUD.cpp (cercles, cibles), IkkiHUDStatus.cpp (panneaux du vol),
+ * Réparti en plusieurs fichiers : IkkiHUD.cpp (cercles, cibles), IkkiHUDStatus.cpp (panneaux du vol), IkkiHUDVitals.cpp (cadran, coups reçus),
  * IkkiHUDMessages.cpp (butin, expérience, avion abattu), IkkiHUDRace.cpp (course),
  * IkkiHUDShapes.cpp (formes de base, traînées), IkkiHUDSkills.cpp (compétences), IkkiHUDTown.cpp (ville),
  * IkkiHUDFormation.cpp (formation), IkkiHUDNames.cpp (noms des joueurs et des mobs).
@@ -56,10 +57,12 @@ private:
 	void DrawMissileTrails();
 	void DrawWorldLine(const FVector& Start, const FVector& End, const FLinearColor& Color, float Thickness);
 	void DrawFlightPanels(const APawn& ViewedPawn, const UIkkiFlightComponent& Flight);
-	/** En haut à gauche : nom du lieu et crédits, en ville comme en vol. */
+	/** En haut à droite : nom du lieu et crédits, en ville comme en vol. */
 	void DrawPlacePanel(const FString& PlaceName);
-	/** En bas à gauche : classe, vie, bouclier, boost. */
-	void DrawAircraftPanel(const APawn& ViewedPawn);
+	/** Cadran en haut à gauche : vie, bouclier, Flux, boost, classe. */
+	void DrawVitals(const APawn& ViewedPawn);
+	/** Coup reçu : bords de l'écran et points perdus. */
+	void DrawHitFeedback();
 	/** En bas à droite : vitesse, altitude, gaz, recharges du missile et du tonneau. */
 	void DrawSpeedPanel(const APawn& ViewedPawn, const UIkkiFlightComponent& Flight);
 	/** Au-dessus de la vitesse : horizon automatique, mode libre ou accroché au chef. */
@@ -72,7 +75,7 @@ private:
 	const UIkkiSkillTargetingComponent* GetActiveTargeting() const;
 	/** Bulle d'un membre : nom, vie, bouclier. Retourne sa hauteur. */
 	float DrawFormationCard(const AIkkiPlayerState& Member, bool bLeader, float Top);
-	/** Barre de compétences en bas de l'écran : touches, recharges, buffs en cours, Flux. */
+	/** Barre de compétences en bas de l'écran : touches, recharges, buffs en cours. */
 	void DrawSkillBar(const APawn& ViewedPawn);
 
 	void DrawCircle(const FVector2D& Center, float Radius, const FLinearColor& Color, int32 Segments = 64);
@@ -94,6 +97,8 @@ private:
 
 	/** Zones cliquables de cette image (choix d'une cible). */
 	TArray<TPair<FBox2D, TWeakObjectPtr<const AIkkiPlayerState>>> ClickablePlayers;
+
+	FIkkiHitFeedback HitFeedback;
 
 	FVector2D ScreenCenter = FVector2D::ZeroVector;
 	float SteerRadius = 0.f;

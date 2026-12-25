@@ -71,7 +71,7 @@
 ### UI/
 | Classe | Rôle |
 |---|---|
-| `AIkkiHUD` | HUD sur Canvas : grand cercle de la souris, cercle de visée central (rouge si une cible est visée), carré ou flèche sur les cibles. Panneaux Hologramme : lieu et crédits en haut à gauche, avion (vie, bouclier, boost) en bas à gauche, vitesse, altitude, gaz et recharges en bas à droite. Un fichier par sujet : `IkkiHUD.cpp`, `IkkiHUDStatus.cpp` (panneaux), `IkkiHUDMessages.cpp`, `IkkiHUDRace.cpp`, `IkkiHUDShapes.cpp`... ; couleurs de jeu dans `IkkiHUDColors.h`. |
+| `AIkkiHUD` | HUD sur Canvas : grand cercle de la souris, cercle de visée central (rouge si une cible est visée), carré ou flèche sur les cibles. Panneaux Hologramme : cadran de l'avion en haut à gauche (vie, bouclier, Flux, boost, coups reçus : `IkkiHUDVitals.cpp`, `FIkkiHitFeedback`), lieu et crédits en haut à droite, vitesse, altitude, gaz et recharges en bas à droite. Un fichier par sujet : `IkkiHUD.cpp`, `IkkiHUDStatus.cpp` (panneaux), `IkkiHUDMessages.cpp`, `IkkiHUDRace.cpp`, `IkkiHUDShapes.cpp`... ; couleurs de jeu dans `IkkiHUDColors.h`. |
 | `FIkkiHudPaint` (`UI/Hud/`) | Pinceau commun de tout le HUD : texte (police des menus), panneau de verre, petit cadre, étiquette, jauge graduée, image. Positions données pour 1080 lignes, mises à l'échelle de l'écran. Tout nouvel affichage du HUD passe par lui. |
 | `UIkkiNameTagComponent` (`NameTags/`) | À poser sur tout ce qui a un nom au-dessus de lui (personnage de la ville, avion, mob) : dit le nom et le niveau. `AIkkiHUD::DrawNameTags` (`IkkiHUDNames.cpp`) dessine toutes les étiquettes ; joueurs en blanc, mobs selon l'écart de niveau. |
 | `UIkkiNameTagRules` (`NameTags/`) | Sous-système : tailles et distances des noms (`Data/Etiquettes.csv`, une ligne par genre : VILLE, VOL, MOB) et couleur selon l'écart de niveau mob - joueur (`Data/CouleursNiveau.csv`). |
@@ -187,7 +187,7 @@
 | `UIkkiFluxComponent` | Sur l'avion : jauge de Flux (étape 24). Taille = stat FLUX (points, `Stats.csv`, A0 = jauge de départ), recharge = `UIkkiFluxRules` (`Data/Flux.csv` Classe;Recharge par seconde). Le serveur recharge et dépense (`TryConsume`, appelé par `UIkkiSkillComponent` avec la colonne Flux de `Competences.csv`) ; le pilote reçoit la valeur (COND_OwnerOnly). HUD : barre violette au-dessus des compétences, case voilée s'il manque du Flux. |
 | `SIkkiSkillsPage`, `SIkkiSkillSlot` | Onglet Compétences : compétences de la classe + barre ; glisser sur la barre, clic droit pour retirer. |
 | `SIkkiStatsPage` | Onglet Niveau et stats : stats de l'avion en direct (`IkkiAircraftStats`) + `SIkkiStatPoints`. |
-| `AIkkiHUD::DrawSkillBar` (`UI/IkkiHUDSkills.cpp`) | Barre en bas de l'écran : icône, touche, recharge, buff en cours, jauge de Flux. |
+| `AIkkiHUD::DrawSkillBar` (`UI/IkkiHUDSkills.cpp`) | Barre en bas de l'écran : icône, touche, recharge, buff en cours. |
 
 ### Progression/ (étape 23 : niveaux et points)
 | Classe | Rôle |

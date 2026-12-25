@@ -15,8 +15,8 @@
 
 namespace
 {
-	/** Sous le panneau du lieu, au-dessus de la formation. */
-	constexpr float MessagesTop = 122.f;
+	/** Sous le cadran, au-dessus de la formation. */
+	constexpr float MessagesTop = 336.f;
 }
 
 void AIkkiHUD::DrawFlightMessages(const APawn& ViewedPawn)

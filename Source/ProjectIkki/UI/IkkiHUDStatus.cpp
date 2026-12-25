@@ -1,13 +1,10 @@
 #include "UI/IkkiHUD.h"
 
-#include "Combat/IkkiHealthComponent.h"
 #include "Combat/IkkiMissileLauncherComponent.h"
-#include "Data/IkkiItemDefinition.h"
 #include "Engine/Canvas.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
-#include "Flight/IkkiBoostComponent.h"
 #include "Flight/IkkiFlightComponent.h"
 #include "Flight/IkkiGroundSkimComponent.h"
 #include "Flight/IkkiHorizonComponent.h"
@@ -15,31 +12,17 @@
 #include "Formation/IkkiFormationFlightComponent.h"
 #include "GameFramework/Pawn.h"
 #include "Inventory/IkkiInventory.h"
-#include "Inventory/IkkiLoadoutComponent.h"
 #include "UI/Hud/IkkiHudPaint.h"
 #include "UI/IkkiHUDColors.h"
 #include "UI/Kit/IkkiUiStyle.h"
 #include "World/IkkiTestArena.h"
 
-// Panneaux du vol : le lieu en haut à gauche, l'avion en bas à gauche, la vitesse et les armes en bas à droite.
+// Panneaux du vol : le lieu en haut à droite, la vitesse et les armes en bas à droite. Le cadran : IkkiHUDVitals.cpp.
 
 namespace
 {
 	const FVector2D FlightPanelSize(400.f, 164.f);
 	constexpr float FlightPanelPadding = 20.f;
-	/** Sous cette part de vie, la jauge clignote en rouge. */
-	constexpr float FlightLowHealth = 0.3f;
-
-	/** Une ligne de l'avion : nom, jauge, valeur. */
-	void DrawFlightRow(const FIkkiHudPaint& Paint, const FVector2D& Position, const TCHAR* Label, float Ratio, const FString& Value, const FLinearColor& Color)
-	{
-		constexpr float LabelWidth = 92.f;
-		constexpr float ValueWidth = 116.f;
-		const float Width = FlightPanelSize.X - FlightPanelPadding * 2.f;
-		Paint.Text(Label, Position, IkkiUiStyle::SmallFont(), IkkiUiStyle::TextDim());
-		Paint.Gauge(Position + FVector2D(LabelWidth, 3.f), FVector2D(Width - LabelWidth - ValueWidth, 14.f), Ratio, Color);
-		Paint.Text(Value, Position + FVector2D(Width, 0.f), IkkiUiStyle::SmallFont(), IkkiUiStyle::Text(), 1.f);
-	}
 
 	/** Recharge d'une arme ou du tonneau : pleine et claire quand c'est prêt. */
 	void DrawFlightCooldown(const FIkkiHudPaint& Paint, const FVector2D& Position, float Width, const TCHAR* Label, const TCHAR* Key, float Left, float Total)
@@ -58,7 +41,7 @@ void AIkkiHUD::DrawFlightPanels(const APawn& ViewedPawn, const UIkkiFlightCompon
 	// Zone actuelle (changée par les portails).
 	const TActorIterator<AIkkiTestArena> Arena(GetWorld());
 	DrawPlacePanel(Arena ? Arena->GetZoneName() : FString());
-	DrawAircraftPanel(ViewedPawn);
+	DrawVitals(ViewedPawn);
 	DrawSpeedPanel(ViewedPawn, Flight);
 	DrawFlightMode(ViewedPawn);
 }
@@ -70,48 +53,11 @@ void AIkkiHUD::DrawPlacePanel(const FString& PlaceName)
 	const FString Credits = Inventory ? FString::Printf(TEXT("%d cr\u00E9dits"), Inventory->GetCredits()) : FString();
 	const float TextWidth = FMath::Max(Paint.Measure(PlaceName, IkkiUiStyle::HeadingFont()).X, Paint.Measure(Credits, IkkiUiStyle::BodyFont()).X);
 
-	const FVector2D Corner(FIkkiHudPaint::ScreenMargin, FIkkiHudPaint::ScreenMargin);
-	Paint.Panel(Corner, FVector2D(FMath::Max(220.f, TextWidth + FlightPanelPadding * 2.f), 82.f), IkkiUiStyle::Line());
+	const float Width = FMath::Max(220.f, TextWidth + FlightPanelPadding * 2.f);
+	const FVector2D Corner(Paint.GetScreenWidth() - FIkkiHudPaint::ScreenMargin - Width, FIkkiHudPaint::ScreenMargin);
+	Paint.Panel(Corner, FVector2D(Width, 82.f), IkkiUiStyle::Line());
 	Paint.Text(PlaceName, Corner + FVector2D(FlightPanelPadding, 10.f), IkkiUiStyle::HeadingFont(), IkkiUiStyle::Text());
 	Paint.Text(Credits, Corner + FVector2D(FlightPanelPadding, 46.f), IkkiUiStyle::BodyFont(), IkkiHudColors::Yellow);
-}
-
-void AIkkiHUD::DrawAircraftPanel(const APawn& ViewedPawn)
-{
-	const FIkkiHudPaint Paint(*Canvas);
-	const UIkkiHealthComponent* Health = ViewedPawn.FindComponentByClass<UIkkiHealthComponent>();
-	const bool bLowHealth = Health && Health->GetHealthRatio() < FlightLowHealth;
-	const float Blink = 0.65f + 0.35f * FMath::Sin(GetWorld()->GetTimeSeconds() * 9.f);
-
-	const FVector2D Corner(FIkkiHudPaint::ScreenMargin, FIkkiHudPaint::ScreenHeight - FIkkiHudPaint::ScreenMargin - FlightPanelSize.Y);
-	Paint.Panel(Corner, FlightPanelSize, bLowHealth ? IkkiHudColors::Red.CopyWithNewOpacity(Blink) : IkkiUiStyle::Line());
-
-	// Classe de l'avion (choisie au hangar) : seuls les objets de cette classe ont un effet.
-	const UIkkiLoadoutComponent* Loadout = ViewedPawn.FindComponentByClass<UIkkiLoadoutComponent>();
-	if (Loadout && Loadout->GetAircraftClass() != 0)
-	{
-		Paint.Text(IkkiAircraftClass::GetName(Loadout->GetAircraftClass()), Corner + FVector2D(FlightPanelPadding, 12.f), IkkiUiStyle::ButtonFont(), IkkiUiStyle::Accent());
-		Paint.Text(FString::Printf(TEXT("Niveau %d"), Loadout->GetClassLevel()), Corner + FVector2D(FlightPanelSize.X - FlightPanelPadding, 15.f),
-			IkkiUiStyle::BodyFont(), IkkiUiStyle::Text(), 1.f);
-	}
-
-	FVector2D Row = Corner + FVector2D(FlightPanelPadding, 54.f);
-	const FVector2D RowStep(0.f, 32.f);
-	if (Health)
-	{
-		DrawFlightRow(Paint, Row, TEXT("VIE"), Health->GetHealthRatio(),
-			FString::Printf(TEXT("%d / %d"), FMath::CeilToInt(Health->GetHealth()), FMath::RoundToInt(Health->MaxHealth)),
-			bLowHealth ? IkkiHudColors::Red.CopyWithNewOpacity(Blink) : IkkiUiStyle::Line());
-		// Bouclier à la même échelle que la vie, comme dans les bulles de la formation.
-		DrawFlightRow(Paint, Row + RowStep, TEXT("BOUCLIER"), Health->GetShield() / FMath::Max(1.f, Health->MaxHealth),
-			FString::FromInt(FMath::CeilToInt(Health->GetShield())), IkkiHudColors::Blue);
-	}
-	if (const UIkkiBoostComponent* Boost = ViewedPawn.FindComponentByClass<UIkkiBoostComponent>())
-	{
-		const FLinearColor Color = Boost->IsExhausted() ? IkkiHudColors::Red : (Boost->IsBoosting() ? IkkiHudColors::Yellow : IkkiHudColors::Orange);
-		DrawFlightRow(Paint, Row + RowStep * 2.f, TEXT("BOOST"), Boost->GetReserveRatio(),
-			Boost->IsExhausted() ? FString(TEXT("vide")) : FString::Printf(TEXT("%d %%"), FMath::RoundToInt(Boost->GetReserveRatio() * 100.f)), Color);
-	}
 }
 
 void AIkkiHUD::DrawSpeedPanel(const APawn& ViewedPawn, const UIkkiFlightComponent& Flight)

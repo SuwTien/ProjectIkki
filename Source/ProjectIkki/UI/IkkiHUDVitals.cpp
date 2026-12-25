@@ -1,0 +1,127 @@
+#include "UI/IkkiHUD.h"
+
+#include "Combat/IkkiHealthComponent.h"
+#include "Data/IkkiItemDefinition.h"
+#include "Engine/Canvas.h"
+#include "Engine/World.h"
+#include "Flight/IkkiBoostComponent.h"
+#include "GameFramework/Pawn.h"
+#include "Inventory/IkkiLoadoutComponent.h"
+#include "Skills/IkkiFluxComponent.h"
+#include "UI/Hud/IkkiHudPaint.h"
+#include "UI/IkkiHUDColors.h"
+#include "UI/Kit/IkkiIconLibrary.h"
+#include "UI/Kit/IkkiUiStyle.h"
+
+// Cadran en haut à gauche (idée de Ced) : vie en rouge à gauche, bouclier à droite, de bas en haut ;
+// Flux debout à droite, boost couché dessous. Et les coups reçus.
+
+namespace
+{
+	/** Côté des images du cadran (Data/Interface/cadran*.png) à l'écran. */
+	constexpr float DialSize = 256.f;
+	/** Part de l'image où se trouvent le haut et le bas de l'anneau. */
+	constexpr float DialRingTop = 0.06f;
+	constexpr float DialRingBottom = 0.94f;
+	const FVector2D DialCorner(24.f, 20.f);
+	/** Sous cette part de vie, la vie clignote. */
+	constexpr float DialLowHealth = 0.3f;
+
+	/** Une moitié de l'anneau, remplie de bas en haut. L'image est la moitié gauche ; la droite est son reflet. */
+	void DrawDialHalf(const FIkkiHudPaint& Paint, bool bRight, float Ratio, const FLinearColor& Color)
+	{
+		const float Top = FMath::Lerp(DialRingBottom, DialRingTop, FMath::Clamp(Ratio, 0.f, 1.f));
+		if (Ratio > 0.f)
+		{
+			Paint.Image(IkkiIconLibrary::LoadDataTexture(TEXT("Interface/cadran_moitie.png")),
+				DialCorner + FVector2D(0.f, Top * DialSize), FVector2D(DialSize, (1.f - Top) * DialSize), Color,
+				FVector2D(bRight ? 1.f : 0.f, Top), FVector2D(bRight ? 0.f : 1.f, 1.f));
+		}
+	}
+}
+
+void AIkkiHUD::DrawVitals(const APawn& ViewedPawn)
+{
+	const FIkkiHudPaint Paint(*Canvas);
+	const FVector2D Center = DialCorner + FVector2D(DialSize, DialSize) * 0.5f;
+	const FSlateFontInfo SmallFont = IkkiUiStyle::SmallFont();
+
+	Paint.Image(IkkiIconLibrary::LoadDataTexture(TEXT("Interface/cadran.png")), DialCorner, FVector2D(DialSize, DialSize), IkkiUiStyle::Panel().CopyWithNewOpacity(0.7f));
+	if (const UIkkiHealthComponent* Health = ViewedPawn.FindComponentByClass<UIkkiHealthComponent>())
+	{
+		HitFeedback.Update(ViewedPawn, *Health, GetWorld()->GetDeltaSeconds());
+		const float Ratio = Health->GetHealthRatio();
+		const float Blink = Ratio < DialLowHealth ? 0.6f + 0.4f * FMath::Sin(GetWorld()->GetTimeSeconds() * 9.f) : 1.f;
+
+		// Vie : fond éteint, part qu'on vient de perdre en blanc, puis la vie.
+		DrawDialHalf(Paint, false, 1.f, IkkiHudColors::Red.CopyWithNewOpacity(0.15f));
+		DrawDialHalf(Paint, false, HitFeedback.GetTrailingRatio(), FLinearColor(1.f, 1.f, 1.f, 0.85f));
+		DrawDialHalf(Paint, false, Ratio, FLinearColor(Blink, 0.06f, 0.04f));
+		// Bouclier à la même échelle que la vie, comme dans les bulles de la formation.
+		DrawDialHalf(Paint, true, 1.f, IkkiHudColors::Blue.CopyWithNewOpacity(0.15f));
+		DrawDialHalf(Paint, true, Health->GetShield() / FMath::Max(1.f, Health->MaxHealth), IkkiHudColors::Blue);
+
+		Paint.Text(TEXT("VIE"), Center - FVector2D(0.f, 66.f), SmallFont, IkkiHudColors::Red, 0.5f);
+		Paint.Text(FString::FromInt(FMath::CeilToInt(Health->GetHealth())), Center - FVector2D(0.f, 54.f),
+			FIkkiHudPaint::Resize(IkkiUiStyle::TitleFont(), 30.f), Ratio < DialLowHealth ? IkkiHudColors::Red : IkkiUiStyle::Text(), 0.5f);
+		Paint.Text(FString::Printf(TEXT("sur %d"), FMath::RoundToInt(Health->MaxHealth)), Center - FVector2D(0.f, 6.f), SmallFont, IkkiUiStyle::TextDim(), 0.5f);
+		Paint.Text(TEXT("BOUCLIER"), Center + FVector2D(0.f, 22.f), SmallFont, IkkiHudColors::Blue, 0.5f);
+		Paint.Text(FString::FromInt(FMath::CeilToInt(Health->GetShield())), Center + FVector2D(0.f, 37.f), IkkiUiStyle::ButtonFont(), IkkiUiStyle::Text(), 0.5f);
+	}
+	Paint.Image(IkkiIconLibrary::LoadDataTexture(TEXT("Interface/cadran_trait.png")), DialCorner, FVector2D(DialSize, DialSize), IkkiUiStyle::Line());
+
+	// Flux des compétences, debout à droite du cadran.
+	const float FluxLeft = DialCorner.X + DialSize + 6.f;
+	if (const UIkkiFluxComponent* Flux = ViewedPawn.FindComponentByClass<UIkkiFluxComponent>())
+	{
+		Paint.Gauge(FVector2D(FluxLeft, Center.Y - 100.f), FVector2D(16.f, 200.f), Flux->GetFlux() / FMath::Max(1.f, Flux->GetMaxFlux()), IkkiHudColors::Violet);
+		Paint.Text(TEXT("FLUX"), FVector2D(FluxLeft + 24.f, Center.Y + 62.f), SmallFont, IkkiUiStyle::Text());
+		Paint.Text(FString::FromInt(FMath::FloorToInt(Flux->GetFlux())), FVector2D(FluxLeft + 24.f, Center.Y + 77.f), IkkiUiStyle::ButtonFont(), IkkiUiStyle::Text());
+	}
+
+	// Boost, couché dessous.
+	const float BoostTop = DialCorner.Y + DialSize + 8.f;
+	const float BoostWidth = FluxLeft + 16.f - FIkkiHudPaint::ScreenMargin;
+	if (const UIkkiBoostComponent* Boost = ViewedPawn.FindComponentByClass<UIkkiBoostComponent>())
+	{
+		const FLinearColor Color = Boost->IsExhausted() ? IkkiHudColors::Red : (Boost->IsBoosting() ? IkkiHudColors::Yellow : IkkiHudColors::Orange);
+		Paint.Gauge(FVector2D(FIkkiHudPaint::ScreenMargin, BoostTop), FVector2D(BoostWidth, 16.f), Boost->GetReserveRatio(), Color);
+		Paint.Text(TEXT("BOOST"), FVector2D(FIkkiHudPaint::ScreenMargin, BoostTop + 18.f), SmallFont, IkkiUiStyle::Text());
+	}
+
+	// Classe de l'avion (choisie au hangar) : seuls les objets de cette classe ont un effet.
+	const UIkkiLoadoutComponent* Loadout = ViewedPawn.FindComponentByClass<UIkkiLoadoutComponent>();
+	if (Loadout && Loadout->GetAircraftClass() != 0)
+	{
+		Paint.Text(FString::Printf(TEXT("%s   niveau %d"), *IkkiAircraftClass::GetName(Loadout->GetAircraftClass()), Loadout->GetClassLevel()),
+			FVector2D(FIkkiHudPaint::ScreenMargin + BoostWidth, BoostTop + 18.f), SmallFont, IkkiUiStyle::Text(), 1.f);
+	}
+}
+
+void AIkkiHUD::DrawHitFeedback()
+{
+	const float Strength = HitFeedback.GetStrength();
+	if (Strength <= 0.f)
+	{
+		return;
+	}
+	// Bords de l'écran : rouges si la vie est touchée, bleus si le bouclier a tout pris.
+	const FIkkiHudPaint Paint(*Canvas);
+	const bool bHealthHit = HitFeedback.GetHealthPoints() > 0.f;
+	const FLinearColor EdgeColor = bHealthHit ? IkkiHudColors::Red : IkkiHudColors::Blue;
+	Paint.Image(IkkiIconLibrary::LoadDataTexture(TEXT("Interface/choc.png")), FVector2D::ZeroVector,
+		FVector2D(Paint.GetScreenWidth(), FIkkiHudPaint::ScreenHeight), EdgeColor.CopyWithNewOpacity(0.5f * Strength * Strength));
+
+	// Points perdus à côté du cadran : la vie en rouge, le bouclier en bleu dessous.
+	const FSlateFontInfo Font = FIkkiHudPaint::Resize(IkkiUiStyle::TitleFont(), 36.f);
+	const float Opacity = FMath::Min(1.f, Strength * 2.f);
+	const FVector2D Position = DialCorner + FVector2D(DialSize + 44.f, 16.f);
+	if (bHealthHit)
+	{
+		Paint.Text(FString::Printf(TEXT("-%d vie"), FMath::CeilToInt(HitFeedback.GetHealthPoints())), Position, Font, IkkiHudColors::Red.CopyWithNewOpacity(Opacity));
+	}
+	if (HitFeedback.GetShieldPoints() > 0.f)
+	{
+		Paint.Text(FString::Printf(TEXT("-%d bouclier"), FMath::CeilToInt(HitFeedback.GetShieldPoints())), Position + FVector2D(0.f, 54.f), Font, IkkiHudColors::Blue.CopyWithNewOpacity(Opacity));
+	}
+}

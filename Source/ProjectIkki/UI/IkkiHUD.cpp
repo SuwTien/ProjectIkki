@@ -56,6 +56,7 @@ void AIkkiHUD::DrawHUD()
 	DrawAimCircle(*ViewedPawn);
 	DrawTargetMarkers(*ViewedPawn);
 	DrawRaceMarker();
+	DrawHitFeedback(); // Sous les panneaux, qui restent lisibles.
 	DrawFlightPanels(*ViewedPawn, *Flight);
 	DrawSkillBar(*ViewedPawn);
 	DrawFlightMessages(*ViewedPawn);
