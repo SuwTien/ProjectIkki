@@ -72,9 +72,9 @@ void AIkkiPlayerController::BeginPlay()
 	}
 
 	// Le joueur porte le nom de son personnage, partout (au-dessus de lui, formation, votes), au lieu de son nom Steam.
-	if (const FIkkiCharacter* Character = GetGameInstance()->GetSubsystem<UIkkiCharacterRoster>()->GetActive())
+	if (const FIkkiCharacter* ActiveCharacter = GetGameInstance()->GetSubsystem<UIkkiCharacterRoster>()->GetActive())
 	{
-		SetName(Character->Name);
+		SetName(ActiveCharacter->Name);
 	}
 
 	SetInputMode(FInputModeGameOnly());
