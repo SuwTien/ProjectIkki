@@ -72,9 +72,13 @@ struct PROJECTIKKI_API FIkkiZoneSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Zone")
 	FLinearColor FogColor = FLinearColor(0.6f, 0.7f, 0.85f);
 
-	/** La ville pourra y envoyer directement (pour plus tard). */
+	/** Affichée dans la liste du warp shop, en ville. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Zone")
 	bool bReachableFromTown = false;
+
+	/** Ouverte à tous dès le départ ; sinon chaque personnage doit la débloquer (UIkkiZoneUnlocks). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Zone")
+	bool bOpenFromStart = false;
 };
 
 /** Un portail d'une zone (Data/Portails.csv) : sa place et où il mène. */

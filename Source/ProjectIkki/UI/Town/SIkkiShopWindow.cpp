@@ -2,10 +2,12 @@
 
 #include "Data/IkkiTownShop.h"
 #include "Engine/GameInstance.h"
+#include "GameFramework/Controller.h"
 #include "GameFramework/Pawn.h"
 #include "Inventory/IkkiInventory.h"
 #include "Inventory/IkkiItemCatalog.h"
 #include "Inventory/IkkiRecipeCatalog.h"
+#include "Network/IkkiWarpComponent.h"
 #include "UI/Kit/IkkiUiStyle.h"
 #include "UI/Kit/SIkkiButton.h"
 #include "UI/Kit/SIkkiPanel.h"
@@ -14,6 +16,7 @@
 #include "UI/Town/SIkkiChestPage.h"
 #include "UI/Town/SIkkiSellPage.h"
 #include "UI/Town/SIkkiShopPage.h"
+#include "UI/Town/SIkkiWarpPage.h"
 #include "UI/Town/SIkkiWorkshopPage.h"
 #include "Widgets/SBoxPanel.h"
 
@@ -37,6 +40,21 @@ namespace
 					MakeShopCloseButton(OnClose)
 				]
 			];
+	}
+
+	/** Ferme la boutique puis part : le voyage d'un groupe passe par le même chemin que les portails. */
+	FIkkiOnWarpChosen MakeShopWarp(const APawn* Pawn, const FSimpleDelegate& OnClose)
+	{
+		return FIkkiOnWarpChosen::CreateLambda([WeakPawn = TWeakObjectPtr<const APawn>(Pawn), OnClose](int32 Zone)
+		{
+			const AController* Controller = WeakPawn.IsValid() ? WeakPawn->GetController() : nullptr;
+			TWeakObjectPtr<UIkkiWarpComponent> Warp = Controller ? Controller->FindComponentByClass<UIkkiWarpComponent>() : nullptr;
+			OnClose.ExecuteIfBound(); // Peut détruire cette page : ne plus rien lire d'elle ensuite.
+			if (Warp.IsValid())
+			{
+				Warp->RequestWarp(Zone);
+			}
+		});
 	}
 }
 
@@ -79,6 +97,9 @@ TSharedRef<SWidget> SIkkiShopWindow::MakePage(const FArguments& InArgs)
 			[
 				MakeShopCloseButton(InArgs._OnClose)
 			];
+
+	case EIkkiShopKind::Warp:
+		return MakeShopPanel(Shop.Name, SNew(SIkkiWarpPage).GameInstance(GameInstance).OnChosen(MakeShopWarp(InArgs._Pawn, InArgs._OnClose)), InArgs._OnClose);
 
 	default:
 	{

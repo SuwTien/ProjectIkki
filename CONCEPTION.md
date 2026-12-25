@@ -220,7 +220,7 @@ Chaque étape est petite. Ced la teste sur son PC avant de passer à la suivante
 26. **Ville** (Ced, 22/12) : type MMO, tous les joueurs dans la ville avec un **petit personnage** simple (on marche, pas de saut). Ville à plat (escaliers et hauteurs éventuellement plus tard), boutiques alignées dans des murs autour d'une **place bien dégagée** où les joueurs se retrouvent. Découpage :
    - 26a. La ville et le personnage : place centrale, rues bordées de murs (futures boutiques), personnage en formes simples (ZQSD, souris = caméra derrière lui), joueurs visibles entre eux ; portail doré des zones -> ville, portail en ville -> Vallée ; « Jouer » mène en ville ; le menu d'accueil reste pour héberger, rejoindre, jouer seul.
    - 26b. Boutiques encastrées dans les murs, un marchand derrière chaque comptoir : canons, missiles, armures, moteurs, bric-à-brac (tout le reste), compétences ; aussi rachat, atelier et hangar. Un grand plan invisible devant : on clique dessus, même d'un peu loin (ou E). **Coffre commun** à tous les personnages du joueur au milieu de la place (Ced, 23/12) ; le reste de la progression est propre à chaque personnage. Tout est dans `Data/Boutiques.csv`.
-   - 26c. Départs : guichet vers les zones permises (colonne Ville de Zones.csv) ; plus tard, marchand de téléportation payant vers les autres villes et zones déjà débloquées.
+   - 26c. **Warp shop** (Ced, 25/12) : un marchand avec la liste des maps, on clique et on y va (colonne Ville de Zones.csv). Les maps se débloquent petit à petit, pour chaque personnage (colonne Ouverte = accessible dès le départ) ; les deux premières sont ouvertes ; plus tard, marchand de téléportation payant vers les autres villes et zones déjà débloquées.
    Ensuite : une interface rangée.
 27. **Accueil et personnages** (Ced, 22/12) : on lance le jeu, on choisit son personnage (le dernier choisi est mémorisé), puis Solo, Héberger ou Rejoindre, et on arrive en ville. Page d'accueil : noms à gauche, personnage qui tourne au milieu, les trois boutons à droite, Nouveau / Réinitialiser / Effacer en bas. « Nouveau » ouvre une pop-up avec la liste des personnages (Manny et Quinn pour commencer) ; le choix est définitif. Peu de personnalisation du personnage : ce sont les avions qu'on personnalisera. Plus tard, le personnage viendra du serveur.
 28. **Formations** (Ced, 25/12) : un chef et jusqu'à 5 autres joueurs.
@@ -272,6 +272,7 @@ Consigne de Ced (19/12/2026) : **très modulaire**, et **jamais deux fois la mê
 
 Idées notées en passant, **non décidées**, à reprendre seulement si besoin.
 
+- **Missions** (Ced, 25/12) : elles demandent par exemple de crafter des objets, avec des drops pris sur les mobs de la map ; arrivé à un certain stade, une mission envoie dans la map suivante et la débloque (`UIkkiZoneUnlocks::Unlock`).
 - **Options** : réglage de la sensibilité de la souris dans le jeu (Ced la trouve un peu lente).
 - Évasion : la chance d'esquive de l'armure pourrait augmenter un peu après chaque coup reçu.
 - Hub : une page avec son vaisseau au centre, ses équipements, et des boutons vers les boutiques (sous-pages).

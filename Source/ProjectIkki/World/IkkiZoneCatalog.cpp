@@ -7,13 +7,13 @@ DEFINE_LOG_CATEGORY_STATIC(LogIkkiZones, Log, All);
 namespace
 {
 	/** Zones.csv : Zone;Nom;Graine;Hauteur;Collines;Plaines;Plateaux;Falaise;CouleurBas;CouleurPente;CouleurHaut;
-	 *  LimitePente;LimiteHaut;SoleilHauteur;SoleilDirection;CouleurSoleil;Lumiere;Brume;CouleurBrume;Ville
+	 *  LimitePente;LimiteHaut;SoleilHauteur;SoleilDirection;CouleurSoleil;Lumiere;Brume;CouleurBrume;Ville;Ouverte
 	 *  (Hauteur et Collines en mètres). */
 	enum EZoneColumn : int32
 	{
 		ZoneColNumber, ZoneColName, ZoneColSeed, ZoneColHeight, ZoneColHills, ZoneColFlat, ZoneColTerraces, ZoneColCliff,
 		ZoneColLow, ZoneColSlope, ZoneColHigh, ZoneColSlopeLevel, ZoneColHighLevel, ZoneColSunHeight, ZoneColSunDirection,
-		ZoneColSunColor, ZoneColSunIntensity, ZoneColFog, ZoneColFogColor, ZoneColTown, ZoneColumnCount
+		ZoneColSunColor, ZoneColSunIntensity, ZoneColFog, ZoneColFogColor, ZoneColTown, ZoneColOpen, ZoneColumnCount
 	};
 
 	/** Portails.csv : Zone;Vers;X;Y (Zone et Vers = numéro de zone ou VILLE, Vers = aussi ACCUEIL ; X et Y en mètres depuis le centre). */
@@ -24,6 +24,12 @@ namespace
 	FLinearColor ParseZoneColor(const FString& Hex)
 	{
 		return FLinearColor::FromSRGBColor(FColor::FromHex(Hex));
+	}
+
+	/** Case oui/non : 1 ou oui. */
+	bool ParseZoneFlag(const FString& Field)
+	{
+		return Field == TEXT("1") || Field.Equals(TEXT("oui"), ESearchCase::IgnoreCase);
 	}
 
 	struct FIkkiZoneTables
@@ -77,7 +83,8 @@ namespace
 			Zone.SunIntensity = IkkiCsv::ParseFloat(Fields[ZoneColSunIntensity]);
 			Zone.FogDensity = FMath::Max(0.f, IkkiCsv::ParseFloat(Fields[ZoneColFog]));
 			Zone.FogColor = ParseZoneColor(Fields[ZoneColFogColor]);
-			Zone.bReachableFromTown = Fields[ZoneColTown] == TEXT("1") || Fields[ZoneColTown].Equals(TEXT("oui"), ESearchCase::IgnoreCase);
+			Zone.bReachableFromTown = ParseZoneFlag(Fields[ZoneColTown]);
+			Zone.bOpenFromStart = ParseZoneFlag(Fields[ZoneColOpen]);
 		}
 		if (Tables.Zones.IsEmpty())
 		{

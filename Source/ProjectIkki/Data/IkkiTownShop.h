@@ -16,7 +16,9 @@ enum class EIkkiShopKind : uint8
 	Sell,
 	Workshop,
 	/** Fenêtre de l'avion, où l'armure peut être changée. */
-	Hangar
+	Hangar,
+	/** Emmène vers une map. */
+	Warp
 };
 
 /** Une boutique de la ville : une ligne de Data/Boutiques.csv. */

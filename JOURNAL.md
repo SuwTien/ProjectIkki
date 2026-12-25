@@ -352,3 +352,10 @@
 - Ced : plus de recharge sur le Soin (Recharge 0 accepté dans le CSV, seul le Flux limite).
 - Ced : une touche pour lancer la compétence choisie sur soi, celle à gauche du 1, repérée par sa place pour marcher sur tous les claviers (`IkkiKeyboard`). Le jeu ne l'indique nulle part. Unreal s'en servait pour sa console, déplacée sur F10.
 - Ced : son propre nom n'apparaît plus dans la liste pendant le choix. La même touche de compétence une deuxième fois annule.
+
+## Étape 26c : warp shop (25/12/2026, branche claude/project-thread-eci4v3)
+- Demande de Ced (18h05) : un « warp shop » en ville, avec simplement la liste des maps existantes ; prévoir dès maintenant que les maps se débloquent au fur et à mesure. Plus tard, ce sont des missions qui les débloqueront.
+- Une ligne de plus dans `Data/Boutiques.csv` (genre WARP). Gratuit pour l'instant. Une map verrouillée reste affichée, éteinte.
+- `Zones.csv` : colonne Ville = proposée par le warp shop, nouvelle colonne Ouverte = accessible dès le départ. Les deux maps sont ouvertes ; mettre 0 pour voir une map verrouillée.
+- Les portails ne regardent pas encore si la map est débloquée.
+- À plusieurs, le départ passe par le même chemin que les portails, donc par le vote du groupe quand sa branche sera fusionnée.
