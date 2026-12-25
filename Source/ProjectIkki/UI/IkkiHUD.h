@@ -16,11 +16,13 @@ class UIkkiSkillTargetingComponent;
  * - cercle de visée au centre de l'écran, rouge quand une cible à portée est dedans ;
  * - carré sur les cibles dans le grand cercle, flèche au bord pour les autres ;
  * - gros triangle rouge et vie sur la cible ciblée (Maj) ; traînées du canon ;
- * - textes (vitesse, horizon, tonneau, missile, rase-mottes) et jauge de boost ;
+ * - panneaux au style Hologramme : lieu et crédits, état de l'avion, vitesse et recharges ;
  * - course : chrono en haut, flèche verte vers le prochain anneau.
- * Réparti en plusieurs fichiers : IkkiHUD.cpp (cercles, cibles), IkkiHUDStatus.cpp (textes, course),
+ * Réparti en plusieurs fichiers : IkkiHUD.cpp (cercles, cibles), IkkiHUDStatus.cpp (panneaux du vol),
+ * IkkiHUDMessages.cpp (butin, expérience, avion abattu), IkkiHUDRace.cpp (course),
  * IkkiHUDShapes.cpp (formes de base, traînées), IkkiHUDSkills.cpp (compétences), IkkiHUDTown.cpp (ville),
  * IkkiHUDFormation.cpp (formation), IkkiHUDNames.cpp (noms des joueurs et des mobs).
+ * Textes, verres et jauges sont dessinés par FIkkiHudPaint, le même pour tous ces fichiers.
  * Ne calcule pas la visée lui-même : il lit UIkkiAimComponent.
  */
 UCLASS()
@@ -41,7 +43,7 @@ private:
 	void DrawWarpMessage();
 	void DrawShopNames(const APawn& ViewedPawn);
 	/** Texte centré au-dessus d'un point du monde, s'il est devant la caméra. */
-	void DrawWorldLabel(const FString& Text, const FVector& WorldLocation, const FLinearColor& Color, float Scale);
+	void DrawWorldLabel(const FString& Text, const FVector& WorldLocation, const FLinearColor& Color, float Size);
 	/** Nom (et niveau) au-dessus des autres joueurs et des mobs, en ville comme en vol (UIkkiNameTagComponent). */
 	void DrawNameTags(const APawn& ViewedPawn);
 	/** Bottom : milieu du bas du texte. Size : taille des lettres pour un écran de 1080 lignes. */
@@ -53,7 +55,16 @@ private:
 	void DrawTracers(const APawn& ViewedPawn);
 	void DrawMissileTrails();
 	void DrawWorldLine(const FVector& Start, const FVector& End, const FLinearColor& Color, float Thickness);
-	void DrawStatusTexts(const APawn& ViewedPawn, const UIkkiFlightComponent& Flight);
+	void DrawFlightPanels(const APawn& ViewedPawn, const UIkkiFlightComponent& Flight);
+	/** En haut à gauche : nom du lieu et crédits, en ville comme en vol. */
+	void DrawPlacePanel(const FString& PlaceName);
+	/** En bas à gauche : classe, vie, bouclier, boost. */
+	void DrawAircraftPanel(const APawn& ViewedPawn);
+	/** En bas à droite : vitesse, altitude, gaz, recharges du missile et du tonneau. */
+	void DrawSpeedPanel(const APawn& ViewedPawn, const UIkkiFlightComponent& Flight);
+	/** Au-dessus de la vitesse : horizon automatique, mode libre ou accroché au chef. */
+	void DrawFlightMode(const APawn& ViewedPawn);
+	void DrawFlightMessages(const APawn& ViewedPawn);
 	/** Les autres membres de la formation du joueur (en ville et en vol). */
 	void DrawFormation();
 	/** Pendant le choix d'une cible : consigne, et cercle autour des joueurs qu'on peut viser. */
@@ -61,8 +72,7 @@ private:
 	const UIkkiSkillTargetingComponent* GetActiveTargeting() const;
 	/** Bulle d'un membre : nom, vie, bouclier. Retourne sa hauteur. */
 	float DrawFormationCard(const AIkkiPlayerState& Member, bool bLeader, float Top);
-	void DrawBoostGauge(const APawn& ViewedPawn, float Top);
-	/** Barre de compétences en bas de l'écran : touches, recharges, buffs en cours, bouclier. */
+	/** Barre de compétences en bas de l'écran : touches, recharges, buffs en cours, Flux. */
 	void DrawSkillBar(const APawn& ViewedPawn);
 
 	void DrawCircle(const FVector2D& Center, float Radius, const FLinearColor& Color, int32 Segments = 64);

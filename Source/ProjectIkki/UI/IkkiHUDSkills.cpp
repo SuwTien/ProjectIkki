@@ -1,6 +1,5 @@
 #include "UI/IkkiHUD.h"
 
-#include "Combat/IkkiHealthComponent.h"
 #include "Engine/Canvas.h"
 #include "Engine/GameInstance.h"
 #include "GameFramework/Pawn.h"
@@ -10,8 +9,9 @@
 #include "Skills/IkkiSkillCatalog.h"
 #include "Skills/IkkiFluxComponent.h"
 #include "Skills/IkkiSkillComponent.h"
-#include "UI/IkkiHUDColors.h"
+#include "UI/Hud/IkkiHudPaint.h"
 #include "UI/Kit/IkkiIconLibrary.h"
+#include "UI/Kit/IkkiUiStyle.h"
 #include "Engine/Texture2D.h"
 #include "UI/Inventory/SIkkiItemSlot.h"
 #include "UI/Skills/SIkkiSkillSlot.h"
@@ -20,12 +20,19 @@
 
 namespace
 {
-	constexpr float HudSkillSize = 44.f;
-	constexpr float HudSkillGap = 6.f;
-	constexpr float HudSkillBottomMargin = 24.f;
+	constexpr float HudSkillSize = 48.f;
+	constexpr float HudSkillGap = 7.f;
 	/** Jauge de Flux, juste au-dessus de la barre. */
-	constexpr float HudFluxHeight = 8.f;
+	constexpr float HudFluxHeight = 9.f;
 	const FLinearColor HudFluxColor(0.55f, 0.35f, 1.f);
+	const FVector2D HudSkillBox(HudSkillSize, HudSkillSize);
+
+	/** Texte centré dans une case. */
+	void DrawInSkillBox(const FIkkiHudPaint& Paint, const FVector2D& Corner, const FString& Text, float Size, const FLinearColor& Color)
+	{
+		const FSlateFontInfo Font = FIkkiHudPaint::Resize(IkkiUiStyle::ButtonFont(), Size);
+		Paint.Text(Text, Corner + FVector2D(HudSkillSize * 0.5f, (HudSkillSize - Paint.Measure(Text, Font).Y) * 0.5f), Font, Color, 0.5f);
+	}
 }
 
 void AIkkiHUD::DrawSkillBar(const APawn& ViewedPawn)
@@ -40,89 +47,75 @@ void AIkkiHUD::DrawSkillBar(const APawn& ViewedPawn)
 		return;
 	}
 
+	const FIkkiHudPaint Paint(*Canvas);
 	const float Width = UIkkiSkillBar::SlotCount * HudSkillSize + (UIkkiSkillBar::SlotCount - 1) * HudSkillGap;
-	const float Left = ScreenCenter.X - Width * 0.5f;
-	const float Top = Canvas->ClipY - HudSkillBottomMargin - HudSkillSize;
+	const float Left = (Paint.GetScreenWidth() - Width) * 0.5f;
+	const float Top = FIkkiHudPaint::ScreenHeight - FIkkiHudPaint::ScreenMargin - HudSkillSize;
+	const FSlateFontInfo TinyFont = FIkkiHudPaint::Resize(IkkiUiStyle::SmallFont(), 9.f);
 
 	// Jauge de Flux sur toute la largeur de la barre.
 	const UIkkiFluxComponent* FluxGauge = ViewedPawn.FindComponentByClass<UIkkiFluxComponent>();
 	if (FluxGauge)
 	{
-		const float FluxTop = Top - 8.f - HudFluxHeight;
-		const float Fill = FMath::Clamp(FluxGauge->GetFlux() / FMath::Max(1.f, FluxGauge->GetMaxFlux()), 0.f, 1.f);
-		DrawRect(FLinearColor(0.f, 0.f, 0.f, 0.5f), Left - 2.f, FluxTop - 2.f, Width + 4.f, HudFluxHeight + 4.f);
-		DrawRect(HudFluxColor, Left, FluxTop, Width * Fill, HudFluxHeight);
-		DrawText(FString::Printf(TEXT("Flux %d / %d"), FMath::FloorToInt(FluxGauge->GetFlux()), FMath::RoundToInt(FluxGauge->GetMaxFlux())),
-			HudFluxColor, Left + Width + 10.f, FluxTop - 6.f, nullptr, 1.f);
+		const float FluxTop = Top - 10.f - HudFluxHeight;
+		Paint.Gauge(FVector2D(Left, FluxTop), FVector2D(Width, HudFluxHeight), FluxGauge->GetFlux() / FMath::Max(1.f, FluxGauge->GetMaxFlux()), HudFluxColor);
+		Paint.Text(TEXT("FLUX"), FVector2D(Left, FluxTop - 20.f), IkkiUiStyle::SmallFont(), IkkiUiStyle::TextDim());
+		Paint.Text(FString::Printf(TEXT("%d / %d"), FMath::FloorToInt(FluxGauge->GetFlux()), FMath::RoundToInt(FluxGauge->GetMaxFlux())),
+			FVector2D(Left + Width, FluxTop - 20.f), IkkiUiStyle::SmallFont(), IkkiUiStyle::Text(), 1.f);
 	}
 
 	for (int32 Index = 0; Index < UIkkiSkillBar::SlotCount; ++Index)
 	{
-		const float X = Left + Index * (HudSkillSize + HudSkillGap);
-		DrawRect(FLinearColor(0.f, 0.f, 0.f, 0.5f), X - 2.f, Top - 2.f, HudSkillSize + 4.f, HudSkillSize + 4.f);
-
+		const FVector2D Corner(Left + Index * (HudSkillSize + HudSkillGap), Top);
 		const FName SlotId = Bar->GetSlot(Loadout->GetAircraftClass(), Index);
 		const int32 Rank = Loadout->GetSkillRank(SlotId);
 		const FIkkiSkillDefinition* Skill = Catalog->FindRank(SlotId, FMath::Max(1, Rank));
-		if (Skill)
+		if (!Skill)
 		{
-			// Même icône que dans les fenêtres : image teintée sur fond sombre, sinon couleur et initiales.
-			if (UTexture2D* Image = IkkiIconLibrary::FindTexture(Skill->Icon))
-			{
-				DrawRect(Skill->Color * FLinearColor(0.22f, 0.22f, 0.22f, 1.f), X, Top, HudSkillSize, HudSkillSize);
-				DrawTexture(Image, X + 3.f, Top + 3.f, HudSkillSize - 6.f, HudSkillSize - 6.f, 0.f, 0.f, 1.f, 1.f, Skill->Color);
-				// Lettres en haut à droite, par-dessus l'image (comme SIkkiIcon).
-				const FString Letters = SIkkiItemSlot::MakeShortName(Skill->Name, Skill->Letters).ToString();
-				float LettersWidth = 0.f, LettersHeight = 0.f;
-				GetTextSize(Letters, LettersWidth, LettersHeight, nullptr, 0.8f);
-				DrawText(Letters, FLinearColor::White, X + HudSkillSize - LettersWidth - 3.f, Top + 1.f, nullptr, 0.8f);
-			}
-			else
-			{
-				DrawRect(Skill->Color, X, Top, HudSkillSize, HudSkillSize);
-				DrawText(SIkkiItemSlot::MakeShortName(Skill->Name, Skill->Letters).ToString(), FLinearColor::Black, X + 10.f, Top + 14.f, nullptr, 1.1f);
-			}
-
-			// Pas achetée : case éteinte.
-			if (Rank == 0)
-			{
-				DrawRect(FLinearColor(0.f, 0.f, 0.f, 0.75f), X, Top, HudSkillSize, HudSkillSize);
-			}
-			// Pas assez de Flux : voile violet.
-			if (FluxGauge && FluxGauge->GetFlux() < Skill->FluxCost)
-			{
-				DrawRect(FLinearColor(0.15f, 0.05f, 0.3f, 0.6f), X, Top, HudSkillSize, HudSkillSize);
-			}
-
-			// Recharge : un voile sombre qui se retire, et les secondes restantes.
-			float Duration = 0.f;
-			const float CooldownLeft = Skills->GetCooldownLeft(Skill->Id, Duration);
-			if (CooldownLeft > 0.f && Duration > 0.f)
-			{
-				const float Covered = HudSkillSize * FMath::Clamp(CooldownLeft / Duration, 0.f, 1.f);
-				DrawRect(FLinearColor(0.f, 0.f, 0.f, 0.7f), X, Top, HudSkillSize, Covered);
-				DrawText(FString::FromInt(FMath::CeilToInt(CooldownLeft)), FLinearColor::White, X + 12.f, Top + 12.f, nullptr, 1.3f);
-			}
-
-			// Buff en cours : cadre blanc et temps restant au-dessus.
-			const float BuffLeft = Skills->GetBuffTimeLeft(Skill->Id);
-			if (BuffLeft > 0.f)
-			{
-				DrawSquare(FVector2D(X + HudSkillSize * 0.5f, Top + HudSkillSize * 0.5f), HudSkillSize * 0.5f + 3.f, FLinearColor::White);
-				DrawText(FString::Printf(TEXT("%d s"), FMath::CeilToInt(BuffLeft)), FLinearColor::White, X + 8.f, Top - 36.f, nullptr, 1.f);
-			}
+			Paint.Frame(Corner, HudSkillBox, IkkiUiStyle::Panel().CopyWithNewOpacity(0.4f), IkkiUiStyle::Line().CopyWithNewOpacity(0.25f));
 		}
 		else
 		{
-			DrawRect(FLinearColor(1.f, 1.f, 1.f, 0.06f), X, Top, HudSkillSize, HudSkillSize);
-		}
-		DrawText(SIkkiSkillSlot::GetKeyText(Index).ToString(), IkkiHudColors::Light, X + 2.f, Top + HudSkillSize - 14.f, nullptr, 0.9f);
-	}
+			float Duration = 0.f;
+			const float CooldownLeft = Skills->GetCooldownLeft(Skill->Id, Duration);
+			const float BuffLeft = Skills->GetBuffTimeLeft(Skill->Id);
+			const bool bEnoughFlux = !FluxGauge || FluxGauge->GetFlux() >= Skill->FluxCost;
+			const bool bReady = Rank > 0 && bEnoughFlux && CooldownLeft <= 0.f;
 
-	// Bouclier en cours : ses points, au-dessus de la barre.
-	const UIkkiHealthComponent* Health = ViewedPawn.FindComponentByClass<UIkkiHealthComponent>();
-	if (Health && Health->GetShield() > 0.f)
-	{
-		DrawText(FString::Printf(TEXT("Bouclier %d"), FMath::CeilToInt(Health->GetShield())), IkkiHudColors::Blue, Left, Top - 62.f, nullptr, 1.3f);
+			// Prête : image et trait à pleine couleur. Pas achetée, en recharge ou pas assez de Flux : éteinte.
+			// Buff en cours : trait blanc.
+			const FLinearColor IconColor = Skill->Color.CopyWithNewOpacity(bReady ? 1.f : (Rank > 0 ? 0.45f : 0.2f));
+			Paint.Frame(Corner, HudSkillBox, (Skill->Color * 0.18f).CopyWithNewOpacity(0.85f),
+				BuffLeft > 0.f ? FLinearColor::White : IkkiUiStyle::Line().CopyWithNewOpacity(bReady ? 0.9f : 0.3f));
+			const FString Letters = SIkkiItemSlot::MakeShortName(Skill->Name, Skill->Letters).ToString();
+			if (UTexture2D* Image = IkkiIconLibrary::FindTexture(Skill->Icon))
+			{
+				Paint.Image(Image, Corner + FVector2D(7.f, 7.f), HudSkillBox - FVector2D(14.f, 14.f), IconColor);
+				Paint.Text(Letters, Corner + FVector2D(HudSkillSize - 6.f, 3.f), TinyFont, IkkiUiStyle::Text(), 1.f);
+			}
+			else
+			{
+				DrawInSkillBox(Paint, Corner, Letters, 15.f, IconColor);
+			}
+
+			// Pas assez de Flux : voile violet.
+			if (Rank > 0 && !bEnoughFlux)
+			{
+				Paint.Rect(Corner + FVector2D(4.f, 4.f), HudSkillBox - FVector2D(8.f, 8.f), FLinearColor(0.15f, 0.05f, 0.3f, 0.6f));
+			}
+			// Recharge : un voile sombre qui se retire, et les secondes restantes.
+			if (CooldownLeft > 0.f && Duration > 0.f)
+			{
+				const float Covered = (HudSkillSize - 8.f) * FMath::Clamp(CooldownLeft / Duration, 0.f, 1.f);
+				Paint.Rect(Corner + FVector2D(4.f, 4.f), FVector2D(HudSkillSize - 8.f, Covered), IkkiUiStyle::Background().CopyWithNewOpacity(0.75f));
+				DrawInSkillBox(Paint, Corner, FString::FromInt(FMath::CeilToInt(CooldownLeft)), 17.f, FLinearColor::White);
+			}
+			// Temps restant du buff, en bas à droite.
+			if (BuffLeft > 0.f)
+			{
+				Paint.Text(FString::Printf(TEXT("%d s"), FMath::CeilToInt(BuffLeft)), Corner + FVector2D(HudSkillSize - 6.f, HudSkillSize - 17.f), TinyFont, FLinearColor::White, 1.f);
+			}
+		}
+		Paint.Text(SIkkiSkillSlot::GetKeyText(Index).ToString(), Corner + FVector2D(6.f, HudSkillSize - 17.f), TinyFont, IkkiUiStyle::Accent());
 	}
 }

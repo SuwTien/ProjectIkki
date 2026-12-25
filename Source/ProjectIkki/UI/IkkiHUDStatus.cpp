@@ -1,221 +1,175 @@
 #include "UI/IkkiHUD.h"
-#include "Flight/IkkiRecoveryComponent.h"
 
+#include "Combat/IkkiHealthComponent.h"
+#include "Combat/IkkiMissileLauncherComponent.h"
+#include "Data/IkkiItemDefinition.h"
 #include "Engine/Canvas.h"
+#include "Engine/GameInstance.h"
+#include "Engine/World.h"
+#include "EngineUtils.h"
 #include "Flight/IkkiBoostComponent.h"
 #include "Flight/IkkiFlightComponent.h"
 #include "Flight/IkkiGroundSkimComponent.h"
 #include "Flight/IkkiHorizonComponent.h"
 #include "Flight/IkkiRollComponent.h"
-#include "Combat/IkkiHealthComponent.h"
-#include "Combat/IkkiMissileLauncherComponent.h"
 #include "Formation/IkkiFormationFlightComponent.h"
 #include "GameFramework/Pawn.h"
-#include "Data/IkkiItemDefinition.h"
-#include "Engine/GameInstance.h"
 #include "Inventory/IkkiInventory.h"
 #include "Inventory/IkkiLoadoutComponent.h"
-#include "Inventory/IkkiLootReceiverComponent.h"
-#include "Network/IkkiWarpComponent.h"
-#include "GameFramework/PlayerController.h"
-#include "Progression/IkkiXpReceiverComponent.h"
+#include "UI/Hud/IkkiHudPaint.h"
 #include "UI/IkkiHUDColors.h"
-#include "World/IkkiRaceCourse.h"
+#include "UI/Kit/IkkiUiStyle.h"
 #include "World/IkkiTestArena.h"
-#include "EngineUtils.h"
 
-// Textes d'état, jauges et panneau de course.
+// Panneaux du vol : le lieu en haut à gauche, l'avion en bas à gauche, la vitesse et les armes en bas à droite.
 
-void AIkkiHUD::DrawStatusTexts(const APawn& ViewedPawn, const UIkkiFlightComponent& Flight)
+namespace
 {
-	static const TCHAR* ThrottleNames[] = { TEXT("lente"), TEXT("normale"), TEXT("rapide") };
-	const FString SpeedText = FString::Printf(TEXT("Vitesse : %d km/h (%s)"),
-		FMath::RoundToInt(Flight.GetSpeed() * 0.036f),
-		ThrottleNames[static_cast<int32>(Flight.GetThrottle())]);
-	DrawText(SpeedText, FLinearColor::White, 40.f, 40.f, nullptr, 1.5f);
+	const FVector2D FlightPanelSize(400.f, 164.f);
+	constexpr float FlightPanelPadding = 20.f;
+	/** Sous cette part de vie, la jauge clignote en rouge. */
+	constexpr float FlightLowHealth = 0.3f;
 
-	const UIkkiFormationFlightComponent* FormationFlight = ViewedPawn.FindComponentByClass<UIkkiFormationFlightComponent>();
-	if (FormationFlight && FormationFlight->IsFollowing())
+	/** Une ligne de l'avion : nom, jauge, valeur. */
+	void DrawFlightRow(const FIkkiHudPaint& Paint, const FVector2D& Position, const TCHAR* Label, float Ratio, const FString& Value, const FLinearColor& Color)
 	{
-		DrawText(TEXT("Accroch\u00E9 au chef : la souris vise (G : se d\u00E9crocher)"), IkkiHudColors::Green, 40.f, 75.f, nullptr, 1.2f);
-	}
-	else if (const UIkkiHorizonComponent* Horizon = ViewedPawn.FindComponentByClass<UIkkiHorizonComponent>())
-	{
-		const FString Mode = Horizon->IsAutoHorizon() ? TEXT("Horizon automatique (X)") : TEXT("Mode libre (X) - R maintenu : vue arriere et remise a plat");
-		DrawText(Mode, FLinearColor::White, 40.f, 75.f, nullptr, 1.2f);
-	}
-
-	if (const UIkkiRollComponent* Roll = ViewedPawn.FindComponentByClass<UIkkiRollComponent>())
-	{
-		const float Left = Roll->GetCooldownLeft();
-		const FString RollText = Left > 0.f
-			? FString::Printf(TEXT("Tonneau (double Q/D) : recharge %.1f s"), Left)
-			: FString(TEXT("Tonneau (double Q/D) : pret"));
-		DrawText(RollText, FLinearColor::White, 40.f, 105.f, nullptr, 1.2f);
+		constexpr float LabelWidth = 92.f;
+		constexpr float ValueWidth = 88.f;
+		const float Width = FlightPanelSize.X - FlightPanelPadding * 2.f;
+		Paint.Text(Label, Position, IkkiUiStyle::SmallFont(), IkkiUiStyle::TextDim());
+		Paint.Gauge(Position + FVector2D(LabelWidth, 3.f), FVector2D(Width - LabelWidth - ValueWidth, 14.f), Ratio, Color);
+		Paint.Text(Value, Position + FVector2D(Width, 0.f), IkkiUiStyle::SmallFont(), IkkiUiStyle::Text(), 1.f);
 	}
 
-	if (const UIkkiGroundSkimComponent* Skim = ViewedPawn.FindComponentByClass<UIkkiGroundSkimComponent>())
+	/** Recharge d'une arme ou du tonneau : pleine et claire quand c'est prêt. */
+	void DrawFlightCooldown(const FIkkiHudPaint& Paint, const FVector2D& Position, float Width, const TCHAR* Label, const TCHAR* Key, float Left, float Total)
 	{
-		const float Bonus = Skim->GetSpeedBonus();
-		if (Bonus > 0.f)
-		{
-			const FString SkimText = FString::Printf(TEXT("Rase-mottes : +%d km/h"), FMath::RoundToInt(Bonus * 0.036f));
-			DrawText(SkimText, IkkiHudColors::Yellow, 40.f, 135.f, nullptr, 1.2f);
-		}
+		const bool bReady = Left <= 0.f;
+		Paint.Text(Label, Position, IkkiUiStyle::SmallFont(), bReady ? IkkiUiStyle::Accent() : IkkiUiStyle::TextDim());
+		Paint.Text(bReady ? FString(Key) : FString::Printf(TEXT("%.1f s"), Left), Position + FVector2D(Width, 0.f),
+			IkkiUiStyle::SmallFont(), IkkiUiStyle::TextDim(), 1.f);
+		Paint.Gauge(Position + FVector2D(0.f, 21.f), FVector2D(Width, 8.f), bReady ? 1.f : 1.f - Left / FMath::Max(Total, 0.01f),
+			bReady ? IkkiUiStyle::Line() : IkkiUiStyle::TextDim());
 	}
+}
 
-	if (const UIkkiMissileLauncherComponent* Launcher = ViewedPawn.FindComponentByClass<UIkkiMissileLauncherComponent>())
-	{
-		const float Left = Launcher->GetCooldownLeft();
-		const FString MissileText = Left > 0.f
-			? FString::Printf(TEXT("Missile (clic droit) : recharge %.1f s"), Left)
-			: FString(TEXT("Missile (clic droit) : pret"));
-		DrawText(MissileText, FLinearColor::White, 40.f, 165.f, nullptr, 1.2f);
-	}
-
-	DrawBoostGauge(ViewedPawn, 200.f);
-
-	// Vie de son propre avion (utile en ligne : les autres joueurs peuvent tirer).
-	if (const UIkkiHealthComponent* Health = ViewedPawn.FindComponentByClass<UIkkiHealthComponent>())
-	{
-		const FString HealthText = FString::Printf(TEXT("Vie : %d / %d"), FMath::RoundToInt(Health->GetHealth()), FMath::RoundToInt(Health->MaxHealth));
-		DrawText(HealthText, Health->GetHealthRatio() < 0.3f ? IkkiHudColors::Red : FLinearColor::White, 40.f, 255.f, nullptr, 1.2f);
-	}
-
+void AIkkiHUD::DrawFlightPanels(const APawn& ViewedPawn, const UIkkiFlightComponent& Flight)
+{
 	// Zone actuelle (changée par les portails).
-	if (const AIkkiTestArena* Arena = TActorIterator<AIkkiTestArena>(GetWorld()) ? *TActorIterator<AIkkiTestArena>(GetWorld()) : nullptr)
-	{
-		DrawText(FString::Printf(TEXT("Zone : %s"), *Arena->GetZoneName()), FLinearColor::White, 40.f, 285.f, nullptr, 1.2f);
-	}
+	const TActorIterator<AIkkiTestArena> Arena(GetWorld());
+	DrawPlacePanel(Arena ? Arena->GetZoneName() : FString());
+	DrawAircraftPanel(ViewedPawn);
+	DrawSpeedPanel(ViewedPawn, Flight);
+	DrawFlightMode(ViewedPawn);
+}
+
+void AIkkiHUD::DrawPlacePanel(const FString& PlaceName)
+{
+	const FIkkiHudPaint Paint(*Canvas);
+	const UIkkiInventory* Inventory = GetGameInstance()->GetSubsystem<UIkkiInventory>();
+	const FString Credits = Inventory ? FString::Printf(TEXT("%d cr\u00E9dits"), Inventory->GetCredits()) : FString();
+	const float TextWidth = FMath::Max(Paint.Measure(PlaceName, IkkiUiStyle::HeadingFont()).X, Paint.Measure(Credits, IkkiUiStyle::BodyFont()).X);
+
+	const FVector2D Corner(FIkkiHudPaint::ScreenMargin, FIkkiHudPaint::ScreenMargin);
+	Paint.Panel(Corner, FVector2D(FMath::Max(220.f, TextWidth + FlightPanelPadding * 2.f), 82.f), IkkiUiStyle::Line());
+	Paint.Text(PlaceName, Corner + FVector2D(FlightPanelPadding, 10.f), IkkiUiStyle::HeadingFont(), IkkiUiStyle::Text());
+	Paint.Text(Credits, Corner + FVector2D(FlightPanelPadding, 46.f), IkkiUiStyle::BodyFont(), IkkiHudColors::Yellow);
+}
+
+void AIkkiHUD::DrawAircraftPanel(const APawn& ViewedPawn)
+{
+	const FIkkiHudPaint Paint(*Canvas);
+	const UIkkiHealthComponent* Health = ViewedPawn.FindComponentByClass<UIkkiHealthComponent>();
+	const bool bLowHealth = Health && Health->GetHealthRatio() < FlightLowHealth;
+	const float Blink = 0.65f + 0.35f * FMath::Sin(GetWorld()->GetTimeSeconds() * 9.f);
+
+	const FVector2D Corner(FIkkiHudPaint::ScreenMargin, FIkkiHudPaint::ScreenHeight - FIkkiHudPaint::ScreenMargin - FlightPanelSize.Y);
+	Paint.Panel(Corner, FlightPanelSize, bLowHealth ? IkkiHudColors::Red.CopyWithNewOpacity(Blink) : IkkiUiStyle::Line());
 
 	// Classe de l'avion (choisie au hangar) : seuls les objets de cette classe ont un effet.
 	const UIkkiLoadoutComponent* Loadout = ViewedPawn.FindComponentByClass<UIkkiLoadoutComponent>();
 	if (Loadout && Loadout->GetAircraftClass() != 0)
 	{
-		DrawText(FString::Printf(TEXT("Avion : %s  niveau %d"), *IkkiAircraftClass::GetName(Loadout->GetAircraftClass()), Loadout->GetClassLevel()), FLinearColor::White, 40.f, 315.f, nullptr, 1.2f);
+		Paint.Text(IkkiAircraftClass::GetName(Loadout->GetAircraftClass()), Corner + FVector2D(FlightPanelPadding, 12.f), IkkiUiStyle::ButtonFont(), IkkiUiStyle::Accent());
+		Paint.Text(FString::Printf(TEXT("Niveau %d"), Loadout->GetClassLevel()), Corner + FVector2D(FlightPanelSize.X - FlightPanelPadding, 15.f),
+			IkkiUiStyle::BodyFont(), IkkiUiStyle::Text(), 1.f);
 	}
 
-	// Crédits du joueur, et dernier butin ramassé.
-	if (const UIkkiInventory* Inventory = GetGameInstance()->GetSubsystem<UIkkiInventory>())
+	FVector2D Row = Corner + FVector2D(FlightPanelPadding, 54.f);
+	const FVector2D RowStep(0.f, 32.f);
+	if (Health)
 	{
-		DrawText(FString::Printf(TEXT("Cr\u00E9dits : %d"), Inventory->GetCredits()), FLinearColor::White, 40.f, 345.f, nullptr, 1.2f);
+		DrawFlightRow(Paint, Row, TEXT("VIE"), Health->GetHealthRatio(),
+			FString::Printf(TEXT("%d / %d"), FMath::CeilToInt(Health->GetHealth()), FMath::RoundToInt(Health->MaxHealth)),
+			bLowHealth ? IkkiHudColors::Red.CopyWithNewOpacity(Blink) : IkkiUiStyle::Line());
+		// Bouclier à la même échelle que la vie, comme dans les bulles de la formation.
+		DrawFlightRow(Paint, Row + RowStep, TEXT("BOUCLIER"), Health->GetShield() / FMath::Max(1.f, Health->MaxHealth),
+			FString::FromInt(FMath::CeilToInt(Health->GetShield())), IkkiHudColors::Blue);
 	}
-	const UIkkiLootReceiverComponent* Receiver = ViewedPawn.FindComponentByClass<UIkkiLootReceiverComponent>();
-	const FString LootMessage = Receiver ? Receiver->GetRecentMessage() : FString();
-	if (!LootMessage.IsEmpty())
+	if (const UIkkiBoostComponent* Boost = ViewedPawn.FindComponentByClass<UIkkiBoostComponent>())
 	{
-		DrawText(LootMessage, IkkiHudColors::Yellow, 40.f, 375.f, nullptr, 1.3f);
-	}
-	// Expérience gagnée ; un niveau gagné s'affiche en grand en haut de l'écran.
-	const UIkkiXpReceiverComponent* XpReceiver = ViewedPawn.FindComponentByClass<UIkkiXpReceiverComponent>();
-	const FString XpMessage = XpReceiver ? XpReceiver->GetRecentMessage() : FString();
-	if (XpReceiver && XpReceiver->IsLevelUpMessage())
-	{
-		float Width = 0.f, Height = 0.f;
-		GetTextSize(XpMessage, Width, Height, nullptr, 3.f);
-		DrawText(XpMessage, IkkiHudColors::Yellow, (Canvas->ClipX - Width) * 0.5f, Canvas->ClipY * 0.2f, nullptr, 3.f);
-	}
-	else if (!XpMessage.IsEmpty())
-	{
-		DrawText(XpMessage, FLinearColor(0.6f, 0.85f, 1.f), 40.f, 405.f, nullptr, 1.2f);
-	}
-
-	// Abattu : compte à rebours au centre de l'écran.
-	const UIkkiRecoveryComponent* Recovery = ViewedPawn.FindComponentByClass<UIkkiRecoveryComponent>();
-	if (Recovery && Recovery->IsDowned())
-	{
-		// Gros « GAME OVER » bien centré, clin d’œil aux vieux jeux (Ced), et le compte à rebours dessous.
-		const FString Title = TEXT("GAME OVER");
-		const FString Countdown = FString::Printf(TEXT("R\u00E9apparition dans %d s"), FMath::CeilToInt(Recovery->GetRespawnTimeLeft()));
-		float TitleWidth = 0.f, TitleHeight = 0.f, CountWidth = 0.f, CountHeight = 0.f;
-		GetTextSize(Title, TitleWidth, TitleHeight, nullptr, 5.f);
-		GetTextSize(Countdown, CountWidth, CountHeight, nullptr, 2.f);
-		DrawRect(FLinearColor(0.f, 0.f, 0.f, 0.35f), 0.f, ScreenCenter.Y - TitleHeight - 20.f, Canvas->ClipX, TitleHeight + CountHeight + 40.f);
-		DrawText(Title, IkkiHudColors::Red, ScreenCenter.X - TitleWidth * 0.5f, ScreenCenter.Y - TitleHeight - 10.f, nullptr, 5.f);
-		DrawText(Countdown, IkkiHudColors::Light, ScreenCenter.X - CountWidth * 0.5f, ScreenCenter.Y + 5.f, nullptr, 2.f);
+		const FLinearColor Color = Boost->IsExhausted() ? IkkiHudColors::Red : (Boost->IsBoosting() ? IkkiHudColors::Yellow : IkkiHudColors::Orange);
+		DrawFlightRow(Paint, Row + RowStep * 2.f, TEXT("BOOST"), Boost->GetReserveRatio(),
+			Boost->IsExhausted() ? FString(TEXT("vide")) : FString::Printf(TEXT("%d %%"), FMath::RoundToInt(Boost->GetReserveRatio() * 100.f)), Color);
 	}
 }
 
-void AIkkiHUD::DrawWarpMessage()
+void AIkkiHUD::DrawSpeedPanel(const APawn& ViewedPawn, const UIkkiFlightComponent& Flight)
 {
-	const UIkkiWarpComponent* Warp = PlayerOwner->FindComponentByClass<UIkkiWarpComponent>();
-	const FString Message = Warp ? Warp->GetRecentMessage() : FString();
-	if (!Message.IsEmpty())
+	const FIkkiHudPaint Paint(*Canvas);
+	const FVector2D Corner = FVector2D(Paint.GetScreenWidth(), FIkkiHudPaint::ScreenHeight) - FlightPanelSize - FVector2D(FIkkiHudPaint::ScreenMargin, FIkkiHudPaint::ScreenMargin);
+	const float Left = Corner.X + FlightPanelPadding;
+	const float Right = Corner.X + FlightPanelSize.X - FlightPanelPadding;
+	Paint.Panel(Corner, FlightPanelSize, IkkiUiStyle::Line());
+
+	// Vitesse en grand, et le bonus de rase-mottes à côté.
+	const FString Speed = FString::FromInt(FMath::RoundToInt(Flight.GetSpeed() * 0.036f));
+	Paint.Text(Speed, FVector2D(Left, Corner.Y + 6.f), IkkiUiStyle::TitleFont(), IkkiUiStyle::Text());
+	const float UnitLeft = Left + Paint.Measure(Speed, IkkiUiStyle::TitleFont()).X + 8.f;
+	Paint.Text(TEXT("km/h"), FVector2D(UnitLeft, Corner.Y + 32.f), IkkiUiStyle::SmallFont(), IkkiUiStyle::TextDim());
+	const UIkkiGroundSkimComponent* Skim = ViewedPawn.FindComponentByClass<UIkkiGroundSkimComponent>();
+	const int32 SkimBonus = Skim ? FMath::RoundToInt(Skim->GetSpeedBonus() * 0.036f) : 0;
+	if (SkimBonus > 0)
 	{
-		float Width = 0.f, Height = 0.f;
-		GetTextSize(Message, Width, Height, nullptr, 1.8f);
-		DrawText(Message, IkkiHudColors::Yellow, (Canvas->ClipX - Width) * 0.5f, Canvas->ClipY * 0.14f, nullptr, 1.8f);
+		Paint.Text(FString::Printf(TEXT("+%d rase-mottes"), SkimBonus), FVector2D(UnitLeft, Corner.Y + 13.f), IkkiUiStyle::SmallFont(), IkkiHudColors::Yellow);
+	}
+	Paint.Text(FString::Printf(TEXT("Alt. %d m"), FMath::RoundToInt(FMath::Max(0.0, ViewedPawn.GetActorLocation().Z) * 0.01)),
+		FVector2D(Right, Corner.Y + 32.f), IkkiUiStyle::SmallFont(), IkkiUiStyle::TextDim(), 1.f);
+
+	// Gaz : un cran allumé par vitesse.
+	static const TCHAR* ThrottleNames[] = { TEXT("lente"), TEXT("normale"), TEXT("rapide") };
+	const int32 Throttle = static_cast<int32>(Flight.GetThrottle());
+	constexpr float NotchWidth = 84.f;
+	for (int32 Notch = 0; Notch < 3; ++Notch)
+	{
+		Paint.Rect(FVector2D(Left + Notch * (NotchWidth + 6.f), Corner.Y + 76.f), FVector2D(NotchWidth, 8.f),
+			Notch <= Throttle ? IkkiUiStyle::Line() : IkkiUiStyle::Card().CopyWithNewOpacity(0.7f));
+	}
+	Paint.Text(ThrottleNames[Throttle], FVector2D(Right, Corner.Y + 69.f), IkkiUiStyle::SmallFont(), IkkiUiStyle::Text(), 1.f);
+
+	constexpr float CooldownWidth = 168.f;
+	if (const UIkkiMissileLauncherComponent* Launcher = ViewedPawn.FindComponentByClass<UIkkiMissileLauncherComponent>())
+	{
+		DrawFlightCooldown(Paint, FVector2D(Left, Corner.Y + 106.f), CooldownWidth, TEXT("MISSILE"), TEXT("clic droit"), Launcher->GetCooldownLeft(), Launcher->Settings.Cooldown);
+	}
+	if (const UIkkiRollComponent* Roll = ViewedPawn.FindComponentByClass<UIkkiRollComponent>())
+	{
+		DrawFlightCooldown(Paint, FVector2D(Right - CooldownWidth, Corner.Y + 106.f), CooldownWidth, TEXT("TONNEAU"), TEXT("2x Q ou D"), Roll->GetCooldownLeft(), Roll->Settings.Cooldown);
 	}
 }
 
-void AIkkiHUD::DrawBoostGauge(const APawn& ViewedPawn, float Top)
+void AIkkiHUD::DrawFlightMode(const APawn& ViewedPawn)
 {
-	const UIkkiBoostComponent* Boost = ViewedPawn.FindComponentByClass<UIkkiBoostComponent>();
-	if (!Boost)
+	const FIkkiHudPaint Paint(*Canvas);
+	const FVector2D Position(Paint.GetScreenWidth() - FIkkiHudPaint::ScreenMargin,
+		FIkkiHudPaint::ScreenHeight - FIkkiHudPaint::ScreenMargin - FlightPanelSize.Y - 10.f - FIkkiHudPaint::ChipHeight);
+	const UIkkiFormationFlightComponent* FormationFlight = ViewedPawn.FindComponentByClass<UIkkiFormationFlightComponent>();
+	if (FormationFlight && FormationFlight->IsFollowing())
 	{
-		return;
+		Paint.Chip(TEXT("Accroch\u00E9 au chef   G : se d\u00E9crocher"), Position, IkkiHudColors::Green, 1.f);
 	}
-
-	const float Left = 40.f;
-	const float Width = 240.f;
-	const float Height = 14.f;
-	DrawText(TEXT("Boost (Espace)"), FLinearColor::White, Left, Top, nullptr, 1.2f);
-	DrawRect(FLinearColor(0.f, 0.f, 0.f, 0.5f), Left, Top + 28.f, Width, Height);
-	const FLinearColor GaugeColor = Boost->IsExhausted() ? IkkiHudColors::Red : (Boost->IsBoosting() ? IkkiHudColors::Blue : FLinearColor::White);
-	DrawRect(GaugeColor, Left, Top + 28.f, Width * Boost->GetReserveRatio(), Height);
-}
-
-namespace
-{
-	FString FormatLapTime(float Seconds)
+	else if (const UIkkiHorizonComponent* Horizon = ViewedPawn.FindComponentByClass<UIkkiHorizonComponent>())
 	{
-		const int32 Minutes = FMath::FloorToInt(Seconds / 60.f);
-		return FString::Printf(TEXT("%d:%04.1f"), Minutes, Seconds - Minutes * 60.f);
+		Paint.Chip(Horizon->IsAutoHorizon() ? TEXT("X : horizon automatique") : TEXT("X : mode libre   R : vue arri\u00E8re, remise \u00E0 plat"), Position, IkkiUiStyle::TextDim(), 1.f);
 	}
-}
-
-AIkkiRaceCourse* AIkkiHUD::FindRaceCourse() const
-{
-	TActorIterator<AIkkiRaceCourse> It(GetWorld());
-	return It ? *It : nullptr;
-}
-
-void AIkkiHUD::DrawRaceMarker()
-{
-	const AIkkiRaceCourse* Course = FindRaceCourse();
-	if (!Course)
-	{
-		return;
-	}
-
-	// Prochain anneau : une flèche verte au bord du grand cercle s'il n'est pas dedans.
-	FVector2D OnScreen;
-	const FVector GateLocation = Course->GetNextGateLocation();
-	if (!ProjectIfInFront(GateLocation, OnScreen) || FVector2D::Distance(OnScreen, ScreenCenter) > SteerRadius)
-	{
-		DrawEdgeArrow(GateLocation, 18.f, IkkiHudColors::Green);
-	}
-
-	FString Text;
-	if (!Course->IsRunning())
-	{
-		Text = TEXT("Course : passez l'anneau vert pour partir");
-	}
-	else
-	{
-		const int32 Next = Course->GetNextGateIndex();
-		const FString GateText = Next == 0
-			? FString(TEXT("arrivee"))
-			: FString::Printf(TEXT("anneau %d/%d"), Next, Course->GetGateCount() - 1);
-		Text = FString::Printf(TEXT("Course : %s - %s"), *GateText, *FormatLapTime(Course->GetCurrentLapTime()));
-	}
-	if (Course->GetLastLapTime() > 0.f)
-	{
-		Text += FString::Printf(TEXT("   Dernier tour %s   Meilleur %s"),
-			*FormatLapTime(Course->GetLastLapTime()), *FormatLapTime(Course->GetBestLapTime()));
-	}
-
-	float Width = 0.f, Height = 0.f;
-	GetTextSize(Text, Width, Height, nullptr, 1.4f);
-	DrawText(Text, IkkiHudColors::Green, (Canvas->ClipX - Width) * 0.5f, 30.f, nullptr, 1.4f);
 }

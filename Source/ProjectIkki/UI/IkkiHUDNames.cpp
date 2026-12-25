@@ -1,18 +1,15 @@
 #include "UI/IkkiHUD.h"
 
 #include "Camera/PlayerCameraManager.h"
-#include "CanvasItem.h"
 #include "Combat/IkkiAimComponent.h"
 #include "Combat/IkkiTargetableComponent.h"
 #include "Core/IkkiPlayerState.h"
 #include "Engine/Canvas.h"
 #include "Engine/GameInstance.h"
-#include "Fonts/FontMeasure.h"
 #include "Formation/IkkiFormations.h"
-#include "Framework/Application/SlateApplication.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
-#include "Rendering/SlateRenderer.h"
+#include "UI/Hud/IkkiHudPaint.h"
 #include "UI/Kit/IkkiUiStyle.h"
 #include "UI/NameTags/IkkiNameTagComponent.h"
 #include "UI/NameTags/IkkiNameTagRules.h"
@@ -26,8 +23,6 @@ namespace
 	constexpr float NameTagLockedClearance = 56.f;
 	/** Le nom s'efface sur la dernière partie de sa distance maximale. */
 	constexpr float NameTagFadeStart = 0.7f;
-	/** Les tailles du tableau sont données pour cette hauteur d'écran. */
-	constexpr float NameTagReferenceHeight = 1080.f;
 }
 
 void AIkkiHUD::DrawNameTags(const APawn& ViewedPawn)
@@ -88,16 +83,9 @@ void AIkkiHUD::DrawNameTags(const APawn& ViewedPawn)
 
 void AIkkiHUD::DrawNameTag(const FString& Text, const FVector2D& Bottom, const FLinearColor& Color, float Size)
 {
-	if (Text.IsEmpty() || Color.A <= 0.f)
-	{
-		return;
-	}
 	// Police des menus, nette à toutes les tailles (celle du HUD est une image qu'on étire).
-	FSlateFontInfo Font = IkkiUiStyle::BodyFont();
-	Font.Size = FMath::RoundToInt(Size * Canvas->ClipY / NameTagReferenceHeight);
-	const FVector2D Extent(FSlateApplication::Get().GetRenderer()->GetFontMeasureService()->Measure(Text, Font));
-
-	FCanvasTextItem Item(FVector2D(Bottom.X - Extent.X * 0.5f, Bottom.Y - Extent.Y), FText::FromString(Text), Font, Color);
-	Item.EnableShadow(FLinearColor(0.f, 0.f, 0.f, 0.8f * Color.A));
-	Canvas->DrawItem(Item);
+	const FIkkiHudPaint Paint(*Canvas);
+	const FSlateFontInfo Font = FIkkiHudPaint::Resize(IkkiUiStyle::BodyFont(), Size);
+	const FVector2D Position = Bottom / Paint.GetScale() - FVector2D(0.f, Paint.Measure(Text, Font).Y);
+	Paint.Text(Text, Position, Font, Color, 0.5f);
 }

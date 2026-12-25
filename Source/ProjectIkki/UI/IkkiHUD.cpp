@@ -20,6 +20,7 @@
 #include "GameFramework/PlayerController.h"
 #include "Skills/IkkiSkillTargetingComponent.h"
 #include "Town/IkkiTownCharacter.h"
+#include "UI/Kit/IkkiUiStyle.h"
 
 void AIkkiHUD::DrawHUD()
 {
@@ -55,8 +56,9 @@ void AIkkiHUD::DrawHUD()
 	DrawAimCircle(*ViewedPawn);
 	DrawTargetMarkers(*ViewedPawn);
 	DrawRaceMarker();
-	DrawStatusTexts(*ViewedPawn, *Flight);
+	DrawFlightPanels(*ViewedPawn, *Flight);
 	DrawSkillBar(*ViewedPawn);
+	DrawFlightMessages(*ViewedPawn);
 	if (const UIkkiSkillTargetingComponent* Targeting = GetActiveTargeting())
 	{
 		DrawSkillTargets(*Targeting);
@@ -65,7 +67,7 @@ void AIkkiHUD::DrawHUD()
 
 void AIkkiHUD::DrawSteerCircle(const UIkkiFlightComponent& Flight)
 {
-	DrawCircle(ScreenCenter, SteerRadius, IkkiHudColors::Light);
+	DrawCircle(ScreenCenter, SteerRadius, IkkiUiStyle::Line().CopyWithNewOpacity(0.35f));
 
 	// Y du curseur positif vers le haut, Y de l'écran positif vers le bas.
 	const FVector2D Cursor = Flight.GetSteerCursor();

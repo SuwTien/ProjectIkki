@@ -7,6 +7,7 @@
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "Skills/IkkiSkillTargetingComponent.h"
+#include "UI/Hud/IkkiHudPaint.h"
 #include "UI/IkkiHUDColors.h"
 
 // Choix de la cible d'une compétence : joueurs cliquables à l'écran (les bulles sont dans IkkiHUDFormation.cpp).
@@ -44,9 +45,8 @@ void AIkkiHUD::DrawSkillTargets(const UIkkiSkillTargetingComponent& Targeting)
 		return;
 	}
 	const FString Help = FString::Printf(TEXT("%s : cliquez sur un joueur. \u00C9chap : annuler"), *Skill->Name);
-	float Width = 0.f, Height = 0.f;
-	GetTextSize(Help, Width, Height, nullptr, 1.6f);
-	DrawText(Help, IkkiHudColors::Green, ScreenCenter.X - Width * 0.5f, Canvas->ClipY * 0.72f, nullptr, 1.6f);
+	const FIkkiHudPaint Paint(*Canvas);
+	Paint.Chip(Help, FVector2D(Paint.GetScreenWidth() * 0.5f, FIkkiHudPaint::ScreenHeight * 0.72f), IkkiHudColors::Green, 0.5f);
 
 	TArray<AIkkiPlayerState*> Players;
 	IkkiFormations::GetPlayers(*GetWorld(), Players);
