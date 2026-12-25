@@ -13,4 +13,7 @@ public:
 	SLATE_END_ARGS()
 
 	void Construct(const FArguments& InArgs);
+
+	/** Le verre sombre et son trait lumineux, sans titre, autour d'un contenu. */
+	static TSharedRef<SWidget> MakeGlass(const TSharedRef<SWidget>& Content);
 };

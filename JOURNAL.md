@@ -362,3 +362,10 @@
 
 ## Courir en ville (25/12/2026, branche claude/project-thread-eci4v3)
 - Demande de Ced (18h12) : courir en ville avec Shift. Touche maintenue : 12 m/s au lieu de 6,5 (`FIkkiWalkSettings::RunSpeed`). En vol, Shift cible toujours.
+
+## Étape 29a : style Hologramme et structure commune des boutiques (25/12/2026, branche claude/project-thread-dive1p, à tester)
+- Demande de Ced (18h10) : travailler le côté graphique de l'interface et une vraie structure pour les boutiques, « une impression de beau jeu » ; un peu futuriste, science-fiction, mais arcade : des choses sérieuses et d'autres moins.
+- Trois maquettes proposées, Ced choisit la A, « Hologramme » (18h15).
+- Tous les menus prennent la charte (`IkkiUiStyle`, `Data/Interface/`). Boutiques : même cadre partout, cartes et détail pour les objets et l'atelier, une phrase par marchand (colonne Phrase de `Boutiques.csv`, facultative).
+- En ville : même stand pour toutes, teinté par la couleur du tableau. Boutique ouverte = la vue se tourne vers le marchand, la page est à droite.
+- Pas encore fait : le HUD de vol, le robot du Bric-à-brac.

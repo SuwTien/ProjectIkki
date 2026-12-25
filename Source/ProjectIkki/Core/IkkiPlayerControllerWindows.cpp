@@ -16,6 +16,12 @@
 #include "UI/Town/SIkkiShopWindow.h"
 #include "World/IkkiZoneCatalog.h"
 
+namespace
+{
+	/** Durée du passage entre la vue du personnage et celle de la boutique, en secondes. */
+	constexpr float ShopViewBlendTime = 0.25f;
+}
+
 bool AIkkiPlayerController::IsWindowOpen() const
 {
 	return GameWindow && GameWindow->IsOpen();
@@ -26,6 +32,11 @@ void AIkkiPlayerController::CloseWindow()
 	if (IsWindowOpen())
 	{
 		GameWindow->Close();
+	}
+	// Rend la vue au personnage après une boutique.
+	if (GetPawn() && Cast<AIkkiShopStand>(GetViewTarget()))
+	{
+		SetViewTargetWithBlend(GetPawn(), ShopViewBlendTime);
 	}
 	if (PendingAnswer)
 	{
@@ -157,6 +168,10 @@ void AIkkiPlayerController::OpenAimedShop()
 		AircraftContent = Window->GetAircraftWindow();
 		return Window;
 	});
+	if (Stand->IsInWall())
+	{
+		SetViewTargetWithBlend(const_cast<AIkkiShopStand*>(Stand), ShopViewBlendTime);
+	}
 }
 
 void AIkkiPlayerController::OnEscape()

@@ -27,7 +27,7 @@ void SIkkiConfirm::Construct(const FArguments& InArgs)
 				SNew(SHorizontalBox)
 				+ SHorizontalBox::Slot().AutoWidth().Padding(IkkiUiStyle::Spacing * 0.5f, 0.f)
 				[
-					SNew(SIkkiButton).Text(InArgs._ConfirmText).OnClicked(InArgs._OnConfirm)
+					SNew(SIkkiButton).Primary(true).Text(InArgs._ConfirmText).OnClicked(InArgs._OnConfirm)
 				]
 				+ SHorizontalBox::Slot().AutoWidth().Padding(IkkiUiStyle::Spacing * 0.5f, 0.f)
 				[

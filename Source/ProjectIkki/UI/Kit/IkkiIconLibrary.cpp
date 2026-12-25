@@ -33,20 +33,25 @@ namespace
 			return Found->Texture ? Found : nullptr;
 		}
 		FIkkiLoadedIcon& Icon = Loaded.Add(IconName);
-		const FString File = IkkiCsv::GetDataPath(FString::Printf(TEXT("Icones/%s.png"), *IconName.ToString().ToLower()));
-		if (!FPaths::FileExists(File))
-		{
-			return nullptr;
-		}
-		Icon.Texture = FImageUtils::ImportFileAsTexture2D(File);
+		Icon.Texture = IkkiIconLibrary::LoadDataTexture(FString::Printf(TEXT("Icones/%s.png"), *IconName.ToString().ToLower()));
 		if (!Icon.Texture)
 		{
 			return nullptr;
 		}
-		Icon.Texture->AddToRoot(); // Gardée pour toute la partie.
 		Icon.Brush = MakeShared<FSlateImageBrush>(Icon.Texture, FVector2D(Icon.Texture->GetSizeX(), Icon.Texture->GetSizeY()));
 		return &Icon;
 	}
+}
+
+UTexture2D* IkkiIconLibrary::LoadDataTexture(const FString& RelativePath)
+{
+	const FString File = IkkiCsv::GetDataPath(RelativePath);
+	UTexture2D* Texture = FPaths::FileExists(File) ? FImageUtils::ImportFileAsTexture2D(File) : nullptr;
+	if (Texture)
+	{
+		Texture->AddToRoot();
+	}
+	return Texture;
 }
 
 const FSlateBrush* IkkiIconLibrary::FindBrush(FName IconName)

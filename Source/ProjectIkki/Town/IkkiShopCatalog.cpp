@@ -6,7 +6,7 @@ DEFINE_LOG_CATEGORY_STATIC(LogIkkiShops, Log, All);
 
 namespace
 {
-	enum EShopColumn : int32 { ShopColPlace, ShopColName, ShopColKind, ShopColTypes, ShopColColor, ShopColLook, ShopColumnCount };
+	enum EShopColumn : int32 { ShopColPlace, ShopColName, ShopColKind, ShopColTypes, ShopColColor, ShopColLook, ShopColumnCount, ShopColPhrase = ShopColumnCount };
 
 	/** Valeur associée à un mot du tableau, ou nullptr si le mot est inconnu. */
 	template <typename TValue>
@@ -57,6 +57,8 @@ namespace
 			Shop.Kind = *Kind;
 			Shop.Color = FLinearColor::FromSRGBColor(FColor::FromHex(Fields[ShopColColor]));
 			Shop.LookId = FName(*Fields[ShopColLook]);
+			// Colonne facultative.
+			Shop.Phrase = Fields.IsValidIndex(ShopColPhrase) ? Fields[ShopColPhrase] : FString();
 			// « ELECTRONIQUE+MATERIAUX » : plusieurs types dans la même boutique.
 			TArray<FString> TypeWords;
 			Fields[ShopColTypes].ParseIntoArray(TypeWords, TEXT("+"));

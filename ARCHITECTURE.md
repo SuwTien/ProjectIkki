@@ -42,8 +42,8 @@
 | `AIkkiTownCharacter` | Petit personnage (`ACharacter`, réseau et prédiction d'Unreal) : modèle 3D choisi (`UIkkiLookComponent`, fichiers hors du dépôt, voir `CREDITS.md`), sinon silhouette en formes simples ; tout est accroché au mesh (lissé chez les autres joueurs), caméra derrière lui. Les joueurs se traversent. |
 | `UIkkiWalkComponent` | Marche, course (Shift, la touche Cibler) selon la caméra et vue à la souris, sans saut. Marcher = commande réduite, prédite par Unreal. Réglages : `FIkkiWalkSettings`. |
 | `UIkkiWalkCycleComponent` | Balance bras et jambes de la silhouette en formes simples (arrêté avec un modèle 3D). |
-| `IkkiShops` (`IkkiShopCatalog`) | Boutiques lues dans `Data/Boutiques.csv` (`FIkkiTownShop`) : Place;Nom;Genre;Types;Couleur;Personnage. Genre = OBJETS, COMPETENCES, COFFRE, VENDRE, ATELIER, HANGAR ou WARP ; Types = types d'objets vendus, séparés par « + ». Une ligne de plus = une boutique de plus. Place 0 = milieu de la place. |
-| `AIkkiShopStand` | Une boutique : renfoncement dans le mur, comptoir, auvent et marchand (ou le coffre, à la place 0), et le plan invisible qui reçoit le clic (il ne répond qu'au canal Visibility). Créée par `AIkkiTown` sur chaque machine, sans réseau. |
+| `IkkiShops` (`IkkiShopCatalog`) | Boutiques lues dans `Data/Boutiques.csv` (`FIkkiTownShop`) : Place;Nom;Genre;Types;Couleur;Personnage;Phrase. Genre = OBJETS, COMPETENCES, COFFRE, VENDRE, ATELIER, HANGAR ou WARP ; Types = types d'objets vendus, séparés par « + ». Une ligne de plus = une boutique de plus. Place 0 = milieu de la place. |
+| `AIkkiShopStand` | Une boutique : renfoncement dans le mur, comptoir, auvent et marchand (ou le coffre, à la place 0), et le plan invisible qui reçoit le clic (il ne répond qu'au canal Visibility). Décor commun teinté par la couleur de la boutique : néons, étagères, caisses. `ShopView` : vue sur le marchand quand la boutique est ouverte. Créée par `AIkkiTown` sur chaque machine, sans réseau. |
 | `AIkkiMerchant` | Le marchand : `AIkkiTownCharacter` immobile et non répliqué, apparence de la colonne Personnage. |
 | `UIkkiInteractComponent` | Sur le personnage : boutique visée à moins de 20 m, selon le cap de la caméra seulement (`GetAimedShop`). |
 | `SIkkiShopWindow`, `SIkkiChestPage` (`UI/Town/`) | Fenêtre d'une boutique de la ville : choisit la page selon le genre, en réutilisant la fenêtre de l'avion pour le hangar ; page du coffre (coffre et sac côte à côte). |
@@ -111,9 +111,10 @@
 ### UI/Kit/ (charte graphique, réutilisable)
 | Classe | Rôle |
 |---|---|
-| `IkkiUiStyle` | **Seul endroit** des couleurs, polices et tailles des menus. |
-| `SIkkiButton` | Bouton à la charte (Slate). |
-| `SIkkiPanel` | Panneau centré avec titre ; chaque page de menu en est un. |
+| `IkkiUiStyle` | **Seul endroit** des couleurs, polices et tailles des menus, style « Hologramme » (verre sombre, traits turquoise, coins coupés). Formes blanches étirables et police Chakra Petch dans `Data/Interface/`. |
+| `SIkkiButton` | Bouton à la charte (Slate) ; `Primary` = action principale de la page, en couleur vive. |
+| `SIkkiCard` | Carte à choisir dans une liste : icône, coin, nom, ligne du bas ; choisie = trait lumineux, éteinte = ne convient pas. |
+| `SIkkiPanel` | Panneau centré avec titre ; chaque page de menu en est un. `MakeGlass` = le verre et son trait autour d'un contenu. |
 | `SIkkiIcon`, `IkkiIconLibrary` | Icône commune de toutes les cases (objets, compétences, HUD) : image `Data/Icones/<nom>.png` (colonne Icone des tableaux, blanche, teintée de la couleur de la ligne sur fond sombre ; sans image, carré de couleur et initiales) + petit texte en bas (« LV.2 », quantité), en haut à gauche (touche) et en haut à droite (lettres, sur une image). Colonne Lettres : vide = initiales du nom, « - » = aucune, sinon le texte écrit. Images game-icons.net, CC BY 3.0 : `CREDITS.md`, et une ligne au menu d'accueil. |
 | `SIkkiTabs` | Onglets (rangée de boutons + une page visible) ; `Select`, `GetActiveIndex`, `OnTabSelected`. |
 | `SIkkiLoadingScreen` | Écran de chargement (fond sombre, texte au centre). |
@@ -126,9 +127,11 @@
 | `UIkkiMenuStage` | Caméra fixe du menu et le personnage exposé devant. |
 | `SIkkiHomePage` (`Home/`) | Accueil : personnages à gauche, celui qu'on a choisi au milieu, Solo / Héberger / Rejoindre à droite ; en bas Nouveau, Réinitialiser, Effacer, Réglages, Quitter. Sans personnage, ouvre la création. |
 | `SIkkiCharacterForm` (`Home/`) | Pop-up de création : nom et apparence (liste de `Personnages.csv`), choix définitif. |
-| `SIkkiWorkshopPage` (`UI/Town/`) | Atelier : une ligne par recette (ce qu'on a / ce qu'il faut), bouton Fabriquer, crédits et résultat. |
+| `SIkkiShopFrame` (`UI/Town/`) | Cadre commun des boutiques, à droite de l'écran : nom, phrase du marchand (colonne Phrase de `Boutiques.csv`), crédits, contenu, message, Fermer. |
+| `SIkkiShopBrowser` (`UI/Town/`) | Contenu commun des boutiques à liste : cartes à gauche, détail et bouton d'action à droite. |
+| `SIkkiWorkshopPage` (`UI/Town/`) | Atelier : une carte par recette, le détail montre ce qu'on a / ce qu'il faut, bouton Fabriquer. |
 | `SIkkiSellPage` (`UI/Town/`) | Boutique Vendre : inventaire (clic droit sur le sac = vendre) et liste des objets vendus avec Récupérer. |
-| `SIkkiShopPage` (`UI/Town/`) | Boutique d'un ou plusieurs types d'objets (`ShowItems`) : liste de ces objets (prix, classe, niveau, effet), grisés s'ils ne vont pas à la classe. Bouton Acheter, crédits et résultat de l'achat. |
+| `SIkkiShopPage` (`UI/Town/`) | Boutique d'un ou plusieurs types d'objets : une carte par objet, éteinte s'il ne va pas à la classe ; le détail compare avec l'objet monté, bouton Acheter. |
 | `SIkkiJoinPage` | Amis Steam connectés (Rejoindre si l'ami joue), Actualiser, Rejoindre par IP (tests). |
 | `SIkkiSettingsPage` (`Settings/`) | Onglets Graphismes (`SIkkiGraphicsTab` : qualité Bas à Épique, plein écran ou fenêtre), Gameplay (`SIkkiGameplayTab` : sensibilité de la souris), Touches (`SIkkiKeysTab` : liste lue dans `UIkkiInputSetup::GetKeyHelp`). |
 

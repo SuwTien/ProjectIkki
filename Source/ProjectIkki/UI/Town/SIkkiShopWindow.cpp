@@ -10,11 +10,11 @@
 #include "Network/IkkiWarpComponent.h"
 #include "UI/Kit/IkkiUiStyle.h"
 #include "UI/Kit/SIkkiButton.h"
-#include "UI/Kit/SIkkiPanel.h"
 #include "UI/SIkkiAircraftWindow.h"
 #include "UI/Skills/SIkkiSkillsPage.h"
 #include "UI/Town/SIkkiChestPage.h"
 #include "UI/Town/SIkkiSellPage.h"
+#include "UI/Town/SIkkiShopFrame.h"
 #include "UI/Town/SIkkiShopPage.h"
 #include "UI/Town/SIkkiWarpPage.h"
 #include "UI/Town/SIkkiWorkshopPage.h"
@@ -25,21 +25,6 @@ namespace
 	TSharedRef<SWidget> MakeShopCloseButton(const FSimpleDelegate& OnClose)
 	{
 		return SNew(SIkkiButton).Text(FText::FromString(TEXT("Fermer"))).OnClicked(OnClose);
-	}
-
-	/** Panneau au nom de la boutique, avec un bouton Fermer, pour les pages qui n'ont pas le leur. */
-	TSharedRef<SWidget> MakeShopPanel(const FString& Title, const TSharedRef<SWidget>& Content, const FSimpleDelegate& OnClose)
-	{
-		return SNew(SIkkiPanel)
-			.Title(FText::FromString(Title.ToUpper()))
-			[
-				SNew(SVerticalBox)
-				+ SVerticalBox::Slot().AutoHeight()[ Content ]
-				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, IkkiUiStyle::Spacing * 2.f, 0.f, 0.f)
-				[
-					MakeShopCloseButton(OnClose)
-				]
-			];
 	}
 
 	/** Ferme la boutique puis part : le voyage d'un groupe passe par le même chemin que les portails. */
@@ -73,19 +58,24 @@ TSharedRef<SWidget> SIkkiShopWindow::MakePage(const FArguments& InArgs)
 	UIkkiInventory* Inventory = GameInstance->GetSubsystem<UIkkiInventory>();
 	UIkkiItemCatalog* Catalog = GameInstance->GetSubsystem<UIkkiItemCatalog>();
 
+	auto MakeFramed = [&](const TSharedRef<SWidget>& Content) -> TSharedRef<SWidget>
+	{
+		return SNew(SIkkiShopFrame).Shop(&Shop).Inventory(Inventory).OnClose(InArgs._OnClose)[ Content ];
+	};
+
 	switch (Shop.Kind)
 	{
 	case EIkkiShopKind::Skills:
-		return MakeShopPanel(Shop.Name, SNew(SIkkiSkillsPage).GameInstance(GameInstance).AtHangar(true), InArgs._OnClose);
+		return MakeFramed(SNew(SIkkiSkillsPage).GameInstance(GameInstance).AtHangar(true));
 
 	case EIkkiShopKind::Chest:
-		return MakeShopPanel(Shop.Name, SNew(SIkkiChestPage).Inventory(Inventory), InArgs._OnClose);
+		return MakeFramed(SNew(SIkkiChestPage).Inventory(Inventory));
 
 	case EIkkiShopKind::Sell:
 		return SNew(SIkkiSellPage).Inventory(Inventory).Catalog(Catalog).OnClose(InArgs._OnClose);
 
 	case EIkkiShopKind::Workshop:
-		return SNew(SIkkiWorkshopPage).Inventory(Inventory).Catalog(Catalog).Recipes(GameInstance->GetSubsystem<UIkkiRecipeCatalog>()).OnClose(InArgs._OnClose);
+		return SNew(SIkkiWorkshopPage).Shop(&Shop).Inventory(Inventory).Catalog(Catalog).Recipes(GameInstance->GetSubsystem<UIkkiRecipeCatalog>()).OnClose(InArgs._OnClose);
 
 	case EIkkiShopKind::Hangar:
 		return SNew(SVerticalBox)
@@ -99,13 +89,9 @@ TSharedRef<SWidget> SIkkiShopWindow::MakePage(const FArguments& InArgs)
 			];
 
 	case EIkkiShopKind::Warp:
-		return MakeShopPanel(Shop.Name, SNew(SIkkiWarpPage).GameInstance(GameInstance).OnChosen(MakeShopWarp(InArgs._Pawn, InArgs._OnClose)), InArgs._OnClose);
+		return MakeFramed(SNew(SIkkiWarpPage).GameInstance(GameInstance).OnChosen(MakeShopWarp(InArgs._Pawn, InArgs._OnClose)));
 
 	default:
-	{
-		const TSharedRef<SIkkiShopPage> Page = SNew(SIkkiShopPage).Catalog(Catalog).Inventory(Inventory).OnClose(InArgs._OnClose);
-		Page->ShowItems(Shop.Name, Shop.ItemTypes);
-		return Page;
-	}
+		return SNew(SIkkiShopPage).Shop(&Shop).Catalog(Catalog).Inventory(Inventory).OnClose(InArgs._OnClose);
 	}
 }

@@ -6,6 +6,7 @@
 #include "IkkiShopStand.generated.h"
 
 class UBoxComponent;
+class UCameraComponent;
 class UPointLightComponent;
 class UStaticMeshComponent;
 
@@ -42,13 +43,15 @@ protected:
 
 private:
 	void BuildNiche();
+	/** Étagères au fond, avec des caisses de la couleur de la boutique. */
+	void BuildShelves();
 	void BuildChest();
 	void SpawnMerchant();
 
 	/** Place un bloc : centre et taille, en cm. */
 	static void PlaceBlock(UStaticMeshComponent* Block, const FVector& Location, const FVector& Size, const FLinearColor& Color);
 
-	/** Pièces du renfoncement : fond, côtés, plafond, comptoir, dessus du comptoir, auvent. Le coffre réutilise les premières. */
+	/** Pièces du renfoncement : fond, côtés, plafond, comptoir, dessus du comptoir, auvent, néon, étagères et marchandises. Le coffre réutilise les premières. */
 	UPROPERTY(VisibleAnywhere, Category = "Ikki")
 	TArray<TObjectPtr<UStaticMeshComponent>> Blocks;
 
@@ -58,6 +61,10 @@ private:
 
 	UPROPERTY(VisibleAnywhere, Category = "Ikki")
 	TObjectPtr<UPointLightComponent> Lamp;
+
+	/** Vue de la boutique ouverte : le marchand à gauche, la page à droite. */
+	UPROPERTY(VisibleAnywhere, Category = "Ikki")
+	TObjectPtr<UCameraComponent> ShopView;
 
 	FIkkiTownShop Shop;
 	float Width = 0.f;

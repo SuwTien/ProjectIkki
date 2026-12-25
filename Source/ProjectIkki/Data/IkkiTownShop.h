@@ -31,6 +31,8 @@ struct FIkkiTownShop
 	/** Types vendus (genre Items). */
 	TArray<EIkkiItemType> ItemTypes;
 	FLinearColor Color = FLinearColor::White;
+	/** Ce que dit le marchand, sous le nom de la boutique (peut être vide). */
+	FString Phrase;
 	/** Apparence du marchand (Id de Personnages.csv). */
 	FName LookId;
 };

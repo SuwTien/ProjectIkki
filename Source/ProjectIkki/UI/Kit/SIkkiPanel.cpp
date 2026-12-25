@@ -1,8 +1,10 @@
 #include "UI/Kit/SIkkiPanel.h"
 
 #include "UI/Kit/IkkiUiStyle.h"
+#include "Widgets/Images/SImage.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/SBoxPanel.h"
+#include "Widgets/SOverlay.h"
 #include "Widgets/Text/STextBlock.h"
 
 void SIkkiPanel::Construct(const FArguments& InArgs)
@@ -11,11 +13,7 @@ void SIkkiPanel::Construct(const FArguments& InArgs)
 	.HAlign(HAlign_Center)
 	.VAlign(VAlign_Center)
 	[
-		SNew(SBorder)
-		.BorderImage(IkkiUiStyle::SolidBrush())
-		.BorderBackgroundColor(IkkiUiStyle::Panel())
-		.Padding(IkkiUiStyle::PanelPadding)
-		[
+		MakeGlass(
 			SNew(SVerticalBox)
 			+ SVerticalBox::Slot()
 			.AutoHeight()
@@ -32,7 +30,28 @@ void SIkkiPanel::Construct(const FArguments& InArgs)
 			.HAlign(HAlign_Center)
 			[
 				InArgs._Content.Widget
+			])
+	];
+}
+
+TSharedRef<SWidget> SIkkiPanel::MakeGlass(const TSharedRef<SWidget>& Content)
+{
+	return SNew(SOverlay)
+		+ SOverlay::Slot()
+		[
+			SNew(SBorder)
+			.BorderImage(IkkiUiStyle::PanelBrush())
+			.BorderBackgroundColor(IkkiUiStyle::Panel())
+			.Padding(IkkiUiStyle::PanelPadding)
+			[
+				Content
 			]
 		]
-	];
+		+ SOverlay::Slot()
+		[
+			SNew(SImage)
+			.Image(IkkiUiStyle::PanelLineBrush())
+			.ColorAndOpacity(IkkiUiStyle::Line())
+			.Visibility(EVisibility::HitTestInvisible)
+		];
 }

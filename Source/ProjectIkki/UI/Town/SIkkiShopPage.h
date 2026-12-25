@@ -1,39 +1,40 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "Data/IkkiItemDefinition.h"
 #include "Widgets/SCompoundWidget.h"
 
-class SVerticalBox;
+class SIkkiShopBrowser;
 class UIkkiInventory;
 class UIkkiItemCatalog;
+struct FIkkiItemDefinition;
+struct FIkkiTownShop;
 
-/** Page d'une boutique de la ville : les objets d'un ou plusieurs types (liste lue dans Data/Objets). Bouton Acheter : le prix est retiré des crédits, l'objet va dans le sac. */
+/** Boutique d'objets de la ville : les objets des types de la boutique (Data/Objets) en cartes ; le détail compare avec ce qui est monté. */
 class PROJECTIKKI_API SIkkiShopPage : public SCompoundWidget
 {
 public:
-	SLATE_BEGIN_ARGS(SIkkiShopPage) {}
+	SLATE_BEGIN_ARGS(SIkkiShopPage) : _Shop(nullptr), _Catalog(nullptr), _Inventory(nullptr) {}
+		SLATE_ARGUMENT(const FIkkiTownShop*, Shop)
 		SLATE_ARGUMENT(UIkkiItemCatalog*, Catalog)
-		/** Pour griser les objets qui ne vont pas à la classe de l'avion. */
+		/** Pour éteindre les objets qui ne vont pas à la classe de l'avion. */
 		SLATE_ARGUMENT(UIkkiInventory*, Inventory)
 		SLATE_EVENT(FSimpleDelegate, OnClose)
 	SLATE_END_ARGS()
 
 	void Construct(const FArguments& InArgs);
 
-	/** Affiche les objets de ces types, l'un après l'autre, sous ce titre. */
-	void ShowItems(const FString& ShopName, const TArray<EIkkiItemType>& Types);
-
 private:
-	TSharedRef<SWidget> MakeItemRow(const FIkkiItemDefinition& Item);
-	FText GetTitle() const { return Title; }
-	FText GetStatusText() const;
+	void AddItemCard(const FIkkiItemDefinition& Item);
+	bool DoesNotFit(FName ItemId) const;
+	/** Sous la description : l'effet de l'objet, celui de l'objet monté à sa place, et combien on en a. */
+	TSharedRef<SWidget> MakeComparison(const FIkkiItemDefinition& Item) const;
+	void SelectItem(FName ItemId);
 	void BuyItem(FName ItemId);
 
 	TWeakObjectPtr<UIkkiItemCatalog> Catalog;
 	TWeakObjectPtr<UIkkiInventory> Inventory;
-	TSharedPtr<SVerticalBox> ItemList;
-	FText Title;
+	TSharedPtr<SIkkiShopBrowser> Browser;
+	FName SelectedId;
 	/** Résultat du dernier achat (« Pas assez de crédits »...). */
 	FString LastResult;
 };

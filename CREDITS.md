@@ -16,3 +16,6 @@ Pour ajouter une icône : prendre l'image sur game-icons.net, la mettre dans `Da
 
 ## Manny et Quinn (personnages de la ville)
 Modèle et animations d'Epic Games, livrés avec Unreal Engine et soumis à sa licence. **Ces fichiers ne sont pas dans ce dépôt public.** Pour les installer, copier depuis `<UE_5.9>/Templates/TemplateResources/High/Characters/Content/Mannequins` vers `Content/Characters/Mannequins` : `Meshes`, `Materials`, `Textures`, `Rigs`, et `Anims/Unarmed` (sans `Attack`). Sans eux, le jeu marche avec une silhouette en formes simples.
+
+## Police de l'interface
+Chakra Petch (`Data/Interface/ChakraPetch-*.ttf`), The Chakra Petch Project Authors, SIL Open Font License 1.1 : texte complet dans `Data/Interface/ChakraPetch-OFL.txt`.

@@ -1,16 +1,13 @@
 #include "UI/Town/SIkkiShopPage.h"
 
+#include "Data/IkkiTownShop.h"
 #include "Inventory/IkkiInventory.h"
 #include "Inventory/IkkiItemCatalog.h"
 #include "Inventory/IkkiItemEffects.h"
-#include "UI/Kit/IkkiUiStyle.h"
-#include "UI/Kit/SIkkiButton.h"
-#include "UI/Kit/SIkkiPanel.h"
-#include "Widgets/Layout/SBorder.h"
-#include "Widgets/Layout/SBox.h"
-#include "Widgets/Layout/SScrollBox.h"
+#include "UI/Kit/SIkkiCard.h"
+#include "UI/Town/SIkkiShopBrowser.h"
+#include "UI/Town/SIkkiShopFrame.h"
 #include "Widgets/SBoxPanel.h"
-#include "Widgets/Text/STextBlock.h"
 
 void SIkkiShopPage::Construct(const FArguments& InArgs)
 {
@@ -19,29 +16,91 @@ void SIkkiShopPage::Construct(const FArguments& InArgs)
 
 	ChildSlot
 	[
-		SNew(SIkkiPanel)
-		.Title(this, &SIkkiShopPage::GetTitle)
+		SNew(SIkkiShopFrame)
+		.Shop(InArgs._Shop)
+		.Inventory(InArgs._Inventory)
+		.Status_Lambda([this]() { return FText::FromString(LastResult); })
+		.OnClose(InArgs._OnClose)
 		[
-			SNew(SVerticalBox)
-			+ SVerticalBox::Slot().AutoHeight()
-			[
-				SNew(SBox)
-				.WidthOverride(760.f)
-				.MaxDesiredHeight(380.f)
-				[
-					SNew(SScrollBox) + SScrollBox::Slot()[ SAssignNew(ItemList, SVerticalBox) ]
-				]
-			]
-			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, IkkiUiStyle::Spacing, 0.f, 0.f)
-			[
-				SNew(STextBlock).Text(this, &SIkkiShopPage::GetStatusText).Font(IkkiUiStyle::BodyFont()).ColorAndOpacity(IkkiUiStyle::Text())
-			]
-			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, IkkiUiStyle::Spacing * 2.f, 0.f, 0.f)
-			[
-				SNew(SIkkiButton).Text(FText::FromString(TEXT("Fermer"))).OnClicked(InArgs._OnClose)
-			]
+			SAssignNew(Browser, SIkkiShopBrowser)
 		]
 	];
+
+	if (!InArgs._Shop || !InArgs._Catalog)
+	{
+		return;
+	}
+	FName FirstId, FirstFittingId;
+	for (const EIkkiItemType Type : InArgs._Shop->ItemTypes)
+	{
+		for (const FIkkiItemDefinition& Item : InArgs._Catalog->GetAll())
+		{
+			if (Item.Type != Type)
+			{
+				continue;
+			}
+			AddItemCard(Item);
+			FirstId = FirstId.IsNone() ? Item.Id : FirstId;
+			FirstFittingId = FirstFittingId.IsNone() && !DoesNotFit(Item.Id) ? Item.Id : FirstFittingId;
+		}
+	}
+	// Ouvre sur le premier objet qui va à l'avion.
+	SelectItem(FirstFittingId.IsNone() ? FirstId : FirstFittingId);
+}
+
+void SIkkiShopPage::AddItemCard(const FIkkiItemDefinition& Item)
+{
+	const FName Id = Item.Id;
+	const FString Corner = Item.Type == EIkkiItemType::Material ? FString(TEXT("Mat\u00E9riau")) : FString::Printf(TEXT("Niv. %d"), Item.Level);
+	Browser->AddCard(
+		SNew(SIkkiCard)
+		.Icon(SIkkiShopBrowser::MakeItemIcon(Item, SIkkiShopBrowser::CardIconSize))
+		.Name(FText::FromString(Item.Name))
+		.Corner(FText::FromString(Corner))
+		.Bottom(FText::FromString(FString::Printf(TEXT("%d cr\u00E9dits"), Item.Price)))
+		.IsSelected_Lambda([this, Id]() { return SelectedId == Id; })
+		.IsDimmed_Lambda([this, Id]() { return DoesNotFit(Id); })
+		.OnClicked(FSimpleDelegate::CreateSP(this, &SIkkiShopPage::SelectItem, Id)));
+}
+
+bool SIkkiShopPage::DoesNotFit(FName ItemId) const
+{
+	const FIkkiItemDefinition* Item = Catalog.IsValid() ? Catalog->Find(ItemId) : nullptr;
+	return Item && Inventory.IsValid() && !Inventory->FitsAircraft(*Item);
+}
+
+void SIkkiShopPage::SelectItem(FName ItemId)
+{
+	const FIkkiItemDefinition* Item = Catalog.IsValid() ? Catalog->Find(ItemId) : nullptr;
+	if (!Item)
+	{
+		return;
+	}
+	SelectedId = ItemId;
+	Browser->SetDetail(SIkkiShopBrowser::MakeDetail(*Item, MakeComparison(*Item), Item->Price, TEXT("Acheter"),
+		FSimpleDelegate::CreateSP(this, &SIkkiShopPage::BuyItem, ItemId)));
+}
+
+TSharedRef<SWidget> SIkkiShopPage::MakeComparison(const FIkkiItemDefinition& Item) const
+{
+	const TSharedRef<SVerticalBox> Lines = SNew(SVerticalBox);
+	auto AddLine = [&Lines](const TCHAR* Label, const TAttribute<FText>& Value)
+	{
+		Lines->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 4.f)[ SIkkiShopBrowser::MakeLine(FText::FromString(Label), Value) ];
+	};
+
+	if (Item.Type < EIkkiItemType::Material)
+	{
+		AddLine(TEXT("Effet"), FText::FromString(IkkiItemEffects::GetEffectText(Item)));
+		const FIkkiSlotRef Slot{ EIkkiSlotPlace::Equipment, static_cast<int32>(Item.Type) };
+		const FIkkiItemDefinition* Mounted = Inventory.IsValid() ? Inventory->GetItem(Slot) : nullptr;
+		AddLine(TEXT("Mont\u00E9"), FText::FromString(Mounted ? IkkiItemEffects::GetEffectText(*Mounted) : FString(TEXT("rien"))));
+	}
+	AddLine(TEXT("Dans ton sac"), TAttribute<FText>::CreateLambda([WeakInventory = Inventory, Id = Item.Id]()
+	{
+		return FText::AsNumber(WeakInventory.IsValid() ? WeakInventory->CountOf(Id) : 0);
+	}));
+	return Lines;
 }
 
 void SIkkiShopPage::BuyItem(FName ItemId)
@@ -64,72 +123,4 @@ void SIkkiShopPage::BuyItem(FName ItemId)
 		LastResult = TEXT("Le sac est plein.");
 		break;
 	}
-}
-
-FText SIkkiShopPage::GetStatusText() const
-{
-	const UIkkiInventory* Owner = Inventory.Get();
-	const FString Credits = Owner ? FString::Printf(TEXT("Cr\u00E9dits : %d"), Owner->GetCredits()) : FString();
-	return FText::FromString(LastResult.IsEmpty() ? Credits : Credits + TEXT("  -  ") + LastResult);
-}
-
-void SIkkiShopPage::ShowItems(const FString& ShopName, const TArray<EIkkiItemType>& Types)
-{
-	LastResult.Reset();
-	Title = FText::FromString(ShopName.ToUpper());
-	ItemList->ClearChildren();
-
-	const UIkkiItemCatalog* Items = Catalog.Get();
-	if (!Items)
-	{
-		return;
-	}
-	for (const EIkkiItemType Type : Types)
-	{
-		for (const FIkkiItemDefinition& Item : Items->GetAll())
-		{
-			if (Item.Type == Type)
-			{
-				ItemList->AddSlot().AutoHeight().Padding(0.f, 3.f)[ MakeItemRow(Item) ];
-			}
-		}
-	}
-}
-
-TSharedRef<SWidget> SIkkiShopPage::MakeItemRow(const FIkkiItemDefinition& Item)
-{
-	const FString ForClass = IkkiAircraftClass::DescribeClasses(Item.AircraftClasses);
-	// Objet qui ne va pas avec l'armure montée : grisé.
-	const bool bFits = !Inventory.IsValid() || Inventory->FitsAircraft(Item);
-	const FLinearColor Dim(1.f, 1.f, 1.f, bFits ? 1.f : 0.35f);
-	return SNew(SHorizontalBox)
-		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, IkkiUiStyle::Spacing, 0.f)
-		[
-			SNew(SBox).WidthOverride(28.f).HeightOverride(28.f)
-			[
-				SNew(SBorder).BorderImage(IkkiUiStyle::SolidBrush()).BorderBackgroundColor(Item.Color * Dim)
-			]
-		]
-		+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)
-		[
-			SNew(STextBlock)
-			.Text(FText::FromString(FString::Printf(TEXT("%s  (%s, niv. %d) : %s"), *Item.Name, *ForClass, Item.Level, *IkkiItemEffects::GetEffectText(Item))))
-			.ToolTipText(FText::FromString(Item.Description))
-			.Font(IkkiUiStyle::BodyFont())
-			.ColorAndOpacity(IkkiUiStyle::Text() * Dim)
-		]
-		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
-		[
-			SNew(STextBlock)
-			.Text(FText::FromString(FString::Printf(TEXT("%d cr\u00E9dits"), Item.Price)))
-			.Font(IkkiUiStyle::BodyFont())
-			.ColorAndOpacity(IkkiUiStyle::Accent() * Dim)
-		]
-		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(IkkiUiStyle::Spacing, 0.f, 0.f, 0.f)
-		[
-			SNew(SIkkiButton)
-			.Text(FText::FromString(TEXT("Acheter")))
-			.Width(120.f)
-			.OnClicked(FSimpleDelegate::CreateSP(this, &SIkkiShopPage::BuyItem, Item.Id))
-		];
 }
