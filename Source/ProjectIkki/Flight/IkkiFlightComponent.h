@@ -15,6 +15,8 @@ class UIkkiRollComponent;
 class UIkkiStrafeComponent;
 struct FIkkiFormationStep;
 
+DECLARE_MULTICAST_DELEGATE_TwoParams(FIkkiOnImpact, const FHitResult& /*Hit*/, float /*Frontal : 0 = rasant, 1 = de face*/);
+
 /**
  * Vol de base : vitesse (trois régimes), direction à la souris, inclinaison dans les virages.
  *
@@ -62,6 +64,9 @@ public:
 
 	float GetSpeed() const { return Speed; }
 	EIkkiThrottle GetThrottle() const { return Throttle; }
+
+	/** Machine du pilote : à chaque image où l'avion touche un obstacle. */
+	FIkkiOnImpact OnImpact;
 
 protected:
 	virtual void BeginPlay() override;

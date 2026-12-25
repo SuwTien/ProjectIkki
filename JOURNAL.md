@@ -399,3 +399,7 @@
 - Ced (23h47) : l'avion traverse le sol de la Vallée verte.
 - Cause : dans l'éditeur, Unreal gardait en cache la collision d'un ancien relief (sommets de 150 m, contre 2000 m affichés). Juste en plaine, 13 fois trop basse dans les collines. Aucun réglage de vol n'était en cause.
 - `UIkkiTerrainComponent::GetMeshId` donne une empreinte du maillage : un relief différent a sa propre collision.
+
+## Perte de vie contre le sol (26/12/2026, à tester)
+- Demande de Ced (00h15) : perdre un peu de vie quand on heurte le sol, « un cinquième ou un sixième ». Un sixième pour commencer.
+- Choix de Claude : la défense ne réduit pas la perte, mais le bouclier l'absorbe. Frôler le sol (moins de 9 degrés environ) ne coûte rien, pour garder le rase-mottes. Glisser sur une pente compte pour un seul choc. Colonnes et murs invisibles : rien.

@@ -281,6 +281,7 @@ void UIkkiFlightComponent::HandleImpact(const FHitResult& Hit)
 	// Choc de face : grosse perte de vitesse. Frottement rasant : presque rien.
 	const float Frontal = FMath::Abs(FVector::DotProduct(GetOwner()->GetActorForwardVector(), Hit.Normal));
 	Speed *= FMath::Lerp(1.f, Settings.ImpactSpeedFactor, Frontal);
+	OnImpact.Broadcast(Hit, Frontal);
 
 	if (UIkkiStrafeComponent* StrafeComponent = Strafe.Get())
 	{

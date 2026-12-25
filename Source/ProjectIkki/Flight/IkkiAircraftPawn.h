@@ -26,6 +26,7 @@ class UIkkiNameTagComponent;
 class UIkkiLoadoutComponent;
 class UIkkiLootReceiverComponent;
 class UIkkiMobShotReceiverComponent;
+class UIkkiCrashDamageComponent;
 class UIkkiSkillComponent;
 class UIkkiXpReceiverComponent;
 class UIkkiFluxComponent;
@@ -131,6 +132,10 @@ private:
 	/** Jauge de Flux, que les compétences consomment. */
 	UPROPERTY(VisibleAnywhere, Category = "Ikki")
 	TObjectPtr<UIkkiFluxComponent> FluxGauge;
+
+	/** Vie perdue en heurtant le sol. */
+	UPROPERTY(VisibleAnywhere, Category = "Ikki")
+	TObjectPtr<UIkkiCrashDamageComponent> CrashDamage;
 
 	/** Vol accroché au chef de la formation. */
 	UPROPERTY(VisibleAnywhere, Category = "Ikki")

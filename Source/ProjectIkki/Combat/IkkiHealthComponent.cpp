@@ -28,16 +28,19 @@ void UIkkiHealthComponent::ResetHealth()
 
 void UIkkiHealthComponent::ApplyDamage(float Amount, AActor* DamageInstigator)
 {
+	ApplyRawDamage(Amount * DamageTakenFactor, DamageInstigator);
+}
+
+void UIkkiHealthComponent::ApplyRawDamage(float Amount, AActor* DamageInstigator)
+{
 	if (IsDead() || Amount <= 0.f || !GetOwner()->HasAuthority())
 	{
 		return;
 	}
-	// Défense puis bouclier, avant la vie.
-	float Left = Amount * DamageTakenFactor;
-	const float Absorbed = FMath::Min(Shield, Left);
+	// Le bouclier d'abord, puis la vie.
+	const float Absorbed = FMath::Min(Shield, Amount);
 	Shield -= Absorbed;
-	Left -= Absorbed;
-	Health = FMath::Max(0.f, Health - Left);
+	Health = FMath::Max(0.f, Health - (Amount - Absorbed));
 	// Envoyée tout de suite : les mobs ne sont vérifiés qu'une fois par seconde.
 	GetOwner()->ForceNetUpdate();
 	OnDamaged.Broadcast(DamageInstigator);
