@@ -117,6 +117,10 @@ private:
 	void CloseWindow();
 	void AnswerQuestion(bool bAccepted);
 
+	/** À l'arrivée en ville : propose de ravitailler l'avion s'il lui manque quelque chose. */
+	void OfferSupplies();
+	FTimerHandle ArrivalTimer;
+
 	/** Réponse attendue par la question ouverte (vide sinon). */
 	TFunction<void(bool)> PendingAnswer;
 

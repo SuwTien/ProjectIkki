@@ -20,7 +20,7 @@ namespace
 		static const TMap<FString, EIkkiShopKind> Kinds = {
 			{ TEXT("OBJETS"), EIkkiShopKind::Items }, { TEXT("COMPETENCES"), EIkkiShopKind::Skills }, { TEXT("COFFRE"), EIkkiShopKind::Chest },
 			{ TEXT("VENDRE"), EIkkiShopKind::Sell }, { TEXT("ATELIER"), EIkkiShopKind::Workshop }, { TEXT("HANGAR"), EIkkiShopKind::Hangar },
-			{ TEXT("WARP"), EIkkiShopKind::Warp } };
+			{ TEXT("WARP"), EIkkiShopKind::Warp }, { TEXT("RAVITAILLEMENT"), EIkkiShopKind::Supply } };
 		return Kinds;
 	}
 

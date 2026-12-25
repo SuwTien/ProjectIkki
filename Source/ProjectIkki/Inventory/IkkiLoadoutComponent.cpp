@@ -16,6 +16,7 @@
 #include "Progression/IkkiProgressionRules.h"
 #include "Skills/IkkiSkillCatalog.h"
 #include "Skills/IkkiSkillOwnership.h"
+#include "Supply/IkkiSupplyRules.h"
 #include "UI/NameTags/IkkiNameTagComponent.h"
 
 namespace
@@ -236,6 +237,10 @@ void UIkkiLoadoutComponent::ApplyLoadout()
 		}
 	}
 
+	// Bouclier et réserves de munitions de cette classe (Ravitaillement.csv).
+	const UIkkiSupplyRules* Supplies = GetLoadoutSubsystem<UIkkiSupplyRules>(*this);
+	auto GetSupplyMax = [this, Supplies](EIkkiSupply Supply) { return Supplies ? Supplies->Get(Supply, GetAircraftClass()).Maximum : 0; };
+
 	AActor* OwningActor = GetOwner();
 	if (UIkkiFlightComponent* Flight = OwningActor->FindComponentByClass<UIkkiFlightComponent>())
 	{
@@ -246,14 +251,17 @@ void UIkkiLoadoutComponent::ApplyLoadout()
 	if (UIkkiHealthComponent* Health = OwningActor->FindComponentByClass<UIkkiHealthComponent>())
 	{
 		Health->SetMaxHealth(BaseMaxHealth + Stats.BonusHealth + GetStatValue(EIkkiStat::Health));
+		Health->SetMaxHullShield(GetSupplyMax(EIkkiSupply::Shield));
 	}
 	if (UIkkiCannonComponent* Cannon = OwningActor->FindComponentByClass<UIkkiCannonComponent>())
 	{
 		Cannon->Settings.Damage = Stats.CannonDamage >= 0.f ? Stats.CannonDamage : BaseCannonDamage;
+		Cannon->Ammo.SetMax(GetSupplyMax(EIkkiSupply::Cannon));
 	}
 	if (UIkkiMissileLauncherComponent* Launcher = OwningActor->FindComponentByClass<UIkkiMissileLauncherComponent>())
 	{
 		Launcher->Settings.Damage = Stats.MissileDamage >= 0.f ? Stats.MissileDamage : BaseMissileDamage;
+		Launcher->Ammo.SetMax(GetSupplyMax(EIkkiSupply::Missile));
 	}
 	if (UIkkiAimComponent* Aim = OwningActor->FindComponentByClass<UIkkiAimComponent>())
 	{

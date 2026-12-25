@@ -13,11 +13,13 @@ struct FIkkiTownShop;
 class PROJECTIKKI_API SIkkiShopFrame : public SCompoundWidget
 {
 public:
-	SLATE_BEGIN_ARGS(SIkkiShopFrame) : _Shop(nullptr), _Inventory(nullptr) {}
+	SLATE_BEGIN_ARGS(SIkkiShopFrame) : _Shop(nullptr), _Inventory(nullptr), _Centered(false) {}
 		SLATE_ARGUMENT(const FIkkiTownShop*, Shop)
 		SLATE_ARGUMENT(UIkkiInventory*, Inventory)
 		/** Résultat de la dernière action (« Pas assez de crédits »...). */
 		SLATE_ATTRIBUTE(FText, Status)
+		/** Au milieu de l'écran : fenêtre ouverte sans marchand à regarder. */
+		SLATE_ARGUMENT(bool, Centered)
 		SLATE_EVENT(FSimpleDelegate, OnClose)
 		SLATE_DEFAULT_SLOT(FArguments, Content)
 	SLATE_END_ARGS()

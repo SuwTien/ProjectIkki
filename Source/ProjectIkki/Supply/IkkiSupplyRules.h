@@ -1,0 +1,35 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Data/IkkiSupply.h"
+#include "Subsystems/GameInstanceSubsystem.h"
+#include "IkkiSupplyRules.generated.h"
+
+/** Une ligne de Data/Ravitaillement.csv. */
+struct FIkkiSupplyRule
+{
+	/** Quantité quand c'est plein ; 0 = donnée ailleurs (vie et Flux : équipement et points placés). */
+	int32 Maximum = 0;
+	/** Crédits pour passer de vide à plein. */
+	int32 FullPrice = 0;
+};
+
+/**
+ * Ravitaillement, lu dans Data/Ravitaillement.csv (Element;Classe;Maximum;Prix) : taille du bouclier et des réserves
+ * de munitions, et prix d'un plein, pour chaque classe d'avion (C, B, T, S, ou * pour toutes).
+ */
+UCLASS()
+class PROJECTIKKI_API UIkkiSupplyRules : public UGameInstanceSubsystem
+{
+	GENERATED_BODY()
+
+public:
+	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
+
+	/** Règle de cette classe, sinon celle de toutes les classes, sinon tout à zéro. */
+	FIkkiSupplyRule Get(EIkkiSupply Supply, TCHAR Class) const;
+
+private:
+	/** Par élément, puis par classe. */
+	TMap<TCHAR, FIkkiSupplyRule> Rules[IkkiSupplyCount];
+};

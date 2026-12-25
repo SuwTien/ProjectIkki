@@ -51,12 +51,21 @@ void UIkkiFluxComponent::TickComponent(float DeltaTime, ELevelTick TickType, FAc
 	const float Max = GetMaxFlux();
 	if (!bFilled)
 	{
-		Flux = Max;
+		Flux = StartRatio * Max;
 		bFilled = true;
 		return;
 	}
 	const UIkkiFluxRules* Rules = GetWorld()->GetGameInstance()->GetSubsystem<UIkkiFluxRules>();
 	Flux = FMath::Min(Max, Flux + (Rules ? Rules->GetRecharge(Class) : 0.f) * DeltaTime);
+}
+
+void UIkkiFluxComponent::RestoreRatio(float Ratio)
+{
+	StartRatio = FMath::Clamp(Ratio, 0.f, 1.f);
+	if (bFilled)
+	{
+		Flux = StartRatio * GetMaxFlux();
+	}
 }
 
 bool UIkkiFluxComponent::TryConsume(float Amount)

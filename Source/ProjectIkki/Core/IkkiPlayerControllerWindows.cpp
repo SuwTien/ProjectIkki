@@ -5,15 +5,21 @@
 #include "Engine/GameInstance.h"
 #include "Kismet/KismetSystemLibrary.h"
 #include "Network/IkkiWarpComponent.h"
+#include "Inventory/IkkiInventory.h"
 #include "Skills/IkkiSkillTargetingComponent.h"
+#include "Supply/IkkiAircraftCondition.h"
 #include "Town/IkkiInteractComponent.h"
+#include "Town/IkkiShopCatalog.h"
 #include "Town/IkkiShopStand.h"
+#include "Town/IkkiWalkComponent.h"
 #include "UI/Formation/SIkkiFormationWindow.h"
 #include "UI/IkkiGameWindow.h"
 #include "UI/Kit/SIkkiConfirm.h"
 #include "UI/SIkkiAircraftWindow.h"
 #include "UI/SIkkiPauseMenu.h"
+#include "UI/Town/SIkkiShopFrame.h"
 #include "UI/Town/SIkkiShopWindow.h"
+#include "UI/Town/SIkkiSupplyPage.h"
 #include "World/IkkiZoneCatalog.h"
 
 namespace
@@ -172,6 +178,29 @@ void AIkkiPlayerController::OpenAimedShop()
 	{
 		SetViewTargetWithBlend(const_cast<AIkkiShopStand*>(Stand), ShopViewBlendTime);
 	}
+}
+
+void AIkkiPlayerController::OfferSupplies()
+{
+	if (!GetPawn() || IsWindowOpen())
+	{
+		return; // Pas encore là, ou occupé (vote du groupe) : on réessaie.
+	}
+	GetWorldTimerManager().ClearTimer(ArrivalTimer);
+	if (!GetPawnComponent<UIkkiWalkComponent>() || !GetGameInstance()->GetSubsystem<UIkkiAircraftCondition>()->NeedsSupply())
+	{
+		return;
+	}
+	const FIkkiTownShop* Shop = IkkiShops::GetAll().FindByPredicate([](const FIkkiTownShop& Other) { return Other.Kind == EIkkiShopKind::Supply; });
+	AircraftContent.Reset();
+	OpenWindow([this, Shop]() -> TSharedRef<SWidget>
+	{
+		return SNew(SIkkiShopFrame).Shop(Shop).Inventory(GetGameInstance()->GetSubsystem<UIkkiInventory>()).Centered(true)
+			.OnClose(FSimpleDelegate::CreateUObject(this, &AIkkiPlayerController::CloseWindow))
+			[
+				SNew(SIkkiSupplyPage).GameInstance(GetGameInstance())
+			];
+	});
 }
 
 void AIkkiPlayerController::OnEscape()

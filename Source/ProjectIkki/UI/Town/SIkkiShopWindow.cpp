@@ -16,6 +16,7 @@
 #include "UI/Town/SIkkiSellPage.h"
 #include "UI/Town/SIkkiShopFrame.h"
 #include "UI/Town/SIkkiShopPage.h"
+#include "UI/Town/SIkkiSupplyPage.h"
 #include "UI/Town/SIkkiWarpPage.h"
 #include "UI/Town/SIkkiWorkshopPage.h"
 #include "Widgets/SBoxPanel.h"
@@ -90,6 +91,9 @@ TSharedRef<SWidget> SIkkiShopWindow::MakePage(const FArguments& InArgs)
 
 	case EIkkiShopKind::Warp:
 		return MakeFramed(SNew(SIkkiWarpPage).GameInstance(GameInstance).OnChosen(MakeShopWarp(InArgs._Pawn, InArgs._OnClose)));
+
+	case EIkkiShopKind::Supply:
+		return MakeFramed(SNew(SIkkiSupplyPage).GameInstance(GameInstance));
 
 	default:
 		return SNew(SIkkiShopPage).Shop(&Shop).Catalog(Catalog).Inventory(Inventory).OnClose(InArgs._OnClose);

@@ -41,7 +41,7 @@ void UIkkiMissileLauncherComponent::TickComponent(float DeltaTime, ELevelTick Ti
 
 void UIkkiMissileLauncherComponent::Fire()
 {
-	if (CooldownLeft > 0.f)
+	if (CooldownLeft > 0.f || Ammo.IsEmpty())
 	{
 		return;
 	}
@@ -54,6 +54,10 @@ void UIkkiMissileLauncherComponent::Fire()
 
 void UIkkiMissileLauncherComponent::FireVolley()
 {
+	if (!Ammo.TryUse())
+	{
+		return; // Réserve vidée pendant une Frénésie.
+	}
 	const AActor* OwningActor = GetOwner();
 	const FVector Forward = OwningActor->GetActorForwardVector();
 	const FVector Start = OwningActor->GetActorLocation() + Forward * 350.f - OwningActor->GetActorUpVector() * 80.f;

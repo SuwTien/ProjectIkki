@@ -98,9 +98,7 @@ float AIkkiHUD::DrawFormationCard(const AIkkiPlayerState& Member, bool bLeader, 
 	Y += FormationNameHeight + FormationBarGap;
 	Paint.Gauge(FVector2D(Left, Y), FVector2D(Width, FormationHealthBarHeight), HealthRatio, HealthRatio < 0.3f ? IkkiHudColors::Red : IkkiUiStyle::Line());
 
-	// Bouclier à la même échelle que la vie : aussi long = autant de points.
-	const float ShieldRatio = FMath::Clamp(Health->GetShield() / FMath::Max(1.f, Health->MaxHealth), 0.f, 1.f);
 	Y += FormationHealthBarHeight + FormationBarGap;
-	Paint.Gauge(FVector2D(Left, Y), FVector2D(Width, FormationShieldBarHeight), ShieldRatio, IkkiHudColors::Blue);
+	Paint.Gauge(FVector2D(Left, Y), FVector2D(Width, FormationShieldBarHeight), Health->GetShieldRatio(), IkkiHudColors::Blue);
 	return Height;
 }

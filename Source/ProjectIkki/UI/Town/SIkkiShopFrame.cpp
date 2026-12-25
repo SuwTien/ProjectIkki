@@ -25,7 +25,7 @@ void SIkkiShopFrame::Construct(const FArguments& InArgs)
 	const FString Phrase = InArgs._Shop ? InArgs._Shop->Phrase : FString();
 
 	ChildSlot
-	.HAlign(HAlign_Right)
+	.HAlign(InArgs._Centered ? HAlign_Center : HAlign_Right)
 	.VAlign(VAlign_Center)
 	.Padding(IkkiUiStyle::PanelPadding)
 	[

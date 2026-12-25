@@ -34,6 +34,8 @@ namespace
 {
 	/** Place du joueur notée aussi de temps en temps (coupure, plantage), en s. */
 	constexpr float RememberPlaceInterval = 10.f;
+	/** Attente du personnage à l'arrivée sur une map (en ligne, il vient du serveur), en s. */
+	constexpr float ArrivalCheckInterval = 0.2f;
 }
 
 AIkkiPlayerController::AIkkiPlayerController()
@@ -80,6 +82,7 @@ void AIkkiPlayerController::BeginPlay()
 	SetInputMode(FInputModeGameOnly());
 	bShowMouseCursor = false;
 	GetWorldTimerManager().SetTimer(RememberTimer, this, &AIkkiPlayerController::RememberPlace, RememberPlaceInterval, true);
+	GetWorldTimerManager().SetTimer(ArrivalTimer, this, &AIkkiPlayerController::OfferSupplies, ArrivalCheckInterval, true);
 }
 
 void AIkkiPlayerController::EndPlay(const EEndPlayReason::Type EndPlayReason)

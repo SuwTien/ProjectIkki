@@ -26,6 +26,7 @@ class UIkkiNameTagComponent;
 class UIkkiLoadoutComponent;
 class UIkkiLootReceiverComponent;
 class UIkkiMobShotReceiverComponent;
+class UIkkiConditionComponent;
 class UIkkiCrashDamageComponent;
 class UIkkiSkillComponent;
 class UIkkiXpReceiverComponent;
@@ -132,6 +133,10 @@ private:
 	/** Jauge de Flux, que les compétences consomment. */
 	UPROPERTY(VisibleAnywhere, Category = "Ikki")
 	TObjectPtr<UIkkiFluxComponent> FluxGauge;
+
+	/** Usure gardée d'une map à l'autre. */
+	UPROPERTY(VisibleAnywhere, Category = "Ikki")
+	TObjectPtr<UIkkiConditionComponent> Condition;
 
 	/** Vie perdue en heurtant le décor. */
 	UPROPERTY(VisibleAnywhere, Category = "Ikki")

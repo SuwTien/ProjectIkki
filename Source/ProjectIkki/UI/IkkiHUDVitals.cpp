@@ -57,9 +57,9 @@ void AIkkiHUD::DrawVitals(const APawn& ViewedPawn)
 		DrawDialHalf(Paint, false, 1.f, IkkiHudColors::Red.CopyWithNewOpacity(0.15f));
 		DrawDialHalf(Paint, false, HitFeedback.GetTrailingRatio(), FLinearColor(1.f, 1.f, 1.f, 0.85f));
 		DrawDialHalf(Paint, false, Ratio, FLinearColor(Blink, 0.06f, 0.04f));
-		// Bouclier à la même échelle que la vie, comme dans les bulles de la formation.
+		// Bouclier : celui de l'avion, plein = moitié droite pleine ; la compétence s'y ajoute.
 		DrawDialHalf(Paint, true, 1.f, IkkiHudColors::Blue.CopyWithNewOpacity(0.15f));
-		DrawDialHalf(Paint, true, Health->GetShield() / FMath::Max(1.f, Health->MaxHealth), IkkiHudColors::Blue);
+		DrawDialHalf(Paint, true, Health->GetShieldRatio(), IkkiHudColors::Blue);
 
 		Paint.Text(TEXT("VIE"), Center - FVector2D(0.f, 66.f), SmallFont, IkkiHudColors::Red, 0.5f);
 		Paint.Text(FString::FromInt(FMath::CeilToInt(Health->GetHealth())), Center - FVector2D(0.f, 54.f),

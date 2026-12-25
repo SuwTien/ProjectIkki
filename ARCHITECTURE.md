@@ -43,7 +43,7 @@
 | `AIkkiTownCharacter` | Petit personnage (`ACharacter`, réseau et prédiction d'Unreal) : modèle 3D choisi (`UIkkiLookComponent`, fichiers hors du dépôt, voir `CREDITS.md`), sinon silhouette en formes simples ; tout est accroché au mesh (lissé chez les autres joueurs), caméra derrière lui. Les joueurs se traversent. |
 | `UIkkiWalkComponent` | Marche, course (Shift, la touche Cibler) selon la caméra et vue à la souris, sans saut. Marcher = commande réduite, prédite par Unreal. Réglages : `FIkkiWalkSettings`. |
 | `UIkkiWalkCycleComponent` | Balance bras et jambes de la silhouette en formes simples (arrêté avec un modèle 3D). |
-| `IkkiShops` (`IkkiShopCatalog`) | Boutiques lues dans `Data/Boutiques.csv` (`FIkkiTownShop`) : Place;Nom;Genre;Types;Couleur;Personnage;Phrase. Genre = OBJETS, COMPETENCES, COFFRE, VENDRE, ATELIER, HANGAR ou WARP ; Types = types d'objets vendus, séparés par « + ». Une ligne de plus = une boutique de plus. Place 0 = milieu de la place. |
+| `IkkiShops` (`IkkiShopCatalog`) | Boutiques lues dans `Data/Boutiques.csv` (`FIkkiTownShop`) : Place;Nom;Genre;Types;Couleur;Personnage;Phrase. Genre = OBJETS, COMPETENCES, COFFRE, VENDRE, ATELIER, HANGAR, WARP ou RAVITAILLEMENT ; Types = types d'objets vendus, séparés par « + ». Une ligne de plus = une boutique de plus. Place 0 = milieu de la place. |
 | `AIkkiShopStand` | Une boutique : renfoncement dans le mur, comptoir, auvent et marchand (ou le coffre, à la place 0), et le plan invisible qui reçoit le clic (il ne répond qu'au canal Visibility). Décor commun teinté par la couleur de la boutique : néons, étagères, caisses. `ShopView` : vue sur le marchand quand la boutique est ouverte. Créée par `AIkkiTown` sur chaque machine, sans réseau. |
 | `AIkkiMerchant` | Le marchand : `AIkkiTownCharacter` immobile et non répliqué, apparence de la colonne Personnage. |
 | `UIkkiInteractComponent` | Sur le personnage : boutique visée à moins de 20 m, selon le cap de la caméra seulement (`GetAimedShop`). |
@@ -165,6 +165,16 @@
 | `UIkkiLootReceiverComponent` | Sur l'avion : `ClientReceiveLoot` range crédits et objets dans l'inventaire du joueur ; dernier message pour le HUD. |
 | `IkkiItemEffects` | **Seul endroit** qui dit ce que fait la Valeur d'un objet : canon/missile = dégâts, moteur = vitesse en %, blindage = vie en plus, radar du chasseur = portée de verrouillage en plus en %. `GetEffectText` pour les infobulles et boutiques. |
 | `UIkkiLoadoutComponent` | Sur l'avion : le pilote envoie son équipement au serveur, qui en déduit la classe (armure) (au départ et à chaque changement d'inventaire), le serveur vérifie et recopie à tous ; chaque machine applique les effets aux composants (vol, vie, canon, missiles, visée) à partir de leurs valeurs de base. |
+
+### Supply/ (étape 30 : usure et ravitaillement)
+| Classe | Rôle |
+|---|---|
+| `EIkkiSupply`, `FIkkiAmmo` (`Data/IkkiSupply.h`) | Ce qui s'use et se rachète (vie, bouclier, Flux, balles, missiles) ; réserve de munitions d'une arme (`Ammo` du canon et du lance-missiles, comptée chez le pilote). |
+| `UIkkiSupplyRules` | Sous-système : `Data/Ravitaillement.csv` (Element;Classe;Maximum;Prix ; Prix = de vide à plein ; Maximum vide = réglé ailleurs). `UIkkiLoadoutComponent` applique les maximums. |
+| `UIkkiAircraftCondition` (+ `UIkkiAircraftConditionSave`) | Sous-système, gardé sur le PC par personnage : état de l'avion entre deux maps, en parts de 0 à 1 ; `GetPrice`, `Buy`, `BuyAll` (selon les crédits s'il n'y en a pas assez). |
+| `UIkkiConditionComponent` | Sur l'avion : le pilote envoie l'état gardé au serveur en arrivant (une fois par map), puis note l'état pendant le vol. Après avoir été abattu : au moins 25 % de munitions. |
+| `SIkkiSupplyPage` (`UI/Town/`) | Page de rachat : fenêtre à l'arrivée en ville (`AIkkiPlayerController::OfferSupplies`, seulement s'il manque quelque chose) et boutique de genre RAVITAILLEMENT. |
+- Bouclier : `UIkkiHealthComponent` a le bouclier de l'avion (`HullShield`, ne remonte pas en vol) et celui de la compétence (`SkillShield`, usé en premier). `GetShield` = les deux.
 
 ### UI/Inventory/
 | Classe | Rôle |

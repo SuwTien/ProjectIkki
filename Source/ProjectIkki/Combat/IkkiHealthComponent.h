@@ -31,9 +31,22 @@ public:
 	/** Serveur : rend des points de vie (sans dépasser le maximum). */
 	void Heal(float Amount);
 
-	/** Serveur : bouclier qui absorbe les dégâts avant la vie (compétence BOUCLIER). */
-	void SetShield(float Points);
-	float GetShield() const { return Shield; }
+	/** Serveur : bouclier de la compétence BOUCLIER, usé avant celui de l'avion. */
+	void SetSkillShield(float Points);
+	float GetSkillShield() const { return SkillShield; }
+
+	/** Bouclier de l'avion : ne remonte pas en vol, se rachète en ville. Part restante, de 0 à 1. */
+	float GetHullShieldRatio() const { return MaxHullShield > 0.f ? HullShield / MaxHullShield : 1.f; }
+	/** Taille du bouclier de l'avion (0 = aucun, comme les mobs), en gardant la même part. Appelé sur toutes les machines. */
+	void SetMaxHullShield(float NewMax);
+
+	/** Tout ce qui absorbe les dégâts avant la vie : compétence et avion. */
+	float GetShield() const { return SkillShield + HullShield; }
+	/** Bouclier plein, pour les jauges : celui de l'avion, plus grand quand la compétence dépasse. */
+	float GetShieldRatio() const { return MaxHullShield > 0.f ? FMath::Min(1.f, GetShield() / MaxHullShield) : 0.f; }
+
+	/** Serveur : remet l'avion dans l'état où il a quitté la map d'avant (parts de 0 à 1 ; jamais mort). */
+	void RestoreRatios(float HealthRatio, float HullShieldRatio);
 
 	/** Serveur : multiplie les dégâts reçus (compétence DEFENSE). */
 	void SetDamageTakenFactor(float Factor) { DamageTakenFactor = FMath::Max(0.f, Factor); }
@@ -58,7 +71,12 @@ private:
 	float Health = 0.f;
 
 	UPROPERTY(Replicated)
-	float Shield = 0.f;
+	float SkillShield = 0.f;
+
+	UPROPERTY(Replicated)
+	float HullShield = 0.f;
+
+	float MaxHullShield = 0.f;
 
 	float DamageTakenFactor = 1.f;
 };

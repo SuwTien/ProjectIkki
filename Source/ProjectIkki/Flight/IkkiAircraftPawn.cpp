@@ -28,6 +28,7 @@
 #include "Progression/IkkiXpReceiverComponent.h"
 #include "Skills/IkkiFluxComponent.h"
 #include "Skills/IkkiSkillComponent.h"
+#include "Supply/IkkiConditionComponent.h"
 #include "UI/NameTags/IkkiNameTagComponent.h"
 
 AIkkiAircraftPawn::AIkkiAircraftPawn()
@@ -103,6 +104,7 @@ AIkkiAircraftPawn::AIkkiAircraftPawn()
 
 	// Flux : la jauge des compétences.
 	FluxGauge = CreateDefaultSubobject<UIkkiFluxComponent>(TEXT("FluxGauge"));
+	Condition = CreateDefaultSubobject<UIkkiConditionComponent>(TEXT("Condition"));
 
 	FormationFlight = CreateDefaultSubobject<UIkkiFormationFlightComponent>(TEXT("FormationFlight"));
 	NameTag = CreateDefaultSubobject<UIkkiNameTagComponent>(TEXT("NameTag"));

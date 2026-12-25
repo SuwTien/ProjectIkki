@@ -12,6 +12,8 @@ Fichier à lire en premier dans un nouveau fil, avec `CLAUDE.md`, `CONCEPTION.md
 - Étape 26b (boutiques encastrées et marchands dans `Data/Boutiques.csv`, coffre commun) validée le 23/12 à 0h24, dans main. Bouton Hangar de l'accueil et ancienne page retirés, portail bleu de la ville renommé « Accueil » : validé le 23/12 à 0h32, dans main. Ensuite, au feu vert de Ced : 26c, les départs (plan dans `CONCEPTION.md` section 8, point 26). 25b (décor des zones) mise de côté.
 - Menu Échap (Reprendre, Retour à l'accueil, Quitter le jeu) et reprise là où on a quitté (`UIkkiPlaceMemory`) : validés le 25/12 à 17h00, dans main ; pas encore dans une release.
 
+- Étape 30a (ravitaillement en ville, munitions, bouclier de l'avion ; branche claude/project-thread-qq9phe, partie de la 0.14) : à tester par Ced. Ensuite, à son feu vert : 30b, les pads dans les maps.
+
 ## Reste à tester
 - À deux, avec la release 0.14 des deux côtés : changer de map (portail ou warp shop) sans que l'autre soit éjecté, vote du groupe, formations (F, G), soin sur l'autre, noms au-dessus des joueurs. Aussi : bouton Rejoindre, points gris des joueurs, se voir marcher en ville, portails en groupe.
 

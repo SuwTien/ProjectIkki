@@ -2,6 +2,7 @@
 
 #include "Combat/IkkiHealthComponent.h"
 #include "GameFramework/Pawn.h"
+#include "Supply/IkkiConditionComponent.h"
 
 namespace
 {
@@ -14,8 +15,10 @@ namespace
 void FIkkiHitFeedback::Update(const APawn& ViewedPawn, const UIkkiHealthComponent& Health, float DeltaSeconds)
 {
 	const float Ratio = Health.GetHealthRatio();
-	// Autre avion ou autre blindage : on repart de zéro, ce n'est pas un coup.
-	if (Pawn.Get() != &ViewedPawn || LastMaxHealth != Health.MaxHealth)
+	const UIkkiConditionComponent* Condition = ViewedPawn.FindComponentByClass<UIkkiConditionComponent>();
+	const bool bRestored = Condition && Condition->IsRestored();
+	// Autre avion, autre blindage ou usure reprise en arrivant : on repart de zéro, ce n'est pas un coup.
+	if (!bWasRestored || Pawn.Get() != &ViewedPawn || LastMaxHealth != Health.MaxHealth)
 	{
 		Pawn = &ViewedPawn;
 		Strength = 0.f;
@@ -27,8 +30,9 @@ void FIkkiHitFeedback::Update(const APawn& ViewedPawn, const UIkkiHealthComponen
 	{
 		Strength = FMath::Max(0.f, Strength - DeltaSeconds / HitFeedbackDuration);
 		const float HealthLoss = FMath::Max(0.f, LastHealth - Health.GetHealth());
-		// Un bouclier qui tombe à zéro sans toucher la vie, c'est sa durée qui est finie.
-		const bool bShieldHit = LastShield > Health.GetShield() && (HealthLoss > 0.f || Health.GetShield() > 0.f);
+		// La compétence Bouclier qui tombe à zéro sans rien toucher d'autre, c'est sa durée qui est finie.
+		const float HullRatio = Health.GetHullShieldRatio();
+		const bool bShieldHit = LastShield > Health.GetShield() && (HealthLoss > 0.f || HullRatio < LastHullRatio || Health.GetSkillShield() > 0.f);
 		if (HealthLoss > 0.f || bShieldHit)
 		{
 			// Coups rapprochés : leurs points s'additionnent.
@@ -39,7 +43,9 @@ void FIkkiHitFeedback::Update(const APawn& ViewedPawn, const UIkkiHealthComponen
 		}
 		TrailingRatio = FMath::Max(Ratio, TrailingRatio - HitTrailingSpeed * DeltaSeconds);
 	}
+	bWasRestored = bRestored;
 	LastHealth = Health.GetHealth();
 	LastShield = Health.GetShield();
+	LastHullRatio = Health.GetHullShieldRatio();
 	LastMaxHealth = Health.MaxHealth;
 }

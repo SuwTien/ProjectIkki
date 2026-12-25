@@ -44,7 +44,7 @@ void UIkkiCannonComponent::TickComponent(float DeltaTime, ELevelTick TickType, F
 	}
 
 	Cooldown = FMath::Max(0.f, Cooldown - DeltaTime);
-	if (bTriggerHeld && Cooldown <= 0.f)
+	if (bTriggerHeld && Cooldown <= 0.f && Ammo.TryUse())
 	{
 		FireOnce();
 		Cooldown = Settings.FireInterval;

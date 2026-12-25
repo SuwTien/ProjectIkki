@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
 #include "Data/IkkiMissileSettings.h"
+#include "Data/IkkiSupply.h"
 #include "IkkiMissileLauncherComponent.generated.h"
 
 class UIkkiAimComponent;
@@ -21,6 +22,9 @@ public:
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ikki")
 	FIkkiMissileSettings Settings;
+
+	/** Missiles restants, comptés chez le pilote ; se rachètent en ville. */
+	FIkkiAmmo Ammo;
 
 	void Fire();
 

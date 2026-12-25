@@ -229,6 +229,10 @@ Chaque étape est petite. Ced la teste sur son PC avant de passer à la suivante
    - 28c. Compétences lancées sur un autre joueur : on choisit la compétence, puis on clique sur le nom d'un membre dans la liste à gauche, ou sur n'importe quel joueur à l'écran ; la touche à gauche du 1 = sur soi (secrète : le jeu n'en parle nulle part). On ne voit pas son propre nom dans la liste. Modulaire : colonne « Cible » de `Data/Competences.csv` (SOI, MEMBRE, JOUEUR). On commence par le soin (Ced).
    - Plus tard : buffs sur les autres, retrait d'un mauvais buff (quand il y aura des debuffs), XP partagée.
 
+30. **Ravitaillement** (Ced, 26/12) : racheter sa vie, son bouclier, son Flux et ses munitions, vraiment pas cher au début.
+   - 30a. L'état de l'avion est gardé d'une map à l'autre, les armes ont des munitions, chaque avion a son bouclier ; au retour en ville, une fenêtre propose le rachat s'il manque quelque chose. Prix et quantités dans `Data/Ravitaillement.csv`.
+   - 30b. Plus tard : des pads dans les maps, où se poser pour ravitailler.
+
 Ensuite (ordre proposé, à confirmer avec Ced) : 14b, deux zones bien différentes (relief, couleurs, décor), ville où l'on marche avec les boutiques. Pas d'objectifs ni de missions pour l'instant : on construit et on teste. Puis vrais modèles 3D.
 
 ## 9. Organisation du code

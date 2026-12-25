@@ -1,5 +1,6 @@
 #include "UI/IkkiHUD.h"
 
+#include "Combat/IkkiCannonComponent.h"
 #include "Combat/IkkiMissileLauncherComponent.h"
 #include "Engine/Canvas.h"
 #include "Engine/GameInstance.h"
@@ -21,8 +22,21 @@
 
 namespace
 {
-	const FVector2D FlightPanelSize(400.f, 164.f);
+	const FVector2D FlightPanelSize(400.f, 208.f);
 	constexpr float FlightPanelPadding = 20.f;
+
+	/** Sous cette part, la réserve de munitions passe en orange. */
+	constexpr float FlightLowAmmo = 0.2f;
+
+	/** Munitions restantes d'une arme, en orange quand il en reste peu, en rouge quand c'est vide. */
+	void DrawFlightAmmo(const FIkkiHudPaint& Paint, const FVector2D& Position, float Width, const TCHAR* Label, const FIkkiAmmo& Ammo)
+	{
+		const FLinearColor Color = Ammo.IsEmpty() ? IkkiHudColors::Red : (Ammo.GetRatio() < FlightLowAmmo ? IkkiHudColors::Orange : IkkiUiStyle::Line());
+		Paint.Text(Label, Position, IkkiUiStyle::SmallFont(), IkkiUiStyle::TextDim());
+		Paint.Text(Ammo.IsEmpty() ? FString(TEXT("VIDE")) : FString::FromInt(Ammo.GetCount()), Position + FVector2D(Width, 0.f), IkkiUiStyle::SmallFont(),
+			Ammo.GetRatio() < FlightLowAmmo ? Color : IkkiUiStyle::Text(), 1.f);
+		Paint.Gauge(Position + FVector2D(0.f, 21.f), FVector2D(Width, 8.f), Ammo.GetRatio(), Color);
+	}
 
 	/** Recharge d'une arme ou du tonneau : pleine et claire quand c'est prêt. */
 	void DrawFlightCooldown(const FIkkiHudPaint& Paint, const FVector2D& Position, float Width, const TCHAR* Label, const TCHAR* Key, float Left, float Total)
@@ -95,9 +109,15 @@ void AIkkiHUD::DrawSpeedPanel(const APawn& ViewedPawn, const UIkkiFlightComponen
 	Paint.Text(ThrottleNames[Throttle], FVector2D(Right, Corner.Y + 69.f), IkkiUiStyle::SmallFont(), IkkiUiStyle::Text(), 1.f);
 
 	constexpr float CooldownWidth = 168.f;
+	const float AmmoTop = Corner.Y + 150.f;
+	if (const UIkkiCannonComponent* Cannon = ViewedPawn.FindComponentByClass<UIkkiCannonComponent>())
+	{
+		DrawFlightAmmo(Paint, FVector2D(Left, AmmoTop), CooldownWidth, TEXT("BALLES"), Cannon->Ammo);
+	}
 	if (const UIkkiMissileLauncherComponent* Launcher = ViewedPawn.FindComponentByClass<UIkkiMissileLauncherComponent>())
 	{
 		DrawFlightCooldown(Paint, FVector2D(Left, Corner.Y + 106.f), CooldownWidth, TEXT("MISSILE"), TEXT("clic droit"), Launcher->GetCooldownLeft(), Launcher->Settings.Cooldown);
+		DrawFlightAmmo(Paint, FVector2D(Right - CooldownWidth, AmmoTop), CooldownWidth, TEXT("MISSILES"), Launcher->Ammo);
 	}
 	if (const UIkkiRollComponent* Roll = ViewedPawn.FindComponentByClass<UIkkiRollComponent>())
 	{

@@ -12,18 +12,24 @@ void UIkkiHealthComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>&
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(UIkkiHealthComponent, Health);
-	DOREPLIFETIME(UIkkiHealthComponent, Shield);
+	DOREPLIFETIME(UIkkiHealthComponent, SkillShield);
+	DOREPLIFETIME(UIkkiHealthComponent, HullShield);
 }
 
 void UIkkiHealthComponent::BeginPlay()
 {
 	Super::BeginPlay();
-	ResetHealth();
+	// Chez les autres, les vraies valeurs sont déjà arrivées du serveur.
+	if (GetOwner()->HasAuthority())
+	{
+		ResetHealth();
+	}
 }
 
 void UIkkiHealthComponent::ResetHealth()
 {
 	Health = MaxHealth;
+	HullShield = MaxHullShield;
 }
 
 void UIkkiHealthComponent::ApplyDamage(float Amount, AActor* DamageInstigator)
@@ -37,10 +43,12 @@ void UIkkiHealthComponent::ApplyRawDamage(float Amount, AActor* DamageInstigator
 	{
 		return;
 	}
-	// Le bouclier d'abord, puis la vie.
-	const float Absorbed = FMath::Min(Shield, Amount);
-	Shield -= Absorbed;
-	Health = FMath::Max(0.f, Health - (Amount - Absorbed));
+	// Le bouclier de la compétence d'abord, puis celui de l'avion, puis la vie.
+	const float SkillAbsorbed = FMath::Min(SkillShield, Amount);
+	SkillShield -= SkillAbsorbed;
+	const float HullAbsorbed = FMath::Min(HullShield, Amount - SkillAbsorbed);
+	HullShield -= HullAbsorbed;
+	Health = FMath::Max(0.f, Health - (Amount - SkillAbsorbed - HullAbsorbed));
 	// Envoyée tout de suite : les mobs ne sont vérifiés qu'une fois par seconde.
 	GetOwner()->ForceNetUpdate();
 	OnDamaged.Broadcast(DamageInstigator);
@@ -60,12 +68,33 @@ void UIkkiHealthComponent::Heal(float Amount)
 	GetOwner()->ForceNetUpdate();
 }
 
-void UIkkiHealthComponent::SetShield(float Points)
+void UIkkiHealthComponent::SetSkillShield(float Points)
 {
 	if (GetOwner()->HasAuthority())
 	{
-		Shield = FMath::Max(0.f, Points);
+		SkillShield = FMath::Max(0.f, Points);
 	}
+}
+
+void UIkkiHealthComponent::SetMaxHullShield(float NewMax)
+{
+	const float Ratio = GetHullShieldRatio();
+	MaxHullShield = FMath::Max(0.f, NewMax);
+	if (GetOwner()->HasAuthority())
+	{
+		HullShield = Ratio * MaxHullShield;
+	}
+}
+
+void UIkkiHealthComponent::RestoreRatios(float HealthRatio, float HullShieldRatio)
+{
+	if (IsDead() || !GetOwner()->HasAuthority())
+	{
+		return;
+	}
+	Health = FMath::Max(1.f, FMath::Clamp(HealthRatio, 0.f, 1.f) * MaxHealth);
+	HullShield = FMath::Clamp(HullShieldRatio, 0.f, 1.f) * MaxHullShield;
+	GetOwner()->ForceNetUpdate();
 }
 
 void UIkkiHealthComponent::SetMaxHealth(float NewMax)

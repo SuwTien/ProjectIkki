@@ -26,11 +26,17 @@ public:
 	/** Serveur : retire ce Flux s'il y en a assez. */
 	bool TryConsume(float Amount);
 
+	/** Serveur : remet la jauge à cette part (0 à 1), celle qu'elle avait sur la map d'avant. */
+	void RestoreRatio(float Ratio);
+
 private:
 	/** Flux restant (le serveur le tient, le pilote le reçoit). */
 	UPROPERTY(Replicated)
 	float Flux = 0.f;
 
-	/** La jauge part pleine la première fois qu'on connaît sa taille. */
+	/** Part de la jauge au départ. */
+	float StartRatio = 1.f;
+
+	/** La jauge est remplie à StartRatio la première fois qu'on connaît sa taille. */
 	bool bFilled = false;
 };

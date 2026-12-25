@@ -24,8 +24,10 @@ public:
 
 private:
 	TWeakObjectPtr<const APawn> Pawn;
+	bool bWasRestored = false;
 	float LastHealth = 0.f;
 	float LastShield = 0.f;
+	float LastHullRatio = 1.f;
 	float LastMaxHealth = 0.f;
 	float Strength = 0.f;
 	float HealthPoints = 0.f;

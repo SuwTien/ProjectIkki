@@ -18,7 +18,9 @@ enum class EIkkiShopKind : uint8
 	/** Fenêtre de l'avion, où l'armure peut être changée. */
 	Hangar,
 	/** Emmène vers une map. */
-	Warp
+	Warp,
+	/** Rachète la vie, le bouclier, le Flux et les munitions de l'avion. */
+	Supply
 };
 
 /** Une boutique de la ville : une ligne de Data/Boutiques.csv. */

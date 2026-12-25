@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
 #include "Data/IkkiCannonSettings.h"
+#include "Data/IkkiSupply.h"
 #include "Engine/NetSerialization.h"
 #include "IkkiCannonComponent.generated.h"
 
@@ -31,6 +32,9 @@ public:
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ikki")
 	FIkkiCannonSettings Settings;
+
+	/** Balles restantes, comptées chez le pilote ; se rachètent en ville. */
+	FIkkiAmmo Ammo;
 
 	void SetTriggerHeld(bool bHeld);
 

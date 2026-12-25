@@ -209,7 +209,7 @@ void UIkkiSkillComponent::Apply(const FIkkiSkillDefinition& Skill, FName SourceI
 	Buff.EndTime = GetNetTime() + Skill.Duration;
 	if (Skill.Effect == EIkkiSkillEffect::Shield && Health)
 	{
-		Health->SetShield(Skill.Power);
+		Health->SetSkillShield(Skill.Power);
 	}
 	RefreshBuffs();
 }
@@ -253,7 +253,7 @@ void UIkkiSkillComponent::RefreshBuffs()
 		const bool bShieldBuff = ActiveBuffs.ContainsByPredicate([](const FIkkiActiveBuff& Buff) { return Buff.Effect == static_cast<uint8>(EIkkiSkillEffect::Shield); });
 		if (!bShieldBuff)
 		{
-			Health->SetShield(0.f);
+			Health->SetSkillShield(0.f);
 		}
 	}
 	if (Removed > 0)
