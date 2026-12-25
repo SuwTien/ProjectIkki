@@ -90,9 +90,9 @@ public:
 	UPROPERTY()
 	TArray<TObjectPtr<UInputAction>> SkillSlots;
 
-	/** Échap : quitter le jeu. */
+	/** Échap : menu (Reprendre, Accueil, Quitter le jeu), ou ferme la fenêtre ouverte. */
 	UPROPERTY()
-	TObjectPtr<UInputAction> Quit;
+	TObjectPtr<UInputAction> Menu;
 
 private:
 	UInputAction* MakeAction(const TCHAR* Name, EInputActionValueType ValueType);

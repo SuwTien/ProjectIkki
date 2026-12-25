@@ -2,6 +2,7 @@
 
 #include "Characters/IkkiCharacterRoster.h"
 #include "Characters/IkkiLookCatalog.h"
+#include "Characters/IkkiPlaceMemory.h"
 #include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
 #include "Engine/GameViewportClient.h"
@@ -115,8 +116,9 @@ void UIkkiMenuScreen::Solo()
 {
 	if (APlayerController* Controller = Owner.Get())
 	{
-		// Sans zone demandée : la ville.
-		UGameplayStatics::OpenLevel(Controller, FName(TEXT("/Engine/Maps/Entry")), true, TEXT("solo"));
+		// Là où ce personnage a quitté, ou la ville la première fois.
+		const int32 Zone = Controller->GetGameInstance()->GetSubsystem<UIkkiPlaceMemory>()->PrepareResume();
+		UGameplayStatics::OpenLevel(Controller, FName(TEXT("/Engine/Maps/Entry")), true, FString::Printf(TEXT("solo?zone=%d"), Zone));
 	}
 }
 

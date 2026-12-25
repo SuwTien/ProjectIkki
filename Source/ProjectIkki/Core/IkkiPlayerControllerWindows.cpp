@@ -1,13 +1,17 @@
 // AIkkiPlayerController, suite : fenêtres ouvertes en jeu (avion, boutiques de la ville) et touche Échap.
 #include "Core/IkkiPlayerController.h"
 
+#include "Characters/IkkiPlaceMemory.h"
 #include "Engine/GameInstance.h"
 #include "Kismet/KismetSystemLibrary.h"
+#include "Network/IkkiWarpComponent.h"
 #include "Town/IkkiInteractComponent.h"
 #include "Town/IkkiShopStand.h"
 #include "UI/IkkiGameWindow.h"
 #include "UI/SIkkiAircraftWindow.h"
+#include "UI/SIkkiPauseMenu.h"
 #include "UI/Town/SIkkiShopWindow.h"
+#include "World/IkkiZoneCatalog.h"
 
 bool AIkkiPlayerController::IsWindowOpen() const
 {
@@ -94,14 +98,38 @@ void AIkkiPlayerController::OpenAimedShop()
 	});
 }
 
-void AIkkiPlayerController::OnQuit()
+void AIkkiPlayerController::OnEscape()
 {
-	// Une fenêtre ouverte se ferme d'abord.
+	// Une fenêtre ouverte (le menu aussi) se ferme d'abord. Dans l'éditeur, Échap arrête déjà la partie.
 	if (IsWindowOpen())
 	{
 		CloseWindow();
 		return;
 	}
-	// Dans l'éditeur, Échap arrête déjà la partie ; dans le jeu empaqueté, il quitte.
+	AircraftContent.Reset();
+	OpenWindow([this]() -> TSharedRef<SWidget>
+	{
+		return SNew(SIkkiPauseMenu)
+			.OnResume(FSimpleDelegate::CreateUObject(this, &AIkkiPlayerController::CloseWindow))
+			.OnHome(FSimpleDelegate::CreateUObject(this, &AIkkiPlayerController::GoHome))
+			.OnQuit(FSimpleDelegate::CreateUObject(this, &AIkkiPlayerController::QuitGame));
+	});
+}
+
+void AIkkiPlayerController::GoHome()
+{
+	RememberPlace();
+	CloseWindow();
+	Warp->RequestWarp(IkkiZones::Menu);
+}
+
+void AIkkiPlayerController::QuitGame()
+{
+	RememberPlace();
 	UKismetSystemLibrary::QuitGame(this, this, EQuitPreference::Quit, false);
+}
+
+void AIkkiPlayerController::RememberPlace()
+{
+	GetGameInstance()->GetSubsystem<UIkkiPlaceMemory>()->Remember(this);
 }

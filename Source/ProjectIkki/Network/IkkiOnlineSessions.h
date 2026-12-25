@@ -54,6 +54,8 @@ private:
 	IOnlineSubsystem* GetService() const;
 	IOnlineSessionPtr GetSessions() const;
 	void CreateSessionNow();
+	/** Ouvre la partie hébergée, dans la zone où le personnage de l'hôte a quitté. */
+	void OpenHostedGame();
 	void TravelTo(const FString& Url);
 
 	void OnDestroyBeforeHost(FName SessionName, bool bWasSuccessful);

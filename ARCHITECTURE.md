@@ -12,7 +12,7 @@
 | Classe | Rôle |
 |---|---|
 | `AIkkiGameMode` | Lit `?zone=N` et la passe à l'arène (répliquée). Mode menu (`IsMenuMode`) : partie seule lancée sans `?solo` ni `?listen` = pas d'avion, le menu d'accueil s'affiche. Désigne l'avion, le contrôleur et le HUD. Ajoute `AIkkiTestArena` au démarrage si le niveau n'en a pas (serveur seulement ; l'arène est répliquée). Place chaque nouveau joueur à 30 m du précédent. |
-| `AIkkiPlayerController` | Reçoit les touches et les transmet aux composants de l'avion possédé (`GetPawnComponent<T>()`). Aucune logique de jeu. `IkkiPlayerControllerWindows.cpp` : fenêtres ouvertes en jeu (une à la fois), boutique visée (clic ou E), Échap (ferme la fenêtre, sinon quitte). |
+| `AIkkiPlayerController` | Reçoit les touches et les transmet aux composants de l'avion possédé (`GetPawnComponent<T>()`). Aucune logique de jeu. `IkkiPlayerControllerWindows.cpp` : fenêtres ouvertes en jeu (une à la fois), boutique visée (clic ou E), Échap (ferme la fenêtre, sinon ouvre `SIkkiPauseMenu`), place du joueur notée toutes les 10 s, en quittant et en revenant à l'accueil. |
 | `UIkkiInputSetup` | **Seul endroit** où les actions Enhanced Input et leurs touches sont créées (une seule table : action, touche, libellé). `GetKeyHelp` sert l'onglet Touches. |
 | `IkkiFlightMath` | Partagé : `GetRollToLevel` (roulis pour remettre à plat), `RollAroundNose`. |
 | `IkkiNet` (`IkkiNetLibrary`) | Partagé : `IsLocallySimulated(Actor)`, vrai si cette machine pilote cet avion. Le vol et la réapparition ne tournent que là. |
@@ -133,6 +133,7 @@
 | Classe | Rôle |
 |---|---|
 | `UIkkiCharacterRoster` (+ `UIkkiRosterSave`) | Sous-système, gardé sur le PC : personnages du joueur (8 max) et dernier choisi ; `Create`, `Select`, `ResetActive`, `EraseActive`. **Seul endroit** qui sait dans quel fichier est la progression de chacun : inventaire, niveaux, compétences et barre passent par `LoadSave` / `StoreSave` (noms dans `IkkiCharacterSaves`) et se relisent à `OnCharacterChanged`. Le personnage 0 garde les fichiers d'avant : le premier créé reprend l'ancienne partie. |
+| `UIkkiPlaceMemory` (+ `UIkkiPlaceSave`) | Sous-système : reprise là où on a quitté (zone, position, cap ; une sauvegarde par personnage). `Remember` (contrôleur), `PrepareResume` (accueil : Solo et Héberger, donne la zone à ouvrir), `Resume` (Game Mode : replace le pion local avant la première image). Le point de réapparition reste le départ de la zone. |
 | `UIkkiLookCatalog`, `FIkkiCharacterLook` (`Data/`) | Apparences proposées, lues dans `Data/Personnages.csv` (Id;Nom;Modele;Animation) : une ligne de plus = un personnage de plus. |
 | `UIkkiLookComponent` | Sur le personnage de la ville : le joueur annonce son apparence au serveur, qui la vérifie et la recopie à tous. |
 
@@ -158,6 +159,7 @@
 | Classe | Rôle |
 |---|---|
 | `UIkkiGameWindow` (`UI/`) | Fenêtre ouverte en jeu (avion, boutiques de la ville) : souris libre, l'avion va tout droit. |
+| `SIkkiPauseMenu` (`UI/`) | Page de la touche Échap, en ville et en vol : Reprendre, Retour à l'accueil, Quitter le jeu. S'ouvre dans `UIkkiGameWindow` ; le jeu continue derrière. |
 | `SIkkiAircraftWindow` (`UI/`) | Fenêtre de l'avion, la même en vol (contrôleur) et au hangar de la ville (`SIkkiShopWindow`) : onglets Équipement (I), Compétences (K), Niveau et stats. La touche de l'onglet ouvert ferme, une autre change d'onglet. |
 | `SIkkiInventoryWindow` | Équipement (5 cases) + sac (6 x 5) ; onglet de la fenêtre de l'avion, ou dans son panneau (`Framed`, boutique Vendre). |
 | `SIkkiSlotGrid` | Grille de `SIkkiItemSlot` : le sac ou le coffre. |

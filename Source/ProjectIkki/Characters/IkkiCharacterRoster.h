@@ -13,8 +13,9 @@ namespace IkkiCharacterSaves
 	inline const TCHAR* const Progression = TEXT("IkkiProgression");
 	inline const TCHAR* const Skills = TEXT("IkkiSkills");
 	inline const TCHAR* const SkillBar = TEXT("IkkiSkillBar");
+	inline const TCHAR* const Place = TEXT("IkkiPlace");
 
-	inline const TCHAR* const All[] = { Inventory, Progression, Skills, SkillBar };
+	inline const TCHAR* const All[] = { Inventory, Progression, Skills, SkillBar, Place };
 }
 
 DECLARE_MULTICAST_DELEGATE(FIkkiOnCharacterChanged);

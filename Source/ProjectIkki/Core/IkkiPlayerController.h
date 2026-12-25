@@ -72,7 +72,15 @@ private:
 	void OnFirePressed();
 	void OnFireReleased();
 	void OnMissile();
-	void OnQuit();
+	/** Échap : ferme la fenêtre ouverte, sinon ouvre le menu (Reprendre, Accueil, Quitter le jeu). */
+	void OnEscape();
+	void GoHome();
+	void QuitGame();
+
+	/** Note où l'on est, pour y revenir la prochaine fois (UIkkiPlaceMemory). */
+	void RememberPlace();
+	FTimerHandle RememberTimer;
+
 	void OnInventory();
 	void OnSkillWindow();
 	/** E : ouvre la boutique visée, ou ferme la fenêtre ouverte. */

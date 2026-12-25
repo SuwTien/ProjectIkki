@@ -1,5 +1,6 @@
 #include "Network/IkkiOnlineSessions.h"
 
+#include "Characters/IkkiPlaceMemory.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
@@ -65,7 +66,7 @@ void UIkkiOnlineSessions::HostGame()
 	if (!Sessions)
 	{
 		Status = FText::FromString(TEXT("Pas de service en ligne : partie locale seulement."));
-		TravelTo(FString(GameMap) + TEXT("?listen"));
+		OpenHostedGame();
 		return;
 	}
 
@@ -121,7 +122,14 @@ void UIkkiOnlineSessions::OnCreateComplete(FName SessionName, bool bWasSuccessfu
 	}
 	// Même si le service refuse, on héberge quand même (rejoignable par IP).
 	Status = bWasSuccessful ? FText::GetEmpty() : FText::FromString(TEXT("Partie non publiee sur Steam (rejoignable par IP)."));
-	TravelTo(FString(GameMap) + TEXT("?listen"));
+	OpenHostedGame();
+}
+
+void UIkkiOnlineSessions::OpenHostedGame()
+{
+	// L'hôte reprend là où son personnage a quitté ; ceux qui le rejoignent arrivent au départ de la même zone.
+	const int32 Zone = GetGameInstance()->GetSubsystem<UIkkiPlaceMemory>()->PrepareResume();
+	TravelTo(FString::Printf(TEXT("%s?listen?zone=%d"), GameMap, Zone));
 }
 
 void UIkkiOnlineSessions::RefreshFriends(FIkkiOnFriendsUpdated OnUpdated)

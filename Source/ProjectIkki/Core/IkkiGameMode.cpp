@@ -1,6 +1,8 @@
 #include "Core/IkkiGameMode.h"
 
+#include "Characters/IkkiPlaceMemory.h"
 #include "Core/IkkiPlayerController.h"
+#include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "Kismet/GameplayStatics.h"
 #include "EngineUtils.h"
@@ -63,6 +65,24 @@ void AIkkiGameMode::StartPlay()
 	}
 
 	Super::StartPlay();
+	ResumeLocalPlayer();
+}
+
+void AIkkiGameMode::FinishRestartPlayer(AController* NewPlayer, const FRotator& StartRotation)
+{
+	Super::FinishRestartPlayer(NewPlayer, StartRotation);
+	ResumeLocalPlayer();
+}
+
+void AIkkiGameMode::ResumeLocalPlayer()
+{
+	// Le joueur peut arriver avant ou après la construction de la zone : on attend que les deux soient prêts.
+	// Fait avant la première image : les portails ne voient pas l'avion sauter d'un point à l'autre.
+	APlayerController* Player = GetGameInstance()->GetFirstLocalPlayerController(GetWorld());
+	if (GetWorld()->HasBegunPlay() && Player && Player->GetPawn())
+	{
+		GetGameInstance()->GetSubsystem<UIkkiPlaceMemory>()->Resume(Player);
+	}
 }
 
 APawn* AIkkiGameMode::SpawnDefaultPawnFor_Implementation(AController* NewPlayer, AActor* StartSpot)

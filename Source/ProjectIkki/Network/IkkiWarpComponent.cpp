@@ -78,16 +78,20 @@ void UIkkiWarpComponent::ServerRequestWarp_Implementation(int32 Destination)
 
 FString UIkkiWarpComponent::MakeZoneUrl(const TCHAR* Mode, int32 Destination) const
 {
-	return FString::Printf(TEXT("%s?%s?zone=%d?from=%d"), WarpGameMap, Mode, Destination, GetCurrentZone());
+	return FString::Printf(TEXT("%s?%s?zone=%d?from=%d"), WarpGameMap, Mode, Destination, GetCurrentZone(GetWorld()));
 }
 
-int32 UIkkiWarpComponent::GetCurrentZone() const
+int32 UIkkiWarpComponent::GetCurrentZone(const UWorld* World)
 {
-	if (TActorIterator<AIkkiTown>(GetWorld()))
+	if (!World)
+	{
+		return IkkiZones::NoZone;
+	}
+	if (TActorIterator<AIkkiTown>(World))
 	{
 		return IkkiZones::Town;
 	}
-	TActorIterator<AIkkiTestArena> Arena(GetWorld());
+	TActorIterator<AIkkiTestArena> Arena(World);
 	return Arena ? Arena->GetZone() : IkkiZones::NoZone;
 }
 

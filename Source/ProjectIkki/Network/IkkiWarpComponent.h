@@ -20,6 +20,9 @@ public:
 	/** Zone d'arrivée (index de IkkiZones) IkkiZones::Town ou IkkiZones::Menu. */
 	void RequestWarp(int32 Destination);
 
+	/** Zone chargée dans ce monde, ou IkkiZones::Town, ou IkkiZones::NoZone. */
+	static int32 GetCurrentZone(const UWorld* World);
+
 protected:
 	virtual void BeginPlay() override;
 
@@ -31,9 +34,7 @@ private:
 	/** L'écran de chargement survit au changement de map : on le retire à l'arrivée. */
 	void HideLoading();
 	void TravelNow();
-	/** Zone où l'on est, ou IkkiZones::Town (pour arriver devant le portail du retour), ou IkkiZones::NoZone. */
-	int32 GetCurrentZone() const;
-	/** Adresse d'une zone ou de la ville ; Mode = solo ou listen. */
+	/** Adresse d'une zone ou de la ville, avec la zone quittée (pour arriver devant le portail du retour) ; Mode = solo ou listen. */
 	FString MakeZoneUrl(const TCHAR* Mode, int32 Destination) const;
 
 	FString PendingUrl;

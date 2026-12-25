@@ -42,7 +42,7 @@ namespace
 			{ &UIkkiInputSetup::Inventory, TEXT("IA_Inventory"), EInputActionValueType::Boolean, EKeys::I, TEXT("Inventaire") },
 			{ &UIkkiInputSetup::SkillWindow, TEXT("IA_SkillWindow"), EInputActionValueType::Boolean, EKeys::K, TEXT("Comp\u00E9tences") },
 			{ &UIkkiInputSetup::Interact, TEXT("IA_Interact"), EInputActionValueType::Boolean, EKeys::E, TEXT("Ouvrir une boutique, en ville (ou clic gauche)") },
-			{ &UIkkiInputSetup::Quit, TEXT("IA_Quit"), EInputActionValueType::Boolean, EKeys::Escape, TEXT("Quitter") },
+			{ &UIkkiInputSetup::Menu, TEXT("IA_Menu"), EInputActionValueType::Boolean, EKeys::Escape, TEXT("Menu, ou fermer la fen\u00EAtre") },
 		};
 		return Rows;
 	}

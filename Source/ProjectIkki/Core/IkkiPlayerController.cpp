@@ -18,12 +18,19 @@
 #include "GameFramework/Pawn.h"
 #include "InputAction.h"
 #include "InputActionValue.h"
+#include "TimerManager.h"
 #include "Network/IkkiWarpComponent.h"
 #include "Town/IkkiWalkComponent.h"
 #include "UI/IkkiGameWindow.h"
 #include "Inventory/IkkiInventory.h"
 #include "Skills/IkkiSkillComponent.h"
 #include "UI/Menu/IkkiMenuScreen.h"
+
+namespace
+{
+	/** Place du joueur notée aussi de temps en temps (coupure, plantage), en s. */
+	constexpr float RememberPlaceInterval = 10.f;
+}
 
 AIkkiPlayerController::AIkkiPlayerController()
 {
@@ -58,10 +65,17 @@ void AIkkiPlayerController::BeginPlay()
 
 	SetInputMode(FInputModeGameOnly());
 	bShowMouseCursor = false;
+	GetWorldTimerManager().SetTimer(RememberTimer, this, &AIkkiPlayerController::RememberPlace, RememberPlaceInterval, true);
 }
 
 void AIkkiPlayerController::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
+	// Fenêtre fermée ou Alt+F4. Pas en changeant de map : on serait noté dans le portail.
+	const bool bClosing = EndPlayReason == EEndPlayReason::Quit || EndPlayReason == EEndPlayReason::EndPlayInEditor;
+	if (bClosing && IsLocalController() && !MenuScreen)
+	{
+		RememberPlace();
+	}
 	if (MenuScreen)
 	{
 		MenuScreen->Hide();
@@ -106,7 +120,7 @@ void AIkkiPlayerController::SetupInputComponent()
 	Input->BindAction(InputSetup->Fire, ETriggerEvent::Completed, this, &AIkkiPlayerController::OnFireReleased);
 	// Clic droit gardé enfoncé : un missile à chaque fin de recharge (Triggered revient à chaque image).
 	Input->BindAction(InputSetup->Missile, ETriggerEvent::Triggered, this, &AIkkiPlayerController::OnMissile);
-	Input->BindAction(InputSetup->Quit, ETriggerEvent::Started, this, &AIkkiPlayerController::OnQuit);
+	Input->BindAction(InputSetup->Menu, ETriggerEvent::Started, this, &AIkkiPlayerController::OnEscape);
 	Input->BindAction(InputSetup->Inventory, ETriggerEvent::Started, this, &AIkkiPlayerController::OnInventory);
 	Input->BindAction(InputSetup->SkillWindow, ETriggerEvent::Started, this, &AIkkiPlayerController::OnSkillWindow);
 	Input->BindAction(InputSetup->Interact, ETriggerEvent::Started, this, &AIkkiPlayerController::OnInteract);
