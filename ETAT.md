@@ -10,6 +10,7 @@ Fichier à lire en premier dans un nouveau fil, avec `CLAUDE.md`, `CONCEPTION.md
 - Étape 25a (zones et portails dans `Data/Zones.csv` et `Data/Portails.csv` : relief, plateaux, couleurs, soleil, brume ; arrivée devant le portail du retour) validée le 22/12 à 23h25.
 - Étapes 26a (la ville, on y marche avec Manny ou Quinn) et 27 (accueil, personnages, une progression chacun) fusionnées dans main le 23/12 à la demande de Ced.
 - Étape 26b (boutiques encastrées et marchands dans `Data/Boutiques.csv`, coffre commun) validée le 23/12 à 0h24, dans main. Bouton Hangar de l'accueil et ancienne page retirés, portail bleu de la ville renommé « Accueil » : validé le 23/12 à 0h32, dans main. Ensuite, au feu vert de Ced : 26c, les départs (plan dans `CONCEPTION.md` section 8, point 26). 25b (décor des zones) mise de côté.
+- Menu Échap (Reprendre, Retour à l'accueil, Quitter le jeu) et reprise là où on a quitté (`UIkkiPlaceMemory`) : validés le 25/12 à 17h00, dans main ; pas encore dans une release.
 
 ## Reste à tester
 - Rejouer à deux (release 0.11) : bouton Rejoindre, points gris des joueurs, se voir marcher en ville, portails en groupe.
