@@ -87,11 +87,16 @@ void AIkkiHUD::DrawSkillBar(const APawn& ViewedPawn)
 			const FLinearColor IconColor = Skill->Color.CopyWithNewOpacity(bReady ? 1.f : (Rank > 0 ? 0.45f : 0.2f));
 			Paint.Frame(Corner, HudSkillBox, (Skill->Color * 0.18f).CopyWithNewOpacity(0.85f),
 				BuffLeft > 0.f ? FLinearColor::White : IkkiUiStyle::Line().CopyWithNewOpacity(bReady ? 0.9f : 0.3f));
+			// Touche et lettres dans les deux coins qui ne sont pas coupés.
+			const FVector2D LabelPosition = Corner + FVector2D(HudSkillSize - 6.f, HudSkillSize - 17.f);
 			const FString Letters = SIkkiItemSlot::MakeShortName(Skill->Name, Skill->Letters).ToString();
 			if (UTexture2D* Image = IkkiIconLibrary::FindTexture(Skill->Icon))
 			{
 				Paint.Image(Image, Corner + FVector2D(7.f, 7.f), HudSkillBox - FVector2D(14.f, 14.f), IconColor);
-				Paint.Text(Letters, Corner + FVector2D(HudSkillSize - 6.f, 3.f), TinyFont, IkkiUiStyle::Text(), 1.f);
+				if (BuffLeft <= 0.f)
+				{
+					Paint.Text(Letters, LabelPosition, TinyFont, IkkiUiStyle::Text(), 1.f);
+				}
 			}
 			else
 			{
@@ -110,12 +115,12 @@ void AIkkiHUD::DrawSkillBar(const APawn& ViewedPawn)
 				Paint.Rect(Corner + FVector2D(4.f, 4.f), FVector2D(HudSkillSize - 8.f, Covered), IkkiUiStyle::Background().CopyWithNewOpacity(0.75f));
 				DrawInSkillBox(Paint, Corner, FString::FromInt(FMath::CeilToInt(CooldownLeft)), 17.f, FLinearColor::White);
 			}
-			// Temps restant du buff, en bas à droite.
+			// Temps restant du buff, à la place des lettres.
 			if (BuffLeft > 0.f)
 			{
-				Paint.Text(FString::Printf(TEXT("%d s"), FMath::CeilToInt(BuffLeft)), Corner + FVector2D(HudSkillSize - 6.f, HudSkillSize - 17.f), TinyFont, FLinearColor::White, 1.f);
+				Paint.Text(FString::Printf(TEXT("%d s"), FMath::CeilToInt(BuffLeft)), LabelPosition, TinyFont, FLinearColor::White, 1.f);
 			}
 		}
-		Paint.Text(SIkkiSkillSlot::GetKeyText(Index).ToString(), Corner + FVector2D(6.f, HudSkillSize - 17.f), TinyFont, IkkiUiStyle::Accent());
+		Paint.Text(SIkkiSkillSlot::GetKeyText(Index).ToString(), Corner + FVector2D(6.f, 2.f), TinyFont, IkkiUiStyle::Accent());
 	}
 }

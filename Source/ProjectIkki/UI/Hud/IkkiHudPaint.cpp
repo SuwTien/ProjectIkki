@@ -14,6 +14,8 @@ namespace
 {
 	/** Les verres du HUD laissent voir le ciel, plus que les menus. */
 	constexpr float HudGlassOpacity = 0.6f;
+	/** Halo autour du trait dans l'image du panneau : il déborde, pour que le trait tombe sur les bords demandés. */
+	constexpr float HudPanelGlow = 8.f;
 	constexpr float HudChipPadding = 16.f;
 	constexpr int32 HudGaugeSteps = 10;
 }
@@ -110,8 +112,9 @@ void FIkkiHudPaint::Box(const FSlateBrush& Brush, const FVector2D& Position, con
 
 void FIkkiHudPaint::Panel(const FVector2D& Position, const FVector2D& Size, const FLinearColor& LineColor) const
 {
-	Box(*IkkiUiStyle::PanelBrush(), Position, Size, IkkiUiStyle::Panel().CopyWithNewOpacity(HudGlassOpacity));
-	Box(*IkkiUiStyle::PanelLineBrush(), Position, Size, LineColor);
+	const FVector2D Glow(HudPanelGlow, HudPanelGlow);
+	Box(*IkkiUiStyle::PanelBrush(), Position - Glow, Size + Glow * 2.f, IkkiUiStyle::Panel().CopyWithNewOpacity(HudGlassOpacity));
+	Box(*IkkiUiStyle::PanelLineBrush(), Position - Glow, Size + Glow * 2.f, LineColor);
 }
 
 void FIkkiHudPaint::Frame(const FVector2D& Position, const FVector2D& Size, const FLinearColor& FillColor, const FLinearColor& LineColor) const

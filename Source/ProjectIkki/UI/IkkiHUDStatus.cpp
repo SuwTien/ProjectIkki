@@ -34,7 +34,7 @@ namespace
 	void DrawFlightRow(const FIkkiHudPaint& Paint, const FVector2D& Position, const TCHAR* Label, float Ratio, const FString& Value, const FLinearColor& Color)
 	{
 		constexpr float LabelWidth = 92.f;
-		constexpr float ValueWidth = 88.f;
+		constexpr float ValueWidth = 116.f;
 		const float Width = FlightPanelSize.X - FlightPanelPadding * 2.f;
 		Paint.Text(Label, Position, IkkiUiStyle::SmallFont(), IkkiUiStyle::TextDim());
 		Paint.Gauge(Position + FVector2D(LabelWidth, 3.f), FVector2D(Width - LabelWidth - ValueWidth, 14.f), Ratio, Color);
