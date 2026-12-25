@@ -133,7 +133,7 @@ void AIkkiHUD::DrawSpeedPanel(const APawn& ViewedPawn, const UIkkiFlightComponen
 	{
 		Paint.Text(FString::Printf(TEXT("+%d rase-mottes"), SkimBonus), FVector2D(UnitLeft, Corner.Y + 13.f), IkkiUiStyle::SmallFont(), IkkiHudColors::Yellow);
 	}
-	Paint.Text(FString::Printf(TEXT("Alt. %d m"), FMath::RoundToInt(FMath::Max(0.0, ViewedPawn.GetActorLocation().Z) * 0.01)),
+	Paint.Text(FString::Printf(TEXT("Alt. %d m"), FMath::RoundToInt32(FMath::Max(0.0, ViewedPawn.GetActorLocation().Z) * 0.01)),
 		FVector2D(Right, Corner.Y + 32.f), IkkiUiStyle::SmallFont(), IkkiUiStyle::TextDim(), 1.f);
 
 	// Gaz : un cran allumé par vitesse.
