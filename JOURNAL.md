@@ -429,3 +429,8 @@
 ## Release 0.15 (26/12/2026)
 - Demandée par Ced (00h59). Faite depuis 4dbcf32, 321 Mo : la 0.14, plus le ravitaillement en ville, les munitions, le bouclier de l'avion et la remontée de la vie et du bouclier.
 - Lancée 45 s sans affichage ni Steam, sans plantage. Rien n'a été essayé à deux, et elle n'est pas sur itch.io.
+
+## Armure bloquée dans l'inventaire (26/12/2026, à tester)
+- Signalé par Ced : avec la touche I, l'armure ne se changeait plus. Ce n'était permis que chez le marchand Hangar, et le refus était muet.
+- L'armure se change maintenant partout en ville avec la touche I. En vol, toujours pas. Une ligne en bas de la fenêtre le dit.
+- Inchangé : une armure est toujours montée, on la remplace par une autre sans pouvoir la retirer.

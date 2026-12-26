@@ -11,7 +11,7 @@
 
 void SIkkiInventoryWindow::Construct(const FArguments& InArgs)
 {
-	bAtHangar = InArgs._AtHangar;
+	bArmorChange = InArgs._ArmorChange;
 	bAllowSell = InArgs._AllowSell;
 	TSharedRef<SWidget> Content = SNew(SVerticalBox)
 		+ SVerticalBox::Slot().AutoHeight()
@@ -21,7 +21,7 @@ void SIkkiInventoryWindow::Construct(const FArguments& InArgs)
 			+ SHorizontalBox::Slot().AutoWidth()
 			[
 				SNew(SIkkiSlotGrid).Inventory(InArgs._Inventory).Columns(UIkkiInventory::BagColumns).Count(UIkkiInventory::BagSize)
-				.AtHangar(bAtHangar).AllowSell(bAllowSell)
+				.ArmorChange(bArmorChange).AllowSell(bAllowSell)
 			]
 		]
 		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, IkkiUiStyle::Spacing, 0.f, 0.f)
@@ -39,7 +39,9 @@ void SIkkiInventoryWindow::Construct(const FArguments& InArgs)
 			SNew(STextBlock)
 			.Text(FText::FromString(bAllowSell
 				? TEXT("Clic droit sur un objet du sac : le vendre (moiti\u00E9 prix)")
-				: TEXT("Glisser un objet pour le d\u00E9placer ou l'\u00E9quiper")))
+				: bArmorChange
+					? TEXT("Glisser un objet pour le d\u00E9placer ou l'\u00E9quiper. Armure : glisser la nouvelle sur l'ancienne")
+					: TEXT("Glisser un objet pour le d\u00E9placer ou l'\u00E9quiper. L'armure se change en ville, pas en vol")))
 			.Font(IkkiUiStyle::BodyFont())
 			.ColorAndOpacity(IkkiUiStyle::TextDim())
 		];
@@ -64,7 +66,7 @@ TSharedRef<SWidget> SIkkiInventoryWindow::MakeEquipment(UIkkiInventory* Inventor
 		Column->AddSlot().AutoHeight().Padding(0.f, 2.f)
 		[
 			SNew(SHorizontalBox)
-			+ SHorizontalBox::Slot().AutoWidth()[ SNew(SIkkiItemSlot).Inventory(Inventory).SlotRef(Ref).AtHangar(bAtHangar).AllowSell(bAllowSell) ]
+			+ SHorizontalBox::Slot().AutoWidth()[ SNew(SIkkiItemSlot).Inventory(Inventory).SlotRef(Ref).ArmorChange(bArmorChange).AllowSell(bAllowSell) ]
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(IkkiUiStyle::Spacing, 0.f, 0.f, 0.f)
 			[
 				SNew(STextBlock)

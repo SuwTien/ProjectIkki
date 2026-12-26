@@ -120,7 +120,7 @@ bool UIkkiInventory::Move(const FIkkiSlotRef& From, const FIkkiSlotRef& To, bool
 		return false;
 	}
 
-	// L'armure donne la classe : elle ne se change qu'au hangar, et contre une autre armure (jamais de case vide).
+	// L'armure donne la classe : elle ne se change qu'en ville, et contre une autre armure (jamais de case vide).
 	const bool bArmorChange = IsArmorSlot(From) || IsArmorSlot(To);
 	if (bArmorChange && (!bArmorChangeAllowed || !GetItem(From) || !GetItem(To)))
 	{

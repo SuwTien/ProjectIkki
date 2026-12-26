@@ -1,7 +1,9 @@
 #include "UI/SIkkiAircraftWindow.h"
 
 #include "Engine/GameInstance.h"
+#include "GameFramework/Pawn.h"
 #include "Inventory/IkkiInventory.h"
+#include "Town/IkkiWalkComponent.h"
 #include "UI/Inventory/SIkkiInventoryWindow.h"
 #include "UI/Kit/IkkiUiStyle.h"
 #include "UI/Kit/SIkkiPanel.h"
@@ -18,9 +20,12 @@ void SIkkiAircraftWindow::Construct(const FArguments& InArgs)
 	bAtHangar = InArgs._AtHangar;
 	UIkkiInventory* Inventory = InArgs._GameInstance ? InArgs._GameInstance->GetSubsystem<UIkkiInventory>() : nullptr;
 
+	// L'armure se change partout en ville (à pied), pas seulement chez le marchand du hangar ; jamais en vol.
+	const bool bArmorChange = bAtHangar || (InArgs._Pawn && InArgs._Pawn->FindComponentByClass<UIkkiWalkComponent>());
+
 	SAssignNew(Tabs, SIkkiTabs).OnTabSelected(FIkkiOnTabSelected::CreateSP(this, &SIkkiAircraftWindow::HandleTabSelected));
 	Tabs->AddTab(FText::FromString(TEXT("\u00C9quipement (I)")),
-		SNew(SIkkiInventoryWindow).Inventory(Inventory).AtHangar(InArgs._AtHangar).Framed(false));
+		SNew(SIkkiInventoryWindow).Inventory(Inventory).ArmorChange(bArmorChange).Framed(false));
 	Tabs->AddTab(FText::FromString(TEXT("Comp\u00E9tences (K)")), SAssignNew(SkillsBox, SBox));
 	Tabs->AddTab(FText::FromString(TEXT("Niveau et stats")),
 		SNew(SIkkiStatsPage).GameInstance(InArgs._GameInstance).Pawn(InArgs._Pawn).AtHangar(InArgs._AtHangar));

@@ -104,7 +104,7 @@ public:
 
 	/**
 	 * Déplace (ou échange) le contenu de deux cases si c'est permis. Enregistre.
-	 * La case armure (qui donne la classe) ne change qu'au hangar (bArmorChangeAllowed), et seulement
+	 * La case armure (qui donne la classe) ne change qu'en ville (bArmorChangeAllowed), et seulement
 	 * contre une autre armure : il y en a toujours une. Le moteur et l'électronique qui ne vont plus
 	 * avec la nouvelle armure retournent dans le sac.
 	 */

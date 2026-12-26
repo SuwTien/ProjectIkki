@@ -101,7 +101,7 @@ Clavier **AZERTY, touches ZQSD** (pas les flèches). Confirmé par Ced : Q/D = s
 
 Quatre classes comme esprit de départ : **chasseur**, **bombardier**, **support** et **tank**. Lettres provisoires : **C** chasseur, **B** bombardier, **S** support, **T** tank (pas prioritaire).
 
-**L'armure (la coque) donne la classe** (Ced, 21/12) : armure de tank = avion tank, avec les skills de tank ; armure de bombardier = skills de bombardier, etc. Le moteur et l'électronique doivent être de la même classe. Canon et missile sont les mêmes pour tous ; le tank se distingue par ses skills. On ne change de coque qu'au hangar (pas en vol), et une armure est toujours montée (accord de Ced, 21/12).
+**L'armure (la coque) donne la classe** (Ced, 21/12) : armure de tank = avion tank, avec les skills de tank ; armure de bombardier = skills de bombardier, etc. Le moteur et l'électronique doivent être de la même classe. Canon et missile sont les mêmes pour tous ; le tank se distingue par ses skills. On ne change de coque qu'en ville, avec la touche I ou au hangar (pas en vol), et une armure est toujours montée (accord de Ced, 21/12).
 
 **Classes non figées** : on n'est pas enfermé dans le type choisi au départ. En **changeant de coque**, le joueur peut changer le type de son avion et **redistribuer ses points** dans ce nouveau type.
 

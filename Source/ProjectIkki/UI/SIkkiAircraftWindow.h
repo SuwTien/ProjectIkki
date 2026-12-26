@@ -22,7 +22,7 @@ public:
 		SLATE_ARGUMENT(UGameInstance*, GameInstance)
 		/** Avion du joueur (nul au hangar). */
 		SLATE_ARGUMENT(APawn*, Pawn)
-		/** Au hangar : on change d'armure et on rend ses points. */
+		/** Au hangar : on achète ses compétences et on rend ses points. L'armure, elle, se change partout en ville. */
 		SLATE_ARGUMENT(bool, AtHangar)
 		SLATE_ARGUMENT(int32, InitialTab)
 	SLATE_END_ARGS()

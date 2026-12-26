@@ -13,7 +13,7 @@ void SIkkiSlotGrid::Construct(const FArguments& InArgs)
 			SNew(SIkkiItemSlot)
 			.Inventory(InArgs._Inventory)
 			.SlotRef(FIkkiSlotRef{ InArgs._Place, Index })
-			.AtHangar(InArgs._AtHangar)
+			.ArmorChange(InArgs._ArmorChange)
 			.AllowSell(InArgs._AllowSell)
 			.ChestOpen(InArgs._ChestOpen)
 		];
