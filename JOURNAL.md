@@ -424,3 +424,8 @@
 - Marchand « Ravitaillement » à la place 13, pour y revenir après avoir fermé la fenêtre.
 - Balles et missiles restants affichés en bas à droite en vol.
 - Ced (26/12, 00h50) : en vol, la vie remonte d'un point par seconde et le bouclier de cinq (colonne Recharge de `Data/Ravitaillement.csv`).
+- Ced (00h50) : le rachat en ville marche bien.
+
+## Release 0.15 (26/12/2026)
+- Demandée par Ced (00h59). Faite depuis 4dbcf32, 321 Mo : la 0.14, plus le ravitaillement en ville, les munitions, le bouclier de l'avion et la remontée de la vie et du bouclier.
+- Lancée 45 s sans affichage ni Steam, sans plantage. Rien n'a été essayé à deux, et elle n'est pas sur itch.io.
