@@ -14,14 +14,14 @@ from mathutils import Vector
 
 ICON_SIZE = 256
 MARGIN = 1.04  # Un peu d'air autour de l'avion.
-VIEW_FROM = Vector((1.0, -0.75, 0.85))  # De trois quarts avant, vu d'un peu haut (le nez est vers +X).
+VIEW_FROM = Vector((1.0, -1.0, 1.35))  # De trois quarts avant, vu d'en haut (le nez est vers +X) : remplit bien une case carrée.
 # Direction d'où vient la lumière, force, couleur : une principale, une turquoise en contre-jour, une douce de face.
 LIGHTS = [
-    ((0.3, -1.0, 1.2), 5.0, (1.0, 0.96, 0.9)),
-    ((-1.0, 0.8, 0.6), 6.0, (0.45, 0.95, 1.0)),
-    ((1.0, 0.6, 0.4), 2.5, (1.0, 1.0, 1.0)),
+    ((0.3, -1.0, 1.2), 3.5, (1.0, 0.96, 0.9)),
+    ((-1.0, 0.8, 0.6), 5.0, (0.45, 0.95, 1.0)),
+    ((1.0, 0.6, 0.4), 2.0, (1.0, 1.0, 1.0)),
 ]
-AMBIENT = 0.9
+AMBIENT = 1.6
 
 folder, output, *wanted = [a for a in sys.argv[sys.argv.index("--") + 1:]]
 bpy.ops.wm.read_factory_settings(use_empty=True)
