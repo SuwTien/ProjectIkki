@@ -459,3 +459,11 @@
 ## Release 0.18 (27/12/2026)
 - Demandée par Ced (12h13). Faite depuis 6314fe9, 328 Mo : la 0.17, plus les avions 3D selon l'armure.
 - Lancée 40 s sur l'accueil, sans affichage ni Steam : pas de plantage, mémoire stable. Les modèles sont bien dans le paquet, mais les avions n'ont été vus en vol que dans l'éditeur, pas dans la release. Rien n'a été essayé à deux. Ced l'envoie lui-même sur itch.io.
+
+## Un modèle 3D par armure (27/12/2026, à tester)
+- Demandé par Ced (12h17) : une structure à répéter dans tout le jeu, où chaque armure va avec son modèle 3D, et un export par avion.
+- Chaque armure nomme son avion : nouvelle colonne Avion de `Data/Objets/Blindages.csv`. `Data/Avions.csv` liste les avions (Id;Modele;Longueur). Avant, l'avion dépendait de la classe : deux armures de chasseur auraient forcément eu le même.
+- Le support a maintenant son propre fichier (`support`), même allure que le tank : on peut changer l'un sans toucher à l'autre.
+- Ajouter une armure : une ligne dans `Blindages.csv`, avec le nom d'un avion dans la colonne Avion.
+- Ajouter un avion : son GLB dans `import/montes/` (à la main, ou une ligne dans `Outils/Avions/monter_avions.py`), lancer `Outils/Avions/importer_avions.py`, puis une ligne dans `Data/Avions.csv`. Aucun code à écrire.
+- Armure sans avion, nom inconnu ou modèle absent : silhouette en blocs.

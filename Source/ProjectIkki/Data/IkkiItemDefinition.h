@@ -45,6 +45,8 @@ struct FIkkiItemDefinition
 	FName Icon;
 	/** Lettres écrites sur l'icône (colonne Lettres ; vide = initiales du nom, « - » = aucune). */
 	FString Letters;
+	/** Armures : avion affiché quand elle est montée, un Id de Data/Avions.csv (colonne Avion). */
+	FName Hull;
 
 	/** Vrai si un avion de cette classe peut monter l'objet. */
 	bool FitsClass(TCHAR Class) const { return IkkiClassListFits(AircraftClasses, Class); }

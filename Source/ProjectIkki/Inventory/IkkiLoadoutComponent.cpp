@@ -227,6 +227,7 @@ void UIkkiLoadoutComponent::OnRep_Loadout()
 void UIkkiLoadoutComponent::ApplyLoadout()
 {
 	FIkkiLoadoutStats Stats;
+	FName HullId; // Avion nommé par l'armure montée.
 	if (const UIkkiItemCatalog* Catalog = GetLoadoutSubsystem<UIkkiItemCatalog>(*this))
 	{
 		for (const FName& Id : Loadout.Equipped)
@@ -234,6 +235,10 @@ void UIkkiLoadoutComponent::ApplyLoadout()
 			if (const FIkkiItemDefinition* Item = Catalog->Find(Id))
 			{
 				IkkiItemEffects::Apply(*Item, Stats);
+				if (Item->Type == EIkkiItemType::Armor)
+				{
+					HullId = Item->Hull;
+				}
 			}
 		}
 	}
@@ -251,7 +256,7 @@ void UIkkiLoadoutComponent::ApplyLoadout()
 	}
 	if (UIkkiHullComponent* Hull = OwningActor->FindComponentByClass<UIkkiHullComponent>())
 	{
-		Hull->SetAircraftClass(GetAircraftClass());
+		Hull->SetHull(HullId);
 	}
 	if (UIkkiHealthComponent* Health = OwningActor->FindComponentByClass<UIkkiHealthComponent>())
 	{

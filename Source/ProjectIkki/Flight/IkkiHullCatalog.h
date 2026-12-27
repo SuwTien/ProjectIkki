@@ -5,7 +5,7 @@
 #include "Subsystems/GameInstanceSubsystem.h"
 #include "IkkiHullCatalog.generated.h"
 
-/** Modèles 3D des avions, un par classe, lus au démarrage dans Data/Avions.csv : Classe;Modele;Longueur. */
+/** Modèles 3D des avions, lus au démarrage dans Data/Avions.csv : Id;Modele;Longueur. Chaque armure nomme le sien. */
 UCLASS()
 class PROJECTIKKI_API UIkkiHullCatalog : public UGameInstanceSubsystem
 {
@@ -14,8 +14,8 @@ class PROJECTIKKI_API UIkkiHullCatalog : public UGameInstanceSubsystem
 public:
 	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
 
-	/** Modèle de cette classe, ou nullptr. */
-	const FIkkiHullDefinition* Find(TCHAR AircraftClass) const;
+	/** Avion de ce nom, ou nullptr. */
+	const FIkkiHullDefinition* Find(FName Id) const;
 
 private:
 	TArray<FIkkiHullDefinition> Hulls;

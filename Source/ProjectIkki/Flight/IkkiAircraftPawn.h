@@ -62,7 +62,7 @@ private:
 	UPROPERTY(VisibleAnywhere, Category = "Ikki")
 	TArray<TObjectPtr<UStaticMeshComponent>> Blocks;
 
-	/** Modèle 3D de la classe (armure montée) ; sans lui, les blocs restent. */
+	/** Modèle 3D nommé par l'armure montée ; sans lui, les blocs restent. */
 	UPROPERTY(VisibleAnywhere, Category = "Ikki")
 	TObjectPtr<UIkkiHullComponent> Hull;
 

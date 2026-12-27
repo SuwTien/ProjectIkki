@@ -1,7 +1,8 @@
 """Monte les avions à partir du kit Star Sparrow, et les écrit dans import/montes/.
 
-blender -b --factory-startup --python Outils/Avions/monter_avions.py -- import/star_sparrow_modular_spaceship.glb import/montes
+blender -b --factory-startup --python Outils/Avions/monter_avions.py -- import/star_sparrow_modular_spaceship.glb import/montes [avion ...]
 
+Sans nom d'avion à la fin, tous sont refaits. Un fichier par avion.
 Le kit est une animation qui assemble les pièces : un avion = les pièces visibles à une image donnée.
 """
 import os
@@ -10,17 +11,19 @@ import sys
 import bpy
 from mathutils import Matrix, Vector
 
-# Le support utilise le modèle du tank (Data/Avions.csv).
+# Un avion de plus = une ligne ici, une dans Data/Avions.csv, et son nom dans la colonne Avion des armures.
 # Nom du fichier : (image de l'animation, pièces gardées ; None = toutes les pièces visibles).
 SHIPS = {
     "chasseur": (220, None),
     "bombardier": (85, None),
+    "support": (145, None),  # Même allure que le tank (choix de Ced), mais son propre fichier.
     "tank": (145, None),
 }
 HIDDEN_SCALE = 0.05  # En dessous, la pièce est rangée (échelle presque nulle).
 SHIP_LENGTH = 6.0  # Mètres, dans la plus grande dimension horizontale.
 
-source, output = sys.argv[sys.argv.index("--") + 1:]
+source, output, *wanted = sys.argv[sys.argv.index("--") + 1:]
+assert set(wanted) <= set(SHIPS), "Avion inconnu"
 os.makedirs(output, exist_ok=True)
 bpy.ops.object.select_all(action="SELECT")
 bpy.ops.object.delete()
@@ -29,6 +32,8 @@ scene = bpy.context.scene
 parts = [o for o in scene.objects if o.type == "MESH"]
 
 for name, (frame, kept) in SHIPS.items():
+    if wanted and name not in wanted:
+        continue
     scene.frame_set(frame)
     bpy.context.view_layer.update()
     copies = []

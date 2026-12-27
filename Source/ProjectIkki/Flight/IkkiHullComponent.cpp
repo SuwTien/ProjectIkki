@@ -12,17 +12,17 @@ UIkkiHullComponent::UIkkiHullComponent()
 	SetCollisionEnabled(ECollisionEnabled::NoCollision);
 }
 
-void UIkkiHullComponent::SetAircraftClass(TCHAR AircraftClass)
+void UIkkiHullComponent::SetHull(FName HullId)
 {
-	if (AircraftClass == ShownClass)
+	if (HullId == ShownHull)
 	{
 		return; // L'équipement est réappliqué à chaque changement d'inventaire : ne rien recharger.
 	}
-	ShownClass = AircraftClass;
+	ShownHull = HullId;
 
 	const UGameInstance* GameInstance = GetWorld()->GetGameInstance();
 	const UIkkiHullCatalog* Catalog = GameInstance ? GameInstance->GetSubsystem<UIkkiHullCatalog>() : nullptr;
-	const FIkkiHullDefinition* Hull = Catalog ? Catalog->Find(AircraftClass) : nullptr;
+	const FIkkiHullDefinition* Hull = Catalog ? Catalog->Find(HullId) : nullptr;
 	UStaticMesh* Model = Hull ? Hull->Mesh.LoadSynchronous() : nullptr;
 	SetStaticMesh(Model);
 	if (Model)
@@ -31,7 +31,7 @@ void UIkkiHullComponent::SetAircraftClass(TCHAR AircraftClass)
 		const float ModelLength = FMath::Max(Size.X, Size.Y);
 		SetRelativeScale3D(FVector(Hull->Length > 0.f && ModelLength > 0.f ? Hull->Length / ModelLength : 1.f));
 	}
-	UE_LOG(LogIkkiHull, Log, TEXT("Coque %c : %s"), AircraftClass ? AircraftClass : TEXT('-'), Model ? *Model->GetPathName() : TEXT("silhouette en blocs"));
+	UE_LOG(LogIkkiHull, Log, TEXT("Coque %s : %s"), *HullId.ToString(), Model ? *Model->GetPathName() : TEXT("silhouette en blocs"));
 	RefreshPlaceholder();
 }
 
