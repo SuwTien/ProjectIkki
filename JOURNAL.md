@@ -455,3 +455,7 @@
 - Choix de Claude, validé en jeu par Ced : images 220 (chasseur), 85 (bombardier) et 145 (support et tank) de l'animation du kit. Le support et le tank ont le même avion (Ced, 27/12) : le kit n'en contient que trois finis.
 - Pour remplacer un avion : mettre le GLB du même nom dans `import/montes/` (dans Blender : nez vers +X, avion centré sur l'origine), fermer Unreal, lancer `Outils/Avions/importer_avions.py`.
 - Vérifié en vol, seul : les quatre armures montées l'une après l'autre changent l'avion. Pas essayé à deux ni en release.
+
+## Release 0.18 (27/12/2026)
+- Demandée par Ced (12h13). Faite depuis 6314fe9, 328 Mo : la 0.17, plus les avions 3D selon l'armure.
+- Lancée 40 s sur l'accueil, sans affichage ni Steam : pas de plantage, mémoire stable. Les modèles sont bien dans le paquet, mais les avions n'ont été vus en vol que dans l'éditeur, pas dans la release. Rien n'a été essayé à deux. Ced l'envoie lui-même sur itch.io.
