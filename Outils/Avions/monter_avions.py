@@ -1,4 +1,4 @@
-"""Monte les quatre avions à partir du kit Star Sparrow, et les écrit dans import/montes/.
+"""Monte les avions à partir du kit Star Sparrow, et les écrit dans import/montes/.
 
 blender -b --factory-startup --python Outils/Avions/monter_avions.py -- import/star_sparrow_modular_spaceship.glb import/montes
 
@@ -10,12 +10,12 @@ import sys
 import bpy
 from mathutils import Matrix, Vector
 
+# Le support utilise le modèle du tank (Data/Avions.csv).
 # Nom du fichier : (image de l'animation, pièces gardées ; None = toutes les pièces visibles).
 SHIPS = {
     "chasseur": (220, None),
     "bombardier": (85, None),
     "tank": (145, None),
-    "support": (85, ("Core_New", "Wing.001", "Wing.002", "Tail.001", "Tail.002", "Thruster.006")),
 }
 HIDDEN_SCALE = 0.05  # En dessous, la pièce est rangée (échelle presque nulle).
 SHIP_LENGTH = 6.0  # Mètres, dans la plus grande dimension horizontale.

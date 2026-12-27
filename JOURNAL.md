@@ -452,6 +452,6 @@
 ## Avions 3D selon l'armure (27/12/2026, à tester par Ced)
 - Demandé par Ced (11h57) : l'avion affiché est celui de l'armure montée. Chasseur, bombardier, support, tank : `Data/Avions.csv`.
 - Les quatre fichiers exportés par Ced étaient le même fichier, pièces réduites à presque rien (première image de l'animation du kit). Les avions sont remontés depuis le kit d'origine ; Ced corrige ses fichiers de son côté.
-- Choix de Claude, à confirmer : quel montage pour quelle classe. Le kit n'en contient que trois finis ; le support est une version légère (fuselage, ailes, dérives, un réacteur).
+- Choix de Claude, à confirmer : quel montage pour quelle classe. Le support et le tank ont le même avion (Ced, 27/12) : le kit n'en contient que trois finis.
 - Pour remplacer un avion : mettre le GLB du même nom dans `import/montes/` (dans Blender : nez vers +X, avion centré sur l'origine), fermer Unreal, lancer `Outils/Avions/importer_avions.py`.
 - Vérifié en vol, seul : les quatre armures montées l'une après l'autre changent l'avion. Pas essayé à deux ni en release.

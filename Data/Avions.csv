@@ -1,5 +1,5 @@
 ﻿Classe;Modele;Longueur
 C;/Game/Avions/chasseur/StaticMeshes/chasseur.chasseur;600
 B;/Game/Avions/bombardier/StaticMeshes/bombardier.bombardier;600
-S;/Game/Avions/support/StaticMeshes/support.support;600
+S;/Game/Avions/tank/StaticMeshes/tank.tank;600
 T;/Game/Avions/tank/StaticMeshes/tank.tank;600
