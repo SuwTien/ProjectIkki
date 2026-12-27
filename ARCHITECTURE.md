@@ -33,8 +33,8 @@
 | `UIkkiEngineSoundComponent` | Sons de son propre avion : réacteur permanent (bouge un peu avec la vitesse) et souffle du boost (coup doux au départ, souffle tenu ensuite). Lit le vol, ne le change pas. Réglages : `FIkkiEngineSoundSettings`. |
 | `UIkkiGroundSkimComponent` | Rase-mottes : mesure la hauteur sous l'avion et donne un bonus de vitesse près du sol. |
 | `UIkkiCameraComponent` (`Camera/`) | R maintenu : vue arrière (bras de caméra tourné de 180°, passage rapide), la souris tourne la caméra sur 360°. Le contrôleur suspend en même temps la direction de l'avion et lance la remise à plat. |
-| `UIkkiHullComponent` | Coque visible de l'avion : modèle 3D nommé par l'armure montée (colonne Avion de `Blindages.csv`), posé par `UIkkiLoadoutComponent` sur chaque machine ; sans modèle, silhouette en blocs. Visuel seulement. |
-| `UIkkiHullCatalog` | Sous-système : lit `Data/Avions.csv` (Id;Modele;Longueur en cm). Un avion = un fichier 3D ; plusieurs armures peuvent nommer le même. |
+| `UIkkiHullComponent` | Coque visible de l'avion : modèle 3D nommé par le vaisseau piloté (colonne Avion de `Vaisseaux.csv`), posé par `UIkkiLoadoutComponent` sur chaque machine ; sans modèle, silhouette en blocs. Visuel seulement. |
+| `UIkkiHullCatalog` | Sous-système : lit `Data/Avions.csv` (Id;Modele;Longueur en cm). Un avion = un fichier 3D ; plusieurs vaisseaux peuvent nommer le même. |
 | `UIkkiHorizonComponent` | Horizon : mode automatique (remet à plat tout le temps, au plus 115°/s, plus doux quand le nez est loin de l'horizontale) ou libre (X) avec redressement progressif tant que R est maintenu. Calcule seulement la correction de roulis ; le vol l'applique. |
 | `UIkkiCrashDamageComponent` (`Combat/`) | Heurter le décor (sol, colonnes, et tout obstacle ajouté plus tard) coûte une part de la vie (un sixième). Écoute `UIkkiFlightComponent::OnImpact` chez le pilote et l'annonce au serveur, qui retire les points. Rase-mottes et limites invisibles de la zone : rien. Réglages : `FIkkiCrashSettings`. |
 | `UIkkiRecoveryComponent` | Altitude de départ ; réapparition au départ si l'avion sort de la zone (sol de l'arène, plafond, sous le sol) ou reste bloqué 1,5 s. |
@@ -161,10 +161,11 @@
 ### Inventory/
 | Classe | Rôle |
 |---|---|
-| `FIkkiItemDefinition` (`Data/`) | Un objet : id, nom, classes d'avion (une ou plusieurs lettres C/B/S/T, ou *), type (`EIkkiItemType` : Canon, Missile, Moteur, Blindage, Électronique, Matériau ; les types avant Matériau ont une case d'équipement, `IkkiEquipmentSlotCount`), niveau, valeur, prix, couleur d'icône, description. |
+| `FIkkiItemDefinition` (`Data/`) | Un objet : id, nom, classes d'avion (une ou plusieurs lettres C/B/S/T, ou *), type (`EIkkiItemType` : Canon, Missile, Moteur, Vaisseau, Électronique, Matériau ; les types avant Matériau ont une case d'équipement, `IkkiEquipmentSlotCount`), niveau, valeur, prix, couleur d'icône, description. |
 | `UIkkiItemCatalog` | Sous-système : lit au démarrage les listes `Data/Objets/*.csv` (une par type, éditables dans Excel, « ; » ou « , », CSV UTF-8). `Find`, `GetAll`, `GetTypeName`. |
-| `UIkkiInventory` | Sous-système : crédits (1 000 au départ), `AddItem`, `Buy` ; sac de 30 cases + une case d'équipement par type ; la classe de l'avion est celle de l'armure montée (`GetAircraftClass`, `FitsAircraft`) ; `Move` (échange, refusé si le type ou la classe ne va pas, jamais sur la case armure) ; la case armure ne change qu'au hangar (`Move(..., bArmorChangeAllowed)`), contre une autre armure, et ce qui ne va plus retourne au sac ; une armure est toujours montée ; enregistré sur le PC (`UIkkiInventorySave`). Au premier lancement, un exemplaire de chaque objet. |
-| `IkkiAircraftClass` (`Data/IkkiItemDefinition.h`) | Les quatre classes (`All`, `IsValid`, `GetName`, `DescribeClasses`, `FromArmor`). `FIkkiItemDefinition::FitsClass`. |
+| `UIkkiInventory` | Sous-système : crédits (1 000 au départ), `AddItem`, `Buy` ; sac de 30 cases + une case d'équipement par type ; la classe de l'avion est celle du vaisseau piloté (`GetAircraftClass`, `FitsAircraft`) ; `Move` (échange, refusé si le type ou la classe ne va pas) ; enregistré sur le PC (`UIkkiInventorySave`). Au premier lancement, un exemplaire de chaque pièce et le Chasseur offert. |
+| `IkkiInventoryShips.cpp` | Suite de `UIkkiInventory` : vaisseaux achetés (`FIkkiOwnedShip` : id et pièces montées). `GetShips`, `GetShipParts`, `PilotShip` (en ville : à l'appelant d'y veiller), achat (crédits + niveau de la classe, `HasLevelFor`), conversion des anciennes armures (sac, coffre) en vaisseaux. Un vaisseau ne va jamais dans le sac. |
+| `IkkiAircraftClass` (`Data/IkkiItemDefinition.h`) | Les quatre classes (`All`, `IsValid`, `GetName`, `DescribeClasses`, `FromShip`). `FIkkiItemDefinition::FitsClass`. |
 | `FIkkiItemBag` | Des cases d'objets avec leur nombre, matériaux empilés (99 max) : `Add`, `Remove`, `HasRoomFor`, `CountOf`. Partagé par le sac et le coffre commun. |
 | `UIkkiChest` | Coffre commun à tous les personnages (48 cases), sauvegarde `IkkiChest` hors de `IkkiCharacterSaves` : réinitialiser ou effacer un personnage n'y touche pas. |
 | `IkkiInventoryStacks.cpp` | Suite de `UIkkiInventory` : contenu des cases (`FIkkiSlotRef` : sac, équipement ou coffre), `Transfer` (sac <-> coffre), `CountOf`, `HasRoomFor`, `AddItem(Id, Quantité)`, `RemoveItems`. |
@@ -173,8 +174,8 @@
 | `IkkiCrafting` | Fabrication : `Check` (ce qui manque), `Craft` (retire ingrédients et crédits, range le résultat). |
 | `UIkkiLootCatalog` | Sous-système : tables de butin lues dans `Data/Butin.csv` (Source;Objet;Chance;Min;Max ; Objet = CREDITS ou un id d'objet). `Roll(Source)` tire le contenu d'une caisse. |
 | `UIkkiLootReceiverComponent` | Sur l'avion : `ClientReceiveLoot` range crédits et objets dans l'inventaire du joueur ; dernier message pour le HUD. |
-| `IkkiItemEffects` | **Seul endroit** qui dit ce que fait la Valeur d'un objet : canon/missile = dégâts, moteur = vitesse en %, blindage = vie en plus, radar du chasseur = portée de verrouillage en plus en %. `GetEffectText` pour les infobulles et boutiques. |
-| `UIkkiLoadoutComponent` | Sur l'avion : le pilote envoie son équipement au serveur, qui en déduit la classe (armure) (au départ et à chaque changement d'inventaire), le serveur vérifie et recopie à tous ; chaque machine applique les effets aux composants (vol, vie, canon, missiles, visée) à partir de leurs valeurs de base. |
+| `IkkiItemEffects` | **Seul endroit** qui dit ce que fait la Valeur d'un objet : canon/missile = dégâts, moteur = vitesse en %, vaisseau = vie en plus, radar du chasseur = portée de verrouillage en plus en %. `GetEffectText` pour les infobulles et boutiques. |
+| `UIkkiLoadoutComponent` | Sur l'avion : le pilote envoie son équipement au serveur, qui en déduit la classe (vaisseau) (au départ et à chaque changement d'inventaire), le serveur vérifie et recopie à tous ; chaque machine applique les effets aux composants (vol, vie, canon, missiles, visée) à partir de leurs valeurs de base. |
 
 ### Supply/ (étape 30 : usure et ravitaillement)
 | Classe | Rôle |
@@ -192,7 +193,8 @@
 | `UIkkiGameWindow` (`UI/`) | Fenêtre ouverte en jeu (avion, boutiques de la ville) : souris libre, l'avion va tout droit. |
 | `SIkkiPauseMenu` (`UI/`) | Page de la touche Échap, en ville et en vol : Reprendre, Retour à l'accueil, Quitter le jeu. S'ouvre dans `UIkkiGameWindow` ; le jeu continue derrière. |
 | `SIkkiAircraftWindow` (`UI/`) | Fenêtre de l'avion, la même en vol (contrôleur) et au hangar de la ville (`SIkkiShopWindow`) : onglets Équipement (I), Compétences (K), Niveau et stats. La touche de l'onglet ouvert ferme, une autre change d'onglet. |
-| `SIkkiInventoryWindow` | Équipement (5 cases) + sac (6 x 5) ; onglet de la fenêtre de l'avion, ou dans son panneau (`Framed`, boutique Vendre). |
+| `SIkkiShipsPage` | Onglet Vaisseaux : les vaisseaux achetés en cartes (`SIkkiShopBrowser`), détail et bouton Piloter (en ville seulement). |
+| `SIkkiInventoryWindow` | Pièces du vaisseau piloté (4 cases) + sac (6 x 5) ; onglet de la fenêtre de l'avion, ou dans son panneau (`Framed`, boutique Vendre). |
 | `SIkkiSlotGrid` | Grille de `SIkkiItemSlot` : le sac ou le coffre. |
 | `SIkkiItemSlot` | Une case : icône provisoire (`MakeIcon`, couleur + initiales, partagée avec les compétences), infobulle, glisser-déposer (`FIkkiItemDragOp`). |
 
@@ -216,7 +218,7 @@
 |---|---|
 | `UIkkiProgressionRules` | Sous-système : lit `Data/Niveaux.csv` (Niveau;XP pour passer au suivant;Points gagnés à ce niveau ; niveau max = dernière ligne) et `Data/Stats.csv` (Id;Nom;Classe;A0;AMax;Unite : pour chaque classe, ou *, valeur d'une stat à 0 point et au maximum de points ; le jeu calcule entre les deux). Lignes FLUX déjà prévues, lues à l'étape de la jauge. |
 | `FIkkiStatDefinition`, `EIkkiStat` (`Data/`) | Les stats où l'on place des points : ATTAQUE (+% dégâts), DEFENSE (-% dégâts reçus), EVASION (% de tirs ratés), VIE (PV en plus). |
-| `UIkkiProgression` (+ `UIkkiProgressionSave`) | Sous-système, gardé sur le PC : niveau et XP par avion (classe) ; points placés par armure. `GetFreePoints`, `AddPoint` (gratuit), `RefundPoint` (payé en crédits ou en objets, prix par palier : `Data/Reprise.csv` De;A;Objet;Quantite, lu par `UIkkiProgressionRules::GetRefundCost`). |
+| `UIkkiProgression` (+ `UIkkiProgressionSave`) | Sous-système, gardé sur le PC : niveau et XP par avion (classe) ; points placés par vaisseau. `GetFreePoints`, `AddPoint` (gratuit), `RefundPoint` (payé en crédits ou en objets, prix par palier : `Data/Reprise.csv` De;A;Objet;Quantite, lu par `UIkkiProgressionRules::GetRefundCost`). |
 | `UIkkiXpReceiverComponent` | Sur l'avion : le serveur appelle `GiveXp` quand un mob meurt (dernier qui l'a touché) ; chez le joueur, l'XP va à la classe pilotée ; message « +N XP » ou « Classe niveau N ! » pour le HUD. |
 | `SIkkiStatPoints` (`UI/Skills/`) | Niveau, XP, points libres, « + » et « − » par stat (« − » grisés tant que le bouton Restat n'est pas enfoncé), prix du prochain point repris (« − » au hangar ; partout hors Shipping). |
 - Le joueur envoie son niveau de classe et ses points avec son équipement (`FIkkiLoadout`) ; le serveur les borne (niveau max, total de points) puis tout le monde les applique : vie max dans `UIkkiLoadoutComponent`, attaque/défense/évasion ajoutées aux buffs dans `UIkkiSkillComponent::GetBuffStats`, rang des compétences = niveau de classe.

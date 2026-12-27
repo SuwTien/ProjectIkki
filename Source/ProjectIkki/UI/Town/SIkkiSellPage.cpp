@@ -111,5 +111,7 @@ void SIkkiSellPage::BuyBack(int32 SoldIndex)
 	case UIkkiInventory::EBuyResult::BagFull:
 		LastResult = TEXT("Le sac est plein.");
 		break;
+	default:
+		break; // Les vaisseaux ne se vendent pas.
 	}
 }

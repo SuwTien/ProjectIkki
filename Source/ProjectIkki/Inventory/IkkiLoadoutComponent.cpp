@@ -140,16 +140,16 @@ void UIkkiLoadoutComponent::SendLocalLoadout()
 	{
 		return;
 	}
-	FIkkiLoadout Requested; // La classe sera déduite de l'armure par le serveur.
+	FIkkiLoadout Requested; // La classe sera déduite du vaisseau par le serveur.
 	Requested.Equipped = Inventory->GetEquippedIds();
-	// Progression (gardée sur le PC) : niveau de la classe et points de l'armure montée.
+	// Progression (gardée sur le PC) : niveau de la classe et points du vaisseau.
 	if (const UIkkiProgression* Progression = GetLoadoutSubsystem<UIkkiProgression>(*this))
 	{
-		const FName ArmorId = Requested.Equipped.IsValidIndex(static_cast<int32>(EIkkiItemType::Armor)) ? Requested.Equipped[static_cast<int32>(EIkkiItemType::Armor)] : NAME_None;
+		const FName ShipId = Requested.Equipped.IsValidIndex(static_cast<int32>(EIkkiItemType::Ship)) ? Requested.Equipped[static_cast<int32>(EIkkiItemType::Ship)] : NAME_None;
 		Requested.ClassLevel = Progression->GetLevel(Inventory->GetAircraftClass());
 		for (int32 Index = 0; Index < IkkiStatCount; ++Index)
 		{
-			Requested.StatPoints.Add(Progression->GetStatPoints(ArmorId, static_cast<EIkkiStat>(Index)));
+			Requested.StatPoints.Add(Progression->GetStatPoints(ShipId, static_cast<EIkkiStat>(Index)));
 		}
 	}
 	if (const UIkkiSkillOwnership* Owned = GetLoadoutSubsystem<UIkkiSkillOwnership>(*this))
@@ -169,9 +169,9 @@ void UIkkiLoadoutComponent::ServerSetLoadout_Implementation(const FIkkiLoadout& 
 		return Item && static_cast<int32>(Item->Type) == Type ? Item : nullptr;
 	};
 
-	// Le serveur ne garde que ce qui est permis : la classe vient de l'armure, le reste doit aller avec.
-	const FIkkiItemDefinition* Armor = FindInSlot(static_cast<int32>(EIkkiItemType::Armor));
-	const TCHAR Class = Armor ? IkkiAircraftClass::FromArmor(*Armor) : 0;
+	// Le serveur ne garde que ce qui est permis : la classe vient du vaisseau, le reste doit aller avec.
+	const FIkkiItemDefinition* Ship = FindInSlot(static_cast<int32>(EIkkiItemType::Ship));
+	const TCHAR Class = Ship ? IkkiAircraftClass::FromShip(*Ship) : 0;
 
 	FIkkiLoadout Checked;
 	Checked.AircraftClass = static_cast<uint8>(Class);
@@ -179,7 +179,7 @@ void UIkkiLoadoutComponent::ServerSetLoadout_Implementation(const FIkkiLoadout& 
 	for (int32 Type = 0; Type < SlotCount; ++Type)
 	{
 		const FIkkiItemDefinition* Item = FindInSlot(Type);
-		if (Item && (Item == Armor || Item->FitsClass(Class)))
+		if (Item && (Item == Ship || Item->FitsClass(Class)))
 		{
 			Checked.Equipped[Type] = Item->Id;
 		}
@@ -227,7 +227,7 @@ void UIkkiLoadoutComponent::OnRep_Loadout()
 void UIkkiLoadoutComponent::ApplyLoadout()
 {
 	FIkkiLoadoutStats Stats;
-	FName HullId; // Avion nommé par l'armure montée.
+	FName HullId; // Avion nommé par le vaisseau.
 	if (const UIkkiItemCatalog* Catalog = GetLoadoutSubsystem<UIkkiItemCatalog>(*this))
 	{
 		for (const FName& Id : Loadout.Equipped)
@@ -235,7 +235,7 @@ void UIkkiLoadoutComponent::ApplyLoadout()
 			if (const FIkkiItemDefinition* Item = Catalog->Find(Id))
 			{
 				IkkiItemEffects::Apply(*Item, Stats);
-				if (Item->Type == EIkkiItemType::Armor)
+				if (Item->Type == EIkkiItemType::Ship)
 				{
 					HullId = Item->Hull;
 				}

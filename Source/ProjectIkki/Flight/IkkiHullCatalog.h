@@ -5,7 +5,7 @@
 #include "Subsystems/GameInstanceSubsystem.h"
 #include "IkkiHullCatalog.generated.h"
 
-/** Modèles 3D des avions, lus au démarrage dans Data/Avions.csv : Id;Modele;Longueur. Chaque armure nomme le sien. */
+/** Modèles 3D des avions, lus au démarrage dans Data/Avions.csv : Id;Modele;Longueur. Chaque vaisseau nomme le sien. */
 UCLASS()
 class PROJECTIKKI_API UIkkiHullCatalog : public UGameInstanceSubsystem
 {

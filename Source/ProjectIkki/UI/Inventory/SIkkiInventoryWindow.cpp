@@ -1,5 +1,6 @@
 #include "UI/Inventory/SIkkiInventoryWindow.h"
 
+#include "Core/IkkiLevelText.h"
 #include "Inventory/IkkiInventory.h"
 #include "Inventory/IkkiItemCatalog.h"
 #include "UI/Inventory/SIkkiItemSlot.h"
@@ -11,7 +12,6 @@
 
 void SIkkiInventoryWindow::Construct(const FArguments& InArgs)
 {
-	bArmorChange = InArgs._ArmorChange;
 	bAllowSell = InArgs._AllowSell;
 	TSharedRef<SWidget> Content = SNew(SVerticalBox)
 		+ SVerticalBox::Slot().AutoHeight()
@@ -21,7 +21,7 @@ void SIkkiInventoryWindow::Construct(const FArguments& InArgs)
 			+ SHorizontalBox::Slot().AutoWidth()
 			[
 				SNew(SIkkiSlotGrid).Inventory(InArgs._Inventory).Columns(UIkkiInventory::BagColumns).Count(UIkkiInventory::BagSize)
-				.ArmorChange(bArmorChange).AllowSell(bAllowSell)
+				.AllowSell(bAllowSell)
 			]
 		]
 		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, IkkiUiStyle::Spacing, 0.f, 0.f)
@@ -39,9 +39,7 @@ void SIkkiInventoryWindow::Construct(const FArguments& InArgs)
 			SNew(STextBlock)
 			.Text(FText::FromString(bAllowSell
 				? TEXT("Clic droit sur un objet du sac : le vendre (moiti\u00E9 prix)")
-				: bArmorChange
-					? TEXT("Glisser un objet pour le d\u00E9placer ou l'\u00E9quiper. Armure : glisser la nouvelle sur l'ancienne")
-					: TEXT("Glisser un objet pour le d\u00E9placer ou l'\u00E9quiper. L'armure se change en ville, pas en vol")))
+				: TEXT("Glisser un objet pour le d\u00E9placer ou l'\u00E9quiper sur ton vaisseau")))
 			.Font(IkkiUiStyle::BodyFont())
 			.ColorAndOpacity(IkkiUiStyle::TextDim())
 		];
@@ -58,15 +56,32 @@ void SIkkiInventoryWindow::Construct(const FArguments& InArgs)
 TSharedRef<SWidget> SIkkiInventoryWindow::MakeEquipment(UIkkiInventory* Inventory) const
 {
 	TSharedRef<SVerticalBox> Column = SNew(SVerticalBox);
+	Column->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, IkkiUiStyle::Spacing)
+	[
+		// Le vaisseau dont on voit les pièces ; il se choisit dans l'onglet Vaisseaux.
+		SNew(STextBlock)
+		.Text_Lambda([WeakInventory = TWeakObjectPtr<UIkkiInventory>(Inventory)]()
+		{
+			const FIkkiSlotRef ShipSlot{ EIkkiSlotPlace::Equipment, static_cast<int32>(EIkkiItemType::Ship) };
+			const FIkkiItemDefinition* Ship = WeakInventory.IsValid() ? WeakInventory->GetItem(ShipSlot) : nullptr;
+			return Ship ? FText::FromString(FString::Printf(TEXT("%s %s"), *Ship->Name, *IkkiLevelText::Make(Ship->Level))) : FText::GetEmpty();
+		})
+		.Font(IkkiUiStyle::ButtonFont())
+		.ColorAndOpacity(IkkiUiStyle::Accent())
+	];
 	for (int32 Index = 0; Index < IkkiEquipmentSlotCount; ++Index)
 	{
+		if (Index == static_cast<int32>(EIkkiItemType::Ship))
+		{
+			continue;
+		}
 		FIkkiSlotRef Ref;
 		Ref.Place = EIkkiSlotPlace::Equipment;
 		Ref.Index = Index;
 		Column->AddSlot().AutoHeight().Padding(0.f, 2.f)
 		[
 			SNew(SHorizontalBox)
-			+ SHorizontalBox::Slot().AutoWidth()[ SNew(SIkkiItemSlot).Inventory(Inventory).SlotRef(Ref).ArmorChange(bArmorChange).AllowSell(bAllowSell) ]
+			+ SHorizontalBox::Slot().AutoWidth()[ SNew(SIkkiItemSlot).Inventory(Inventory).SlotRef(Ref).AllowSell(bAllowSell) ]
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(IkkiUiStyle::Spacing, 0.f, 0.f, 0.f)
 			[
 				SNew(STextBlock)

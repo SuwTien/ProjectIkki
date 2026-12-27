@@ -1,0 +1,5 @@
+﻿Id;Nom;Classe;Niveau;Valeur;Prix;Couleur;Description;Icone;Lettres;Avion
+BLINDAGE_C1;Chasseur;C;1;80;2000;8A97A8;Rapide et agile, mais fragile;avion_chasseur_1;C;chasseur_1
+BLINDAGE_B1;Bombardier;B;1;150;2000;707A88;Gros dégâts, tient les coups;avion_bombardier_1;B;bombardier_1
+BLINDAGE_S1;Support;S;1;110;2000;7C8898;Soigne et aide le groupe;avion_support_1;S;support_1
+BLINDAGE_T1;Tank;T;1;220;2000;5E6878;Le plus solide;avion_tank_1;T;tank_1

@@ -10,7 +10,7 @@ class UIkkiAircraftConditionSave;
 /**
  * État de l'avion entre deux vols (vie, bouclier, Flux, munitions), gardé sur le PC pour le personnage choisi, et son rachat.
  * L'avion y prend son état en arrivant sur une map et l'y note pendant le vol (UIkkiConditionComponent).
- * Gardé en parts de 0 à 1 : changer d'avion ou de blindage ne donne ni n'enlève rien.
+ * Gardé en parts de 0 à 1 : changer de vaisseau ne donne ni n'enlève rien.
  */
 UCLASS()
 class PROJECTIKKI_API UIkkiAircraftCondition : public UGameInstanceSubsystem

@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/SaveGame.h"
+#include "Inventory/IkkiOwnedShip.h"
 #include "IkkiInventorySave.generated.h"
 
 /** Inventaire enregistré sur le PC (identifiants des objets, case par case ; vide = None). */
@@ -18,14 +19,19 @@ public:
 	UPROPERTY()
 	TArray<int32> BagCounts;
 
+	/** Pièces du vaisseau piloté, et lui-même. */
 	UPROPERTY()
 	TArray<FName> Equipped;
+
+	/** Vaisseaux achetés (absents des anciennes sauvegardes : ils étaient des armures du sac). */
+	UPROPERTY()
+	TArray<FIkkiOwnedShip> Ships;
 
 	/** Crédits ; -1 = ancienne sauvegarde sans crédits (on donne ceux de départ). */
 	UPROPERTY()
 	int32 Credits = -1;
 
-	/** Ancienne classe choisie par bouton (C, B, S ou T) : lue une fois pour monter une armure de cette classe. La classe vient maintenant de l'armure. */
+	/** Ancienne classe choisie par bouton (C, B, S ou T) : lue une fois pour choisir le vaisseau. La classe vient maintenant du vaisseau. */
 	UPROPERTY()
 	FString AircraftClass;
 };

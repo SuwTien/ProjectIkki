@@ -15,7 +15,7 @@ enum class EIkkiShopKind : uint8
 	/** Rachète les objets du sac. */
 	Sell,
 	Workshop,
-	/** Fenêtre de l'avion, où l'armure peut être changée. */
+	/** Fenêtre de l'avion, où l'on choisit son vaisseau. */
 	Hangar,
 	/** Emmène vers une map. */
 	Warp,

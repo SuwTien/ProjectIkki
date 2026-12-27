@@ -11,7 +11,7 @@ DECLARE_MULTICAST_DELEGATE(FIkkiOnProgressionChanged);
 /**
  * Progression du joueur, gardée sur le PC : chaque avion (classe) a son niveau (1 à NiveauMax) et son expérience.
  * Chaque niveau donne des points (Niveaux.csv, 5 par niveau) à placer dans les stats (attaque, défense, évasion, vie) ;
- * la répartition est gardée pour chaque armure et revient quand on la remonte. Les compétences montent seules
+ * la répartition est gardée pour chaque vaisseau et revient quand on le reprend. Les compétences montent seules
  * avec le niveau de l'avion.
  */
 UCLASS()
@@ -28,29 +28,29 @@ public:
 	/** Ajoute de l'expérience à une classe ; renvoie le nombre de niveaux gagnés. */
 	int32 AddXp(TCHAR Class, int32 Amount);
 
-	/** Points pas encore placés pour cette armure (de cette classe). */
-	int32 GetFreePoints(FName ArmorId, TCHAR Class) const;
+	/** Points pas encore placés pour ce vaisseau (de cette classe). */
+	int32 GetFreePoints(FName ShipId, TCHAR Class) const;
 
-	/** Points placés dans une stat pour cette armure. */
-	int32 GetStatPoints(FName ArmorId, EIkkiStat Stat) const;
+	/** Points placés dans une stat pour ce vaisseau. */
+	int32 GetStatPoints(FName ShipId, EIkkiStat Stat) const;
 
 	/** Place un point libre dans une stat. */
-	bool AddPoint(FName ArmorId, TCHAR Class, EIkkiStat Stat);
+	bool AddPoint(FName ShipId, TCHAR Class, EIkkiStat Stat);
 
 	enum class ERefundResult : uint8 { Refunded, NoPoint, CannotPay };
 
-	/** Prix du prochain point repris avec cette armure. */
-	FIkkiRefundCost GetNextRefundCost(FName ArmorId) const;
+	/** Prix du prochain point repris avec ce vaisseau. */
+	FIkkiRefundCost GetNextRefundCost(FName ShipId) const;
 
 	/** Reprend un point placé dans une stat, contre son prix (crédits ou objet du sac). */
-	ERefundResult RefundPoint(FName ArmorId, EIkkiStat Stat);
+	ERefundResult RefundPoint(FName ShipId, EIkkiStat Stat);
 
 	FIkkiOnProgressionChanged OnChanged;
 
 private:
 	const FIkkiClassProgress* FindClass(TCHAR Class) const;
-	FIkkiStatAllocation& GetAllocation(FName ArmorId);
-	const FIkkiStatAllocation* FindAllocation(FName ArmorId) const;
+	FIkkiStatAllocation& GetAllocation(FName ShipId);
+	const FIkkiStatAllocation* FindAllocation(FName ShipId) const;
 	void Load();
 	void Save() const;
 	/** Un autre personnage est choisi : relire sa sauvegarde. */

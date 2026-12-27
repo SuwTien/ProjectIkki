@@ -72,6 +72,18 @@ bool UIkkiInventory::Transfer(const FIkkiSlotRef& From)
 	{
 		return false;
 	}
+	const FIkkiItemDefinition* Item = GetItem(From);
+	if (Item && Item->Type == EIkkiItemType::Ship)
+	{
+		// Ancienne armure rangée au coffre : elle devient un vaisseau de ce personnage, s'il ne l'a pas déjà.
+		if (!AddItem(ItemId))
+		{
+			return false;
+		}
+		Set(From, NAME_None, 0);
+		SaveSlots(From, From);
+		return true;
+	}
 	FIkkiSlotRef To;
 	To.Place = From.Place == EIkkiSlotPlace::Chest ? EIkkiSlotPlace::Bag : EIkkiSlotPlace::Chest;
 	const int32 Count = GetCount(From);
@@ -92,14 +104,27 @@ int32 UIkkiInventory::CountOf(FName ItemId) const
 
 bool UIkkiInventory::HasRoomFor(FName ItemId, int32 Quantity) const
 {
-	return Bag.HasRoomFor(ItemId, Quantity);
+	const FIkkiItemDefinition* Item = GetGameInstance()->GetSubsystem<UIkkiItemCatalog>()->Find(ItemId);
+	return Item && Item->Type == EIkkiItemType::Ship ? !OwnsShip(ItemId) : Bag.HasRoomFor(ItemId, Quantity);
 }
 
 bool UIkkiInventory::AddItem(FName ItemId, int32 Quantity)
 {
-	if (!GetGameInstance()->GetSubsystem<UIkkiItemCatalog>()->Find(ItemId))
+	const FIkkiItemDefinition* Item = GetGameInstance()->GetSubsystem<UIkkiItemCatalog>()->Find(ItemId);
+	if (!Item)
 	{
 		return false;
+	}
+	if (Item->Type == EIkkiItemType::Ship)
+	{
+		if (OwnsShip(ItemId))
+		{
+			return false; // Un seul exemplaire de chaque vaisseau.
+		}
+		FitPartsFromBag(AddShip(ItemId), *Item);
+		Save();
+		OnChanged.Broadcast();
+		return true;
 	}
 	const int32 Left = Bag.Add(ItemId, Quantity);
 	Save();

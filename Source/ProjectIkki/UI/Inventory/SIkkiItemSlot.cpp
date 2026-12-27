@@ -42,7 +42,6 @@ void SIkkiItemSlot::Construct(const FArguments& InArgs)
 {
 	Inventory = InArgs._Inventory;
 	SlotRef = InArgs._SlotRef;
-	bArmorChange = InArgs._ArmorChange;
 	bAllowSell = InArgs._AllowSell;
 	bChestOpen = InArgs._ChestOpen;
 
@@ -133,13 +132,13 @@ FText SIkkiItemSlot::GetTooltip() const
 	}
 	const FString ForClass = IkkiAircraftClass::DescribeClasses(Item->AircraftClasses);
 	FString Warning;
-	if (Item->Type == EIkkiItemType::Armor)
+	if (Item->Type == EIkkiItemType::Ship)
 	{
-		Warning = TEXT("\nL'armure donne la classe : elle se change en ville, contre une autre armure");
+		Warning = TEXT("\nVaisseau : double-clic pour le mettre dans ton hangar");
 	}
 	else if (!FitsAircraft(*Item))
 	{
-		Warning = TEXT("\nPas pour ton armure : change d'armure en ville");
+		Warning = TEXT("\nPas pour ton vaisseau");
 	}
 	return FText::FromString(FString::Printf(TEXT("%s\n%s %s - avion : %s\n%s - Prix %d\n%s%s"),
 		*Item->Name, *UIkkiItemCatalog::GetTypeName(Item->Type), *IkkiLevelText::Make(Item->Level), *ForClass,
@@ -180,7 +179,7 @@ FReply SIkkiItemSlot::OnMouseButtonDoubleClick(const FGeometry& MyGeometry, cons
 	FIkkiSlotRef Equipment;
 	Equipment.Place = EIkkiSlotPlace::Equipment;
 	Equipment.Index = TypeIndex;
-	Owner->Move(SlotRef, Equipment, bArmorChange); // Refusé si ça ne va pas (classe, armure en vol).
+	Owner->Move(SlotRef, Equipment); // Refusé si ça ne va pas (classe).
 	return FReply::Handled();
 }
 
@@ -198,6 +197,6 @@ FReply SIkkiItemSlot::OnDrop(const FGeometry& MyGeometry, const FDragDropEvent& 
 	{
 		return FReply::Unhandled();
 	}
-	Owner->Move(Operation->Source, SlotRef, bArmorChange); // Refusé si ça ne va pas : l'objet reste à sa place.
+	Owner->Move(Operation->Source, SlotRef); // Refusé si ça ne va pas : l'objet reste à sa place.
 	return FReply::Handled();
 }

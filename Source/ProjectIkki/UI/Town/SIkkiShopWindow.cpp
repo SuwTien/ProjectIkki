@@ -83,6 +83,7 @@ TSharedRef<SWidget> SIkkiShopWindow::MakePage(const FArguments& InArgs)
 			+ SVerticalBox::Slot().FillHeight(1.f)
 			[
 				SAssignNew(AircraftWindow, SIkkiAircraftWindow).GameInstance(GameInstance).Pawn(InArgs._Pawn).AtHangar(true)
+				.InitialTab(SIkkiAircraftWindow::TabShips)
 			]
 			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, IkkiUiStyle::Spacing * 2.f)
 			[

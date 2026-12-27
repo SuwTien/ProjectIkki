@@ -487,3 +487,11 @@
 - Volumes dans `Data/Sons.csv`, en %, relus à chaque lancement du jeu : pas besoin de recompiler.
 - On n'entend que son propre avion ; silence en ville, à l'accueil et quand l'avion est abattu.
 - Ced (14h31), après essai : réacteur validé ; au boost, pas de « tchouc » au départ. Le souffle commence 0,18 s plus tard et monte en douceur ; le boost tenu est un souffle régulier.
+
+## Étape 31a : boutique et hangar de vaisseaux (27/12/2026, à tester par Ced)
+- Demandé par Ced : acheter des avions avec leurs stats, il faut l'argent et le niveau, et choisir au hangar parmi ceux qu'on a. Plan en quatre étapes accepté (14h52).
+- Les 4 armures sont devenues 4 vaisseaux : `Blindages.csv` s'appelle `Vaisseaux.csv` (mêmes Id, donc les points placés sont gardés). Prix provisoire : 2 000 crédits chacun, livré avec ses pièces de base.
+- Le marchand d'armures vend les vaisseaux. Nouvel onglet Vaisseaux dans la fenêtre de l'avion (touche I) et au Hangar : on choisit lequel piloter, en ville seulement. Chaque vaisseau garde ses pièces.
+- Personnages existants : armure montée et armures du sac deviennent des vaisseaux ; un double est remboursé au prix de revente. Une armure restée au coffre commun part au hangar par un double-clic.
+- Nouveau personnage : le Chasseur est offert, les autres s'achètent.
+- Les vaisseaux ne tombent plus des mobs, ne se fabriquent plus à l'atelier et ne se revendent pas pour l'instant.

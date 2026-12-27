@@ -12,6 +12,7 @@
 #include "Widgets/Layout/SScrollBox.h"
 #include "Widgets/Layout/SWrapBox.h"
 #include "Widgets/SBoxPanel.h"
+#include "Widgets/SNullWidget.h"
 #include "Widgets/Text/STextBlock.h"
 
 namespace
@@ -74,11 +75,17 @@ TSharedRef<SWidget> SIkkiShopBrowser::MakeItemIcon(const FIkkiItemDefinition& It
 		.IconName(Item.Icon);
 }
 
-TSharedRef<SWidget> SIkkiShopBrowser::MakeDetail(const FIkkiItemDefinition& Item, const TSharedRef<SWidget>& Extra, int32 Price,
+TSharedRef<SWidget> SIkkiShopBrowser::MakeDetail(const FIkkiItemDefinition& Item, const TSharedRef<SWidget>& Extra, const FText& Footer,
 	const TCHAR* ActionLabel, const FSimpleDelegate& OnAction)
 {
 	const FString Origin = Item.Type == EIkkiItemType::Material ? FString(TEXT("Mat\u00E9riau"))
 		: FString::Printf(TEXT("%s, %s"), *IkkiAircraftClass::DescribeClasses(Item.AircraftClasses), *IkkiLevelText::Make(Item.Level));
+
+	TSharedRef<SWidget> Action = SNullWidget::NullWidget;
+	if (ActionLabel)
+	{
+		Action = SNew(SIkkiButton).Text(FText::FromString(ActionLabel)).Primary(true).Width(150.f).OnClicked(OnAction);
+	}
 
 	return SNew(SVerticalBox)
 		+ SVerticalBox::Slot().AutoHeight()
@@ -104,13 +111,18 @@ TSharedRef<SWidget> SIkkiShopBrowser::MakeDetail(const FIkkiItemDefinition& Item
 			SNew(SHorizontalBox)
 			+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)
 			[
-				MakeBrowserText(FString::Printf(TEXT("%d cr\u00E9dits"), Price), IkkiUiStyle::ButtonFont(), IkkiUiStyle::Accent())
+				MakeBrowserText(Footer.ToString(), IkkiUiStyle::ButtonFont(), IkkiUiStyle::Accent())
 			]
 			+ SHorizontalBox::Slot().AutoWidth()
 			[
-				SNew(SIkkiButton).Text(FText::FromString(ActionLabel)).Primary(true).Width(150.f).OnClicked(OnAction)
+				Action
 			]
 		];
+}
+
+FText SIkkiShopBrowser::MakePrice(int32 Price)
+{
+	return FText::FromString(FString::Printf(TEXT("%d cr\u00E9dits"), Price));
 }
 
 TSharedRef<SWidget> SIkkiShopBrowser::MakeLine(const FText& Label, const TAttribute<FText>& Value)

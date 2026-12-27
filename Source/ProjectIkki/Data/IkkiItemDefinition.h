@@ -8,7 +8,8 @@ enum class EIkkiItemType : uint8
 	Cannon,
 	Missile,
 	Engine,
-	Armor,
+	/** Vaisseau : il donne la classe. S'achète, se garde au hangar et ne va jamais dans le sac. */
+	Ship,
 	Electronics,
 	/** Matériau de fabrication (atelier) : ne se monte pas, s'empile dans le sac. Toujours après les types montables. */
 	Material,
@@ -45,7 +46,7 @@ struct FIkkiItemDefinition
 	FName Icon;
 	/** Lettres écrites sur l'icône (colonne Lettres ; vide = initiales du nom, « - » = aucune). */
 	FString Letters;
-	/** Armures : avion affiché quand elle est montée, un Id de Data/Avions.csv (colonne Avion). */
+	/** Vaisseaux : modèle 3D affiché, un Id de Data/Avions.csv (colonne Avion). */
 	FName Hull;
 
 	/** Vrai si un avion de cette classe peut monter l'objet. */
@@ -84,10 +85,10 @@ namespace IkkiAircraftClass
 		}
 	}
 
-	/** Classe donnée par une armure : sa première lettre reconnue (0 si l'armure va à tous). */
-	inline TCHAR FromArmor(const FIkkiItemDefinition& Armor)
+	/** Classe donnée par un vaisseau : sa première lettre reconnue (0 sans lettre). */
+	inline TCHAR FromShip(const FIkkiItemDefinition& Ship)
 	{
-		for (const TCHAR Class : Armor.AircraftClasses)
+		for (const TCHAR Class : Ship.AircraftClasses)
 		{
 			if (IsValid(Class))
 			{

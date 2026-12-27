@@ -5,8 +5,8 @@
 #include "IkkiHullComponent.generated.h"
 
 /**
- * Coque visible de l'avion : le modèle 3D nommé par l'armure montée (Data/Avions.csv).
- * Purement visuel, sans collision. Tant que l'armure est inconnue ou que le modèle manque
+ * Coque visible de l'avion : le modèle 3D nommé par le vaisseau piloté (Data/Avions.csv).
+ * Purement visuel, sans collision. Tant que le vaisseau est inconnu ou que le modèle manque
  * (fichiers hors du dépôt, voir CREDITS.md), la silhouette en blocs reste affichée.
  */
 UCLASS(ClassGroup = (Ikki))

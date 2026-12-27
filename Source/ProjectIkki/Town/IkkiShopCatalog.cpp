@@ -28,7 +28,7 @@ namespace
 	{
 		static const TMap<FString, EIkkiItemType> Types = {
 			{ TEXT("CANON"), EIkkiItemType::Cannon }, { TEXT("MISSILE"), EIkkiItemType::Missile }, { TEXT("MOTEUR"), EIkkiItemType::Engine },
-			{ TEXT("BLINDAGE"), EIkkiItemType::Armor }, { TEXT("ELECTRONIQUE"), EIkkiItemType::Electronics }, { TEXT("MATERIAUX"), EIkkiItemType::Material } };
+			{ TEXT("VAISSEAU"), EIkkiItemType::Ship }, { TEXT("ELECTRONIQUE"), EIkkiItemType::Electronics }, { TEXT("MATERIAUX"), EIkkiItemType::Material } };
 		return Types;
 	}
 

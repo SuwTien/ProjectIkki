@@ -3,8 +3,11 @@
 #include "CoreMinimal.h"
 #include "Data/IkkiItemDefinition.h"
 #include "Inventory/IkkiItemBag.h"
+#include "Inventory/IkkiOwnedShip.h"
 #include "Subsystems/GameInstanceSubsystem.h"
 #include "IkkiInventory.generated.h"
+
+class UIkkiInventorySave;
 
 /** Où se trouve une case. */
 enum class EIkkiSlotPlace : uint8 { Bag, Equipment, Chest };
@@ -22,9 +25,9 @@ struct FIkkiSlotRef
 DECLARE_MULTICAST_DELEGATE(FIkkiOnInventoryChanged);
 
 /**
- * Inventaire du personnage choisi (UIkkiCharacterRoster) : un sac de cases et une case d'équipement par type (canon, missile, moteur,
- * blindage, électronique). Gardé sur le PC entre les parties. Local pour l'instant ; le serveur
- * en sera responsable quand les objets changeront les stats en ligne.
+ * Inventaire du personnage choisi (UIkkiCharacterRoster) : un sac de cases, ses vaisseaux achetés, et une case d'équipement
+ * par type de pièce (canon, missile, moteur, électronique) sur le vaisseau piloté. Gardé sur le PC entre les parties.
+ * Local pour l'instant ; le serveur en sera responsable quand les objets changeront les stats en ligne.
  */
 UCLASS()
 class PROJECTIKKI_API UIkkiInventory : public UGameInstanceSubsystem
@@ -41,10 +44,10 @@ public:
 	/** Objet de cette case, ou nullptr si elle est vide. */
 	const FIkkiItemDefinition* GetItem(const FIkkiSlotRef& Slot) const;
 
-	/** Classe de l'avion (C, B, S, T) : celle de l'armure montée ; 0 sans armure. */
+	/** Classe de l'avion (C, B, S, T) : celle du vaisseau piloté ; 0 sans vaisseau. */
 	TCHAR GetAircraftClass() const;
 
-	/** Vrai si l'objet peut être monté avec l'armure actuelle (une armure va toujours). */
+	/** Vrai si l'objet peut être monté sur le vaisseau piloté. */
 	bool FitsAircraft(const FIkkiItemDefinition& Item) const;
 
 	/** Crédits du joueur (gardés sur le PC). */
@@ -66,9 +69,9 @@ public:
 	/** Retire des objets du sac (rien si on n'en a pas assez). */
 	bool RemoveItems(FName ItemId, int32 Quantity);
 
-	enum class EBuyResult : uint8 { Bought, NotEnoughCredits, BagFull };
+	enum class EBuyResult : uint8 { Bought, NotEnoughCredits, BagFull, AlreadyOwned, LevelTooLow };
 
-	/** Achète un objet : retire son prix et le range dans le sac. */
+	/** Achète un objet : retire son prix et le range dans le sac (un vaisseau va au hangar, livré avec ses pièces de base). */
 	EBuyResult Buy(const FIkkiItemDefinition& Item);
 
 	/** Part du prix rendue à la revente. */
@@ -99,19 +102,33 @@ public:
 	/** Identifiants montés, une case par type (None = vide). */
 	const TArray<FName>& GetEquippedIds() const { return Equipped; }
 
-	/** Vrai si l'objet peut aller dans cette case (une case d'équipement n'accepte que son type et la classe de l'armure). */
+	/** Vrai si l'objet peut aller dans cette case (une case d'équipement n'accepte que son type et la classe du vaisseau, qui lui ne change que par PilotShip). */
 	bool CanPlace(const FIkkiItemDefinition* Item, const FIkkiSlotRef& Slot) const;
 
 	/**
 	 * Déplace (ou échange) le contenu de deux cases si c'est permis. Enregistre.
-	 * La case armure (qui donne la classe) ne change qu'en ville (bArmorChangeAllowed), et seulement
-	 * contre une autre armure : il y en a toujours une. Le moteur et l'électronique qui ne vont plus
-	 * avec la nouvelle armure retournent dans le sac.
+	 * Un vaisseau trouvé dans le coffre (ancienne armure) part au hangar.
 	 */
-	bool Move(const FIkkiSlotRef& From, const FIkkiSlotRef& To, bool bArmorChangeAllowed);
+	bool Move(const FIkkiSlotRef& From, const FIkkiSlotRef& To);
 
-	/** Range le contenu d'une case du sac dans le coffre commun, ou l'inverse. Faux s'il n'y a plus de place en face. */
+	/** Range le contenu d'une case du sac dans le coffre commun, ou l'inverse. Faux s'il n'y a plus de place en face. Un vaisseau du coffre va au hangar. */
 	bool Transfer(const FIkkiSlotRef& From);
+
+	// Vaisseaux achetés (IkkiInventoryShips.cpp).
+
+	/** Vaisseaux du personnage, dans l'ordre d'achat. Pour leurs pièces, passer par GetShipParts. */
+	const TArray<FIkkiOwnedShip>& GetShips() const { return Ships; }
+	FName GetCurrentShipId() const;
+	bool OwnsShip(FName ShipId) const;
+
+	/** Pièces montées sur un vaisseau acheté, une case par type (None = vide). */
+	const TArray<FName>& GetShipParts(FName ShipId) const;
+
+	/** Vrai si la classe de ce vaisseau a le niveau qu'il demande. */
+	bool HasLevelFor(const FIkkiItemDefinition& Ship) const;
+
+	/** Prend un autre vaisseau acheté ; le précédent garde ses pièces. En ville seulement : c'est à l'appelant d'y veiller. */
+	bool PilotShip(FName ShipId);
 
 	FIkkiOnInventoryChanged OnChanged;
 
@@ -130,17 +147,30 @@ private:
 	void SaveSlots(const FIkkiSlotRef& A, const FIkkiSlotRef& B);
 	void FillWithStarterItems();
 	const FIkkiItemDefinition* GetEquipped(EIkkiItemType Type) const;
-	/** Démonte vers le sac ce qui ne va pas avec l'armure (sac plein = reste monté, sans effet). */
-	void UnequipUnfitItems();
-	/** Une armure est toujours montée : sinon, prend une du sac (de préférence de cette classe). */
-	void EnsureArmorMounted(TCHAR PreferredClass);
-	static bool IsArmorSlot(const FIkkiSlotRef& Slot);
+	EBuyResult BuyShip(const FIkkiItemDefinition& Ship);
+	FIkkiOwnedShip* FindShip(FName ShipId);
+	/** Ajoute un vaisseau au hangar, sans pièce. */
+	FIkkiOwnedShip& AddShip(FName ShipId);
+	/** Remplit les cases vides avec la première pièce de la liste qui convient (livraison à l'achat). */
+	void FitStandardParts(FIkkiOwnedShip& Ship, const FIkkiItemDefinition& Definition) const;
+	/** Remplit les cases vides avec les pièces du sac qui conviennent. */
+	void FitPartsFromBag(FIkkiOwnedShip& Ship, const FIkkiItemDefinition& Definition);
+	/** Recopie les pièces montées dans la fiche du vaisseau piloté. */
+	void StoreCurrentShip();
+	/** Après le sac et l'équipement : relit les vaisseaux, et convertit ceux des anciennes sauvegardes. */
+	void LoadShips(const UIkkiInventorySave* Saved);
+	/** Les armures du sac des anciennes sauvegardes deviennent des vaisseaux. Vrai s'il y en avait. */
+	bool ConvertShipsInBag();
+	/** Aucun vaisseau piloté : en prend un (offert s'il n'y en a pas), de préférence de cette classe. */
+	void MountFirstShip(TCHAR WantedClass);
 	void Load();
 	/** Un autre personnage est choisi : son inventaire remplace celui-ci. */
 	void Reload();
-	void Save() const;
+	void Save();
 
 	FIkkiItemBag Bag;
+	/** Pièces du vaisseau piloté ; sa fiche dans Ships est remise à jour par StoreCurrentShip. */
 	TArray<FName> Equipped;
+	TArray<FIkkiOwnedShip> Ships;
 	int32 Credits = 0;
 };

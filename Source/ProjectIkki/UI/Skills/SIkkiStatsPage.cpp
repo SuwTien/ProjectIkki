@@ -11,7 +11,7 @@
 
 void SIkkiStatsPage::Construct(const FArguments& InArgs)
 {
-	// Relu à chaque image : buffs en cours, armure changée au hangar.
+	// Relu à chaque image : buffs en cours, vaisseau changé au hangar.
 	auto Describe = [WeakPawn = TWeakObjectPtr<APawn>(InArgs._Pawn), WeakInstance = TWeakObjectPtr<UGameInstance>(InArgs._GameInstance)]()
 	{
 		const UIkkiInventory* Inventory = WeakInstance.IsValid() ? WeakInstance->GetSubsystem<UIkkiInventory>() : nullptr;

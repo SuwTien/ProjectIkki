@@ -22,7 +22,7 @@ void IkkiItemEffects::Apply(const FIkkiItemDefinition& Item, FIkkiLoadoutStats& 
 	case EIkkiItemType::Engine:
 		Stats.SpeedFactor = FMath::Max(0.2f, Item.Value / 100.f);
 		break;
-	case EIkkiItemType::Armor:
+	case EIkkiItemType::Ship:
 		Stats.BonusHealth = FMath::Max(0.f, Item.Value);
 		break;
 	case EIkkiItemType::Electronics:
@@ -43,7 +43,7 @@ FString IkkiItemEffects::GetEffectText(const FIkkiItemDefinition& Item)
 	case EIkkiItemType::Cannon: return FString::Printf(TEXT("D\u00E9g\u00E2ts par balle %g"), Item.Value);
 	case EIkkiItemType::Missile: return FString::Printf(TEXT("D\u00E9g\u00E2ts du missile %g"), Item.Value);
 	case EIkkiItemType::Engine: return FString::Printf(TEXT("Vitesse %g %%"), Item.Value);
-	case EIkkiItemType::Armor: return FString::Printf(TEXT("Vie +%g"), Item.Value);
+	case EIkkiItemType::Ship: return FString::Printf(TEXT("Vie +%g"), Item.Value);
 	case EIkkiItemType::Electronics:
 		return IsRadar(Item) ? FString::Printf(TEXT("Port\u00E9e de verrouillage +%g %%"), Item.Value) : FString(TEXT("Effet \u00E0 venir"));
 	case EIkkiItemType::Material: return TEXT("Mat\u00E9riau de fabrication (atelier)");

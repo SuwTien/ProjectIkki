@@ -41,6 +41,10 @@ bool UIkkiInventory::CanPlace(const FIkkiItemDefinition* Item, const FIkkiSlotRe
 	{
 		return true; // Une case vide va partout.
 	}
+	if (Item->Type == EIkkiItemType::Ship)
+	{
+		return false; // Il se choisit au hangar (PilotShip).
+	}
 	return !Slot.IsEquipment() || (static_cast<int32>(Item->Type) == Slot.Index && FitsAircraft(*Item));
 }
 
@@ -54,77 +58,27 @@ const FIkkiItemDefinition* UIkkiInventory::GetEquipped(EIkkiItemType Type) const
 
 TCHAR UIkkiInventory::GetAircraftClass() const
 {
-	const FIkkiItemDefinition* Armor = GetEquipped(EIkkiItemType::Armor);
-	return Armor ? IkkiAircraftClass::FromArmor(*Armor) : 0;
+	const FIkkiItemDefinition* Ship = GetEquipped(EIkkiItemType::Ship);
+	return Ship ? IkkiAircraftClass::FromShip(*Ship) : 0;
 }
 
 bool UIkkiInventory::FitsAircraft(const FIkkiItemDefinition& Item) const
 {
-	return Item.Type == EIkkiItemType::Armor || Item.FitsClass(GetAircraftClass());
+	return Item.FitsClass(GetAircraftClass());
 }
 
-bool UIkkiInventory::IsArmorSlot(const FIkkiSlotRef& Slot)
-{
-	return Slot.IsEquipment() && Slot.Index == static_cast<int32>(EIkkiItemType::Armor);
-}
-
-void UIkkiInventory::UnequipUnfitItems()
-{
-	for (int32 Type = 0; Type < EquipmentCount; ++Type)
-	{
-		const FIkkiItemDefinition* Item = GetItem({ EIkkiSlotPlace::Equipment, Type });
-		const int32 FreeSlot = Bag.FindEmpty();
-		if (Item && !FitsAircraft(*Item) && FreeSlot != INDEX_NONE)
-		{
-			SwapSlots({ EIkkiSlotPlace::Equipment, Type }, { EIkkiSlotPlace::Bag, FreeSlot });
-		}
-	}
-}
-
-void UIkkiInventory::EnsureArmorMounted(TCHAR PreferredClass)
-{
-	if (GetEquipped(EIkkiItemType::Armor))
-	{
-		return;
-	}
-	// Une armure du sac, de préférence de la classe voulue.
-	int32 Chosen = INDEX_NONE;
-	for (int32 Index = 0; Index < BagSize; ++Index)
-	{
-		const FIkkiItemDefinition* Item = GetItem({ EIkkiSlotPlace::Bag, Index });
-		if (!Item || Item->Type != EIkkiItemType::Armor)
-		{
-			continue;
-		}
-		if (Chosen == INDEX_NONE || IkkiAircraftClass::FromArmor(*Item) == PreferredClass)
-		{
-			Chosen = Index;
-		}
-		if (IkkiAircraftClass::FromArmor(*Item) == PreferredClass)
-		{
-			break;
-		}
-	}
-	if (Chosen != INDEX_NONE)
-	{
-		SwapSlots({ EIkkiSlotPlace::Bag, Chosen }, { EIkkiSlotPlace::Equipment, static_cast<int32>(EIkkiItemType::Armor) });
-		UnequipUnfitItems();
-		Save();
-	}
-}
-
-bool UIkkiInventory::Move(const FIkkiSlotRef& From, const FIkkiSlotRef& To, bool bArmorChangeAllowed)
+bool UIkkiInventory::Move(const FIkkiSlotRef& From, const FIkkiSlotRef& To)
 {
 	if (!IsValidSlot(From) || !IsValidSlot(To) || From == To)
 	{
 		return false;
 	}
 
-	// L'armure donne la classe : elle ne se change qu'en ville, et contre une autre armure (jamais de case vide).
-	const bool bArmorChange = IsArmorSlot(From) || IsArmorSlot(To);
-	if (bArmorChange && (!bArmorChangeAllowed || !GetItem(From) || !GetItem(To)))
+	// Un vaisseau ne se déplace pas comme une pièce ; un reste du coffre part au hangar.
+	const FIkkiItemDefinition* Carried = GetItem(From);
+	if (Carried && Carried->Type == EIkkiItemType::Ship)
 	{
-		return false;
+		return Transfer(From);
 	}
 
 	// Échange : chaque objet doit être accepté par la case où il arrive.
@@ -144,17 +98,13 @@ bool UIkkiInventory::Move(const FIkkiSlotRef& From, const FIkkiSlotRef& To, bool
 	{
 		SwapSlots(From, To);
 	}
-	if (bArmorChange)
-	{
-		UnequipUnfitItems();
-	}
 	SaveSlots(From, To);
 	return true;
 }
 
 void UIkkiInventory::FillWithStarterItems()
 {
-	// Pour essayer : un exemplaire de chaque objet du jeu dans le sac.
+	// Pour essayer : un exemplaire de chaque objet du jeu dans le sac (les vaisseaux, eux, s'achètent).
 	int32 Index = 0;
 	for (const FIkkiItemDefinition& Item : GetGameInstance()->GetSubsystem<UIkkiItemCatalog>()->GetAll())
 	{
@@ -162,7 +112,10 @@ void UIkkiInventory::FillWithStarterItems()
 		{
 			break;
 		}
-		Bag.Set(Index++, Item.Id, 1);
+		if (Item.Type != EIkkiItemType::Ship)
+		{
+			Bag.Set(Index++, Item.Id, 1);
+		}
 	}
 }
 
@@ -175,6 +128,10 @@ void UIkkiInventory::AddCredits(int32 Amount)
 
 UIkkiInventory::EBuyResult UIkkiInventory::Buy(const FIkkiItemDefinition& Item)
 {
+	if (Item.Type == EIkkiItemType::Ship)
+	{
+		return BuyShip(Item);
+	}
 	if (Credits < Item.Price)
 	{
 		return EBuyResult::NotEnoughCredits;
@@ -200,7 +157,7 @@ void UIkkiInventory::Load()
 	{
 		Credits = InventoryStartingCredits;
 		FillWithStarterItems();
-		EnsureArmorMounted(IkkiAircraftClass::Default);
+		LoadShips(nullptr);
 		return;
 	}
 	Bag.Load(Saved->Bag, Saved->BagCounts);
@@ -210,18 +167,17 @@ void UIkkiInventory::Load()
 		Equipped[Index] = Catalog->Find(Saved->Equipped[Index]) ? Saved->Equipped[Index] : FName();
 	}
 	Credits = Saved->Credits >= 0 ? Saved->Credits : InventoryStartingCredits;
-
-	// Ancienne sauvegarde (classe choisie par bouton) : on monte une armure de cette classe.
-	const TCHAR OldClass = Saved->AircraftClass.IsEmpty() ? IkkiAircraftClass::Default : Saved->AircraftClass[0];
-	EnsureArmorMounted(OldClass);
+	LoadShips(Saved);
 }
 
-void UIkkiInventory::Save() const
+void UIkkiInventory::Save()
 {
+	StoreCurrentShip();
 	UIkkiInventorySave* Saved = Cast<UIkkiInventorySave>(UGameplayStatics::CreateSaveGameObject(UIkkiInventorySave::StaticClass()));
 	Saved->Bag = Bag.GetIds();
 	Saved->BagCounts = Bag.GetCounts();
 	Saved->Equipped = Equipped;
+	Saved->Ships = Ships;
 	Saved->Credits = Credits;
 	GetGameInstance()->GetSubsystem<UIkkiCharacterRoster>()->StoreSave(Saved, IkkiCharacterSaves::Inventory);
 }

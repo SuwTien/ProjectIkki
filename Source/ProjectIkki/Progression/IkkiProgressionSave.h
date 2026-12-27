@@ -18,7 +18,7 @@ struct FIkkiClassProgress
 	int32 Xp = 0;
 };
 
-/** Points placés pour une armure, par stat (ordre de EIkkiStat). */
+/** Points placés pour un vaisseau, par stat (ordre de EIkkiStat). */
 USTRUCT()
 struct FIkkiStatAllocation
 {
@@ -27,12 +27,12 @@ struct FIkkiStatAllocation
 	UPROPERTY()
 	TArray<int32> Points;
 
-	/** Points déjà repris avec cette armure (le prix monte par paliers). */
+	/** Points déjà repris avec ce vaisseau (le prix monte par paliers). */
 	UPROPERTY()
 	int32 Refunded = 0;
 };
 
-/** Progression enregistrée sur le PC : niveaux par classe (clé : lettre), points par armure (clé : id de l'armure). */
+/** Progression enregistrée sur le PC : niveaux par classe (clé : lettre), points par vaisseau (clé : son id). */
 UCLASS()
 class PROJECTIKKI_API UIkkiProgressionSave : public USaveGame
 {

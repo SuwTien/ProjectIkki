@@ -82,60 +82,60 @@ int32 UIkkiProgression::AddXp(TCHAR Class, int32 Amount)
 	return Gained;
 }
 
-const FIkkiStatAllocation* UIkkiProgression::FindAllocation(FName ArmorId) const
+const FIkkiStatAllocation* UIkkiProgression::FindAllocation(FName ShipId) const
 {
-	return Saved->Allocations.Find(ArmorId);
+	return Saved->Allocations.Find(ShipId);
 }
 
-FIkkiStatAllocation& UIkkiProgression::GetAllocation(FName ArmorId)
+FIkkiStatAllocation& UIkkiProgression::GetAllocation(FName ShipId)
 {
-	FIkkiStatAllocation& Allocation = Saved->Allocations.FindOrAdd(ArmorId);
+	FIkkiStatAllocation& Allocation = Saved->Allocations.FindOrAdd(ShipId);
 	Allocation.Points.SetNumZeroed(IkkiStatCount);
 	return Allocation;
 }
 
-int32 UIkkiProgression::GetFreePoints(FName ArmorId, TCHAR Class) const
+int32 UIkkiProgression::GetFreePoints(FName ShipId, TCHAR Class) const
 {
 	const UIkkiProgressionRules* Rules = GetGameInstance()->GetSubsystem<UIkkiProgressionRules>();
-	const FIkkiStatAllocation* Allocation = FindAllocation(ArmorId);
+	const FIkkiStatAllocation* Allocation = FindAllocation(ShipId);
 	const int32 Earned = Rules ? Rules->GetPointsAtLevel(GetLevel(Class)) : 0;
 	return FMath::Max(0, Earned - (Allocation ? SumAllocatedPoints(Allocation->Points) : 0));
 }
 
-int32 UIkkiProgression::GetStatPoints(FName ArmorId, EIkkiStat Stat) const
+int32 UIkkiProgression::GetStatPoints(FName ShipId, EIkkiStat Stat) const
 {
-	const FIkkiStatAllocation* Allocation = FindAllocation(ArmorId);
+	const FIkkiStatAllocation* Allocation = FindAllocation(ShipId);
 	const int32 Index = static_cast<int32>(Stat);
 	return Allocation && Allocation->Points.IsValidIndex(Index) ? Allocation->Points[Index] : 0;
 }
 
-bool UIkkiProgression::AddPoint(FName ArmorId, TCHAR Class, EIkkiStat Stat)
+bool UIkkiProgression::AddPoint(FName ShipId, TCHAR Class, EIkkiStat Stat)
 {
-	if (ArmorId.IsNone() || Stat == EIkkiStat::Count || GetFreePoints(ArmorId, Class) <= 0)
+	if (ShipId.IsNone() || Stat == EIkkiStat::Count || GetFreePoints(ShipId, Class) <= 0)
 	{
 		return false;
 	}
-	++GetAllocation(ArmorId).Points[static_cast<int32>(Stat)];
+	++GetAllocation(ShipId).Points[static_cast<int32>(Stat)];
 	Save();
 	OnChanged.Broadcast();
 	return true;
 }
 
-FIkkiRefundCost UIkkiProgression::GetNextRefundCost(FName ArmorId) const
+FIkkiRefundCost UIkkiProgression::GetNextRefundCost(FName ShipId) const
 {
 	const UIkkiProgressionRules* Rules = GetGameInstance()->GetSubsystem<UIkkiProgressionRules>();
-	const FIkkiStatAllocation* Allocation = FindAllocation(ArmorId);
+	const FIkkiStatAllocation* Allocation = FindAllocation(ShipId);
 	return Rules ? Rules->GetRefundCost(Allocation ? Allocation->Refunded : 0) : FIkkiRefundCost();
 }
 
-UIkkiProgression::ERefundResult UIkkiProgression::RefundPoint(FName ArmorId, EIkkiStat Stat)
+UIkkiProgression::ERefundResult UIkkiProgression::RefundPoint(FName ShipId, EIkkiStat Stat)
 {
-	if (GetStatPoints(ArmorId, Stat) <= 0)
+	if (GetStatPoints(ShipId, Stat) <= 0)
 	{
 		return ERefundResult::NoPoint;
 	}
 	UIkkiInventory* Inventory = GetGameInstance()->GetSubsystem<UIkkiInventory>();
-	const FIkkiRefundCost Cost = GetNextRefundCost(ArmorId);
+	const FIkkiRefundCost Cost = GetNextRefundCost(ShipId);
 	if (!Inventory)
 	{
 		return ERefundResult::CannotPay;
@@ -152,7 +152,7 @@ UIkkiProgression::ERefundResult UIkkiProgression::RefundPoint(FName ArmorId, EIk
 	{
 		return ERefundResult::CannotPay;
 	}
-	FIkkiStatAllocation& Allocation = GetAllocation(ArmorId);
+	FIkkiStatAllocation& Allocation = GetAllocation(ShipId);
 	--Allocation.Points[static_cast<int32>(Stat)];
 	++Allocation.Refunded;
 	Save();

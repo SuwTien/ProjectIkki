@@ -6,11 +6,11 @@ DEFINE_LOG_CATEGORY_STATIC(LogIkkiItems, Log, All);
 
 namespace
 {
-	/** Colonnes attendues (dans cet ordre) : Id;Nom;Classe;Niveau;Valeur;Prix;Couleur;Description;Icone;Lettres;Avion (les trois dernières facultatives ; Avion : armures seulement) */
+	/** Colonnes attendues (dans cet ordre) : Id;Nom;Classe;Niveau;Valeur;Prix;Couleur;Description;Icone;Lettres;Avion (les trois dernières facultatives ; Avion : vaisseaux seulement) */
 	enum EColumn : int32 { Id, Name, Class, Level, Value, Price, Color, Description, IconColumn, LettersColumn, HullColumn, ColumnCount };
 
 	/** Fichier de chaque type, dans l'ordre de EIkkiItemType. */
-	const TCHAR* const TypeFiles[] = { TEXT("Canons.csv"), TEXT("Missiles.csv"), TEXT("Moteurs.csv"), TEXT("Blindages.csv"), TEXT("Electronique.csv"), TEXT("Materiaux.csv") };
+	const TCHAR* const TypeFiles[] = { TEXT("Canons.csv"), TEXT("Missiles.csv"), TEXT("Moteurs.csv"), TEXT("Vaisseaux.csv"), TEXT("Electronique.csv"), TEXT("Materiaux.csv") };
 	static_assert(UE_ARRAY_COUNT(TypeFiles) == static_cast<int32>(EIkkiItemType::Count), "Un fichier par type d'objet");
 
 	/** Colonne Classe : « * » (ou vide) = tous, sinon les lettres C, B, S, T reconnues (« CBS », « C B S », « c,b,s »). */
@@ -50,7 +50,7 @@ FString UIkkiItemCatalog::GetTypeName(EIkkiItemType Type)
 	case EIkkiItemType::Cannon: return TEXT("Canon");
 	case EIkkiItemType::Missile: return TEXT("Missile");
 	case EIkkiItemType::Engine: return TEXT("Moteur");
-	case EIkkiItemType::Armor: return TEXT("Blindage");
+	case EIkkiItemType::Ship: return TEXT("Vaisseau");
 	case EIkkiItemType::Electronics: return TEXT("\u00C9lectronique");
 	case EIkkiItemType::Material: return TEXT("Mat\u00E9riaux");
 	default: return FString();

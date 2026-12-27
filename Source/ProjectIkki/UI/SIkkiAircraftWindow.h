@@ -9,20 +9,20 @@ class SIkkiTabs;
 class UGameInstance;
 
 /**
- * Fenêtre de l'avion, la même en vol et au hangar, en trois onglets : Équipement (inventaire),
+ * Fenêtre de l'avion, la même en vol et au hangar, en quatre onglets : Vaisseaux (ceux qu'on a achetés), Équipement (inventaire),
  * Compétences (liste et barre 1 à 0), Niveau et stats. I ouvre Équipement, K ouvre Compétences ;
  * la même touche sur l'onglet ouvert ferme la fenêtre (voir WantsCloseFor).
  */
 class PROJECTIKKI_API SIkkiAircraftWindow : public SCompoundWidget
 {
 public:
-	enum ETab : int32 { TabEquipment, TabSkills, TabStats };
+	enum ETab : int32 { TabShips, TabEquipment, TabSkills, TabStats };
 
 	SLATE_BEGIN_ARGS(SIkkiAircraftWindow) : _GameInstance(nullptr), _Pawn(nullptr), _AtHangar(false), _InitialTab(TabEquipment) {}
 		SLATE_ARGUMENT(UGameInstance*, GameInstance)
 		/** Avion du joueur (nul au hangar). */
 		SLATE_ARGUMENT(APawn*, Pawn)
-		/** Au hangar : on achète ses compétences et on rend ses points. L'armure, elle, se change partout en ville. */
+		/** Au hangar : on achète ses compétences et on rend ses points. Le vaisseau, lui, se choisit partout en ville. */
 		SLATE_ARGUMENT(bool, AtHangar)
 		SLATE_ARGUMENT(int32, InitialTab)
 	SLATE_END_ARGS()
@@ -35,11 +35,13 @@ public:
 	bool WantsCloseFor(int32 Tab) const;
 
 private:
-	/** L'onglet Compétences est refait à chaque ouverture : la classe a pu changer avec l'armure. */
+	/** Vaisseaux et Compétences sont refaits à chaque ouverture : achats, et classe changée avec le vaisseau. */
 	void HandleTabSelected(int32 Tab);
 
 	TWeakObjectPtr<UGameInstance> GameInstance;
 	bool bAtHangar = false;
+	bool bCanChangeShip = false;
 	TSharedPtr<SIkkiTabs> Tabs;
+	TSharedPtr<SBox> ShipsBox;
 	TSharedPtr<SBox> SkillsBox;
 };

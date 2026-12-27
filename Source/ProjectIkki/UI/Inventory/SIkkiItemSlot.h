@@ -27,11 +27,9 @@ public:
 class PROJECTIKKI_API SIkkiItemSlot : public SCompoundWidget
 {
 public:
-	SLATE_BEGIN_ARGS(SIkkiItemSlot) : _ArmorChange(false), _AllowSell(false), _ChestOpen(false) {}
+	SLATE_BEGIN_ARGS(SIkkiItemSlot) : _AllowSell(false), _ChestOpen(false) {}
 		SLATE_ARGUMENT(UIkkiInventory*, Inventory)
 		SLATE_ARGUMENT(FIkkiSlotRef, SlotRef)
-		/** Vrai en ville (à pied) : l'armure peut y être changée (jamais en vol). */
-		SLATE_ARGUMENT(bool, ArmorChange)
 		/** Vrai dans la boutique Vendre : clic droit sur une case du sac vend un exemplaire. */
 		SLATE_ARGUMENT(bool, AllowSell)
 		/** Vrai dans la fenêtre du coffre commun : double-clic passe l'objet du sac au coffre, ou l'inverse. */
@@ -65,7 +63,6 @@ private:
 
 	TWeakObjectPtr<UIkkiInventory> Inventory;
 	FIkkiSlotRef SlotRef;
-	bool bArmorChange = false;
 	bool bAllowSell = false;
 	bool bChestOpen = false;
 };

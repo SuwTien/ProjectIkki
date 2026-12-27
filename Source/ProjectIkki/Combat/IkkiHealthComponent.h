@@ -54,7 +54,7 @@ public:
 	/** Serveur : multiplie les dégâts reçus (compétence DEFENSE). */
 	void SetDamageTakenFactor(float Factor) { DamageTakenFactor = FMath::Max(0.f, Factor); }
 
-	/** Change le maximum (blindage monté) en gardant la même part de vie. Appelé sur toutes les machines. */
+	/** Change le maximum (vaisseau piloté) en gardant la même part de vie. Appelé sur toutes les machines. */
 	void SetMaxHealth(float NewMax);
 	float GetHealth() const { return Health; }
 

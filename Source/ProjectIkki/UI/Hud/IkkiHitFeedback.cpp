@@ -17,7 +17,7 @@ void FIkkiHitFeedback::Update(const APawn& ViewedPawn, const UIkkiHealthComponen
 	const float Ratio = Health.GetHealthRatio();
 	const UIkkiConditionComponent* Condition = ViewedPawn.FindComponentByClass<UIkkiConditionComponent>();
 	const bool bRestored = Condition && Condition->IsRestored();
-	// Autre avion, autre blindage ou usure reprise en arrivant : on repart de zéro, ce n'est pas un coup.
+	// Autre avion, autre vaisseau ou usure reprise en arrivant : on repart de zéro, ce n'est pas un coup.
 	if (!bWasRestored || Pawn.Get() != &ViewedPawn || LastMaxHealth != Health.MaxHealth)
 	{
 		Pawn = &ViewedPawn;

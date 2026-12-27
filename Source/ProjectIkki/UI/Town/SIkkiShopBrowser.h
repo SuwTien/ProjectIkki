@@ -22,9 +22,12 @@ public:
 	/** Icône d'un objet, à la taille demandée. */
 	static TSharedRef<SWidget> MakeItemIcon(const FIkkiItemDefinition& Item, float Size);
 
-	/** Haut d'un détail : grande icône, nom, classes et niveau, description ; Extra dessous, puis prix et bouton d'action. */
-	static TSharedRef<SWidget> MakeDetail(const FIkkiItemDefinition& Item, const TSharedRef<SWidget>& Extra, int32 Price,
+	/** Haut d'un détail : grande icône, nom, classes et niveau, description ; Extra dessous, puis texte du bas (prix) et bouton d'action (absent sans ActionLabel). */
+	static TSharedRef<SWidget> MakeDetail(const FIkkiItemDefinition& Item, const TSharedRef<SWidget>& Extra, const FText& Footer,
 		const TCHAR* ActionLabel, const FSimpleDelegate& OnAction);
+
+	/** Un prix en toutes lettres : « 2000 crédits ». */
+	static FText MakePrice(int32 Price);
 
 	/** Une ligne du détail : texte à gauche, valeur à droite. */
 	static TSharedRef<SWidget> MakeLine(const FText& Label, const TAttribute<FText>& Value);

@@ -2,7 +2,7 @@
 0;Coffre commun;COFFRE;;D9A441;;Commun à tous tes personnages.
 1;Canons;OBJETS;CANON;C0392B;MANNY;Droit au but. Et vite.
 2;Missiles;OBJETS;MISSILE;E67E22;QUINN;Vise le ciel, on s'occupe du reste.
-3;Armures;OBJETS;BLINDAGE;2E86C1;MANNY;Mieux vaut une bosse dessus qu'un trou dedans.
+3;Vaisseaux;OBJETS;VAISSEAU;2E86C1;MANNY;Mieux vaut une bosse dessus qu'un trou dedans.
 4;Moteurs;OBJETS;MOTEUR;27AE60;QUINN;Plus vite, c'est toujours mieux.
 5;Bric-à-brac;OBJETS;ELECTRONIQUE+MATERIAUX;8E6E53;MANNY;Rien n'est cassé. Enfin, presque rien.
 6;Compétences;COMPETENCES;;8E44AD;QUINN;Le talent, ça s'achète.

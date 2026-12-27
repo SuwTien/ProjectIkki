@@ -8,7 +8,7 @@ struct FIkkiLoadoutStats
 {
 	/** Multiplie les trois vitesses (moteur). */
 	float SpeedFactor = 1.f;
-	/** Points de vie ajoutés à ceux de base (blindage). */
+	/** Points de vie ajoutés à ceux de base (vaisseau). */
 	float BonusHealth = 0.f;
 	/** Dégâts d'une balle, si un canon est monté (sinon < 0). */
 	float CannonDamage = -1.f;
@@ -20,7 +20,7 @@ struct FIkkiLoadoutStats
 
 /**
  * Seul endroit qui dit ce que fait la « Valeur » d'un objet, selon son type :
- * canon et missile = dégâts, moteur = vitesse en % de la normale, blindage = points de vie en plus,
+ * canon et missile = dégâts, moteur = vitesse en % de la normale, vaisseau = points de vie en plus,
  * électronique du chasseur (radar) = portée de verrouillage en plus, en %. Les autres électroniques
  * (viseur, soins, bouclier) n'ont pas encore d'effet.
  */

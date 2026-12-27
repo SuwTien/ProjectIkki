@@ -101,7 +101,7 @@ void SIkkiWorkshopPage::SelectRecipe(int32 RecipeIndex)
 		return;
 	}
 	SelectedIndex = RecipeIndex;
-	Browser->SetDetail(SIkkiShopBrowser::MakeDetail(*Result, MakeIngredients(*Recipe), Recipe->Credits, TEXT("Fabriquer"),
+	Browser->SetDetail(SIkkiShopBrowser::MakeDetail(*Result, MakeIngredients(*Recipe), SIkkiShopBrowser::MakePrice(Recipe->Credits), TEXT("Fabriquer"),
 		FSimpleDelegate::CreateSP(this, &SIkkiWorkshopPage::CraftRecipe, RecipeIndex)));
 }
 
