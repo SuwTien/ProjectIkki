@@ -22,3 +22,7 @@ Chakra Petch (`Data/Interface/ChakraPetch-*.ttf`), The Chakra Petch Project Auth
 
 ## Avions
 Star Sparrow Modular Spaceship, Ebal Studios : https://sketchfab.com/3d-models/star-sparrow-modular-spaceship-28806b168f8043bbb5c1c922f98452c9, licence Sketchfab Standard (utilisable dans un jeu, mais les fichiers du modèle ne se redistribuent pas seuls). **Ces fichiers ne sont pas dans ce dépôt public.** Pour les installer : télécharger le kit en GLB dans `import/star_sparrow_modular_spaceship.glb`, puis lancer `Outils/Avions/monter_avions.py` (Blender) et `Outils/Avions/importer_avions.py` (Unreal) ; la commande est en tête de chaque script. Sans eux, le jeu marche avec une silhouette en blocs.
+
+### Practica - Texturizado con Substance Painter
+[« Practica - Texturizado con Substance Painter »](https://sketchfab.com/3d-models/practica-texturizado-con-substance-painter-8046a0c79e2a4bd5b82b57ae1e09645c) par [MatiasMyma](https://sketchfab.com/MatiasMyma), sous licence [Creative Commons Attribution 4.0 (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/). Lien court : https://skfb.ly/6SyAT.
+Pas encore dans le jeu (au 27/12/2026), aucune modification pour l'instant. Quand il y entrera, noter ici ce qui a été changé (taille, orientation, format) : la licence le demande.
