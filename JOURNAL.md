@@ -469,3 +469,7 @@
 - Armure sans avion, nom inconnu ou modèle absent : silhouette en blocs.
 - Ced (12h31) : l'armure du tank prend l'avion « Practica » de MatiasMyma (CC BY 4.0) ; le support garde le sien. L'ancien avion du tank reste disponible sous le nom `tank`.
 - Ced (12h25) : pas de release sans les crédits. Auteurs des avions cités à l'accueil.
+
+## Release 0.19 (27/12/2026)
+- Demandée par Ced (12h37). Faite depuis 759de82, 347 Mo : la 0.18, plus l'avion nommé par chaque armure, l'avion de MatiasMyma pour le tank et les auteurs des avions cités à l'accueil. `CREDITS.md` est dans le paquet.
+- Lancée 40 s sur l'accueil, sans affichage ni Steam : pas de plantage, mémoire stable. Les cinq modèles sont dans le paquet, mais l'avion du tank n'a été vu en vol que dans l'éditeur, pas dans la release. Rien n'a été essayé à deux. Ced l'envoie lui-même sur itch.io.
