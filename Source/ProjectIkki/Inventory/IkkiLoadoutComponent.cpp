@@ -76,14 +76,6 @@ void UIkkiLoadoutComponent::BeginPlay()
 
 void UIkkiLoadoutComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
-	if (InventoryChangedHandle.IsValid())
-	{
-		if (UIkkiInventory* Inventory = GetLoadoutSubsystem<UIkkiInventory>(*this))
-		{
-			Inventory->OnChanged.Remove(InventoryChangedHandle);
-		}
-		InventoryChangedHandle.Reset();
-	}
 	if (ProgressionChangedHandle.IsValid())
 	{
 		if (UIkkiProgression* Progression = GetLoadoutSubsystem<UIkkiProgression>(*this))
@@ -111,13 +103,9 @@ void UIkkiLoadoutComponent::TickComponent(float DeltaTime, ELevelTick TickType, 
 		return;
 	}
 
-	// Une fois : envoyer l'équipement, puis le renvoyer à chaque changement d'inventaire (touche I en vol).
+	// Une fois : envoyer l'équipement. Il ne change pas en vol, donc rien à renvoyer quand le sac change (butin).
 	SetComponentTickEnabled(false);
-	if (UIkkiInventory* Inventory = GetLoadoutSubsystem<UIkkiInventory>(*this))
-	{
-		InventoryChangedHandle = Inventory->OnChanged.AddUObject(this, &UIkkiLoadoutComponent::SendLocalLoadout);
-	}
-	// Et à chaque niveau gagné ou point placé.
+	// Renvoyer à chaque niveau gagné ou point placé.
 	if (UIkkiProgression* Progression = GetLoadoutSubsystem<UIkkiProgression>(*this))
 	{
 		ProgressionChangedHandle = Progression->OnChanged.AddUObject(this, &UIkkiLoadoutComponent::SendLocalLoadout);
@@ -162,7 +150,13 @@ void UIkkiLoadoutComponent::ServerSetLoadout_Implementation(const FIkkiLoadout& 
 	{
 		return;
 	}
-	Loadout = IkkiLoadoutCheck::Validate(Requested, *GameInstance);
+	// En vol, l'avion et ses pièces restent ceux du départ : on ne les change qu'en ville. Niveau, points et compétences suivent.
+	FIkkiLoadout Allowed = Requested;
+	if (!Loadout.GetShipId().IsNone())
+	{
+		Allowed.Equipped = Loadout.Equipped;
+	}
+	Loadout = IkkiLoadoutCheck::Validate(Allowed, *GameInstance);
 	ApplyLoadout(); // Le serveur ne reçoit pas OnRep.
 }
 

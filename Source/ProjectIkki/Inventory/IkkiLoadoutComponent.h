@@ -68,7 +68,6 @@ private:
 	float BaseMissileCooldown = 0.f;
 	float BaseRange = 0.f;
 
-	FDelegateHandle InventoryChangedHandle;
 	FDelegateHandle ProgressionChangedHandle;
 	FDelegateHandle SkillsChangedHandle;
 };
