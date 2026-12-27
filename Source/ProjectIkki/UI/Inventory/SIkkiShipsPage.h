@@ -23,18 +23,21 @@ public:
 	void Construct(const FArguments& InArgs);
 
 private:
-	void AddShipCard(const FIkkiItemDefinition& Ship);
-	void SelectShip(FName ShipId);
+	// Un exemplaire se désigne par sa place dans UIkkiInventory::GetShips.
+	void AddShipCard(int32 ShipIndex, const FIkkiItemDefinition& Ship);
+	/** Nom du vaisseau, suivi de son numéro si on en a plusieurs exemplaires (« Chasseur n°2 »). */
+	FString MakeShipName(int32 ShipIndex, const FIkkiItemDefinition& Ship) const;
+	void SelectShip(int32 ShipIndex);
 	/** En ville, un clic suffit pour piloter ce vaisseau. */
-	void ClickShip(FName ShipId);
-	bool IsCurrent(FName ShipId) const;
+	void ClickShip(int32 ShipIndex);
+	bool IsCurrent(int32 ShipIndex) const;
 	/** Sous la description : niveau du pilote, fiche et pièces montées. */
-	TSharedRef<SWidget> MakeShipDetails(const FIkkiItemDefinition& Ship) const;
+	TSharedRef<SWidget> MakeShipDetails(int32 ShipIndex, const FIkkiItemDefinition& Ship) const;
 
 	TWeakObjectPtr<UIkkiInventory> Inventory;
 	TWeakObjectPtr<UIkkiItemCatalog> Catalog;
 	TWeakObjectPtr<UIkkiProgression> Progression;
 	TSharedPtr<SIkkiShopBrowser> Browser;
-	FName SelectedId;
+	int32 SelectedIndex = INDEX_NONE;
 	bool bCanChange = false;
 };

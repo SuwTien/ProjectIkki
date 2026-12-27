@@ -69,7 +69,7 @@ public:
 	/** Retire des objets du sac (rien si on n'en a pas assez). */
 	bool RemoveItems(FName ItemId, int32 Quantity);
 
-	enum class EBuyResult : uint8 { Bought, NotEnoughCredits, BagFull, AlreadyOwned, LevelTooLow };
+	enum class EBuyResult : uint8 { Bought, NotEnoughCredits, BagFull, LevelTooLow };
 
 	/** Achète un objet : retire son prix et le range dans le sac (un vaisseau va au hangar, livré avec ses pièces de base). */
 	EBuyResult Buy(const FIkkiItemDefinition& Item);
@@ -116,19 +116,25 @@ public:
 
 	// Vaisseaux achetés (IkkiInventoryShips.cpp).
 
-	/** Vaisseaux du personnage, dans l'ordre d'achat. Pour leurs pièces, passer par GetShipParts. */
+	/**
+	 * Vaisseaux du personnage, dans l'ordre d'achat. On peut avoir plusieurs exemplaires du même, équipés différemment :
+	 * un exemplaire se désigne par sa place dans cette liste. Pour leurs pièces, passer par GetShipParts.
+	 */
 	const TArray<FIkkiOwnedShip>& GetShips() const { return Ships; }
+	/** Place du vaisseau piloté dans GetShips (INDEX_NONE sans vaisseau), et son identifiant. */
+	int32 GetCurrentShipIndex() const { return CurrentShip; }
 	FName GetCurrentShipId() const;
-	bool OwnsShip(FName ShipId) const;
+	/** Nombre d'exemplaires de ce vaisseau au hangar. */
+	int32 CountShips(FName ShipId) const;
 
 	/** Pièces montées sur un vaisseau acheté, une case par type (None = vide). */
-	const TArray<FName>& GetShipParts(FName ShipId) const;
+	const TArray<FName>& GetShipParts(int32 ShipIndex) const;
 
 	/** Vrai si la classe de ce vaisseau a le niveau qu'il demande. */
 	bool HasLevelFor(const FIkkiItemDefinition& Ship) const;
 
 	/** Prend un autre vaisseau acheté ; le précédent garde ses pièces. En ville seulement : c'est à l'appelant d'y veiller. */
-	bool PilotShip(FName ShipId);
+	bool PilotShip(int32 ShipIndex);
 
 	FIkkiOnInventoryChanged OnChanged;
 
@@ -148,7 +154,8 @@ private:
 	void FillWithStarterItems();
 	const FIkkiItemDefinition* GetEquipped(EIkkiItemType Type) const;
 	EBuyResult BuyShip(const FIkkiItemDefinition& Ship);
-	FIkkiOwnedShip* FindShip(FName ShipId);
+	/** Place du premier exemplaire de ce vaisseau, ou INDEX_NONE. */
+	int32 FindShip(FName ShipId) const;
 	/** Ajoute un vaisseau au hangar, sans pièce. */
 	FIkkiOwnedShip& AddShip(FName ShipId);
 	/** Remplit les cases vides avec la première pièce de la liste qui convient (livraison à l'achat). */
@@ -172,5 +179,7 @@ private:
 	/** Pièces du vaisseau piloté ; sa fiche dans Ships est remise à jour par StoreCurrentShip. */
 	TArray<FName> Equipped;
 	TArray<FIkkiOwnedShip> Ships;
+	/** Place du vaisseau piloté dans Ships. */
+	int32 CurrentShip = INDEX_NONE;
 	int32 Credits = 0;
 };

@@ -83,16 +83,9 @@ FText SIkkiShopPage::GetPriceText(FName ItemId) const
 	{
 		return FText::GetEmpty();
 	}
-	if (Item->Type == EIkkiItemType::Ship && Inventory.IsValid())
+	if (Item->Type == EIkkiItemType::Ship && Inventory.IsValid() && !Inventory->HasLevelFor(*Item))
 	{
-		if (Inventory->OwnsShip(ItemId))
-		{
-			return FText::FromString(TEXT("D\u00E9j\u00E0 \u00E0 toi"));
-		}
-		if (!Inventory->HasLevelFor(*Item))
-		{
-			return FText::FromString(FString::Printf(TEXT("Pilote %s requis"), *IkkiLevelText::Make(Item->Level)));
-		}
+		return FText::FromString(FString::Printf(TEXT("Pilote %s requis"), *IkkiLevelText::Make(Item->Level)));
 	}
 	return SIkkiShopBrowser::MakePrice(Item->Price);
 }
@@ -105,7 +98,7 @@ void SIkkiShopPage::SelectItem(FName ItemId)
 		return;
 	}
 	SelectedId = ItemId;
-	const bool bBuyable = Item->Type != EIkkiItemType::Ship || !Inventory.IsValid() || (!Inventory->OwnsShip(ItemId) && Inventory->HasLevelFor(*Item));
+	const bool bBuyable = Item->Type != EIkkiItemType::Ship || !Inventory.IsValid() || Inventory->HasLevelFor(*Item);
 	Browser->SetDetail(SIkkiShopBrowser::MakeDetail(*Item, MakeComparison(*Item), GetPriceText(ItemId), bBuyable ? TEXT("Acheter") : nullptr,
 		FSimpleDelegate::CreateSP(this, &SIkkiShopPage::BuyItem, ItemId)));
 }
@@ -114,7 +107,16 @@ TSharedRef<SWidget> SIkkiShopPage::MakeComparison(const FIkkiItemDefinition& Ite
 {
 	if (Item.Type == EIkkiItemType::Ship)
 	{
-		return SNew(SScrollBox) + SScrollBox::Slot()
+		// Le même vaisseau peut s'acheter plusieurs fois : chaque exemplaire garde ses pièces.
+		return SNew(SScrollBox)
+		+ SScrollBox::Slot().Padding(0.f, 0.f, 0.f, 6.f)
+		[
+			SIkkiShopBrowser::MakeLine(FText::FromString(TEXT("Dans ton hangar")), TAttribute<FText>::CreateLambda([WeakInventory = Inventory, Id = Item.Id]()
+			{
+				return FText::AsNumber(WeakInventory.IsValid() ? WeakInventory->CountShips(Id) : 0);
+			}))
+		]
+		+ SScrollBox::Slot()
 		[
 			SNew(SIkkiShipSheetView).GameInstance(Inventory.IsValid() ? Inventory->GetGameInstance() : nullptr).ShipId(Item.Id)
 		];
@@ -152,16 +154,12 @@ void SIkkiShopPage::BuyItem(FName ItemId)
 	case UIkkiInventory::EBuyResult::Bought:
 		LastResult = Item->Name + (Item->Type == EIkkiItemType::Ship
 			? TEXT(" achet\u00E9 ! Pour le piloter : touche I, onglet Vaisseaux.") : TEXT(" achet\u00E9, rang\u00E9 dans le sac."));
-		SelectItem(ItemId); // Un vaisseau ne s'achète qu'une fois.
 		break;
 	case UIkkiInventory::EBuyResult::NotEnoughCredits:
 		LastResult = TEXT("Pas assez de cr\u00E9dits.");
 		break;
 	case UIkkiInventory::EBuyResult::BagFull:
 		LastResult = TEXT("Le sac est plein.");
-		break;
-	case UIkkiInventory::EBuyResult::AlreadyOwned:
-		LastResult = TEXT("Tu as d\u00E9j\u00E0 ce vaisseau.");
 		break;
 	case UIkkiInventory::EBuyResult::LevelTooLow:
 		LastResult = TEXT("Ton niveau est trop bas pour ce vaisseau.");

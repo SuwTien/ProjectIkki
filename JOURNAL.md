@@ -513,3 +513,5 @@
 - Colonne Teinte de `Vaisseaux.csv` : vert au niveau 5, bleu au niveau 10.
 - Ced (23h00) : reprendre un point de stat est gratuit pour l'instant (`Reprise.csv`).
 - Ced (23h05) : les formes des 6 hybrides sont acceptées (à affiner plus tard). Chacune est montée avec les pièces du kit Star Sparrow : `chasseur_bombardier_1`, `chasseur_support_1`, `chasseur_tank_1`, `bombardier_support_1`, `bombardier_tank_1`, `support_tank_1`.
+- Ced (23h11) : on peut acheter plusieurs fois le même vaisseau et équiper chaque exemplaire différemment. Au hangar ils sont numérotés (« Chasseur n°2 ») ; la boutique montre combien on en a. Les points de stats du pilote restent communs à tous.
+- Ced (23h12) : pour essayer les avions, onglet Niveau et stats, deux boutons « Test : +10 niveaux » et « Test : +50000 crédits » (`SIkkiTestButtons`). Absents des releases.

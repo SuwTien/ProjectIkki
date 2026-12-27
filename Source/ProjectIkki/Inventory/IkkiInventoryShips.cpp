@@ -16,20 +16,24 @@ FName UIkkiInventory::GetCurrentShipId() const
 	return Equipped[ShipSlotIndex];
 }
 
-FIkkiOwnedShip* UIkkiInventory::FindShip(FName ShipId)
+int32 UIkkiInventory::FindShip(FName ShipId) const
 {
-	return Ships.FindByPredicate([ShipId](const FIkkiOwnedShip& Ship) { return Ship.Id == ShipId; });
+	return Ships.IndexOfByPredicate([ShipId](const FIkkiOwnedShip& Ship) { return Ship.Id == ShipId; });
 }
 
-bool UIkkiInventory::OwnsShip(FName ShipId) const
+int32 UIkkiInventory::CountShips(FName ShipId) const
 {
-	return const_cast<UIkkiInventory*>(this)->FindShip(ShipId) != nullptr;
+	int32 Count = 0;
+	for (const FIkkiOwnedShip& Ship : Ships)
+	{
+		Count += Ship.Id == ShipId ? 1 : 0;
+	}
+	return Count;
 }
 
-const TArray<FName>& UIkkiInventory::GetShipParts(FName ShipId) const
+const TArray<FName>& UIkkiInventory::GetShipParts(int32 ShipIndex) const
 {
-	const FIkkiOwnedShip* Ship = const_cast<UIkkiInventory*>(this)->FindShip(ShipId);
-	return Ship && ShipId != GetCurrentShipId() ? Ship->Equipped : Equipped;
+	return Ships.IsValidIndex(ShipIndex) && ShipIndex != CurrentShip ? Ships[ShipIndex].Equipped : Equipped;
 }
 
 bool UIkkiInventory::HasLevelFor(const FIkkiItemDefinition& Ship) const
@@ -38,15 +42,15 @@ bool UIkkiInventory::HasLevelFor(const FIkkiItemDefinition& Ship) const
 	return Progression && Progression->GetLevel() >= Ship.Level;
 }
 
-bool UIkkiInventory::PilotShip(FName ShipId)
+bool UIkkiInventory::PilotShip(int32 ShipIndex)
 {
-	const FIkkiOwnedShip* Ship = FindShip(ShipId);
-	if (!Ship || ShipId == GetCurrentShipId())
+	if (!Ships.IsValidIndex(ShipIndex) || ShipIndex == CurrentShip)
 	{
 		return false;
 	}
 	StoreCurrentShip();
-	Equipped = Ship->Equipped;
+	CurrentShip = ShipIndex;
+	Equipped = Ships[ShipIndex].Equipped;
 	Save();
 	OnChanged.Broadcast();
 	return true;
@@ -54,10 +58,6 @@ bool UIkkiInventory::PilotShip(FName ShipId)
 
 UIkkiInventory::EBuyResult UIkkiInventory::BuyShip(const FIkkiItemDefinition& Ship)
 {
-	if (OwnsShip(Ship.Id))
-	{
-		return EBuyResult::AlreadyOwned;
-	}
 	if (!HasLevelFor(Ship))
 	{
 		return EBuyResult::LevelTooLow;
@@ -112,9 +112,9 @@ void UIkkiInventory::FitPartsFromBag(FIkkiOwnedShip& Ship, const FIkkiItemDefini
 
 void UIkkiInventory::StoreCurrentShip()
 {
-	if (FIkkiOwnedShip* Current = FindShip(GetCurrentShipId()))
+	if (Ships.IsValidIndex(CurrentShip))
 	{
-		Current->Equipped = Equipped;
+		Ships[CurrentShip].Equipped = Equipped;
 	}
 }
 
@@ -122,16 +122,23 @@ void UIkkiInventory::LoadShips(const UIkkiInventorySave* Saved)
 {
 	const UIkkiItemCatalog* Catalog = GetGameInstance()->GetSubsystem<UIkkiItemCatalog>();
 	Ships.Reset();
+	CurrentShip = INDEX_NONE;
+	const FName CurrentId = GetCurrentShipId();
 	if (Saved)
 	{
-		for (const FIkkiOwnedShip& SavedShip : Saved->Ships)
+		for (int32 SavedIndex = 0; SavedIndex < Saved->Ships.Num(); ++SavedIndex)
 		{
+			const FIkkiOwnedShip& SavedShip = Saved->Ships[SavedIndex];
 			const FIkkiItemDefinition* Definition = Catalog->Find(SavedShip.Id);
-			if (!Definition || Definition->Type != EIkkiItemType::Ship || OwnsShip(SavedShip.Id))
+			if (!Definition || Definition->Type != EIkkiItemType::Ship)
 			{
 				continue; // Vaisseau retiré de la liste.
 			}
 			FIkkiOwnedShip& Ship = AddShip(SavedShip.Id);
+			if (SavedIndex == Saved->CurrentShip && SavedShip.Id == CurrentId)
+			{
+				CurrentShip = Ships.Num() - 1;
+			}
 			for (int32 Type = 0; Type < FMath::Min(IkkiEquipmentSlotCount, SavedShip.Equipped.Num()); ++Type)
 			{
 				if (Type != ShipSlotIndex && Catalog->Find(SavedShip.Equipped[Type]))
@@ -143,10 +150,14 @@ void UIkkiInventory::LoadShips(const UIkkiInventorySave* Saved)
 	}
 
 	// Le vaisseau piloté : celui de la sauvegarde (dans les anciennes, c'était l'armure montée).
-	const FName CurrentId = GetCurrentShipId();
-	if (!CurrentId.IsNone() && !OwnsShip(CurrentId))
+	if (!CurrentId.IsNone() && CurrentShip == INDEX_NONE)
 	{
-		AddShip(CurrentId);
+		CurrentShip = FindShip(CurrentId);
+		if (CurrentShip == INDEX_NONE)
+		{
+			AddShip(CurrentId);
+			CurrentShip = Ships.Num() - 1;
+		}
 	}
 	StoreCurrentShip();
 	const bool bConverted = ConvertShipsInBag();
@@ -175,7 +186,7 @@ bool UIkkiInventory::ConvertShipsInBag()
 		}
 		bFound = true;
 		Bag.Set(Index, NAME_None, 0);
-		if (OwnsShip(Item->Id))
+		if (FindShip(Item->Id) != INDEX_NONE)
 		{
 			Credits += GetSellPrice(*Item); // En double : remboursé au prix de revente.
 			continue;
@@ -186,7 +197,7 @@ bool UIkkiInventory::ConvertShipsInBag()
 	// Chaque nouveau vaisseau prend dans le sac les pièces de sa classe.
 	for (const FName ShipId : NewShips)
 	{
-		FitPartsFromBag(*FindShip(ShipId), *GetGameInstance()->GetSubsystem<UIkkiItemCatalog>()->Find(ShipId));
+		FitPartsFromBag(Ships[FindShip(ShipId)], *GetGameInstance()->GetSubsystem<UIkkiItemCatalog>()->Find(ShipId));
 	}
 	return bFound;
 }
@@ -207,7 +218,7 @@ void UIkkiInventory::MountFirstShip(TCHAR WantedClass)
 		}
 		FitPartsFromBag(AddShip(Gift->Id), *Gift);
 	}
-	const FIkkiOwnedShip* First = Ships.FindByPredicate([Catalog, WantedClass](const FIkkiOwnedShip& Ship)
+	const int32 First = Ships.IndexOfByPredicate([Catalog, WantedClass](const FIkkiOwnedShip& Ship)
 	{
 		return Catalog->Find(Ship.Id)->FitsClass(FString::Chr(WantedClass));
 	});
@@ -218,5 +229,6 @@ void UIkkiInventory::MountFirstShip(TCHAR WantedClass)
 			Bag.Add(PartId, 1); // Pièce restée montée sans vaisseau.
 		}
 	}
-	Equipped = First ? First->Equipped : Ships[0].Equipped;
+	CurrentShip = FMath::Max(0, First);
+	Equipped = Ships[CurrentShip].Equipped;
 }

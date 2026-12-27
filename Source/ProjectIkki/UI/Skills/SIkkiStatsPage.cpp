@@ -6,6 +6,7 @@
 #include "UI/Kit/IkkiUiStyle.h"
 #include "UI/Skills/IkkiAircraftStats.h"
 #include "UI/Skills/SIkkiStatPoints.h"
+#include "UI/Skills/SIkkiTestButtons.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/Text/STextBlock.h"
 
@@ -22,7 +23,15 @@ void SIkkiStatsPage::Construct(const FArguments& InArgs)
 		SNew(SHorizontalBox)
 		+ SHorizontalBox::Slot().AutoWidth().Padding(0.f, 0.f, IkkiUiStyle::PanelPadding, 0.f)
 		[
-			SNew(STextBlock).Font(IkkiUiStyle::BodyFont()).ColorAndOpacity(IkkiUiStyle::Text()).Text_Lambda(Describe)
+			SNew(SVerticalBox)
+			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, IkkiUiStyle::PanelPadding)
+			[
+				SNew(STextBlock).Font(IkkiUiStyle::BodyFont()).ColorAndOpacity(IkkiUiStyle::Text()).Text_Lambda(Describe)
+			]
+			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left)
+			[
+				SNew(SIkkiTestButtons).GameInstance(InArgs._GameInstance)
+			]
 		]
 		+ SHorizontalBox::Slot().AutoWidth()
 		[

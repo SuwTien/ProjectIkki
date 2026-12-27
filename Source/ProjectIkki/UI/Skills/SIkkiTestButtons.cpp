@@ -1,0 +1,66 @@
+#include "UI/Skills/SIkkiTestButtons.h"
+
+#include "Engine/GameInstance.h"
+#include "Inventory/IkkiInventory.h"
+#include "Progression/IkkiProgression.h"
+#include "Progression/IkkiProgressionRules.h"
+#include "UI/Kit/IkkiUiStyle.h"
+#include "UI/Kit/SIkkiButton.h"
+#include "Widgets/SBoxPanel.h"
+
+namespace
+{
+	constexpr int32 TestLevels = 10;
+	constexpr int32 TestCredits = 50000;
+	constexpr float TestButtonWidth = 240.f;
+}
+
+void SIkkiTestButtons::Construct(const FArguments& InArgs)
+{
+	GameInstance = InArgs._GameInstance;
+#if !UE_BUILD_SHIPPING
+	ChildSlot
+	[
+		SNew(SVerticalBox)
+		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, IkkiUiStyle::Spacing)
+		[
+			SNew(SIkkiButton)
+			.Text(FText::FromString(FString::Printf(TEXT("Test : +%d niveaux"), TestLevels)))
+			.Width(TestButtonWidth)
+			.OnClicked(FSimpleDelegate::CreateSP(this, &SIkkiTestButtons::GainLevels))
+		]
+		+ SVerticalBox::Slot().AutoHeight()
+		[
+			SNew(SIkkiButton)
+			.Text(FText::FromString(FString::Printf(TEXT("Test : +%d cr\u00E9dits"), TestCredits)))
+			.Width(TestButtonWidth)
+			.OnClicked(FSimpleDelegate::CreateSP(this, &SIkkiTestButtons::GainCredits))
+		]
+	];
+#endif
+}
+
+void SIkkiTestButtons::GainLevels()
+{
+	UIkkiProgression* Progression = GameInstance.IsValid() ? GameInstance->GetSubsystem<UIkkiProgression>() : nullptr;
+	const UIkkiProgressionRules* Rules = GameInstance.IsValid() ? GameInstance->GetSubsystem<UIkkiProgressionRules>() : nullptr;
+	if (!Progression || !Rules)
+	{
+		return;
+	}
+	const int32 Target = FMath::Min(Progression->GetLevel() + TestLevels, Rules->GetMaxLevel());
+	int32 Missing = -Progression->GetXp();
+	for (int32 Level = Progression->GetLevel(); Level < Target; ++Level)
+	{
+		Missing += Rules->GetXpToNext(Level);
+	}
+	Progression->AddXp(Missing);
+}
+
+void SIkkiTestButtons::GainCredits()
+{
+	if (UIkkiInventory* Inventory = GameInstance.IsValid() ? GameInstance->GetSubsystem<UIkkiInventory>() : nullptr)
+	{
+		Inventory->AddCredits(TestCredits);
+	}
+}

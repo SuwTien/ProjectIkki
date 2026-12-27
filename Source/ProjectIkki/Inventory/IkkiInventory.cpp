@@ -178,6 +178,7 @@ void UIkkiInventory::Save()
 	Saved->BagCounts = Bag.GetCounts();
 	Saved->Equipped = Equipped;
 	Saved->Ships = Ships;
+	Saved->CurrentShip = CurrentShip;
 	Saved->Credits = Credits;
 	GetGameInstance()->GetSubsystem<UIkkiCharacterRoster>()->StoreSave(Saved, IkkiCharacterSaves::Inventory);
 }

@@ -27,6 +27,10 @@ public:
 	UPROPERTY()
 	TArray<FIkkiOwnedShip> Ships;
 
+	/** Place du vaisseau piloté dans Ships ; -1 = ancienne sauvegarde (un seul exemplaire de chaque : on le retrouve par son identifiant). */
+	UPROPERTY()
+	int32 CurrentShip = INDEX_NONE;
+
 	/** Crédits ; -1 = ancienne sauvegarde sans crédits (on donne ceux de départ). */
 	UPROPERTY()
 	int32 Credits = -1;
