@@ -40,23 +40,23 @@ void SIkkiShipsPage::AddShipCard(int32 ShipIndex, const FIkkiItemDefinition& Shi
 	Browser->AddCard(
 		SNew(SIkkiCard)
 		.Icon(SIkkiShopBrowser::MakeItemIcon(Ship, SIkkiShopBrowser::CardIconSize))
-		.Name(FText::FromString(MakeShipName(ShipIndex, Ship)))
+		.Name(FText::FromString(MakeShipName(*Inventory, ShipIndex, Ship)))
 		.Corner(FText::FromString(IkkiLevelText::Make(Ship.Level)))
 		.Bottom_Lambda([this, ShipIndex]() { return FText::FromString(IsCurrent(ShipIndex) ? TEXT("En service") : TEXT("Au hangar")); })
 		.IsSelected_Lambda([this, ShipIndex]() { return SelectedIndex == ShipIndex; })
 		.OnClicked(FSimpleDelegate::CreateSP(this, &SIkkiShipsPage::ClickShip, ShipIndex)));
 }
 
-FString SIkkiShipsPage::MakeShipName(int32 ShipIndex, const FIkkiItemDefinition& Ship) const
+FString SIkkiShipsPage::MakeShipName(const UIkkiInventory& Inventory, int32 ShipIndex, const FIkkiItemDefinition& Ship)
 {
-	if (Inventory->CountShips(Ship.Id) < 2)
+	if (Inventory.CountShips(Ship.Id) < 2)
 	{
 		return Ship.Name;
 	}
 	int32 Number = 0;
 	for (int32 Index = 0; Index <= ShipIndex; ++Index)
 	{
-		Number += Inventory->GetShips()[Index].Id == Ship.Id ? 1 : 0;
+		Number += Inventory.GetShips()[Index].Id == Ship.Id ? 1 : 0;
 	}
 	return FString::Printf(TEXT("%s n\u00B0%d"), *Ship.Name, Number);
 }

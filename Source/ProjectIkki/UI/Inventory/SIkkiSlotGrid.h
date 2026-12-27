@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Inventory/IkkiInventory.h"
+#include "UI/Inventory/SIkkiItemSlot.h"
 #include "Widgets/SCompoundWidget.h"
 
 /** Une grille de cases (SIkkiItemSlot) : le sac, ou le coffre commun. */
@@ -14,9 +15,11 @@ public:
 		SLATE_ARGUMENT(EIkkiSlotPlace, Place)
 		SLATE_ARGUMENT(int32, Columns)
 		SLATE_ARGUMENT(int32, Count)
-		/** Ces deux réglages sont ceux des cases (voir SIkkiItemSlot). */
+		/** Ces réglages sont ceux des cases (voir SIkkiItemSlot). */
 		SLATE_ARGUMENT(bool, AllowSell)
 		SLATE_ARGUMENT(bool, ChestOpen)
+		SLATE_ARGUMENT(TFunction<bool(const FIkkiItemDefinition&)>, IsShown)
+		SLATE_EVENT(FIkkiOnSlotHovered, OnHovered)
 	SLATE_END_ARGS()
 
 	void Construct(const FArguments& InArgs);

@@ -68,6 +68,12 @@ const FSlateBrush* IkkiIconLibrary::FindBrush(FName IconName)
 	return Icon ? Icon->Brush.Get() : nullptr;
 }
 
+const FSlateBrush* IkkiIconLibrary::FindLargeBrush(FName IconName)
+{
+	const FSlateBrush* Large = IconName.IsNone() ? nullptr : FindBrush(FName(*(TEXT("grands/") + IconName.ToString())));
+	return Large ? Large : FindBrush(IconName);
+}
+
 bool IkkiIconLibrary::IsColored(FName IconName)
 {
 	return IconName.ToString().StartsWith(TEXT("avion_"));

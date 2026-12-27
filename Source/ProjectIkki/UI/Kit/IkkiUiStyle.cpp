@@ -51,6 +51,9 @@ FLinearColor IkkiUiStyle::Action() { return MakeUiColor(TEXT("FF6F61")); }
 FLinearColor IkkiUiStyle::ActionText() { return MakeUiColor(TEXT("2A0705")); }
 FLinearColor IkkiUiStyle::Text() { return MakeUiColor(TEXT("E6FFFB")); }
 FLinearColor IkkiUiStyle::TextDim() { return MakeUiColor(TEXT("9FD3D0")); }
+FLinearColor IkkiUiStyle::Pilot() { return MakeUiColor(TEXT("8EC5FF")); }
+FLinearColor IkkiUiStyle::Gain() { return MakeUiColor(TEXT("7CF29A")); }
+FLinearColor IkkiUiStyle::Loss() { return MakeUiColor(TEXT("FF9A90")); }
 
 FSlateFontInfo IkkiUiStyle::TitleFont() { return MakeUiFont(TEXT("Bold"), 34.f); }
 FSlateFontInfo IkkiUiStyle::HeadingFont() { return MakeUiFont(TEXT("Bold"), 22.f); }

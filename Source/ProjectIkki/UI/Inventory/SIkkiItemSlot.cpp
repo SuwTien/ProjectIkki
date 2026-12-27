@@ -10,6 +10,12 @@
 #include "Widgets/SOverlay.h"
 #include "Widgets/Text/STextBlock.h"
 
+namespace
+{
+	/** Objet écarté par le filtre du sac. */
+	constexpr float SlotHiddenOpacity = 0.2f;
+}
+
 TSharedRef<SWidget> SIkkiItemSlot::MakeIcon(const TAttribute<FSlateColor>& Color, const TAttribute<FText>& Text,
 	const TAttribute<FName>& IconName, const TAttribute<FText>& BottomText, const TAttribute<FText>& TopLeftText)
 {
@@ -44,6 +50,16 @@ void SIkkiItemSlot::Construct(const FArguments& InArgs)
 	SlotRef = InArgs._SlotRef;
 	bAllowSell = InArgs._AllowSell;
 	bChestOpen = InArgs._ChestOpen;
+	OnHovered = InArgs._OnHovered;
+	IsShown = InArgs._IsShown;
+	if (IsShown)
+	{
+		SetColorAndOpacity(TAttribute<FLinearColor>::CreateLambda([this]()
+		{
+			const FIkkiItemDefinition* Item = GetItem();
+			return FLinearColor(1.f, 1.f, 1.f, Item && !IsShown(*Item) ? SlotHiddenOpacity : 1.f);
+		}));
+	}
 
 	ChildSlot
 	[
@@ -144,6 +160,18 @@ FText SIkkiItemSlot::GetTooltip() const
 		*Item->Name, *UIkkiItemCatalog::GetTypeName(Item->Type), *IkkiLevelText::Make(Item->Level), *ForClass,
 		*IkkiItemEffects::GetEffectText(*Item), Item->Price, *Item->Description,
 		*(bAllowSell && !SlotRef.IsEquipment() ? FString::Printf(TEXT("\nClic droit : vendre pour %d cr\u00E9dits"), UIkkiInventory::GetSellPrice(*Item)) : Warning)));
+}
+
+void SIkkiItemSlot::OnMouseEnter(const FGeometry& MyGeometry, const FPointerEvent& MouseEvent)
+{
+	SCompoundWidget::OnMouseEnter(MyGeometry, MouseEvent);
+	OnHovered.ExecuteIfBound(SlotRef, true);
+}
+
+void SIkkiItemSlot::OnMouseLeave(const FPointerEvent& MouseEvent)
+{
+	SCompoundWidget::OnMouseLeave(MouseEvent);
+	OnHovered.ExecuteIfBound(SlotRef, false);
 }
 
 FReply SIkkiItemSlot::OnMouseButtonDown(const FGeometry& MyGeometry, const FPointerEvent& MouseEvent)

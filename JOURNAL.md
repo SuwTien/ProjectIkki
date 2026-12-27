@@ -516,3 +516,10 @@
 - Ced (23h11) : on peut acheter plusieurs fois le même vaisseau et équiper chaque exemplaire différemment. Au hangar ils sont numérotés (« Chasseur n°2 ») ; la boutique montre combien on en a. Les points de stats du pilote restent communs à tous.
 - Ced (23h12) : pour essayer les avions, onglet Niveau et stats, deux boutons « Test : +10 niveaux » et « Test : +50000 crédits » (`SIkkiTestButtons`). Absents des releases.
 - Ced (23h23) : un nouveau personnage commence avec le sac vide et un avion déjà équipé ; un avion acheté arrive avec les pièces de base de son niveau (`FitStandardParts`). Pièces de base du niveau 10 ajoutées, un peu meilleures (valeurs et prix provisoires) ; les hybrides du niveau 5 reçoivent celles du niveau 1. Il faut le niveau du pilote pour acheter une pièce. Les personnages existants gardent leur sac.
+
+## Étape 29d : grande fenêtre d'inventaire (27/12/2026, à tester par Ced)
+- Demandé par Ced (23h21) : revoir l'inventaire, une grande fenêtre avec l'avion, ses stats et ses bonus. Maquette acceptée (23h25 « j'aime beaucoup »), codée avec ce qui existe déjà (23h26).
+- Onglet « Mon avion » (I) : l'avion au centre, ses quatre pièces autour, le sac dessous sur toute la largeur avec trois filtres, les stats à droite avec ce qui vient de l'avion, du pilote et des pièces.
+- Souris sur une pièce du sac : les totaux deviennent ceux qu'on aurait en la montant, écart en vert ou en rouge, et l'emplacement s'allume.
+- Pas encore dans la fenêtre, car pas encore dans le jeu : module, préfixes, suffixes, enchantements. La boutique Vendre garde l'ancienne présentation.
+- Grandes images des avions : `Data/Icones/grands`, faites par `icones_avions.py --taille 512`. Sans elles, la petite icône est agrandie.

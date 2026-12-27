@@ -196,9 +196,14 @@
 |---|---|
 | `UIkkiGameWindow` (`UI/`) | Fenêtre ouverte en jeu (avion, boutiques de la ville) : souris libre, l'avion va tout droit. |
 | `SIkkiPauseMenu` (`UI/`) | Page de la touche Échap, en ville et en vol : Reprendre, Retour à l'accueil, Quitter le jeu. S'ouvre dans `UIkkiGameWindow` ; le jeu continue derrière. |
-| `SIkkiAircraftWindow` (`UI/`) | Fenêtre de l'avion, la même en vol (contrôleur) et au hangar de la ville (`SIkkiShopWindow`) : onglets Équipement (I), Compétences (K), Niveau et stats. La touche de l'onglet ouvert ferme, une autre change d'onglet. |
+| `SIkkiAircraftWindow` (`UI/`) | Fenêtre de l'avion, la même en vol (contrôleur) et au hangar de la ville (`SIkkiShopWindow`) : onglets Vaisseaux, Mon avion (I), Compétences (K), Niveau et stats. La touche de l'onglet ouvert ferme, une autre change d'onglet. Se rétrécit sur un écran étroit. |
+| `SIkkiMyShipPage` | Onglet Mon avion : `SIkkiShipStage` au centre, quatre `SIkkiPartCard` autour, le sac (`SIkkiSlotGrid`, filtres Tout / Pièces / Matériaux) et `SIkkiStatBreakdownView` à droite. Souris sur une pièce du sac = stats si on la montait. |
+| `SIkkiShipStage` | L'avion en grand (`IkkiIconLibrary::FindLargeBrush`, `Data/Icones/grands`), son nom, le niveau du pilote, et les traits vers les pièces (dessinés dans `OnPaint`). |
+| `SIkkiPartCard` | Un emplacement : case où déposer la pièce, type, nom, effet. |
+| `SIkkiStatBreakdownView` | Les stats en total + parts (avion, pilote, pièces), en chiffres et en barre, et l'écart avec un essai. |
+| `IkkiStatBreakdown` (`Inventory/`) | Calcule ces lignes pour un équipement donné. **C'est ici** qu'on ajoutera la part des enchantements. |
 | `SIkkiShipsPage` | Onglet Vaisseaux : les vaisseaux achetés en cartes (`SIkkiShopBrowser`), fiche et pièces. Un clic pilote le vaisseau (en ville seulement). |
-| `SIkkiInventoryWindow` | Pièces du vaisseau piloté (4 cases) + sac (6 x 5) ; onglet de la fenêtre de l'avion, ou dans son panneau (`Framed`, boutique Vendre). |
+| `SIkkiInventoryWindow` | Boutique Vendre : pièces du vaisseau piloté (4 cases) + sac (6 x 5), clic droit sur le sac = vendre. |
 | `SIkkiSlotGrid` | Grille de `SIkkiItemSlot` : le sac ou le coffre. |
 | `SIkkiItemSlot` | Une case : icône provisoire (`MakeIcon`, couleur + initiales, partagée avec les compétences), infobulle, glisser-déposer (`FIkkiItemDragOp`). |
 

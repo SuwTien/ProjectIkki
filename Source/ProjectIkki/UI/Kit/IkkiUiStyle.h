@@ -21,6 +21,9 @@ namespace IkkiUiStyle
 	PROJECTIKKI_API FLinearColor ActionText();   // texte du bouton principal
 	PROJECTIKKI_API FLinearColor Text();         // texte courant
 	PROJECTIKKI_API FLinearColor TextDim();      // texte secondaire
+	PROJECTIKKI_API FLinearColor Pilot();        // ce qui vient du pilote (niveau, points)
+	PROJECTIKKI_API FLinearColor Gain();         // ce qu'une pièce apporte, stat qui monte
+	PROJECTIKKI_API FLinearColor Loss();         // stat qui baisse
 
 	// Polices (Chakra Petch, Data/Interface)
 	PROJECTIKKI_API FSlateFontInfo TitleFont();

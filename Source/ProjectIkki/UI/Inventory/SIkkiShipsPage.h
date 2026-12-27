@@ -22,11 +22,12 @@ public:
 
 	void Construct(const FArguments& InArgs);
 
+	/** Nom d'un vaisseau acheté, suivi de son numéro si on en a plusieurs exemplaires (« Chasseur n°2 »). */
+	static FString MakeShipName(const UIkkiInventory& Inventory, int32 ShipIndex, const FIkkiItemDefinition& Ship);
+
 private:
 	// Un exemplaire se désigne par sa place dans UIkkiInventory::GetShips.
 	void AddShipCard(int32 ShipIndex, const FIkkiItemDefinition& Ship);
-	/** Nom du vaisseau, suivi de son numéro si on en a plusieurs exemplaires (« Chasseur n°2 »). */
-	FString MakeShipName(int32 ShipIndex, const FIkkiItemDefinition& Ship) const;
 	void SelectShip(int32 ShipIndex);
 	/** En ville, un clic suffit pour piloter ce vaisseau. */
 	void ClickShip(int32 ShipIndex);

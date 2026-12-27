@@ -24,7 +24,7 @@ void SIkkiSellPage::Construct(const FArguments& InArgs)
 			SNew(SHorizontalBox)
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Top).Padding(0.f, 0.f, IkkiUiStyle::PanelPadding, 0.f)
 			[
-				SNew(SIkkiInventoryWindow).Inventory(InArgs._Inventory).AllowSell(true)
+				SNew(SIkkiInventoryWindow).Inventory(InArgs._Inventory)
 			]
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Top)
 			[

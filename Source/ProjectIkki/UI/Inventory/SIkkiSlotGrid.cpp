@@ -1,6 +1,5 @@
 #include "UI/Inventory/SIkkiSlotGrid.h"
 
-#include "UI/Inventory/SIkkiItemSlot.h"
 #include "Widgets/Layout/SUniformGridPanel.h"
 
 void SIkkiSlotGrid::Construct(const FArguments& InArgs)
@@ -15,6 +14,8 @@ void SIkkiSlotGrid::Construct(const FArguments& InArgs)
 			.SlotRef(FIkkiSlotRef{ InArgs._Place, Index })
 			.AllowSell(InArgs._AllowSell)
 			.ChestOpen(InArgs._ChestOpen)
+			.IsShown(InArgs._IsShown)
+			.OnHovered(InArgs._OnHovered)
 		];
 	}
 	ChildSlot[ Grid ];

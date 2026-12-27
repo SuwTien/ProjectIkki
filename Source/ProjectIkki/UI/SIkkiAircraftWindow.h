@@ -9,8 +9,8 @@ class SIkkiTabs;
 class UGameInstance;
 
 /**
- * Fenêtre de l'avion, la même en vol et au hangar, en quatre onglets : Vaisseaux (ceux qu'on a achetés), Équipement (inventaire),
- * Compétences (liste et barre 1 à 0), Niveau et stats. I ouvre Équipement, K ouvre Compétences ;
+ * Fenêtre de l'avion, la même en vol et au hangar, en quatre onglets : Vaisseaux (ceux qu'on a achetés), Mon avion (pièces, sac et stats),
+ * Compétences (liste et barre 1 à 0), Niveau et stats. I ouvre Mon avion, K ouvre Compétences ;
  * la même touche sur l'onglet ouvert ferme la fenêtre (voir WantsCloseFor).
  */
 class PROJECTIKKI_API SIkkiAircraftWindow : public SCompoundWidget

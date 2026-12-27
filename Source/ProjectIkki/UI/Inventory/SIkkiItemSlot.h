@@ -20,6 +20,9 @@ public:
 	FText ShortName;
 };
 
+/** La souris entre (vrai) ou sort (faux) d'une case. */
+DECLARE_DELEGATE_TwoParams(FIkkiOnSlotHovered, const FIkkiSlotRef& /*Slot*/, bool /*bHovered*/);
+
 /**
  * Une case d'inventaire : icône provisoire (carré de couleur et initiales), détails au survol,
  * glisser pour prendre l'objet, déposer pour le poser (ou l'échanger).
@@ -34,6 +37,9 @@ public:
 		SLATE_ARGUMENT(bool, AllowSell)
 		/** Vrai dans la fenêtre du coffre commun : double-clic passe l'objet du sac au coffre, ou l'inverse. */
 		SLATE_ARGUMENT(bool, ChestOpen)
+		/** Filtre facultatif : un objet refusé est estompé, mais reste à sa place et utilisable. */
+		SLATE_ARGUMENT(TFunction<bool(const FIkkiItemDefinition&)>, IsShown)
+		SLATE_EVENT(FIkkiOnSlotHovered, OnHovered)
 	SLATE_END_ARGS()
 
 	void Construct(const FArguments& InArgs);
@@ -48,6 +54,8 @@ public:
 	/** Lettres de l'icône : Letters si rempli (« - » = aucune), sinon initiales du nom (« Canon jumelé » -> « CJ »). */
 	static FText MakeShortName(const FString& Name, const FString& Letters = FString());
 
+	virtual void OnMouseEnter(const FGeometry& MyGeometry, const FPointerEvent& MouseEvent) override;
+	virtual void OnMouseLeave(const FPointerEvent& MouseEvent) override;
 	virtual FReply OnMouseButtonDown(const FGeometry& MyGeometry, const FPointerEvent& MouseEvent) override;
 	virtual FReply OnMouseButtonDoubleClick(const FGeometry& MyGeometry, const FPointerEvent& MouseEvent) override;
 	virtual FReply OnDragDetected(const FGeometry& MyGeometry, const FPointerEvent& MouseEvent) override;
@@ -65,4 +73,6 @@ private:
 	FIkkiSlotRef SlotRef;
 	bool bAllowSell = false;
 	bool bChestOpen = false;
+	TFunction<bool(const FIkkiItemDefinition&)> IsShown;
+	FIkkiOnSlotHovered OnHovered;
 };

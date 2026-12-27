@@ -12,7 +12,6 @@
 
 void SIkkiInventoryWindow::Construct(const FArguments& InArgs)
 {
-	bAllowSell = InArgs._AllowSell;
 	TSharedRef<SWidget> Content = SNew(SVerticalBox)
 		+ SVerticalBox::Slot().AutoHeight()
 		[
@@ -21,7 +20,7 @@ void SIkkiInventoryWindow::Construct(const FArguments& InArgs)
 			+ SHorizontalBox::Slot().AutoWidth()
 			[
 				SNew(SIkkiSlotGrid).Inventory(InArgs._Inventory).Columns(UIkkiInventory::BagColumns).Count(UIkkiInventory::BagSize)
-				.AllowSell(bAllowSell)
+				.AllowSell(true)
 			]
 		]
 		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, IkkiUiStyle::Spacing, 0.f, 0.f)
@@ -37,23 +36,14 @@ void SIkkiInventoryWindow::Construct(const FArguments& InArgs)
 		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, IkkiUiStyle::Spacing * 2.f, 0.f, 0.f)
 		[
 			SNew(STextBlock)
-			.Text(FText::FromString(bAllowSell
-				? TEXT("Clic droit sur un objet du sac : le vendre (moiti\u00E9 prix)")
-				: TEXT("Glisser un objet pour le d\u00E9placer ou l'\u00E9quiper sur ton vaisseau")))
+			.Text(FText::FromString(TEXT("Clic droit sur un objet du sac : le vendre (moiti\u00E9 prix)")))
 			.Font(IkkiUiStyle::BodyFont())
 			.ColorAndOpacity(IkkiUiStyle::TextDim())
 		];
-	if (InArgs._Framed)
-	{
-		ChildSlot[ SNew(SIkkiPanel).Title(FText::FromString(TEXT("INVENTAIRE")))[ Content ] ];
-	}
-	else
-	{
-		ChildSlot[ Content ];
-	}
+	ChildSlot[ SNew(SIkkiPanel).Title(FText::FromString(TEXT("INVENTAIRE")))[ Content ] ];
 }
 
-TSharedRef<SWidget> SIkkiInventoryWindow::MakeEquipment(UIkkiInventory* Inventory) const
+TSharedRef<SWidget> SIkkiInventoryWindow::MakeEquipment(UIkkiInventory* Inventory)
 {
 	TSharedRef<SVerticalBox> Column = SNew(SVerticalBox);
 	Column->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, IkkiUiStyle::Spacing)
@@ -81,7 +71,7 @@ TSharedRef<SWidget> SIkkiInventoryWindow::MakeEquipment(UIkkiInventory* Inventor
 		Column->AddSlot().AutoHeight().Padding(0.f, 2.f)
 		[
 			SNew(SHorizontalBox)
-			+ SHorizontalBox::Slot().AutoWidth()[ SNew(SIkkiItemSlot).Inventory(Inventory).SlotRef(Ref).AllowSell(bAllowSell) ]
+			+ SHorizontalBox::Slot().AutoWidth()[ SNew(SIkkiItemSlot).Inventory(Inventory).SlotRef(Ref).AllowSell(true) ]
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(IkkiUiStyle::Spacing, 0.f, 0.f, 0.f)
 			[
 				SNew(STextBlock)

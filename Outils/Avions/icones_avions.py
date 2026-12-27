@@ -2,7 +2,8 @@
 
 blender -b --factory-startup --python Outils/Avions/icones_avions.py -- import/montes Data/Icones [avion ...]
 
-Sans nom d'avion à la fin, tous sont refaits.
+Sans nom d'avion à la fin, tous sont refaits. Avec --taille 512 et la sortie Data/Icones/grands : les grandes images
+de l'onglet Mon avion.
 """
 import glob
 import os
@@ -23,14 +24,20 @@ LIGHTS = [
 ]
 AMBIENT = 1.6
 
-folder, output, *wanted = [a for a in sys.argv[sys.argv.index("--") + 1:]]
+arguments = sys.argv[sys.argv.index("--") + 1:]
+size = ICON_SIZE
+if "--taille" in arguments:
+    place = arguments.index("--taille")
+    size = int(arguments[place + 1])
+    del arguments[place:place + 2]
+folder, output, *wanted = arguments
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
 scene.render.engine = "CYCLES"
 scene.cycles.samples = 96
 scene.cycles.use_denoising = True
 scene.render.film_transparent = True
-scene.render.resolution_x = scene.render.resolution_y = ICON_SIZE
+scene.render.resolution_x = scene.render.resolution_y = size
 scene.render.image_settings.file_format = "PNG"
 scene.render.image_settings.color_mode = "RGBA"
 scene.view_settings.view_transform = "Standard"

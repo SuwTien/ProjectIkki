@@ -19,6 +19,9 @@ namespace IkkiIconLibrary
 	/** Pinceau Slate de l'icône, ou nullptr si le nom est vide ou l'image absente. */
 	PROJECTIKKI_API const FSlateBrush* FindBrush(FName IconName);
 
+	/** La même image en grand (Data/Icones/grands/<nom>.png), pour un affichage pleine page ; à défaut, l'icône. */
+	PROJECTIKKI_API const FSlateBrush* FindLargeBrush(FName IconName);
+
 	/** Image déjà en couleurs (« avion_... », faite par Outils/Avions/icones_avions.py) : l'afficher sans la teinter. */
 	PROJECTIKKI_API bool IsColored(FName IconName);
 
