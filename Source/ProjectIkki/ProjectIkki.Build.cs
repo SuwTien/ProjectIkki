@@ -34,5 +34,7 @@ public class ProjectIkki : ModuleRules
 		RuntimeDependencies.Add("$(ProjectDir)/Data/Icones/*.png", StagedFileType.NonUFS);
 		// Formes et police de l'interface (Chakra Petch, licence OFL : voir CREDITS.md).
 		RuntimeDependencies.Add("$(ProjectDir)/Data/Interface/*", StagedFileType.NonUFS);
+		// Sons (liste : Data/Sons.csv).
+		RuntimeDependencies.Add("$(ProjectDir)/Data/Sons/*.wav", StagedFileType.NonUFS);
 	}
 }

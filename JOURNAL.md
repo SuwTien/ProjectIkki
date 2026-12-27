@@ -480,3 +480,9 @@
 - Nouvel avion : lancer l'outil avec son nom, puis écrire `avion_<nom>` dans la colonne Icone de `Blindages.csv`.
 - Noms (Ced, 12h43) : avions et icônes s'appellent classe + niveau : `chasseur_1`, `bombardier_1`, `support_1`, `tank_1` (l'ancien `practica`). Le niveau lu par le jeu reste celui de la ligne de `Blindages.csv` ; il est affiché, mais n'empêche pas encore de monter l'armure.
 - Affichage (Ced, 12h45) : pas de chiffre dans le nom à l'écran, et un niveau s'écrit « Lv1 » partout (avant : « LV.1 », « Niv. 1 » ou « niveau 1 » selon l'endroit). Une seule fonction : `IkkiLevelText::Make`.
+
+## Sons du réacteur et du boost (27/12/2026, à tester par Ced)
+- Demandé par Ced (12h46) : un son de réacteur permanent, subtil, qui bouge un peu, et un « pchit » en plus au boost. Premiers sons du jeu.
+- Sons fabriqués par calcul (`Outils/Sons/fabriquer_sons.py`), aucun auteur à créditer. Ced a gardé deux moments de l'essai A : la première seconde (réacteur) et le souffle de 20 à 21 s (boost).
+- Volumes dans `Data/Sons.csv`, en %, relus à chaque lancement du jeu : pas besoin de recompiler.
+- On n'entend que son propre avion ; silence en ville, à l'accueil et quand l'avion est abattu.

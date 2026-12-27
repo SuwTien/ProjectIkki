@@ -13,6 +13,7 @@
 #include "Core/IkkiVisualLibrary.h"
 #include "Engine/CollisionProfile.h"
 #include "Flight/IkkiBoostComponent.h"
+#include "Flight/IkkiEngineSoundComponent.h"
 #include "Flight/IkkiFlightComponent.h"
 #include "Flight/IkkiGroundSkimComponent.h"
 #include "Flight/IkkiHorizonComponent.h"
@@ -110,6 +111,7 @@ AIkkiAircraftPawn::AIkkiAircraftPawn()
 	Condition = CreateDefaultSubobject<UIkkiConditionComponent>(TEXT("Condition"));
 
 	FormationFlight = CreateDefaultSubobject<UIkkiFormationFlightComponent>(TEXT("FormationFlight"));
+	EngineSound = CreateDefaultSubobject<UIkkiEngineSoundComponent>(TEXT("EngineSound"));
 	NameTag = CreateDefaultSubobject<UIkkiNameTagComponent>(TEXT("NameTag"));
 	NameTag->SetKind(EIkkiNameTagKind::FlyingPlayer);
 }

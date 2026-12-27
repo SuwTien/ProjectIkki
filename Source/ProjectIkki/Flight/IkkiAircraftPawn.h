@@ -12,6 +12,7 @@ class UIkkiAimComponent;
 class UIkkiBoostComponent;
 class UIkkiCannonComponent;
 class UIkkiCameraComponent;
+class UIkkiEngineSoundComponent;
 class UIkkiFlightComponent;
 class UIkkiGroundSkimComponent;
 class UIkkiMissileLauncherComponent;
@@ -150,4 +151,8 @@ private:
 	/** Vol accroché au chef de la formation. */
 	UPROPERTY(VisibleAnywhere, Category = "Ikki")
 	TObjectPtr<UIkkiFormationFlightComponent> FormationFlight;
+
+	/** Sons du réacteur et du boost, pour le pilote. */
+	UPROPERTY(VisibleAnywhere, Category = "Ikki")
+	TObjectPtr<UIkkiEngineSoundComponent> EngineSound;
 };
