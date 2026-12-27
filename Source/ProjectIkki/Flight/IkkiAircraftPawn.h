@@ -16,6 +16,7 @@ class UIkkiFlightComponent;
 class UIkkiGroundSkimComponent;
 class UIkkiMissileLauncherComponent;
 class UIkkiHorizonComponent;
+class UIkkiHullComponent;
 class UIkkiRecoveryComponent;
 class UIkkiRollComponent;
 class UIkkiStrafeComponent;
@@ -35,7 +36,7 @@ class UIkkiFormationFlightComponent;
 
 /**
  * Avion du joueur. Il ne fait qu'assembler ses composants :
- * collision, visuel provisoire (des blocs), caméra qui suit, et vol.
+ * collision, coque visible, caméra qui suit, et vol.
  */
 UCLASS()
 class PROJECTIKKI_API AIkkiAircraftPawn : public APawn
@@ -60,6 +61,10 @@ private:
 
 	UPROPERTY(VisibleAnywhere, Category = "Ikki")
 	TArray<TObjectPtr<UStaticMeshComponent>> Blocks;
+
+	/** Modèle 3D de la classe (armure montée) ; sans lui, les blocs restent. */
+	UPROPERTY(VisibleAnywhere, Category = "Ikki")
+	TObjectPtr<UIkkiHullComponent> Hull;
 
 	UPROPERTY(VisibleAnywhere, Category = "Ikki")
 	TObjectPtr<USpringArmComponent> CameraArm;

@@ -8,6 +8,7 @@
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "Flight/IkkiFlightComponent.h"
+#include "Flight/IkkiHullComponent.h"
 #include "Inventory/IkkiInventory.h"
 #include "Inventory/IkkiItemCatalog.h"
 #include "Inventory/IkkiItemEffects.h"
@@ -247,6 +248,10 @@ void UIkkiLoadoutComponent::ApplyLoadout()
 		Flight->Settings.SlowSpeed = BaseFlight.SlowSpeed * Stats.SpeedFactor;
 		Flight->Settings.NormalSpeed = BaseFlight.NormalSpeed * Stats.SpeedFactor;
 		Flight->Settings.FastSpeed = BaseFlight.FastSpeed * Stats.SpeedFactor;
+	}
+	if (UIkkiHullComponent* Hull = OwningActor->FindComponentByClass<UIkkiHullComponent>())
+	{
+		Hull->SetAircraftClass(GetAircraftClass());
 	}
 	if (UIkkiHealthComponent* Health = OwningActor->FindComponentByClass<UIkkiHealthComponent>())
 	{

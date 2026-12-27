@@ -448,3 +448,10 @@
 ## Release 0.17 (27/12/2026)
 - Accord de Ced (02h13). Faite depuis 4ae14f1, 321 Mo : la 0.16, plus la fuite de mémoire corrigée.
 - Lancée 45 s sur l'accueil, sans fenêtre ni Steam : pas de plantage, mémoire stable. Le vol a été mesuré dans l'éditeur, pas dans la release. Rien n'a été essayé à deux, et elle n'est pas sur itch.io.
+
+## Avions 3D selon l'armure (27/12/2026, à tester par Ced)
+- Demandé par Ced (11h57) : l'avion affiché est celui de l'armure montée. Chasseur, bombardier, support, tank : `Data/Avions.csv`.
+- Les quatre fichiers exportés par Ced étaient le même fichier, pièces réduites à presque rien (première image de l'animation du kit). Les avions sont remontés depuis le kit d'origine ; Ced corrige ses fichiers de son côté.
+- Choix de Claude, à confirmer : quel montage pour quelle classe. Le kit n'en contient que trois finis ; le support est une version légère (fuselage, ailes, dérives, un réacteur).
+- Pour remplacer un avion : mettre le GLB du même nom dans `import/montes/` (dans Blender : nez vers +X, avion centré sur l'origine), fermer Unreal, lancer `Outils/Avions/importer_avions.py`.
+- Vérifié en vol, seul : les quatre armures montées l'une après l'autre changent l'avion. Pas essayé à deux ni en release.

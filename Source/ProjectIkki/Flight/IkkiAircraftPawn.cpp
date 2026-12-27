@@ -16,6 +16,7 @@
 #include "Flight/IkkiFlightComponent.h"
 #include "Flight/IkkiGroundSkimComponent.h"
 #include "Flight/IkkiHorizonComponent.h"
+#include "Flight/IkkiHullComponent.h"
 #include "Flight/IkkiRecoveryComponent.h"
 #include "Flight/IkkiRollComponent.h"
 #include "Flight/IkkiStrafeComponent.h"
@@ -52,6 +53,8 @@ AIkkiAircraftPawn::AIkkiAircraftPawn()
 	VisualRoot->SetupAttachment(Collision);
 
 	UIkkiVisualLibrary::CreatePlaceholderShip(this, VisualRoot, Blocks);
+	Hull = CreateDefaultSubobject<UIkkiHullComponent>(TEXT("Hull"));
+	Hull->SetupAttachment(VisualRoot);
 
 	CameraArm = CreateDefaultSubobject<USpringArmComponent>(TEXT("CameraArm"));
 	CameraArm->SetupAttachment(Collision);
@@ -117,6 +120,7 @@ void AIkkiAircraftPawn::BeginPlay()
 
 	Flight->SetVisualRoot(VisualRoot);
 	NetSync->SetVisualRoot(VisualRoot);
+	Hull->SetPlaceholder(Blocks);
 
 	for (UStaticMeshComponent* Block : Blocks)
 	{
