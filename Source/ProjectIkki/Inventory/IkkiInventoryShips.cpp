@@ -84,11 +84,11 @@ FIkkiOwnedShip& UIkkiInventory::AddShip(FName ShipId)
 
 void UIkkiInventory::FitStandardParts(FIkkiOwnedShip& Ship, const FIkkiItemDefinition& Definition) const
 {
-	const TCHAR Class = IkkiAircraftClass::FromShip(Definition);
+	const FString Classes = IkkiAircraftClass::FromShip(Definition);
 	for (const FIkkiItemDefinition& Item : GetGameInstance()->GetSubsystem<UIkkiItemCatalog>()->GetAll())
 	{
 		const int32 Type = static_cast<int32>(Item.Type);
-		if (Type < IkkiEquipmentSlotCount && Ship.Equipped[Type].IsNone() && Item.Level <= Definition.Level && Item.FitsClass(Class))
+		if (Type < IkkiEquipmentSlotCount && Ship.Equipped[Type].IsNone() && Item.Level <= Definition.Level && Item.FitsClass(Classes))
 		{
 			Ship.Equipped[Type] = Item.Id;
 		}
@@ -97,12 +97,12 @@ void UIkkiInventory::FitStandardParts(FIkkiOwnedShip& Ship, const FIkkiItemDefin
 
 void UIkkiInventory::FitPartsFromBag(FIkkiOwnedShip& Ship, const FIkkiItemDefinition& Definition)
 {
-	const TCHAR Class = IkkiAircraftClass::FromShip(Definition);
+	const FString Classes = IkkiAircraftClass::FromShip(Definition);
 	for (int32 Index = 0; Index < BagSize; ++Index)
 	{
 		const FIkkiItemDefinition* Item = GetItem({ EIkkiSlotPlace::Bag, Index });
 		const int32 Type = Item ? static_cast<int32>(Item->Type) : IkkiEquipmentSlotCount;
-		if (Type < IkkiEquipmentSlotCount && Ship.Equipped[Type].IsNone() && Item->FitsClass(Class))
+		if (Type < IkkiEquipmentSlotCount && Ship.Equipped[Type].IsNone() && Item->FitsClass(Classes))
 		{
 			Ship.Equipped[Type] = Item->Id;
 			Bag.Set(Index, NAME_None, 0);
@@ -199,7 +199,7 @@ void UIkkiInventory::MountFirstShip(TCHAR WantedClass)
 		// Le premier vaisseau est offert, au premier niveau de la classe voulue.
 		const FIkkiItemDefinition* Gift = Catalog->GetAll().FindByPredicate([WantedClass](const FIkkiItemDefinition& Item)
 		{
-			return Item.Type == EIkkiItemType::Ship && Item.Level <= 1 && Item.FitsClass(WantedClass);
+			return Item.Type == EIkkiItemType::Ship && Item.Level <= 1 && Item.FitsClass(FString::Chr(WantedClass));
 		});
 		if (!Gift)
 		{
@@ -209,7 +209,7 @@ void UIkkiInventory::MountFirstShip(TCHAR WantedClass)
 	}
 	const FIkkiOwnedShip* First = Ships.FindByPredicate([Catalog, WantedClass](const FIkkiOwnedShip& Ship)
 	{
-		return Catalog->Find(Ship.Id)->FitsClass(WantedClass);
+		return Catalog->Find(Ship.Id)->FitsClass(FString::Chr(WantedClass));
 	});
 	for (const FName PartId : Equipped)
 	{

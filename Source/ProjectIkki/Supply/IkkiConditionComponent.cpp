@@ -56,7 +56,7 @@ void UIkkiConditionComponent::TickComponent(float DeltaTime, ELevelTick TickType
 	{
 		// Classe connue = le serveur a appliqué l'équipement : les maximums sont les bons.
 		const UIkkiLoadoutComponent* Loadout = GetOwner()->FindComponentByClass<UIkkiLoadoutComponent>();
-		if (Loadout && Loadout->GetAircraftClass())
+		if (Loadout && !Loadout->GetAircraftClasses().IsEmpty())
 		{
 			Restore();
 		}
@@ -91,8 +91,8 @@ void UIkkiConditionComponent::Regenerate(float DeltaTime)
 	const UIkkiSupplyRules* Rules = GetWorld()->GetGameInstance()->GetSubsystem<UIkkiSupplyRules>();
 	if (Health && Loadout && Rules)
 	{
-		const TCHAR Class = Loadout->GetAircraftClass();
-		Health->Regenerate(Rules->Get(EIkkiSupply::Health, Class).Recharge * TimeToRegenerate, Rules->Get(EIkkiSupply::Shield, Class).Recharge * TimeToRegenerate);
+		const FString Classes = Loadout->GetAircraftClasses();
+		Health->Regenerate(Rules->Get(EIkkiSupply::Health, Classes).Recharge * TimeToRegenerate, Rules->Get(EIkkiSupply::Shield, Classes).Recharge * TimeToRegenerate);
 	}
 	TimeToRegenerate = 0.f;
 }

@@ -153,11 +153,11 @@ void UIkkiSkillCatalog::GetRanks(FName Id, TArray<const FIkkiSkillDefinition*>& 
 	}
 }
 
-void UIkkiSkillCatalog::GetForClass(TCHAR Class, TArray<const FIkkiSkillDefinition*>& OutSkills) const
+void UIkkiSkillCatalog::GetForClass(const FString& Classes, TArray<const FIkkiSkillDefinition*>& OutSkills) const
 {
 	for (const FIkkiSkillDefinition& Skill : Skills)
 	{
-		if (Skill.FitsClass(Class) && Find(Skill.Id) == &Skill)
+		if (Skill.FitsClass(Classes) && Find(Skill.Id) == &Skill)
 		{
 			OutSkills.Add(&Skill);
 		}

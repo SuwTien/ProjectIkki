@@ -150,7 +150,7 @@ void UIkkiLoadoutComponent::SendLocalLoadout()
 	}
 	if (const UIkkiSkillOwnership* Owned = GetLoadoutSubsystem<UIkkiSkillOwnership>(*this))
 	{
-		Owned->GetOwned(Inventory->GetAircraftClass(), Requested.SkillIds, Requested.SkillRanks);
+		Owned->GetOwned(Inventory->GetAircraftClasses(), Requested.SkillIds, Requested.SkillRanks);
 	}
 	ServerSetLoadout(Requested);
 }
@@ -177,7 +177,8 @@ void UIkkiLoadoutComponent::OnRep_Loadout()
 void UIkkiLoadoutComponent::ApplyLoadout()
 {
 	FIkkiLoadoutStats Stats;
-	FName HullId; // Avion nommé par le vaisseau.
+	FName HullId; // Avion nommé par le vaisseau, et sa teinte.
+	FLinearColor HullTint = FLinearColor::White;
 	if (const UIkkiItemCatalog* Catalog = GetLoadoutSubsystem<UIkkiItemCatalog>(*this))
 	{
 		for (const FName& Id : Loadout.Equipped)
@@ -188,6 +189,7 @@ void UIkkiLoadoutComponent::ApplyLoadout()
 				if (Item->Type == EIkkiItemType::Ship)
 				{
 					HullId = Item->Hull;
+					HullTint = Item->Tint;
 				}
 			}
 		}
@@ -195,7 +197,7 @@ void UIkkiLoadoutComponent::ApplyLoadout()
 
 	// Réserves de munitions de cette classe (Ravitaillement.csv).
 	const UIkkiSupplyRules* Supplies = GetLoadoutSubsystem<UIkkiSupplyRules>(*this);
-	auto GetSupplyMax = [this, Supplies](EIkkiSupply Supply) { return Supplies ? Supplies->Get(Supply, GetAircraftClass()).Maximum : 0; };
+	auto GetSupplyMax = [this, Supplies](EIkkiSupply Supply) { return Supplies ? Supplies->Get(Supply, GetAircraftClasses()).Maximum : 0; };
 
 	// Fiche de l'avion ; les bonus de vitesse de l'avion et du moteur s'additionnent.
 	const FIkkiShipSheet& Sheet = GetShipSheet();
@@ -215,7 +217,7 @@ void UIkkiLoadoutComponent::ApplyLoadout()
 	}
 	if (UIkkiHullComponent* Hull = OwningActor->FindComponentByClass<UIkkiHullComponent>())
 	{
-		Hull->SetHull(HullId);
+		Hull->SetHull(HullId, HullTint);
 	}
 	if (UIkkiHealthComponent* Health = OwningActor->FindComponentByClass<UIkkiHealthComponent>())
 	{

@@ -32,7 +32,7 @@ public:
 	void GetRanks(FName Id, TArray<const FIkkiSkillDefinition*>& OutRanks) const;
 
 	/** Les compétences d'une classe (leur premier niveau), dans l'ordre du fichier. */
-	void GetForClass(TCHAR Class, TArray<const FIkkiSkillDefinition*>& OutSkills) const;
+	void GetForClass(const FString& Classes, TArray<const FIkkiSkillDefinition*>& OutSkills) const;
 
 	/** Effet en une ligne, pour les bulles d'aide (« +30 % de dégâts pendant 10 s »). */
 	static FString GetEffectText(const FIkkiSkillDefinition& Skill);

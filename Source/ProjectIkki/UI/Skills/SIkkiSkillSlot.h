@@ -31,10 +31,10 @@ public:
 class PROJECTIKKI_API SIkkiSkillSlot : public SCompoundWidget
 {
 public:
-	SLATE_BEGIN_ARGS(SIkkiSkillSlot) : _GameInstance(nullptr), _Class(0), _BarIndex(INDEX_NONE) {}
+	SLATE_BEGIN_ARGS(SIkkiSkillSlot) : _GameInstance(nullptr), _BarIndex(INDEX_NONE) {}
 		SLATE_ARGUMENT(UGameInstance*, GameInstance)
 		/** Classe de l'avion (lettre). */
-		SLATE_ARGUMENT(TCHAR, Class)
+		SLATE_ARGUMENT(FString, Classes)
 		/** Case de la barre (0..9), ou -1 pour une case de la liste. */
 		SLATE_ARGUMENT(int32, BarIndex)
 		/** Compétence montrée par une case de la liste. */
@@ -61,7 +61,7 @@ private:
 	bool IsBarSlot() const { return BarIndex != INDEX_NONE; }
 
 	TWeakObjectPtr<UGameInstance> GameInstance;
-	TCHAR Class = 0;
+	FString Classes;
 	int32 BarIndex = INDEX_NONE;
 	FName FixedSkillId;
 };

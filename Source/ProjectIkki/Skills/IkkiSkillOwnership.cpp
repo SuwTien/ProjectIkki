@@ -28,12 +28,37 @@ void UIkkiSkillOwnership::Reload()
 	OnChanged.Broadcast();
 }
 
-int32 UIkkiSkillOwnership::GetOwnedRank(TCHAR Class, FName SkillId) const
+int32 UIkkiSkillOwnership::GetBoughtRank(TCHAR Class, FName SkillId) const
 {
-	const UIkkiSkillCatalog* Catalog = GetGameInstance()->GetSubsystem<UIkkiSkillCatalog>();
 	const FIkkiOwnedSkills* Owned = Saved->Classes.Find(FString::Chr(Class));
 	const int32* Bought = Owned ? Owned->Ranks.Find(SkillId) : nullptr;
-	int32 Rank = Bought ? *Bought : 0;
+	return Bought ? *Bought : 0;
+}
+
+TCHAR UIkkiSkillOwnership::FindBuyingClass(const FString& Classes, const FIkkiSkillDefinition& Skill) const
+{
+	TCHAR Best = 0;
+	int32 BestRank = -1;
+	for (const TCHAR Class : Classes)
+	{
+		const int32 Rank = GetBoughtRank(Class, Skill.Id);
+		if (Skill.FitsClass(FString::Chr(Class)) && Rank > BestRank)
+		{
+			Best = Class;
+			BestRank = Rank;
+		}
+	}
+	return Best;
+}
+
+int32 UIkkiSkillOwnership::GetOwnedRank(const FString& Classes, FName SkillId) const
+{
+	const UIkkiSkillCatalog* Catalog = GetGameInstance()->GetSubsystem<UIkkiSkillCatalog>();
+	int32 Rank = 0;
+	for (const TCHAR Class : Classes)
+	{
+		Rank = FMath::Max(Rank, GetBoughtRank(Class, SkillId));
+	}
 	// Les rangs offerts comptent même sans achat.
 	TArray<const FIkkiSkillDefinition*> Ranks;
 	if (Catalog)
@@ -42,7 +67,7 @@ int32 UIkkiSkillOwnership::GetOwnedRank(TCHAR Class, FName SkillId) const
 	}
 	for (const FIkkiSkillDefinition* Skill : Ranks)
 	{
-		if (Skill->bFree && Skill->FitsClass(Class))
+		if (Skill->bFree && Skill->FitsClass(Classes))
 		{
 			Rank = FMath::Max(Rank, Skill->Rank);
 		}
@@ -51,17 +76,17 @@ int32 UIkkiSkillOwnership::GetOwnedRank(TCHAR Class, FName SkillId) const
 	return FMath::Min(Rank, Ranks.Num());
 }
 
-void UIkkiSkillOwnership::GetOwned(TCHAR Class, TArray<FName>& OutIds, TArray<int32>& OutRanks) const
+void UIkkiSkillOwnership::GetOwned(const FString& Classes, TArray<FName>& OutIds, TArray<int32>& OutRanks) const
 {
 	const UIkkiSkillCatalog* Catalog = GetGameInstance()->GetSubsystem<UIkkiSkillCatalog>();
 	TArray<const FIkkiSkillDefinition*> Skills;
 	if (Catalog)
 	{
-		Catalog->GetForClass(Class, Skills);
+		Catalog->GetForClass(Classes, Skills);
 	}
 	for (const FIkkiSkillDefinition* Skill : Skills)
 	{
-		const int32 Rank = GetOwnedRank(Class, Skill->Id);
+		const int32 Rank = GetOwnedRank(Classes, Skill->Id);
 		if (Rank > 0)
 		{
 			OutIds.Add(Skill->Id);
@@ -70,15 +95,15 @@ void UIkkiSkillOwnership::GetOwned(TCHAR Class, TArray<FName>& OutIds, TArray<in
 	}
 }
 
-UIkkiSkillOwnership::EBuyResult UIkkiSkillOwnership::CanBuyNext(TCHAR Class, FName SkillId) const
+UIkkiSkillOwnership::EBuyResult UIkkiSkillOwnership::CanBuyNext(const FString& Classes, FName SkillId) const
 {
 	const UIkkiSkillCatalog* Catalog = GetGameInstance()->GetSubsystem<UIkkiSkillCatalog>();
-	const FIkkiSkillDefinition* Next = Catalog ? Catalog->FindNextRank(SkillId, GetOwnedRank(Class, SkillId)) : nullptr;
+	const FIkkiSkillDefinition* Next = Catalog ? Catalog->FindNextRank(SkillId, GetOwnedRank(Classes, SkillId)) : nullptr;
 	if (!Next)
 	{
 		return EBuyResult::MaxRank;
 	}
-	if (!Next->FitsClass(Class))
+	if (!Next->FitsClass(Classes))
 	{
 		return EBuyResult::WrongClass;
 	}
@@ -95,16 +120,16 @@ UIkkiSkillOwnership::EBuyResult UIkkiSkillOwnership::CanBuyNext(TCHAR Class, FNa
 	return EBuyResult::Bought;
 }
 
-UIkkiSkillOwnership::EBuyResult UIkkiSkillOwnership::BuyNext(TCHAR Class, FName SkillId)
+UIkkiSkillOwnership::EBuyResult UIkkiSkillOwnership::BuyNext(const FString& Classes, FName SkillId)
 {
-	const EBuyResult Result = CanBuyNext(Class, SkillId);
+	const EBuyResult Result = CanBuyNext(Classes, SkillId);
 	if (Result != EBuyResult::Bought)
 	{
 		return Result;
 	}
-	const FIkkiSkillDefinition* Next = GetGameInstance()->GetSubsystem<UIkkiSkillCatalog>()->FindNextRank(SkillId, GetOwnedRank(Class, SkillId));
+	const FIkkiSkillDefinition* Next = GetGameInstance()->GetSubsystem<UIkkiSkillCatalog>()->FindNextRank(SkillId, GetOwnedRank(Classes, SkillId));
 	GetGameInstance()->GetSubsystem<UIkkiInventory>()->AddCredits(-Next->Price);
-	Saved->Classes.FindOrAdd(FString::Chr(Class)).Ranks.Add(SkillId, Next->Rank);
+	Saved->Classes.FindOrAdd(FString::Chr(FindBuyingClass(Classes, *Next))).Ranks.Add(SkillId, Next->Rank);
 	Save();
 	OnChanged.Broadcast();
 	return Result;

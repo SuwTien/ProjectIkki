@@ -42,7 +42,7 @@ void UIkkiFluxComponent::TickComponent(float DeltaTime, ELevelTick TickType, FAc
 {
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
 	const UIkkiLoadoutComponent* Loadout = GetOwner()->FindComponentByClass<UIkkiLoadoutComponent>();
-	if (!Loadout || !Loadout->GetAircraftClass())
+	if (!Loadout || Loadout->GetAircraftClasses().IsEmpty())
 	{
 		return;
 	}

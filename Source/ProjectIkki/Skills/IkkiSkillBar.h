@@ -22,25 +22,25 @@ public:
 	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
 
 	/** Compétence de la case (0..9) pour cette classe, ou None. */
-	FName GetSlot(TCHAR Class, int32 Index);
+	FName GetSlot(const FString& Classes, int32 Index);
 
 	/** Pose une compétence dans une case (None pour la vider). */
-	void SetSlot(TCHAR Class, int32 Index, FName SkillId);
+	void SetSlot(const FString& Classes, int32 Index, FName SkillId);
 
 	/** Échange deux cases. */
-	void SwapSlots(TCHAR Class, int32 IndexA, int32 IndexB);
+	void SwapSlots(const FString& Classes, int32 IndexA, int32 IndexB);
 
 	FIkkiOnSkillBarChanged OnChanged;
 
 private:
 	/** Cases de cette classe (créées et remplies au premier accès). */
-	TArray<FName>& GetBar(TCHAR Class);
+	TArray<FName>& GetBar(const FString& Classes);
 	void Load();
 	void Save() const;
 	/** Un autre personnage est choisi : relire sa sauvegarde. */
 	void Reload();
 	/** Retire de la barre ce que la classe ne peut plus lancer (compétence retirée du tableau ou cachée). */
-	void RemoveUnusable(TCHAR Class, TArray<FName>& Slots);
+	void RemoveUnusable(const FString& Classes, TArray<FName>& Slots);
 
 	UPROPERTY()
 	TObjectPtr<UIkkiSkillBarSave> Saved;

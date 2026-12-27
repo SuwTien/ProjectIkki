@@ -45,12 +45,15 @@ void UIkkiSupplyRules::Initialize(FSubsystemCollectionBase& Collection)
 	}
 }
 
-FIkkiSupplyRule UIkkiSupplyRules::Get(EIkkiSupply Supply, TCHAR Class) const
+FIkkiSupplyRule UIkkiSupplyRules::Get(EIkkiSupply Supply, const FString& Classes) const
 {
 	const TMap<TCHAR, FIkkiSupplyRule>& ByClass = Rules[static_cast<int32>(Supply)];
-	if (const FIkkiSupplyRule* Rule = ByClass.Find(Class))
+	for (const TCHAR Class : Classes)
 	{
-		return *Rule;
+		if (const FIkkiSupplyRule* Rule = ByClass.Find(Class))
+		{
+			return *Rule;
+		}
 	}
 	return ByClass.FindRef(TEXT('*'));
 }

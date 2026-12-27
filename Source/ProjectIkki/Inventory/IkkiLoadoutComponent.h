@@ -23,7 +23,7 @@ public:
 	UIkkiLoadoutComponent();
 
 	/** Classe de l'avion (C, B, S, T), une fois connue du serveur ; 0 avant. */
-	TCHAR GetAircraftClass() const { return static_cast<TCHAR>(Loadout.AircraftClass); }
+	const FString& GetAircraftClasses() const { return Loadout.AircraftClasses; }
 
 	/** Niveau du pilote (1 avant d'être connu). */
 	int32 GetPilotLevel() const { return Loadout.PilotLevel; }

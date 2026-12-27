@@ -165,8 +165,8 @@ FText SIkkiSupplyPage::GetAmountText(EIkkiSupply Supply) const
 		return FText::GetEmpty();
 	}
 	const float Ratio = Condition->GetRatio(Supply);
-	const TCHAR Class = GameInstance->GetSubsystem<UIkkiInventory>()->GetAircraftClass();
-	const int32 Maximum = GameInstance->GetSubsystem<UIkkiSupplyRules>()->Get(Supply, Class).Maximum;
+	const FString Classes = GameInstance->GetSubsystem<UIkkiInventory>()->GetAircraftClasses();
+	const int32 Maximum = GameInstance->GetSubsystem<UIkkiSupplyRules>()->Get(Supply, Classes).Maximum;
 	return FText::FromString(Maximum > 0
 		? FString::Printf(TEXT("%d / %d"), FMath::RoundToInt(Ratio * Maximum), Maximum)
 		: FString::Printf(TEXT("%d %%"), FMath::RoundToInt(Ratio * 100.f)));

@@ -77,18 +77,18 @@ const FIkkiSkillDefinition* UIkkiSkillComponent::FindOwnedSkill(FName SkillId) c
 	const UIkkiLoadoutComponent* Loadout = GetOwner()->FindComponentByClass<UIkkiLoadoutComponent>();
 	const int32 Rank = Loadout ? Loadout->GetSkillRank(SkillId) : 0;
 	const FIkkiSkillDefinition* Skill = Catalog && Rank > 0 ? Catalog->FindRank(SkillId, Rank) : nullptr;
-	return Skill && Skill->FitsClass(Loadout->GetAircraftClass()) ? Skill : nullptr;
+	return Skill && Skill->FitsClass(Loadout->GetAircraftClasses()) ? Skill : nullptr;
 }
 
 const FIkkiSkillDefinition* UIkkiSkillComponent::FindReadySlotSkill(int32 Index) const
 {
 	const UIkkiLoadoutComponent* Loadout = GetOwner()->FindComponentByClass<UIkkiLoadoutComponent>();
 	UIkkiSkillBar* Bar = GetWorld()->GetGameInstance()->GetSubsystem<UIkkiSkillBar>();
-	if (!Loadout || !Bar || !Loadout->GetAircraftClass())
+	if (!Loadout || !Bar || Loadout->GetAircraftClasses().IsEmpty())
 	{
 		return nullptr;
 	}
-	const FName SkillId = Bar->GetSlot(Loadout->GetAircraftClass(), Index);
+	const FName SkillId = Bar->GetSlot(Loadout->GetAircraftClasses(), Index);
 	float Unused;
 	const FIkkiSkillDefinition* Skill = !SkillId.IsNone() && GetCooldownLeft(SkillId, Unused) <= 0.f ? FindOwnedSkill(SkillId) : nullptr;
 	const UIkkiFluxComponent* FluxGauge = GetOwner()->FindComponentByClass<UIkkiFluxComponent>();

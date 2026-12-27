@@ -8,5 +8,5 @@ class APawn;
 namespace IkkiAircraftStats
 {
 	/** Plusieurs lignes : classe, niveau, vie, bouclier, vitesse, dégâts, portée, défense, évasion. */
-	PROJECTIKKI_API FString Describe(const APawn* Pawn, TCHAR Class);
+	PROJECTIKKI_API FString Describe(const APawn* Pawn, const FString& Classes);
 }

@@ -28,8 +28,8 @@ class PROJECTIKKI_API UIkkiSupplyRules : public UGameInstanceSubsystem
 public:
 	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
 
-	/** Règle de cette classe, sinon celle de toutes les classes, sinon tout à zéro. */
-	FIkkiSupplyRule Get(EIkkiSupply Supply, TCHAR Class) const;
+	/** Règle de la première de ces classes qui en a une, sinon celle de toutes les classes, sinon tout à zéro. */
+	FIkkiSupplyRule Get(EIkkiSupply Supply, const FString& Classes) const;
 
 private:
 	/** Par élément, puis par classe. */

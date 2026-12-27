@@ -71,6 +71,7 @@ TSharedRef<SWidget> SIkkiShopBrowser::MakeItemIcon(const FIkkiItemDefinition& It
 	return SNew(SIkkiIcon)
 		.Size(Size)
 		.Color(FSlateColor(Item.Color))
+		.PhotoTint(Item.Tint)
 		.ShortName(SIkkiItemSlot::MakeShortName(Item.Name, Item.Letters))
 		.IconName(Item.Icon);
 }

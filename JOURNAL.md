@@ -505,3 +505,9 @@
 - Personnages existants : le pilote prend son meilleur niveau de classe et replace tous ses points (gratuit).
 - La fiche s'affiche à la boutique et au hangar ; au ravitaillement, le bouclier s'affiche maintenant en %.
 - Ced (22h51), après essai : pas de bouton « Piloter », on clique sur le vaisseau, on ferme, et c'est celui-là qu'on garde.
+
+## Étape 31b bis : avions des niveaux 5 et 10 (27/12/2026, à tester par Ced)
+- Demandé par Ced (22h57) : les 4 avions purs du niveau 10, puis les 6 hybrides du niveau 5. Prix provisoires : 5 000 et 10 000 crédits.
+- Forces et faiblesses données par Ced (22h59) : les fiches du niveau 1 ont été retouchées aussi (Bombardier +10 % d'attaque, Support 14 % de défense, Tank 450 de vie et 160 de bouclier).
+- Hybride : colonne Classe à deux lettres (`CS`). Pièces et compétences des deux classes ; une compétence achetée pour le Chasseur sert aussi dans ses hybrides. Barre de raccourcis à part pour chaque hybride. Stats : la moyenne des deux types, moins 5 à 7 %.
+- Colonne Teinte de `Vaisseaux.csv` : vert au niveau 5, bleu au niveau 10. En attendant leurs modèles 3D, les hybrides prennent celui d'un de leurs deux types.

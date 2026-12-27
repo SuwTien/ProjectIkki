@@ -18,10 +18,10 @@ namespace
 	constexpr float StatsCmPerSecToKmh = 0.036f;
 }
 
-FString IkkiAircraftStats::Describe(const APawn* Pawn, TCHAR Class)
+FString IkkiAircraftStats::Describe(const APawn* Pawn, const FString& Classes)
 {
 	TArray<FString> Lines;
-	Lines.Add(FString::Printf(TEXT("AVION : %s"), *IkkiAircraftClass::GetName(Class).ToUpper()));
+	Lines.Add(FString::Printf(TEXT("AVION : %s"), *IkkiAircraftClass::GetShipName(Classes).ToUpper()));
 	Lines.Add(FString());
 	if (!Pawn)
 	{

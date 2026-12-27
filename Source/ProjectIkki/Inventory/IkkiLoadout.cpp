@@ -25,15 +25,15 @@ FIkkiLoadout IkkiLoadoutCheck::Validate(const FIkkiLoadout& Requested, const UGa
 
 	// Le serveur ne garde que ce qui est permis : la classe vient du vaisseau, le reste doit aller avec.
 	const FIkkiItemDefinition* Ship = FindInSlot(static_cast<int32>(EIkkiItemType::Ship));
-	const TCHAR Class = Ship ? IkkiAircraftClass::FromShip(*Ship) : 0;
+	const FString Classes = Ship ? IkkiAircraftClass::FromShip(*Ship) : FString();
 
 	FIkkiLoadout Checked;
-	Checked.AircraftClass = static_cast<uint8>(Class);
+	Checked.AircraftClasses = Classes;
 	Checked.Equipped.Init(NAME_None, SlotCount);
 	for (int32 Type = 0; Type < SlotCount; ++Type)
 	{
 		const FIkkiItemDefinition* Item = FindInSlot(Type);
-		if (Item && (Item == Ship || Item->FitsClass(Class)))
+		if (Item && (Item == Ship || Item->FitsClass(Classes)))
 		{
 			Checked.Equipped[Type] = Item->Id;
 		}
@@ -60,7 +60,7 @@ FIkkiLoadout IkkiLoadoutCheck::Validate(const FIkkiLoadout& Requested, const UGa
 	{
 		const int32 Rank = Requested.SkillRanks[Index];
 		const FIkkiSkillDefinition* Skill = Rank > 0 ? SkillCatalog->FindRank(Requested.SkillIds[Index], Rank) : nullptr;
-		if (Skill && Skill->Rank == Rank && Skill->Level <= Checked.PilotLevel && Skill->FitsClass(Class))
+		if (Skill && Skill->Rank == Rank && Skill->Level <= Checked.PilotLevel && Skill->FitsClass(Classes))
 		{
 			Checked.SkillIds.Add(Skill->Id);
 			Checked.SkillRanks.Add(Rank);

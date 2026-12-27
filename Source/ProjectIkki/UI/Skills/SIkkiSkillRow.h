@@ -12,9 +12,9 @@ class UGameInstance;
 class PROJECTIKKI_API SIkkiSkillRow : public SCompoundWidget
 {
 public:
-	SLATE_BEGIN_ARGS(SIkkiSkillRow) : _GameInstance(nullptr), _Class(0), _AtHangar(false) {}
+	SLATE_BEGIN_ARGS(SIkkiSkillRow) : _GameInstance(nullptr), _AtHangar(false) {}
 		SLATE_ARGUMENT(UGameInstance*, GameInstance)
-		SLATE_ARGUMENT(TCHAR, Class)
+		SLATE_ARGUMENT(FString, Classes)
 		SLATE_ARGUMENT(FName, SkillId)
 		/** Au hangar : on peut acheter. */
 		SLATE_ARGUMENT(bool, AtHangar)
@@ -27,7 +27,7 @@ private:
 	void Buy();
 
 	TWeakObjectPtr<UGameInstance> GameInstance;
-	TCHAR Class = 0;
+	FString Classes;
 	FName SkillId;
 	/** Dernier refus d'achat, effacé au clic suivant. */
 	FString Feedback;

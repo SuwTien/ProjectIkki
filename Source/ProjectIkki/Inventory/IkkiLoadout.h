@@ -11,9 +11,9 @@ struct FIkkiLoadout
 {
 	GENERATED_BODY()
 
-	/** Lettre de la classe (C, B, S, T), déduite du vaisseau par le serveur ; 0 sans vaisseau. */
+	/** Classes de l'avion (lettres C, B, T, S ; deux pour un hybride), déduites du vaisseau par le serveur ; vide sans vaisseau. */
 	UPROPERTY()
-	uint8 AircraftClass = 0;
+	FString AircraftClasses;
 
 	/** Un identifiant par type d'objet (None = case vide). */
 	UPROPERTY()

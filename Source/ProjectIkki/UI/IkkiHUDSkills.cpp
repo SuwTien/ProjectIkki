@@ -39,7 +39,7 @@ void AIkkiHUD::DrawSkillBar(const APawn& ViewedPawn)
 	UGameInstance* Instance = PlayerOwner ? PlayerOwner->GetGameInstance() : nullptr;
 	UIkkiSkillBar* Bar = Instance ? Instance->GetSubsystem<UIkkiSkillBar>() : nullptr;
 	const UIkkiSkillCatalog* Catalog = Instance ? Instance->GetSubsystem<UIkkiSkillCatalog>() : nullptr;
-	if (!Loadout || !Skills || !Bar || !Catalog || !Loadout->GetAircraftClass())
+	if (!Loadout || !Skills || !Bar || !Catalog || Loadout->GetAircraftClasses().IsEmpty())
 	{
 		return;
 	}
@@ -54,7 +54,7 @@ void AIkkiHUD::DrawSkillBar(const APawn& ViewedPawn)
 	for (int32 Index = 0; Index < UIkkiSkillBar::SlotCount; ++Index)
 	{
 		const FVector2D Corner(Left + Index * (HudSkillSize + HudSkillGap), Top);
-		const FName SlotId = Bar->GetSlot(Loadout->GetAircraftClass(), Index);
+		const FName SlotId = Bar->GetSlot(Loadout->GetAircraftClasses(), Index);
 		const int32 Rank = Loadout->GetSkillRank(SlotId);
 		const FIkkiSkillDefinition* Skill = Catalog->FindRank(SlotId, FMath::Max(1, Rank));
 		if (!Skill)

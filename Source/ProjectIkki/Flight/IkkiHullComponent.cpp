@@ -4,27 +4,37 @@
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "Flight/IkkiHullCatalog.h"
+#include "Materials/MaterialInstanceDynamic.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogIkkiHull, Log, All);
+
+namespace
+{
+	/** Couleur de base des matériaux glTF importés : multiplie la texture. */
+	const FName HullTintParameter(TEXT("BaseColorFactor"));
+}
 
 UIkkiHullComponent::UIkkiHullComponent()
 {
 	SetCollisionEnabled(ECollisionEnabled::NoCollision);
 }
 
-void UIkkiHullComponent::SetHull(FName HullId)
+void UIkkiHullComponent::SetHull(FName HullId, const FLinearColor& Tint)
 {
-	if (HullId == ShownHull)
+	if (HullId == ShownHull && Tint == ShownTint)
 	{
 		return; // L'équipement est réappliqué à chaque changement d'inventaire : ne rien recharger.
 	}
 	ShownHull = HullId;
+	ShownTint = Tint;
 
 	const UGameInstance* GameInstance = GetWorld()->GetGameInstance();
 	const UIkkiHullCatalog* Catalog = GameInstance ? GameInstance->GetSubsystem<UIkkiHullCatalog>() : nullptr;
 	const FIkkiHullDefinition* Hull = Catalog ? Catalog->Find(HullId) : nullptr;
 	UStaticMesh* Model = Hull ? Hull->Mesh.LoadSynchronous() : nullptr;
+	EmptyOverrideMaterials(); // Les matériaux teintés du modèle d'avant.
 	SetStaticMesh(Model);
+	ApplyTint(Tint);
 	if (Model)
 	{
 		const FVector Size = Model->GetBoundingBox().GetSize();
@@ -33,6 +43,21 @@ void UIkkiHullComponent::SetHull(FName HullId)
 	}
 	UE_LOG(LogIkkiHull, Log, TEXT("Coque %s : %s"), *HullId.ToString(), Model ? *Model->GetPathName() : TEXT("silhouette en blocs"));
 	RefreshPlaceholder();
+}
+
+void UIkkiHullComponent::ApplyTint(const FLinearColor& Tint)
+{
+	if (Tint == FLinearColor::White)
+	{
+		return;
+	}
+	for (int32 Index = 0; Index < GetNumMaterials(); ++Index)
+	{
+		if (UMaterialInstanceDynamic* Material = CreateDynamicMaterialInstance(Index))
+		{
+			Material->SetVectorParameterValue(HullTintParameter, Tint);
+		}
+	}
 }
 
 void UIkkiHullComponent::SetPlaceholder(const TArray<TObjectPtr<UStaticMeshComponent>>& Blocks)

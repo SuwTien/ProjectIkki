@@ -1,5 +1,15 @@
-﻿Id;Nom;Classe;Niveau;Valeur;Prix;Couleur;Description;Icone;Lettres;Avion
-BLINDAGE_C1;Chasseur;C;1;;2000;8A97A8;Rapide et agile, mais fragile;avion_chasseur_1;C;chasseur_1
-BLINDAGE_B1;Bombardier;B;1;;2000;707A88;Gros dégâts, tient les coups;avion_bombardier_1;B;bombardier_1
-BLINDAGE_S1;Support;S;1;;2000;7C8898;Soigne et aide le groupe;avion_support_1;S;support_1
-BLINDAGE_T1;Tank;T;1;;2000;5E6878;Le plus solide;avion_tank_1;T;tank_1
+﻿Id;Nom;Classe;Niveau;Valeur;Prix;Couleur;Description;Icone;Lettres;Avion;Teinte
+BLINDAGE_C1;Chasseur;C;1;;2000;8A97A8;Rapide et agile, mais fragile;avion_chasseur_1;C;chasseur_1;
+BLINDAGE_B1;Bombardier;B;1;;2000;707A88;Gros dégâts, tient les coups;avion_bombardier_1;B;bombardier_1;
+BLINDAGE_S1;Support;S;1;;2000;7C8898;Soigne et aide le groupe;avion_support_1;S;support_1;
+BLINDAGE_T1;Tank;T;1;;2000;5E6878;Le plus solide;avion_tank_1;T;tank_1;
+BLINDAGE_CB5;Chasseur-Bombardier;CB;5;;5000;6FA88A;Vite sur la cible, frappe fort, encaisse mal;avion_chasseur_1;CB;chasseur_1;8FE0B0
+BLINDAGE_CT5;Chasseur-Tank;CT;5;;5000;6FA88A;Attaque et tient bien, sans la vie du Tank;avion_chasseur_1;CT;chasseur_1;8FE0B0
+BLINDAGE_CS5;Chasseur-Support;CS;5;;5000;6FA88A;Suit le groupe partout, soigne et se défend;avion_support_1;CS;support_1;8FE0B0
+BLINDAGE_BT5;Bombardier-Tank;BT;5;;5000;6FA88A;Lent et très solide, frappe fort;avion_bombardier_1;BT;bombardier_1;8FE0B0
+BLINDAGE_BS5;Bombardier-Support;BS;5;;5000;6FA88A;Attaque et soigne, moyen partout;avion_bombardier_1;BS;bombardier_1;8FE0B0
+BLINDAGE_TS5;Tank-Support;TS;5;;5000;6FA88A;Protège et soigne, frappe peu;avion_tank_1;TS;tank_1;8FE0B0
+BLINDAGE_C10;Chasseur;C;10;;10000;6A8FC0;Encore plus vif, frappe plus fort;avion_chasseur_1;C;chasseur_1;8FC0FF
+BLINDAGE_B10;Bombardier;B;10;;10000;6A8FC0;Plus gros dégâts, plus de vie;avion_bombardier_1;B;bombardier_1;8FC0FF
+BLINDAGE_S10;Support;S;10;;10000;6A8FC0;Meilleurs soins, meilleure défense;avion_support_1;S;support_1;8FC0FF
+BLINDAGE_T10;Tank;T;10;;10000;6A8FC0;Encore plus solide;avion_tank_1;T;tank_1;8FC0FF
