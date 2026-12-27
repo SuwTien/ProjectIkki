@@ -12,6 +12,8 @@ import numpy as np
 SR = 44100
 BOUCLE = SR * 8
 COUP = int(SR * 0.8)
+DEBUT_COUP = 0.18  # secondes sautées au début du souffle
+MONTEE_COUP = 0.12  # secondes pour atteindre le plein volume
 hasard = np.random.default_rng(7)
 
 
@@ -84,11 +86,14 @@ def main():
     u = np.arange(SR) / SR
     souffle = tenu[(20 * SR + np.arange(SR)) % BOUCLE] * (1 - np.exp(-u / 0.12)) * 0.8
     souffle[:COUP] += coup
-    boost_tenu = au_niveau(prolonger(souffle[int(0.12 * SR):int(0.75 * SR)], 6, tirage), 0.085)
+    # Ced : pas de « tchouc » au départ. Le coup commence après l'attaque, et monte en douceur.
+    souffle = souffle[int(DEBUT_COUP * SR):]
+    v = np.arange(len(souffle)) / SR
+    souffle = souffle * np.sin(np.pi / 2 * np.minimum(v / MONTEE_COUP, 1)) ** 2 * np.minimum(1, (v[-1] - v) / 0.5)
 
     ecrire(sortie / "reacteur.wav", reacteur)
-    ecrire(sortie / "boost_coup.wav", souffle * np.minimum(1, (1 - u) / 0.6))
-    ecrire(sortie / "boost_tenu.wav", boost_tenu)
+    ecrire(sortie / "boost_coup.wav", souffle)
+    ecrire(sortie / "boost_tenu.wav", au_niveau(tenu, 0.085))
 
 
 if __name__ == "__main__":

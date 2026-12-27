@@ -486,3 +486,4 @@
 - Sons fabriqués par calcul (`Outils/Sons/fabriquer_sons.py`), aucun auteur à créditer. Ced a gardé deux moments de l'essai A : la première seconde (réacteur) et le souffle de 20 à 21 s (boost).
 - Volumes dans `Data/Sons.csv`, en %, relus à chaque lancement du jeu : pas besoin de recompiler.
 - On n'entend que son propre avion ; silence en ville, à l'accueil et quand l'avion est abattu.
+- Ced (14h31), après essai : réacteur validé ; au boost, pas de « tchouc » au départ. Le souffle commence 0,18 s plus tard et monte en douceur ; le boost tenu est un souffle régulier.

@@ -30,7 +30,7 @@
 | `UIkkiStrafeComponent` | Strafe Q/D : vitesse latérale et inclinaison ajoutée, lues par le vol. Ne déplace rien lui-même. |
 | `UIkkiRollComponent` | Tonneau d'esquive : double appui Q/D, un tour avec écart sur le côté, temps de recharge. `IsRolling()` servira à annuler les tirs esquivés. |
 | `UIkkiBoostComponent` | Boost (Espace maintenu) avec réserve qui se recharge après un délai. |
-| `UIkkiEngineSoundComponent` | Sons de son propre avion : réacteur permanent (bouge un peu avec la vitesse) et souffle du boost (« pchit » au départ, souffle tenu ensuite). Lit le vol, ne le change pas. Réglages : `FIkkiEngineSoundSettings`. |
+| `UIkkiEngineSoundComponent` | Sons de son propre avion : réacteur permanent (bouge un peu avec la vitesse) et souffle du boost (coup doux au départ, souffle tenu ensuite). Lit le vol, ne le change pas. Réglages : `FIkkiEngineSoundSettings`. |
 | `UIkkiGroundSkimComponent` | Rase-mottes : mesure la hauteur sous l'avion et donne un bonus de vitesse près du sol. |
 | `UIkkiCameraComponent` (`Camera/`) | R maintenu : vue arrière (bras de caméra tourné de 180°, passage rapide), la souris tourne la caméra sur 360°. Le contrôleur suspend en même temps la direction de l'avion et lance la remise à plat. |
 | `UIkkiHullComponent` | Coque visible de l'avion : modèle 3D nommé par l'armure montée (colonne Avion de `Blindages.csv`), posé par `UIkkiLoadoutComponent` sur chaque machine ; sans modèle, silhouette en blocs. Visuel seulement. |
