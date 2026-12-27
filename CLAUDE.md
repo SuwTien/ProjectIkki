@@ -26,6 +26,9 @@ Fermer l'éditeur avant de compiler, sinon Live Coding bloque la compilation.
 - Dépôt GitHub public `ProjectIkki` : ne jamais commiter de secret.
 - Un commit par étape validée par Ced. `Binaries/`, `Intermediate/`, `Saved/`, `DerivedDataCache/` sont ignorés.
 
+## Crédits (règle de Ced, 27/12/2026)
+- Pas de release sans les crédits : tout modèle, image, police ou son d'un autre auteur présent dans le jeu est cité dans `CREDITS.md` (auteur, lien, licence, modifications), copié à côté de l'exe dans la release, et sur la ligne de crédits de l'accueil (`SIkkiHomePage`).
+
 ## Pièges connus
 - Compilation « unity » : plusieurs .cpp sont collés ensemble. Deux constantes de même nom dans des namespaces anonymes de fichiers différents entrent en collision : leur donner un nom propre au fichier (ex. `WarpGameMap`, `InventorySlotName`).
 - Unreal 5.9 est installé dans `J:\UNREAL\UE_5.9` ; seul 5.6 est inscrit dans le registre Windows.

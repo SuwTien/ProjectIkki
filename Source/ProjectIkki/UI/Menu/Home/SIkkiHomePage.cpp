@@ -46,11 +46,12 @@ void SIkkiHomePage::Construct(const FArguments& InArgs)
 				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[ MakePlayPanel(InArgs) ]
 			]
 			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[ MakeBottomBar(InArgs) ]
-			// Crédits demandés par la licence des icônes (CC BY 3.0, détail dans CREDITS.md).
+			// Auteurs des icônes et des avions du jeu (licences et détail dans CREDITS.md).
 			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, IkkiUiStyle::Spacing, 0.f, 0.f)
 			[
 				SNew(STextBlock)
-				.Text(FText::FromString(TEXT("Ic\u00F4nes : Lorc et Delapouite, game-icons.net (CC BY 3.0)")))
+				.Text(FText::FromString(TEXT("Ic\u00F4nes : Lorc et Delapouite, game-icons.net (CC BY 3.0)\nAvions : Star Sparrow Modular Spaceship, Ebal Studios")))
+				.Justification(ETextJustify::Center)
 				.Font(IkkiUiStyle::BodyFont())
 				.ColorAndOpacity(IkkiUiStyle::TextDim())
 			]
