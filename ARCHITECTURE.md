@@ -164,7 +164,7 @@
 | `FIkkiItemDefinition` (`Data/`) | Un objet : id, nom, classes d'avion (une ou plusieurs lettres C/B/S/T, ou *), type (`EIkkiItemType` : Canon, Missile, Moteur, Vaisseau, Électronique, Matériau ; les types avant Matériau ont une case d'équipement, `IkkiEquipmentSlotCount`), niveau, valeur, prix, couleur d'icône, description. |
 | `UIkkiItemCatalog` | Sous-système : lit au démarrage les listes `Data/Objets/*.csv` (une par type, éditables dans Excel, « ; » ou « , », CSV UTF-8). `Find`, `GetAll`, `GetTypeName`. |
 | `UIkkiInventory` | Sous-système : crédits (1 000 au départ), `AddItem`, `Buy` ; sac de 30 cases + une case d'équipement par type ; la classe de l'avion est celle du vaisseau piloté (`GetAircraftClass`, `FitsAircraft`) ; `Move` (échange, refusé si le type ou la classe ne va pas) ; enregistré sur le PC (`UIkkiInventorySave`). Au premier lancement, un exemplaire de chaque pièce et le Chasseur offert. |
-| `IkkiInventoryShips.cpp` | Suite de `UIkkiInventory` : vaisseaux achetés (`FIkkiOwnedShip` : id et pièces montées). `GetShips`, `GetShipParts`, `PilotShip` (en ville : à l'appelant d'y veiller), achat (crédits + niveau de la classe, `HasLevelFor`), conversion des anciennes armures (sac, coffre) en vaisseaux. Un vaisseau ne va jamais dans le sac. |
+| `IkkiInventoryShips.cpp` | Suite de `UIkkiInventory` : vaisseaux achetés (`FIkkiOwnedShip` : id et pièces montées). `GetShips`, `GetShipParts`, `PilotShip` (en ville : à l'appelant d'y veiller), achat (crédits + niveau du pilote, `HasLevelFor`), conversion des anciennes armures (sac, coffre) en vaisseaux. Un vaisseau ne va jamais dans le sac. |
 | `IkkiAircraftClass` (`Data/IkkiItemDefinition.h`) | Les quatre classes (`All`, `IsValid`, `GetName`, `DescribeClasses`, `FromShip`). `FIkkiItemDefinition::FitsClass`. |
 | `FIkkiItemBag` | Des cases d'objets avec leur nombre, matériaux empilés (99 max) : `Add`, `Remove`, `HasRoomFor`, `CountOf`. Partagé par le sac et le coffre commun. |
 | `UIkkiChest` | Coffre commun à tous les personnages (48 cases), sauvegarde `IkkiChest` hors de `IkkiCharacterSaves` : réinitialiser ou effacer un personnage n'y touche pas. |
@@ -196,7 +196,7 @@
 | `UIkkiGameWindow` (`UI/`) | Fenêtre ouverte en jeu (avion, boutiques de la ville) : souris libre, l'avion va tout droit. |
 | `SIkkiPauseMenu` (`UI/`) | Page de la touche Échap, en ville et en vol : Reprendre, Retour à l'accueil, Quitter le jeu. S'ouvre dans `UIkkiGameWindow` ; le jeu continue derrière. |
 | `SIkkiAircraftWindow` (`UI/`) | Fenêtre de l'avion, la même en vol (contrôleur) et au hangar de la ville (`SIkkiShopWindow`) : onglets Équipement (I), Compétences (K), Niveau et stats. La touche de l'onglet ouvert ferme, une autre change d'onglet. |
-| `SIkkiShipsPage` | Onglet Vaisseaux : les vaisseaux achetés en cartes (`SIkkiShopBrowser`), détail et bouton Piloter (en ville seulement). |
+| `SIkkiShipsPage` | Onglet Vaisseaux : les vaisseaux achetés en cartes (`SIkkiShopBrowser`), fiche et pièces. Un clic pilote le vaisseau (en ville seulement). |
 | `SIkkiInventoryWindow` | Pièces du vaisseau piloté (4 cases) + sac (6 x 5) ; onglet de la fenêtre de l'avion, ou dans son panneau (`Framed`, boutique Vendre). |
 | `SIkkiSlotGrid` | Grille de `SIkkiItemSlot` : le sac ou le coffre. |
 | `SIkkiItemSlot` | Une case : icône provisoire (`MakeIcon`, couleur + initiales, partagée avec les compétences), infobulle, glisser-déposer (`FIkkiItemDragOp`). |

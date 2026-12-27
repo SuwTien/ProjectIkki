@@ -44,7 +44,7 @@ void SIkkiShipsPage::AddShipCard(const FIkkiItemDefinition& Ship)
 		.Corner(FText::FromString(IkkiLevelText::Make(Ship.Level)))
 		.Bottom_Lambda([this, Id]() { return FText::FromString(IsCurrent(Id) ? TEXT("En service") : TEXT("Au hangar")); })
 		.IsSelected_Lambda([this, Id]() { return SelectedId == Id; })
-		.OnClicked(FSimpleDelegate::CreateSP(this, &SIkkiShipsPage::SelectShip, Id)));
+		.OnClicked(FSimpleDelegate::CreateSP(this, &SIkkiShipsPage::ClickShip, Id)));
 }
 
 bool SIkkiShipsPage::IsCurrent(FName ShipId) const
@@ -61,17 +61,18 @@ void SIkkiShipsPage::SelectShip(FName ShipId)
 	}
 	SelectedId = ShipId;
 	const bool bCurrent = IsCurrent(ShipId);
-	const TCHAR* Footer = bCurrent ? TEXT("En service") : bCanChange ? TEXT("Au hangar") : TEXT("On change de vaisseau en ville");
-	Browser->SetDetail(SIkkiShopBrowser::MakeDetail(*Ship, MakeShipDetails(*Ship), FText::FromString(Footer),
-		bCurrent || !bCanChange ? nullptr : TEXT("Piloter"), FSimpleDelegate::CreateSP(this, &SIkkiShipsPage::PilotShip, ShipId)));
+	const TCHAR* Footer = bCurrent ? TEXT("Tu pilotes ce vaisseau") : TEXT("On change de vaisseau en ville");
+	Browser->SetDetail(SIkkiShopBrowser::MakeDetail(*Ship, MakeShipDetails(*Ship), FText::FromString(Footer), nullptr, FSimpleDelegate()));
 }
 
-void SIkkiShipsPage::PilotShip(FName ShipId)
+void SIkkiShipsPage::ClickShip(FName ShipId)
 {
-	if (bCanChange && Inventory.IsValid() && Inventory->PilotShip(ShipId))
+	// En ville, le vaisseau cliqué est celui qu'on garde ; en vol, on regarde seulement sa fiche.
+	if (bCanChange && Inventory.IsValid())
 	{
-		SelectShip(ShipId); // Le bouton laisse la place à « En service ».
+		Inventory->PilotShip(ShipId);
 	}
+	SelectShip(ShipId);
 }
 
 TSharedRef<SWidget> SIkkiShipsPage::MakeShipDetails(const FIkkiItemDefinition& Ship) const

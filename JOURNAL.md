@@ -504,3 +504,4 @@
 - Canon : le retard d'une image est rattrapé sur la balle suivante, sinon un petit bonus de cadence ne se verrait pas ; il tire donc un peu plus vite qu'avant à certaines vitesses d'affichage.
 - Personnages existants : le pilote prend son meilleur niveau de classe et replace tous ses points (gratuit).
 - La fiche s'affiche à la boutique et au hangar ; au ravitaillement, le bouclier s'affiche maintenant en %.
+- Ced (22h51), après essai : pas de bouton « Piloter », on clique sur le vaisseau, on ferme, et c'est celui-là qu'on garde.
