@@ -22,7 +22,7 @@ public:
 		SLATE_ARGUMENT(UGameInstance*, GameInstance)
 		/** Avion du joueur (nul au hangar). */
 		SLATE_ARGUMENT(APawn*, Pawn)
-		/** Au hangar : on achète ses compétences et on rend ses points. Le vaisseau, lui, se choisit partout en ville. */
+		/** Au hangar : on achète ses compétences et on rend ses points. Le vaisseau et ses pièces, eux, se changent partout en ville. */
 		SLATE_ARGUMENT(bool, AtHangar)
 		SLATE_ARGUMENT(int32, InitialTab)
 	SLATE_END_ARGS()
@@ -40,7 +40,7 @@ private:
 
 	TWeakObjectPtr<UGameInstance> GameInstance;
 	bool bAtHangar = false;
-	bool bCanChangeShip = false;
+	bool bInTown = false;
 	TSharedPtr<SIkkiTabs> Tabs;
 	TSharedPtr<SBox> ShipsBox;
 	TSharedPtr<SBox> SkillsBox;

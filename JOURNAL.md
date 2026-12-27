@@ -523,3 +523,4 @@
 - Souris sur une pièce du sac : les totaux deviennent ceux qu'on aurait en la montant, écart en vert ou en rouge, et l'emplacement s'allume.
 - Pas encore dans la fenêtre, car pas encore dans le jeu : module, préfixes, suffixes, enchantements. La boutique Vendre garde l'ancienne présentation.
 - Grandes images des avions : `Data/Icones/grands`, faites par `icones_avions.py --taille 512`. Sans elles, la petite icône est agrandie.
+- Ced (23h42), après essai : fenêtre validée (« j'aime beaucoup »). Les pièces de l'avion ne se changent qu'en ville, comme le vaisseau ; en vol on regarde, on compare et on range le sac.

@@ -24,6 +24,7 @@ namespace
 void SIkkiMyShipPage::Construct(const FArguments& InArgs)
 {
 	GameInstance = InArgs._GameInstance;
+	bCanEquip = InArgs._CanEquip;
 	Inventory = InArgs._GameInstance ? InArgs._GameInstance->GetSubsystem<UIkkiInventory>() : nullptr;
 	if (!Inventory.IsValid())
 	{
@@ -45,7 +46,7 @@ void SIkkiMyShipPage::Construct(const FArguments& InArgs)
 			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, IkkiUiStyle::Spacing)[ MakeBagHeader() ]
 			+ SVerticalBox::Slot().AutoHeight()
 			[
-				SNew(SIkkiSlotGrid).Inventory(Inventory.Get()).Columns(MyShipBagColumns).Count(UIkkiInventory::BagSize)
+				SNew(SIkkiSlotGrid).Inventory(Inventory.Get()).Columns(MyShipBagColumns).Count(UIkkiInventory::BagSize).CanEquip(bCanEquip)
 				.IsShown([this](const FIkkiItemDefinition& Item) { return PassesFilter(Item); })
 				.OnHovered(FIkkiOnSlotHovered::CreateSP(this, &SIkkiMyShipPage::HandleSlotHovered))
 			]
@@ -68,7 +69,7 @@ TSharedRef<SWidget> SIkkiMyShipPage::MakePartColumn(EIkkiItemType Top, EIkkiItem
 {
 	auto MakeCard = [this](EIkkiItemType Type)
 	{
-		return SNew(SIkkiPartCard).Inventory(Inventory.Get()).Type(Type).IsHighlighted(this, &SIkkiMyShipPage::IsHoveredFor, Type);
+		return SNew(SIkkiPartCard).Inventory(Inventory.Get()).Type(Type).CanEquip(bCanEquip).IsHighlighted(this, &SIkkiMyShipPage::IsHoveredFor, Type);
 	};
 	return SNew(SBox).HeightOverride(SIkkiShipStage::Height)
 		[
@@ -154,7 +155,8 @@ void SIkkiMyShipPage::RefreshStats()
 	{
 		return;
 	}
-	FString Caption = TEXT("Tout s'additionne : l'avion, tes points et tes pi\u00E8ces");
+	FString Caption = bCanEquip ? TEXT("Tout s'additionne : l'avion, tes points et tes pi\u00E8ces")
+		: TEXT("En vol, on ne change pas ses pi\u00E8ces : reviens en ville");
 	TArray<FName> Equipped = Inventory->GetEquippedIds();
 	const TArray<FIkkiStatLine> Current = IkkiStatBreakdown::Make(*GameInstance, Equipped);
 	TArray<FIkkiStatLine> Preview;
@@ -162,7 +164,7 @@ void SIkkiMyShipPage::RefreshStats()
 	{
 		if (Inventory->FitsAircraft(*Part))
 		{
-			Caption = FString::Printf(TEXT("Si tu montes : %s (double-clic)"), *Part->Name);
+			Caption = FString::Printf(TEXT("Si tu montes : %s (%s)"), *Part->Name, bCanEquip ? TEXT("double-clic") : TEXT("en ville seulement"));
 			Equipped[static_cast<int32>(Part->Type)] = Part->Id;
 			Preview = IkkiStatBreakdown::Make(*GameInstance, Equipped);
 		}

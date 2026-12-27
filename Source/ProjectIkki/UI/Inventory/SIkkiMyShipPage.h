@@ -15,8 +15,10 @@ class UGameInstance;
 class PROJECTIKKI_API SIkkiMyShipPage : public SCompoundWidget
 {
 public:
-	SLATE_BEGIN_ARGS(SIkkiMyShipPage) : _GameInstance(nullptr) {}
+	SLATE_BEGIN_ARGS(SIkkiMyShipPage) : _GameInstance(nullptr), _CanEquip(false) {}
 		SLATE_ARGUMENT(UGameInstance*, GameInstance)
+		/** Vrai en ville ; en vol on regarde et on range le sac, sans toucher aux pièces de l'avion. */
+		SLATE_ARGUMENT(bool, CanEquip)
 	SLATE_END_ARGS()
 
 	void Construct(const FArguments& InArgs);
@@ -43,4 +45,5 @@ private:
 	TSharedPtr<SIkkiStatBreakdownView> StatsView;
 	TOptional<FIkkiSlotRef> HoveredSlot;
 	EBagFilter Filter = EBagFilter::All;
+	bool bCanEquip = false;
 };

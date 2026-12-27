@@ -10,9 +10,11 @@ class UIkkiInventory;
 class PROJECTIKKI_API SIkkiPartCard : public SCompoundWidget
 {
 public:
-	SLATE_BEGIN_ARGS(SIkkiPartCard) : _Inventory(nullptr), _Type(EIkkiItemType::Cannon), _IsHighlighted(false) {}
+	SLATE_BEGIN_ARGS(SIkkiPartCard) : _Inventory(nullptr), _Type(EIkkiItemType::Cannon), _CanEquip(true), _IsHighlighted(false) {}
 		SLATE_ARGUMENT(UIkkiInventory*, Inventory)
 		SLATE_ARGUMENT(EIkkiItemType, Type)
+		/** Faux en vol (voir SIkkiItemSlot). */
+		SLATE_ARGUMENT(bool, CanEquip)
 		/** Allumée : la pièce du sac sous la souris irait ici. */
 		SLATE_ATTRIBUTE(bool, IsHighlighted)
 	SLATE_END_ARGS()

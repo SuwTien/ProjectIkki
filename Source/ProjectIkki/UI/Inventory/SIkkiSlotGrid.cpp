@@ -14,6 +14,7 @@ void SIkkiSlotGrid::Construct(const FArguments& InArgs)
 			.SlotRef(FIkkiSlotRef{ InArgs._Place, Index })
 			.AllowSell(InArgs._AllowSell)
 			.ChestOpen(InArgs._ChestOpen)
+			.CanEquip(InArgs._CanEquip)
 			.IsShown(InArgs._IsShown)
 			.OnHovered(InArgs._OnHovered)
 		];

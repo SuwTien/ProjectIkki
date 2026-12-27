@@ -50,6 +50,7 @@ void SIkkiItemSlot::Construct(const FArguments& InArgs)
 	SlotRef = InArgs._SlotRef;
 	bAllowSell = InArgs._AllowSell;
 	bChestOpen = InArgs._ChestOpen;
+	bCanEquip = InArgs._CanEquip;
 	OnHovered = InArgs._OnHovered;
 	IsShown = InArgs._IsShown;
 	if (IsShown)
@@ -207,7 +208,7 @@ FReply SIkkiItemSlot::OnMouseButtonDoubleClick(const FGeometry& MyGeometry, cons
 	FIkkiSlotRef Equipment;
 	Equipment.Place = EIkkiSlotPlace::Equipment;
 	Equipment.Index = TypeIndex;
-	Owner->Move(SlotRef, Equipment); // Refusé si ça ne va pas (classe).
+	MoveItem(SlotRef, Equipment);
 	return FReply::Handled();
 }
 
@@ -220,11 +221,19 @@ FReply SIkkiItemSlot::OnDragDetected(const FGeometry& MyGeometry, const FPointer
 FReply SIkkiItemSlot::OnDrop(const FGeometry& MyGeometry, const FDragDropEvent& DragDropEvent)
 {
 	const TSharedPtr<FIkkiItemDragOp> Operation = DragDropEvent.GetOperationAs<FIkkiItemDragOp>();
-	UIkkiInventory* Owner = Inventory.Get();
-	if (!Operation.IsValid() || !Owner)
+	if (!Operation.IsValid())
 	{
 		return FReply::Unhandled();
 	}
-	Owner->Move(Operation->Source, SlotRef); // Refusé si ça ne va pas : l'objet reste à sa place.
+	MoveItem(Operation->Source, SlotRef);
 	return FReply::Handled();
+}
+
+void SIkkiItemSlot::MoveItem(const FIkkiSlotRef& From, const FIkkiSlotRef& To)
+{
+	const bool bTouchesAircraft = From.IsEquipment() || To.IsEquipment();
+	if (Inventory.IsValid() && (bCanEquip || !bTouchesAircraft))
+	{
+		Inventory->Move(From, To); // Refusé si ça ne va pas (classe, type) : l'objet reste à sa place.
+	}
 }

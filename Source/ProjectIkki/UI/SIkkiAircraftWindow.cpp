@@ -20,13 +20,13 @@ void SIkkiAircraftWindow::Construct(const FArguments& InArgs)
 	GameInstance = InArgs._GameInstance;
 	bAtHangar = InArgs._AtHangar;
 
-	// On change de vaisseau partout en ville (à pied), pas seulement chez le marchand du hangar ; jamais en vol.
-	bCanChangeShip = bAtHangar || (InArgs._Pawn && InArgs._Pawn->FindComponentByClass<UIkkiWalkComponent>());
+	// On change de vaisseau et de pièces partout en ville (à pied), pas seulement chez le marchand du hangar ; jamais en vol.
+	bInTown = bAtHangar || (InArgs._Pawn && InArgs._Pawn->FindComponentByClass<UIkkiWalkComponent>());
 
 	SAssignNew(Tabs, SIkkiTabs).OnTabSelected(FIkkiOnTabSelected::CreateSP(this, &SIkkiAircraftWindow::HandleTabSelected));
 	Tabs->AddTab(FText::FromString(TEXT("Vaisseaux")), SAssignNew(ShipsBox, SBox));
 	Tabs->AddTab(FText::FromString(TEXT("Mon avion (I)")),
-		SNew(SIkkiMyShipPage).GameInstance(InArgs._GameInstance));
+		SNew(SIkkiMyShipPage).GameInstance(InArgs._GameInstance).CanEquip(bInTown));
 	Tabs->AddTab(FText::FromString(TEXT("Comp\u00E9tences (K)")), SAssignNew(SkillsBox, SBox));
 	Tabs->AddTab(FText::FromString(TEXT("Niveau et stats")),
 		SNew(SIkkiStatsPage).GameInstance(InArgs._GameInstance).Pawn(InArgs._Pawn).AtHangar(InArgs._AtHangar));
@@ -68,7 +68,7 @@ void SIkkiAircraftWindow::HandleTabSelected(int32 Tab)
 {
 	if (Tab == TabShips && ShipsBox.IsValid())
 	{
-		ShipsBox->SetContent(SNew(SIkkiShipsPage).GameInstance(GameInstance.Get()).CanChange(bCanChangeShip));
+		ShipsBox->SetContent(SNew(SIkkiShipsPage).GameInstance(GameInstance.Get()).CanChange(bInTown));
 	}
 	if (Tab == TabSkills && SkillsBox.IsValid())
 	{
