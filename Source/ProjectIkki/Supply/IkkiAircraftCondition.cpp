@@ -69,8 +69,8 @@ int32 UIkkiAircraftCondition::GetPrice(EIkkiSupply Supply) const
 	{
 		return 0;
 	}
-	const TCHAR Class = GetGameInstance()->GetSubsystem<UIkkiInventory>()->GetAircraftClass();
-	const FIkkiSupplyRule Rule = GetGameInstance()->GetSubsystem<UIkkiSupplyRules>()->Get(Supply, Class);
+	const FString Classes = GetGameInstance()->GetSubsystem<UIkkiInventory>()->GetAircraftClasses();
+	const FIkkiSupplyRule Rule = GetGameInstance()->GetSubsystem<UIkkiSupplyRules>()->Get(Supply, Classes);
 	return FMath::CeilToInt((1.f - GetRatio(Supply)) * Rule.FullPrice);
 }
 

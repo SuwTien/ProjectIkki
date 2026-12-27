@@ -71,7 +71,7 @@ struct FIkkiSkillDefinition
 	/** Lettres écrites sur l'icône (colonne Lettres ; vide = initiales du nom, « - » = aucune). */
 	FString Letters;
 
-	bool FitsClass(TCHAR Class) const { return IkkiClassListFits(AircraftClasses, Class); }
+	bool FitsClass(const FString& ShipClasses) const { return IkkiClassListFits(AircraftClasses, ShipClasses); }
 	/** Vrai si l'effet dure (buff) ; faux s'il est immédiat (réparation). */
 	bool IsBuff() const { return Effect != EIkkiSkillEffect::Repair && Effect != EIkkiSkillEffect::None; }
 };

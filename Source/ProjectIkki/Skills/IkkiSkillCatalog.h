@@ -9,7 +9,7 @@
  * Toutes les compétences, lues au démarrage dans Data/Competences.csv
  * (Id;Niveau;Nom;Classe;Effet;Puissance;Duree;Recharge;Couleur;Description;Flux;Groupe;Prix;Offert;Icone;Lettres). Une ligne = une
  * compétence à un rang : elle assemble une brique (Effet) et ses réglages. Plusieurs lignes du même Id = ses rangs ;
- * Niveau = niveau d'avion requis pour acheter ce rang ; les rangs se comptent 1, 2, 3… dans l'ordre des niveaux.
+ * Niveau = niveau du pilote requis pour acheter ce rang ; les rangs se comptent 1, 2, 3… dans l'ordre des niveaux.
  */
 UCLASS()
 class PROJECTIKKI_API UIkkiSkillCatalog : public UGameInstanceSubsystem
@@ -32,7 +32,7 @@ public:
 	void GetRanks(FName Id, TArray<const FIkkiSkillDefinition*>& OutRanks) const;
 
 	/** Les compétences d'une classe (leur premier niveau), dans l'ordre du fichier. */
-	void GetForClass(TCHAR Class, TArray<const FIkkiSkillDefinition*>& OutSkills) const;
+	void GetForClass(const FString& Classes, TArray<const FIkkiSkillDefinition*>& OutSkills) const;
 
 	/** Effet en une ligne, pour les bulles d'aide (« +30 % de dégâts pendant 10 s »). */
 	static FString GetEffectText(const FIkkiSkillDefinition& Skill);

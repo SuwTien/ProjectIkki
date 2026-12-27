@@ -5,7 +5,6 @@
 #include "GameFramework/Actor.h"
 #include "Inventory/IkkiLoadoutComponent.h"
 #include "Net/UnrealNetwork.h"
-#include "Skills/IkkiFluxRules.h"
 
 namespace
 {
@@ -43,8 +42,7 @@ void UIkkiFluxComponent::TickComponent(float DeltaTime, ELevelTick TickType, FAc
 {
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
 	const UIkkiLoadoutComponent* Loadout = GetOwner()->FindComponentByClass<UIkkiLoadoutComponent>();
-	const TCHAR Class = Loadout ? Loadout->GetAircraftClass() : 0;
-	if (!Class)
+	if (!Loadout || Loadout->GetAircraftClasses().IsEmpty())
 	{
 		return;
 	}
@@ -55,8 +53,7 @@ void UIkkiFluxComponent::TickComponent(float DeltaTime, ELevelTick TickType, FAc
 		bFilled = true;
 		return;
 	}
-	const UIkkiFluxRules* Rules = GetWorld()->GetGameInstance()->GetSubsystem<UIkkiFluxRules>();
-	Flux = FMath::Min(Max, Flux + (Rules ? Rules->GetRecharge(Class) : 0.f) * DeltaTime);
+	Flux = FMath::Min(Max, Flux + Loadout->GetShipSheet().FluxRecharge * DeltaTime);
 }
 
 void UIkkiFluxComponent::RestoreRatio(float Ratio)

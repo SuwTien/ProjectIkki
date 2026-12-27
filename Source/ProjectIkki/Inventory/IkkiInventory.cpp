@@ -56,15 +56,15 @@ const FIkkiItemDefinition* UIkkiInventory::GetEquipped(EIkkiItemType Type) const
 	return GetItem(Ref);
 }
 
-TCHAR UIkkiInventory::GetAircraftClass() const
+FString UIkkiInventory::GetAircraftClasses() const
 {
 	const FIkkiItemDefinition* Ship = GetEquipped(EIkkiItemType::Ship);
-	return Ship ? IkkiAircraftClass::FromShip(*Ship) : 0;
+	return Ship ? IkkiAircraftClass::FromShip(*Ship) : FString();
 }
 
 bool UIkkiInventory::FitsAircraft(const FIkkiItemDefinition& Item) const
 {
-	return Item.FitsClass(GetAircraftClass());
+	return Item.FitsClass(GetAircraftClasses());
 }
 
 bool UIkkiInventory::Move(const FIkkiSlotRef& From, const FIkkiSlotRef& To)

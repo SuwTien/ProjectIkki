@@ -5,8 +5,8 @@
 #include "IkkiFluxComponent.generated.h"
 
 /**
- * Sur l'avion : la jauge de Flux que les compétences consomment. Sa taille vient de la stat FLUX (points placés,
- * Stats.csv), sa recharge de Data/Flux.csv. Le serveur la tient (recharge, dépense) ; le pilote la reçoit pour son HUD.
+ * Sur l'avion : la jauge de Flux que les compétences consomment. Sa taille (avion + points du pilote)
+ * et sa recharge viennent de la fiche de l'avion (UIkkiLoadoutComponent). Le serveur la tient (recharge, dépense) ; le pilote la reçoit pour son HUD.
  */
 UCLASS(ClassGroup = (Ikki), meta = (BlueprintSpawnableComponent))
 class PROJECTIKKI_API UIkkiFluxComponent : public UActorComponent

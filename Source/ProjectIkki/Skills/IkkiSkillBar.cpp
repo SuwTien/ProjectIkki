@@ -24,32 +24,31 @@ void UIkkiSkillBar::Reload()
 	OnChanged.Broadcast();
 }
 
-TArray<FName>& UIkkiSkillBar::GetBar(TCHAR Class)
+TArray<FName>& UIkkiSkillBar::GetBar(const FString& Classes)
 {
-	const FString Key = FString::Chr(Class);
-	FIkkiSkillBarSlots* Bar = Saved->Bars.Find(Key);
+	FIkkiSkillBarSlots* Bar = Saved->Bars.Find(Classes);
 	if (!Bar)
 	{
 		// Première fois avec cette classe : une barre vide (on y glisse ce qu'on achète).
-		Bar = &Saved->Bars.Add(Key);
+		Bar = &Saved->Bars.Add(Classes);
 	}
 	Bar->Slots.SetNum(SlotCount);
-	RemoveUnusable(Class, Bar->Slots);
+	RemoveUnusable(Classes, Bar->Slots);
 	return Bar->Slots;
 }
 
-FName UIkkiSkillBar::GetSlot(TCHAR Class, int32 Index)
+FName UIkkiSkillBar::GetSlot(const FString& Classes, int32 Index)
 {
-	return Index >= 0 && Index < SlotCount ? GetBar(Class)[Index] : NAME_None;
+	return Index >= 0 && Index < SlotCount ? GetBar(Classes)[Index] : NAME_None;
 }
 
-void UIkkiSkillBar::SetSlot(TCHAR Class, int32 Index, FName SkillId)
+void UIkkiSkillBar::SetSlot(const FString& Classes, int32 Index, FName SkillId)
 {
 	if (Index < 0 || Index >= SlotCount)
 	{
 		return;
 	}
-	TArray<FName>& Bar = GetBar(Class);
+	TArray<FName>& Bar = GetBar(Classes);
 	// Une compétence n'est qu'une fois sur la barre : son ancienne case se vide.
 	if (!SkillId.IsNone())
 	{
@@ -66,13 +65,13 @@ void UIkkiSkillBar::SetSlot(TCHAR Class, int32 Index, FName SkillId)
 	OnChanged.Broadcast();
 }
 
-void UIkkiSkillBar::SwapSlots(TCHAR Class, int32 IndexA, int32 IndexB)
+void UIkkiSkillBar::SwapSlots(const FString& Classes, int32 IndexA, int32 IndexB)
 {
 	if (IndexA < 0 || IndexA >= SlotCount || IndexB < 0 || IndexB >= SlotCount)
 	{
 		return;
 	}
-	TArray<FName>& Bar = GetBar(Class);
+	TArray<FName>& Bar = GetBar(Classes);
 	Bar.Swap(IndexA, IndexB);
 	Save();
 	OnChanged.Broadcast();
@@ -83,7 +82,7 @@ void UIkkiSkillBar::Save() const
 	GetGameInstance()->GetSubsystem<UIkkiCharacterRoster>()->StoreSave(Saved, IkkiCharacterSaves::SkillBar);
 }
 
-void UIkkiSkillBar::RemoveUnusable(TCHAR Class, TArray<FName>& Slots)
+void UIkkiSkillBar::RemoveUnusable(const FString& Classes, TArray<FName>& Slots)
 {
 	// Barre gardée avec des compétences retirées du tableau ou devenues briques internes (classe « - ») : on les enlève.
 	const UIkkiSkillCatalog* Catalog = GetGameInstance()->GetSubsystem<UIkkiSkillCatalog>();
@@ -95,7 +94,7 @@ void UIkkiSkillBar::RemoveUnusable(TCHAR Class, TArray<FName>& Slots)
 	for (FName& Id : Slots)
 	{
 		const FIkkiSkillDefinition* Skill = Id.IsNone() ? nullptr : Catalog->Find(Id);
-		if (!Id.IsNone() && (!Skill || !Skill->FitsClass(Class)))
+		if (!Id.IsNone() && (!Skill || !Skill->FitsClass(Classes)))
 		{
 			Id = NAME_None;
 			bRemoved = true;

@@ -5,9 +5,11 @@
 #include "Inventory/IkkiInventory.h"
 #include "Inventory/IkkiItemCatalog.h"
 #include "Inventory/IkkiItemEffects.h"
+#include "UI/Inventory/SIkkiShipSheetView.h"
 #include "UI/Kit/SIkkiCard.h"
 #include "UI/Town/SIkkiShopBrowser.h"
 #include "UI/Town/SIkkiShopFrame.h"
+#include "Widgets/Layout/SScrollBox.h"
 #include "Widgets/SBoxPanel.h"
 
 void SIkkiShopPage::Construct(const FArguments& InArgs)
@@ -89,8 +91,7 @@ FText SIkkiShopPage::GetPriceText(FName ItemId) const
 		}
 		if (!Inventory->HasLevelFor(*Item))
 		{
-			return FText::FromString(FString::Printf(TEXT("%s %s requis"),
-				*IkkiAircraftClass::GetName(IkkiAircraftClass::FromShip(*Item)), *IkkiLevelText::Make(Item->Level)));
+			return FText::FromString(FString::Printf(TEXT("Pilote %s requis"), *IkkiLevelText::Make(Item->Level)));
 		}
 	}
 	return SIkkiShopBrowser::MakePrice(Item->Price);
@@ -111,6 +112,13 @@ void SIkkiShopPage::SelectItem(FName ItemId)
 
 TSharedRef<SWidget> SIkkiShopPage::MakeComparison(const FIkkiItemDefinition& Item) const
 {
+	if (Item.Type == EIkkiItemType::Ship)
+	{
+		return SNew(SScrollBox) + SScrollBox::Slot()
+		[
+			SNew(SIkkiShipSheetView).GameInstance(Inventory.IsValid() ? Inventory->GetGameInstance() : nullptr).ShipId(Item.Id)
+		];
+	}
 	const TSharedRef<SVerticalBox> Lines = SNew(SVerticalBox);
 	auto AddLine = [&Lines](const TCHAR* Label, const TAttribute<FText>& Value)
 	{
@@ -122,11 +130,7 @@ TSharedRef<SWidget> SIkkiShopPage::MakeComparison(const FIkkiItemDefinition& Ite
 		AddLine(TEXT("Effet"), FText::FromString(IkkiItemEffects::GetEffectText(Item)));
 		const FIkkiSlotRef Slot{ EIkkiSlotPlace::Equipment, static_cast<int32>(Item.Type) };
 		const FIkkiItemDefinition* Mounted = Inventory.IsValid() ? Inventory->GetItem(Slot) : nullptr;
-		AddLine(Item.Type == EIkkiItemType::Ship ? TEXT("Ton vaisseau") : TEXT("Mont\u00E9"), FText::FromString(Mounted ? IkkiItemEffects::GetEffectText(*Mounted) : FString(TEXT("rien"))));
-	}
-	if (Item.Type == EIkkiItemType::Ship)
-	{
-		return Lines;
+		AddLine(TEXT("Mont\u00E9"), FText::FromString(Mounted ? IkkiItemEffects::GetEffectText(*Mounted) : FString(TEXT("rien"))));
 	}
 	AddLine(TEXT("Dans ton sac"), TAttribute<FText>::CreateLambda([WeakInventory = Inventory, Id = Item.Id]()
 	{

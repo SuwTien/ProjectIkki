@@ -495,3 +495,21 @@
 - Personnages existants : armure montée et armures du sac deviennent des vaisseaux ; un double est remboursé au prix de revente. Une armure restée au coffre commun part au hangar par un double-clic.
 - Nouveau personnage : le Chasseur est offert, les autres s'achètent.
 - Les vaisseaux ne tombent plus des mobs, ne se fabriquent plus à l'atelier et ne se revendent pas pour l'instant.
+
+## Étape 31b : niveau du pilote et fiches d'avion (27/12/2026, à tester par Ced)
+- Demandé par Ced (22h36), d'après ses deux fiches d'exemple : un seul niveau de pilote, 1 point par niveau dans huit stats, et des avions qui font rapporter ces points plus ou moins.
+- `Data/Fiches.csv` : une ligne par avion (stats de base, vol, coefficients). `Data/Stats.csv` : ce que donne un point. `Niveaux.csv` : 1 point par niveau. `Flux.csv` disparaît, la recharge est dans la fiche.
+- Vie, bouclier et Flux de départ : comme avant. Nouveau au niveau 1 : un peu d'attaque, d'évasion et de défense selon l'avion, poids (accélération et freinage), vitesse, maniabilité, +20 % de soin pour le Support.
+- La vitesse de l'avion s'ajoute au bonus du moteur. La cadence agit sur le canon et sur la recharge des missiles. La précision se place déjà, mais n'agira qu'à l'étape combat.
+- Canon : le retard d'une image est rattrapé sur la balle suivante, sinon un petit bonus de cadence ne se verrait pas ; il tire donc un peu plus vite qu'avant à certaines vitesses d'affichage.
+- Personnages existants : le pilote prend son meilleur niveau de classe et replace tous ses points (gratuit).
+- La fiche s'affiche à la boutique et au hangar ; au ravitaillement, le bouclier s'affiche maintenant en %.
+- Ced (22h51), après essai : pas de bouton « Piloter », on clique sur le vaisseau, on ferme, et c'est celui-là qu'on garde.
+
+## Étape 31b bis : avions des niveaux 5 et 10 (27/12/2026, à tester par Ced)
+- Demandé par Ced (22h57) : les 4 avions purs du niveau 10, puis les 6 hybrides du niveau 5. Prix provisoires : 5 000 et 10 000 crédits.
+- Forces et faiblesses données par Ced (22h59) : les fiches du niveau 1 ont été retouchées aussi (Bombardier +10 % d'attaque, Support 14 % de défense, Tank 450 de vie et 160 de bouclier).
+- Hybride : colonne Classe à deux lettres (`CS`). Pièces et compétences des deux classes ; une compétence achetée pour le Chasseur sert aussi dans ses hybrides. Barre de raccourcis à part pour chaque hybride. Stats : la moyenne des deux types, moins 5 à 7 %.
+- Colonne Teinte de `Vaisseaux.csv` : vert au niveau 5, bleu au niveau 10.
+- Ced (23h00) : reprendre un point de stat est gratuit pour l'instant (`Reprise.csv`).
+- Ced (23h05) : les formes des 6 hybrides sont acceptées (à affiner plus tard). Chacune est montée avec les pièces du kit Star Sparrow : `chasseur_bombardier_1`, `chasseur_support_1`, `chasseur_tank_1`, `bombardier_support_1`, `bombardier_tank_1`, `support_tank_1`.

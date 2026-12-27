@@ -22,8 +22,8 @@ public:
 	void Construct(const FArguments& InArgs);
 
 private:
-	TSharedRef<SWidget> MakeSkillList(UGameInstance* GameInstance, TCHAR Class) const;
-	TSharedRef<SWidget> MakeBar(UGameInstance* GameInstance, TCHAR Class) const;
+	TSharedRef<SWidget> MakeSkillList(UGameInstance* GameInstance, const FString& Classes) const;
+	TSharedRef<SWidget> MakeBar(UGameInstance* GameInstance, const FString& Classes) const;
 
 	bool bAtHangar = false;
 };

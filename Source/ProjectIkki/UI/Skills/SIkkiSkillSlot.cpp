@@ -37,7 +37,7 @@ FText SIkkiSkillSlot::GetKeyText(int32 InBarIndex)
 void SIkkiSkillSlot::Construct(const FArguments& InArgs)
 {
 	GameInstance = InArgs._GameInstance;
-	Class = InArgs._Class;
+	Classes = InArgs._Classes;
 	BarIndex = InArgs._BarIndex;
 	FixedSkillId = InArgs._SkillId;
 
@@ -67,7 +67,7 @@ const FIkkiSkillDefinition* SIkkiSkillSlot::GetSkill() const
 	}
 	const UIkkiSkillCatalog* Catalog = Instance->GetSubsystem<UIkkiSkillCatalog>();
 	UIkkiSkillBar* Bar = Instance->GetSubsystem<UIkkiSkillBar>();
-	const FName Id = IsBarSlot() ? (Bar ? Bar->GetSlot(Class, BarIndex) : NAME_None) : FixedSkillId;
+	const FName Id = IsBarSlot() ? (Bar ? Bar->GetSlot(Classes, BarIndex) : NAME_None) : FixedSkillId;
 	// La compétence au rang acheté ; pas achetée : son premier rang, montré grisé.
 	return Catalog && !Id.IsNone() ? Catalog->FindRank(Id, FMath::Max(1, GetOwnedRank())) : nullptr;
 }
@@ -76,8 +76,8 @@ int32 SIkkiSkillSlot::GetOwnedRank() const
 {
 	const UIkkiSkillOwnership* Owned = GameInstance.IsValid() ? GameInstance->GetSubsystem<UIkkiSkillOwnership>() : nullptr;
 	UIkkiSkillBar* Bar = GameInstance.IsValid() ? GameInstance->GetSubsystem<UIkkiSkillBar>() : nullptr;
-	const FName Id = IsBarSlot() ? (Bar ? Bar->GetSlot(Class, BarIndex) : NAME_None) : FixedSkillId;
-	return Owned && !Id.IsNone() ? Owned->GetOwnedRank(Class, Id) : 0;
+	const FName Id = IsBarSlot() ? (Bar ? Bar->GetSlot(Classes, BarIndex) : NAME_None) : FixedSkillId;
+	return Owned && !Id.IsNone() ? Owned->GetOwnedRank(Classes, Id) : 0;
 }
 
 FSlateColor SIkkiSkillSlot::GetIconColor() const
@@ -126,7 +126,7 @@ FReply SIkkiSkillSlot::OnMouseButtonDown(const FGeometry& MyGeometry, const FPoi
 	UIkkiSkillBar* Bar = GameInstance.IsValid() ? GameInstance->GetSubsystem<UIkkiSkillBar>() : nullptr;
 	if (MouseEvent.GetEffectingButton() == EKeys::RightMouseButton && IsBarSlot() && Bar)
 	{
-		Bar->SetSlot(Class, BarIndex, NAME_None);
+		Bar->SetSlot(Classes, BarIndex, NAME_None);
 		return FReply::Handled();
 	}
 	return FReply::Unhandled();
@@ -151,16 +151,16 @@ FReply SIkkiSkillSlot::OnDrop(const FGeometry& MyGeometry, const FDragDropEvent&
 		// Une case de la barre lâchée sur la liste : on la retire de la barre.
 		if (Operation->FromBarIndex != INDEX_NONE)
 		{
-			Bar->SetSlot(Class, Operation->FromBarIndex, NAME_None);
+			Bar->SetSlot(Classes, Operation->FromBarIndex, NAME_None);
 		}
 	}
 	else if (Operation->FromBarIndex != INDEX_NONE)
 	{
-		Bar->SwapSlots(Class, Operation->FromBarIndex, BarIndex);
+		Bar->SwapSlots(Classes, Operation->FromBarIndex, BarIndex);
 	}
 	else
 	{
-		Bar->SetSlot(Class, BarIndex, Operation->SkillId);
+		Bar->SetSlot(Classes, BarIndex, Operation->SkillId);
 	}
 	return FReply::Handled();
 }

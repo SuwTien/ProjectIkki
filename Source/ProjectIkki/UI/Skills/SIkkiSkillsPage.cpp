@@ -24,21 +24,21 @@ void SIkkiSkillsPage::Construct(const FArguments& InArgs)
 	UGameInstance* GameInstance = InArgs._GameInstance;
 	bAtHangar = InArgs._AtHangar;
 	const UIkkiInventory* Inventory = GameInstance ? GameInstance->GetSubsystem<UIkkiInventory>() : nullptr;
-	const TCHAR Class = Inventory ? Inventory->GetAircraftClass() : 0;
+	const FString Classes = Inventory ? Inventory->GetAircraftClasses() : FString();
 
 	ChildSlot
 	[
 		SNew(SVerticalBox)
 		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, IkkiUiStyle::Spacing)
 		[
-			MakeSkillCaption(FString::Printf(TEXT("Comp\u00E9tences du %s"), *IkkiAircraftClass::GetName(Class).ToLower()))
+			MakeSkillCaption(FString::Printf(TEXT("Comp\u00E9tences du %s"), *IkkiAircraftClass::GetShipName(Classes).ToLower()))
 		]
-		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left)[ MakeSkillList(GameInstance, Class) ]
+		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left)[ MakeSkillList(GameInstance, Classes) ]
 		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, IkkiUiStyle::Spacing * 2.f, 0.f, IkkiUiStyle::Spacing)
 		[
 			MakeSkillCaption(TEXT("Barre de raccourcis"))
 		]
-		+ SVerticalBox::Slot().AutoHeight()[ MakeBar(GameInstance, Class) ]
+		+ SVerticalBox::Slot().AutoHeight()[ MakeBar(GameInstance, Classes) ]
 		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, IkkiUiStyle::Spacing * 2.f, 0.f, 0.f)
 		[
 			SNew(STextBlock)
@@ -51,33 +51,33 @@ void SIkkiSkillsPage::Construct(const FArguments& InArgs)
 	];
 }
 
-TSharedRef<SWidget> SIkkiSkillsPage::MakeSkillList(UGameInstance* GameInstance, TCHAR Class) const
+TSharedRef<SWidget> SIkkiSkillsPage::MakeSkillList(UGameInstance* GameInstance, const FString& Classes) const
 {
 	// Toutes les compétences de la classe, achetées ou non (grisées).
 	TArray<const FIkkiSkillDefinition*> Skills;
 	if (const UIkkiSkillCatalog* Catalog = GameInstance ? GameInstance->GetSubsystem<UIkkiSkillCatalog>() : nullptr)
 	{
-		Catalog->GetForClass(Class, Skills);
+		Catalog->GetForClass(Classes, Skills);
 	}
 	TSharedRef<SVerticalBox> List = SNew(SVerticalBox);
 	for (const FIkkiSkillDefinition* Skill : Skills)
 	{
 		List->AddSlot().AutoHeight().Padding(0.f, 2.f)
 		[
-			SNew(SIkkiSkillRow).GameInstance(GameInstance).Class(Class).SkillId(Skill->Id).AtHangar(bAtHangar)
+			SNew(SIkkiSkillRow).GameInstance(GameInstance).Classes(Classes).SkillId(Skill->Id).AtHangar(bAtHangar)
 		];
 	}
 	return List;
 }
 
-TSharedRef<SWidget> SIkkiSkillsPage::MakeBar(UGameInstance* GameInstance, TCHAR Class) const
+TSharedRef<SWidget> SIkkiSkillsPage::MakeBar(UGameInstance* GameInstance, const FString& Classes) const
 {
 	TSharedRef<SHorizontalBox> Bar = SNew(SHorizontalBox);
 	for (int32 Index = 0; Index < UIkkiSkillBar::SlotCount; ++Index)
 	{
 		Bar->AddSlot().AutoWidth().Padding(2.f)
 		[
-			SNew(SIkkiSkillSlot).GameInstance(GameInstance).Class(Class).BarIndex(Index)
+			SNew(SIkkiSkillSlot).GameInstance(GameInstance).Classes(Classes).BarIndex(Index)
 		];
 	}
 	return Bar;

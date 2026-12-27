@@ -17,7 +17,7 @@
 
 namespace
 {
-	constexpr float BrowserHeight = 440.f;
+	constexpr float BrowserHeight = 520.f;
 	constexpr float BrowserDetailWidth = 340.f;
 	constexpr float BrowserIconSize = 132.f;
 	/** Deux cartes de front, leurs écarts et la barre de défilement. */
@@ -71,6 +71,7 @@ TSharedRef<SWidget> SIkkiShopBrowser::MakeItemIcon(const FIkkiItemDefinition& It
 	return SNew(SIkkiIcon)
 		.Size(Size)
 		.Color(FSlateColor(Item.Color))
+		.PhotoTint(Item.Tint)
 		.ShortName(SIkkiItemSlot::MakeShortName(Item.Name, Item.Letters))
 		.IconName(Item.Icon);
 }

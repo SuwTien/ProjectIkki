@@ -13,7 +13,7 @@
 class PROJECTIKKI_API SIkkiIcon : public SCompoundWidget
 {
 public:
-	SLATE_BEGIN_ARGS(SIkkiIcon) : _Size(64.f) {}
+	SLATE_BEGIN_ARGS(SIkkiIcon) : _PhotoTint(FLinearColor::White), _Size(64.f) {}
 		SLATE_ATTRIBUTE(FSlateColor, Color)
 		/** Lettres : au centre sans image, en petit en haut à droite sur une image. */
 		SLATE_ATTRIBUTE(FText, ShortName)
@@ -21,6 +21,8 @@ public:
 		SLATE_ATTRIBUTE(FName, IconName)
 		SLATE_ATTRIBUTE(FText, BottomText)
 		SLATE_ATTRIBUTE(FText, TopLeftText)
+		/** Teinte d'une photo d'avion (colonne Teinte) ; blanc = couleurs d'origine. */
+		SLATE_ARGUMENT(FLinearColor, PhotoTint)
 		SLATE_ARGUMENT(float, Size)
 	SLATE_END_ARGS()
 
@@ -33,4 +35,5 @@ private:
 
 	TAttribute<FSlateColor> Color;
 	TAttribute<FName> IconName;
+	FLinearColor PhotoTint = FLinearColor::White;
 };

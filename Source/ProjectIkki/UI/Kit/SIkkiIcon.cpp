@@ -21,6 +21,7 @@ void SIkkiIcon::Construct(const FArguments& InArgs)
 {
 	Color = InArgs._Color;
 	IconName = InArgs._IconName;
+	PhotoTint = InArgs._PhotoTint;
 	FSlateFontInfo SmallFont = IkkiUiStyle::BodyFont();
 	SmallFont.Size = IconSmallFontSize;
 	SmallFont.OutlineSettings.OutlineSize = 1;
@@ -83,8 +84,8 @@ void SIkkiIcon::Construct(const FArguments& InArgs)
 FSlateColor SIkkiIcon::GetImageColor() const
 {
 	const FSlateColor Tint = Color.Get();
-	// Une photo garde ses couleurs ; seule la transparence de la case s'applique.
-	return IkkiIconLibrary::IsColored(IconName.Get()) ? FSlateColor(FLinearColor(1.f, 1.f, 1.f, Tint.GetSpecifiedColor().A)) : Tint;
+	// Une photo garde ses couleurs (sauf teinte du vaisseau) ; seule la transparence de la case s'applique.
+	return IkkiIconLibrary::IsColored(IconName.Get()) ? FSlateColor(PhotoTint.CopyWithNewOpacity(Tint.GetSpecifiedColor().A)) : Tint;
 }
 
 const FSlateBrush* SIkkiIcon::GetImage() const

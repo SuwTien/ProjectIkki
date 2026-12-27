@@ -82,9 +82,9 @@ void AIkkiHUD::DrawVitals(const APawn& ViewedPawn)
 
 	// Classe de l'avion (choisie au hangar) : seuls les objets de cette classe ont un effet.
 	const UIkkiLoadoutComponent* Loadout = ViewedPawn.FindComponentByClass<UIkkiLoadoutComponent>();
-	if (Loadout && Loadout->GetAircraftClass() != 0)
+	if (Loadout && !Loadout->GetAircraftClasses().IsEmpty())
 	{
-		Paint.Text(FString::Printf(TEXT("%s  %s"), *IkkiAircraftClass::GetName(Loadout->GetAircraftClass()), *IkkiLevelText::Make(Loadout->GetClassLevel())),
+		Paint.Text(FString::Printf(TEXT("%s  %s"), *IkkiAircraftClass::GetShipName(Loadout->GetAircraftClasses()), *IkkiLevelText::Make(Loadout->GetPilotLevel())),
 			FVector2D(FIkkiHudPaint::ScreenMargin + FluxWidth, FluxTop + 18.f), SmallFont, IkkiUiStyle::Text(), 1.f);
 	}
 }

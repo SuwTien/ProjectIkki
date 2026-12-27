@@ -15,7 +15,7 @@ void SIkkiStatsPage::Construct(const FArguments& InArgs)
 	auto Describe = [WeakPawn = TWeakObjectPtr<APawn>(InArgs._Pawn), WeakInstance = TWeakObjectPtr<UGameInstance>(InArgs._GameInstance)]()
 	{
 		const UIkkiInventory* Inventory = WeakInstance.IsValid() ? WeakInstance->GetSubsystem<UIkkiInventory>() : nullptr;
-		return FText::FromString(IkkiAircraftStats::Describe(WeakPawn.Get(), Inventory ? Inventory->GetAircraftClass() : 0));
+		return FText::FromString(IkkiAircraftStats::Describe(WeakPawn.Get(), Inventory ? Inventory->GetAircraftClasses() : FString()));
 	};
 	ChildSlot
 	[

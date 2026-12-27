@@ -10,7 +10,7 @@ class UIkkiItemCatalog;
 class UIkkiProgression;
 struct FIkkiItemDefinition;
 
-/** Onglet Vaisseaux : les vaisseaux achetés en cartes, le détail du choisi (niveau, pièces montées) et le bouton pour le piloter. */
+/** Onglet Vaisseaux : les vaisseaux achetés en cartes, la fiche du choisi et ses pièces. En ville, cliquer sur un vaisseau le pilote. */
 class PROJECTIKKI_API SIkkiShipsPage : public SCompoundWidget
 {
 public:
@@ -25,9 +25,10 @@ public:
 private:
 	void AddShipCard(const FIkkiItemDefinition& Ship);
 	void SelectShip(FName ShipId);
-	void PilotShip(FName ShipId);
+	/** En ville, un clic suffit pour piloter ce vaisseau. */
+	void ClickShip(FName ShipId);
 	bool IsCurrent(FName ShipId) const;
-	/** Sous la description : effet, niveau de sa classe et pièces montées. */
+	/** Sous la description : niveau du pilote, fiche et pièces montées. */
 	TSharedRef<SWidget> MakeShipDetails(const FIkkiItemDefinition& Ship) const;
 
 	TWeakObjectPtr<UIkkiInventory> Inventory;

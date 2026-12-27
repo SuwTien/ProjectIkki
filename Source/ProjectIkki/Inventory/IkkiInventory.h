@@ -45,7 +45,7 @@ public:
 	const FIkkiItemDefinition* GetItem(const FIkkiSlotRef& Slot) const;
 
 	/** Classe de l'avion (C, B, S, T) : celle du vaisseau piloté ; 0 sans vaisseau. */
-	TCHAR GetAircraftClass() const;
+	FString GetAircraftClasses() const;
 
 	/** Vrai si l'objet peut être monté sur le vaisseau piloté. */
 	bool FitsAircraft(const FIkkiItemDefinition& Item) const;

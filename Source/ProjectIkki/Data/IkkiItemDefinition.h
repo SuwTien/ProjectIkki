@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Algo/AnyOf.h"
 
 /** Type d'emplacement d'un objet : où il se monte sur l'avion. */
 enum class EIkkiItemType : uint8
@@ -19,11 +20,11 @@ enum class EIkkiItemType : uint8
 /** Nombre de cases d'équipement : une par type montable (tous les types avant Material). */
 inline constexpr int32 IkkiEquipmentSlotCount = static_cast<int32>(EIkkiItemType::Material);
 
-/** Vrai si une liste de classes (« T », « CBS » ou * pour toutes) contient cette classe. Objets et compétences. */
-inline bool IkkiClassListFits(const FString& Classes, TCHAR Class)
+/** Vrai si une liste de classes (« T », « CBS » ou * pour toutes) contient une des classes du vaisseau (deux pour un hybride). Objets et compétences. */
+inline bool IkkiClassListFits(const FString& Classes, const FString& ShipClasses)
 {
 	int32 Unused;
-	return Classes == TEXT("*") || Classes.FindChar(Class, Unused);
+	return Classes == TEXT("*") || Algo::AnyOf(ShipClasses, [&Classes, &Unused](TCHAR Class) { return Classes.FindChar(Class, Unused); });
 }
 
 /** Un objet du jeu, tel que décrit par une ligne d'une liste de Data/Objets/ (une liste par type). */
@@ -49,8 +50,11 @@ struct FIkkiItemDefinition
 	/** Vaisseaux : modèle 3D affiché, un Id de Data/Avions.csv (colonne Avion). */
 	FName Hull;
 
-	/** Vrai si un avion de cette classe peut monter l'objet. */
-	bool FitsClass(TCHAR Class) const { return IkkiClassListFits(AircraftClasses, Class); }
+	/** Vaisseaux : teinte du modèle 3D et de sa photo (colonne Teinte) ; blanc = couleurs d'origine. */
+	FLinearColor Tint = FLinearColor::White;
+
+	/** Vrai si un avion de ces classes (deux pour un hybride) peut monter l'objet. */
+	bool FitsClass(const FString& ShipClasses) const { return IkkiClassListFits(AircraftClasses, ShipClasses); }
 };
 
 /** Classes d'avions : C chasseur, B bombardier, S support, T tank (CONCEPTION.md section 4). */
@@ -85,17 +89,30 @@ namespace IkkiAircraftClass
 		}
 	}
 
-	/** Classe donnée par un vaisseau : sa première lettre reconnue (0 sans lettre). */
-	inline TCHAR FromShip(const FIkkiItemDefinition& Ship)
+	/** Classes données par un vaisseau : une lettre, ou deux pour un hybride, toujours dans l'ordre de All (vide sans lettre). */
+	inline FString FromShip(const FIkkiItemDefinition& Ship)
 	{
-		for (const TCHAR Class : Ship.AircraftClasses)
+		FString Classes;
+		for (const TCHAR Class : All)
 		{
-			if (IsValid(Class))
+			int32 Unused;
+			if (Ship.AircraftClasses.FindChar(Class, Unused))
 			{
-				return Class;
+				Classes.AppendChar(Class);
 			}
 		}
-		return 0;
+		return Classes;
+	}
+
+	/** Nom des classes d'un vaisseau : « Chasseur », « Chasseur-Support » pour un hybride. */
+	inline FString GetShipName(const FString& Classes)
+	{
+		TArray<FString> Names;
+		for (const TCHAR Class : Classes)
+		{
+			Names.Add(GetName(Class));
+		}
+		return FString::Join(Names, TEXT("-"));
 	}
 
 	/** Pour qui est un objet, en clair : « tous », « Tank », « Chasseur, Bombardier, Support ». */

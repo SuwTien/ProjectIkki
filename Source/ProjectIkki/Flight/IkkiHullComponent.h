@@ -17,17 +17,20 @@ class PROJECTIKKI_API UIkkiHullComponent : public UStaticMeshComponent
 public:
 	UIkkiHullComponent();
 
-	/** Appelé sur chaque machine quand l'équipement est appliqué. */
-	void SetHull(FName HullId);
+	/** Appelé sur chaque machine quand l'équipement est appliqué. Tint : teinte du vaisseau (blanc = couleurs d'origine). */
+	void SetHull(FName HullId, const FLinearColor& Tint);
 
 	/** Silhouette à montrer quand il n'y a pas de modèle. */
 	void SetPlaceholder(const TArray<TObjectPtr<UStaticMeshComponent>>& Blocks);
 
 private:
+	/** Colore tous les matériaux du modèle. */
+	void ApplyTint(const FLinearColor& Tint);
 	void RefreshPlaceholder();
 
 	UPROPERTY()
 	TArray<TObjectPtr<UStaticMeshComponent>> PlaceholderBlocks;
 
 	FName ShownHull;
+	FLinearColor ShownTint = FLinearColor::White;
 };

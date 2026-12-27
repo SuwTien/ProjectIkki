@@ -136,7 +136,22 @@ Le **chasseur** peut enchaîner les tonneaux d'esquive presque sans temps de rec
 - **Redistribuer** ses points : contre des crédits du jeu, ou grâce à des missions.
 - **Jeu gratuit** : on ne paie que le cosmétique et le confort (rangements d'inventaire), jamais ce qui rend plus fort.
 
-**Nouvelle mécanique des stats, de l'équipement et des enchantes (Ced, 27/12/2026)** : voir `EQUIPEMENT.md`. Pas encore codée. Elle remplacera notamment deux règles de la section 4 : canon et missile communs à toutes les classes, et moteur réservé à la classe. Les règles ci-dessous restent celles du jeu actuel.
+### Pilote et avions (Ced, 27/12/2026, étape 31b)
+
+Ces règles remplacent celles de l'étape 23 plus bas quand elles se contredisent.
+- **Un seul niveau : celui du pilote**, quel que soit l'avion. Il ouvre les vaisseaux et les compétences. **1 point par niveau** (100 au maximum), une seule répartition pour tous ses avions.
+- **Huit stats** : attaque, précision, cadence, évasion, défense, vie, bouclier, Flux. `Data/Stats.csv` dit ce que donne un point.
+- **Forces et faiblesses** (Ced, 27/12, 22h59) : tout cela est porté par l'avion lui-même.
+  - Chasseur : beaucoup d'évasion, pas mal d'attaque, peu de défense.
+  - Bombardier : pas mal d'attaque, un peu de défense, un petit peu d'évasion.
+  - Support : beaucoup de défense, évasion moyenne, peu d'attaque.
+  - Tank : beaucoup de vie, de bouclier et de défense, très peu d'évasion.
+- **Hybrides** : pièces et compétences des deux classes, stats entre les deux avec un total un peu plus bas.
+- **Chaque avion a sa fiche** (`Data/Fiches.csv`) : ce qu'il vaut sans aucun point, son vol, et combien il fait rapporter chaque point (coefficient). Exemple : 20 points d'évasion donnent +6 % dans le Chasseur et +4 % dans le Support.
+- **Les bonus s'additionnent, ils ne se multiplient jamais entre eux.** Le but du joueur : chercher des petits pourcents partout pour arriver à une grosse évasion, une grosse attaque ou une grosse défense.
+- **Quand on débloque les vaisseaux** (Ced, 27/12 22h56) : purs et hybrides alternent, du nouveau tous les 5 niveaux. Les 4 types aux niveaux 1, 10, 20, 30… ; les 6 hybrides (tous les mélanges de deux types) aux niveaux 5, 15, 25, 35… Cinq évolutions par vaisseau, c'était trop pauvre. Jusqu'au niveau 100 : 11 générations de purs (44) et 10 d'hybrides (60). Il faut toujours les crédits en plus ; le Chasseur de niveau 1 est offert. **Un seul modèle 3D par type** (Ced, 22h56), soit 10 en tout (4 purs, 6 hybrides) : une nouvelle génération garde la forme et change éventuellement de skin. Plus tard, éventuellement (Ced, 22h57) : 3 modèles par type (jusqu'au niveau 30, de 30 à 60, puis au-dessus).
+- Les chiffres sont des exemples à régler ; ce qui compte est que la mécanique soit là.
+- Suite prévue : combat (précision, plafonds), maîtrises qui montent à l'usage, pièces complètes (préfixe, suffixe, enchantements dont on choisit la stat ; raté = l'objet ne perd rien), avions de plus haut niveau et hybrides.
 
 ### Règles des niveaux (Ced, 22/12/2026, étape 23)
 
@@ -145,7 +160,7 @@ Le **chasseur** peut enchaîner les tonneaux d'esquive presque sans temps de rec
 - Profils (Ced) : chasseur beaucoup d'attaque et d'évasion, très peu de défense ; bombardier moyen partout ; tank fort en attaque et défense, peu d'évasion, beaucoup de vie ; support beaucoup de défense, très peu d'attaque et d'évasion, beaucoup de Flux ; Flux moyen pour les autres.
 - Plafonds : 85 % de dégâts en moins au plus (points + buff), 90 % d'évasion au plus : jamais invincible.
 - La répartition est **gardée pour chaque vaisseau**.
-- **Reprendre un point** (bouton « − », au hangar) coûte quelque chose, pour faire réfléchir même un joueur riche : `Data/Reprise.csv` donne le prix par palier de points déjà repris avec le vaisseau (crédits ou n'importe quel objet, et la quantité). Idée de Ced : une ressource à farmer, celle des mobs de base pour les 20 premiers points, celle de mobs plus forts ensuite. Pour tester : des crédits partout (50, puis 150 après 20 points, 400 après 50). Placer un point (« + ») reste gratuit.
+- **Reprendre un point** (bouton « − », au hangar) : **gratuit pour l'instant** (Ced, 27/12, 23h00 : une ligne à 0 dans `Data/Reprise.csv`). Prévu plus tard : que cela coûte quelque chose, pour faire réfléchir même un joueur riche : `Data/Reprise.csv` donne le prix par palier de points déjà repris avec le vaisseau (crédits ou n'importe quel objet, et la quantité). Idée de Ced : une ressource à farmer, celle des mobs de base pour les 20 premiers points, celle de mobs plus forts ensuite. Prix essayés avant : 50 crédits, puis 150 après 20 points, 400 après 50. Placer un point (« + ») reste gratuit.
 - Les **compétences s'achètent** (Ced, 22/12 20h30) : l'avion part vierge, chaque rang s'achète en crédits au hangar (colonne Prix de `Competences.csv`), quand l'avion a atteint le niveau du rang (colonne Niveau). Achats gardés pour chaque avion (classe). L'onglet Compétences montre toutes les compétences : rang débloqué, ou grisées si pas achetées. Un groupe (Renfort) lance chaque buff au rang acheté, et saute ceux qui ne le sont pas.
 - Choix provisoires (faciles à changer) : l'XP d'un mob va à la classe pilotée par celui qui l'abat (colonne XP de `Mobs.csv`), on ne perd rien en mourant ; on reprend ses points au hangar seulement, contre un prix (voir plus bas ; partout dans l'éditeur pour tester).
 - **Flux** (étape 24, nom gardé par Ced) : jauge que chaque compétence consomme (colonne Flux de `Competences.csv`), rechargée seule en vol (`Data/Flux.csv`, par classe), agrandie par les points (stat FLUX : 100 au départ, 200 à 500 points, 300 pour le support). Support : jauge plus grande et recharge plus rapide.
@@ -237,9 +252,10 @@ Chaque étape est petite. Ced la teste sur son PC avant de passer à la suivante
 
 31. **Vaisseaux à acheter** (Ced, 27/12) : à la place des armures, on achète des vaisseaux, chacun avec ses stats ; il faut l'argent **et** le niveau.
    - 31a. Boutique et hangar : les 4 armures deviennent 4 vaisseaux, livrés avec leurs pièces de base ; chaque vaisseau garde les siennes. Les armures déjà possédées sont converties.
-   - 31b. Chaque vaisseau a ses multiplicateurs (attaque, défense, évasion, soin, Flux), à la place des points à répartir.
+   - 31b. Un seul niveau de pilote, 1 point par niveau dans huit stats, et une fiche par avion avec ses coefficients (section 5).
+   - 31b bis. Les 6 hybrides du niveau 5 et les 4 avions purs du niveau 10 (accord de Ced, 27/12, 22h57), une couleur par génération.
    - 31c. Armes, pièces et énergie : six cases (canon, missile, moteur, bouclier, radar, blindage).
-   - 31d. Améliorations des pièces (peuvent rater, sans être trop punitif), puis vaisseaux hybrides et de plus haut niveau.
+   - 31d. Améliorations des pièces (peuvent rater, sans être trop punitif), puis les vaisseaux de plus haut niveau.
 
 Ensuite (ordre proposé, à confirmer avec Ced) : 14b, deux zones bien différentes (relief, couleurs, décor), ville où l'on marche avec les boutiques. Pas d'objectifs ni de missions pour l'instant : on construit et on teste. Puis vrais modèles 3D.
 
@@ -291,6 +307,7 @@ Idées notées en passant, **non décidées**, à reprendre seulement si besoin.
 - Évasion : la chance d'esquive de l'armure pourrait augmenter un peu après chaque coup reçu.
 - Hub : une page avec son vaisseau au centre, ses équipements, et des boutons vers les boutiques (sous-pages).
 - Caméra pilotée par la tête : TrackIR, ou OpenTrack (gratuit, avec une webcam).
+- **Skins rares** (Ced, 27/12) : quelques modèles insolites à trouver, ou des skins à acheter ; seulement pour l'apparence.
 
 ## 11. Questions ouvertes
 

@@ -20,13 +20,13 @@ namespace
 void SIkkiSkillRow::Construct(const FArguments& InArgs)
 {
 	GameInstance = InArgs._GameInstance;
-	Class = InArgs._Class;
+	Classes = InArgs._Classes;
 	SkillId = InArgs._SkillId;
 
 	TSharedRef<SHorizontalBox> Row = SNew(SHorizontalBox)
 		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
 		[
-			SNew(SIkkiSkillSlot).GameInstance(InArgs._GameInstance).Class(Class).SkillId(SkillId)
+			SNew(SIkkiSkillSlot).GameInstance(InArgs._GameInstance).Classes(Classes).SkillId(SkillId)
 		]
 		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(IkkiUiStyle::Spacing, 0.f)
 		[
@@ -61,11 +61,11 @@ FString SIkkiSkillRow::DescribeRank() const
 	{
 		return FString();
 	}
-	const int32 Rank = Owned->GetOwnedRank(Class, SkillId);
+	const int32 Rank = Owned->GetOwnedRank(Classes, SkillId);
 	const FIkkiSkillDefinition* Next = Catalog->FindNextRank(SkillId, Rank);
 	const FString Have = Rank > 0 ? FString::Printf(TEXT("%s - %s"), *First->Name, *IkkiLevelText::Make(Rank)) : FString::Printf(TEXT("%s - pas achet\u00E9e"), *First->Name);
 	const FString Then = Next
-		? FString::Printf(TEXT("%s : %d cr\u00E9dits, avion %s"), *IkkiLevelText::Make(Next->Rank), Next->Price, *IkkiLevelText::Make(Next->Level))
+		? FString::Printf(TEXT("%s : %d cr\u00E9dits, pilote %s"), *IkkiLevelText::Make(Next->Rank), Next->Price, *IkkiLevelText::Make(Next->Level))
 		: FString(TEXT("Niveau maximum"));
 	return Feedback.IsEmpty() ? Have + TEXT("\n") + Then : Have + TEXT("\n") + Then + TEXT(" - ") + Feedback;
 }
@@ -78,7 +78,7 @@ void SIkkiSkillRow::Buy()
 	{
 		return;
 	}
-	switch (Owned->BuyNext(Class, SkillId))
+	switch (Owned->BuyNext(Classes, SkillId))
 	{
 	case UIkkiSkillOwnership::EBuyResult::LevelTooLow: Feedback = TEXT("niveau trop bas"); break;
 	case UIkkiSkillOwnership::EBuyResult::NotEnoughCredits: Feedback = TEXT("pas assez de cr\u00E9dits"); break;

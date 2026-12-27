@@ -1,11 +1,9 @@
 #include "Progression/IkkiXpReceiverComponent.h"
 
 #include "Core/IkkiLevelText.h"
-#include "Data/IkkiItemDefinition.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "GameFramework/Actor.h"
-#include "Inventory/IkkiInventory.h"
 #include "Progression/IkkiProgression.h"
 
 namespace
@@ -33,16 +31,14 @@ void UIkkiXpReceiverComponent::ClientReceiveXp_Implementation(int32 Amount)
 {
 	const UGameInstance* GameInstance = GetWorld() ? GetWorld()->GetGameInstance() : nullptr;
 	UIkkiProgression* Progression = GameInstance ? GameInstance->GetSubsystem<UIkkiProgression>() : nullptr;
-	const UIkkiInventory* Inventory = GameInstance ? GameInstance->GetSubsystem<UIkkiInventory>() : nullptr;
-	const TCHAR Class = Inventory ? Inventory->GetAircraftClass() : 0;
-	if (!Progression || !IkkiAircraftClass::IsValid(Class))
+	if (!Progression)
 	{
 		return;
 	}
-	const int32 Gained = Progression->AddXp(Class, Amount);
+	const int32 Gained = Progression->AddXp(Amount);
 	bLevelUp = Gained > 0;
 	Message = bLevelUp
-		? FString::Printf(TEXT("%s %s !"), *IkkiAircraftClass::GetName(Class), *IkkiLevelText::Make(Progression->GetLevel(Class)))
+		? FString::Printf(TEXT("Pilote %s !"), *IkkiLevelText::Make(Progression->GetLevel()))
 		: FString::Printf(TEXT("+%d XP"), Amount);
 	MessageTime = GetWorld()->GetTimeSeconds();
 }
