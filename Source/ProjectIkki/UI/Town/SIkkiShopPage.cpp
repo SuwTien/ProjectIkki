@@ -73,7 +73,7 @@ bool SIkkiShopPage::DoesNotFit(FName ItemId) const
 	{
 		return false;
 	}
-	return Item->Type == EIkkiItemType::Ship ? !Inventory->HasLevelFor(*Item) : !Inventory->FitsAircraft(*Item);
+	return !Inventory->HasLevelFor(*Item) || (Item->Type != EIkkiItemType::Ship && !Inventory->FitsAircraft(*Item));
 }
 
 FText SIkkiShopPage::GetPriceText(FName ItemId) const
@@ -83,7 +83,7 @@ FText SIkkiShopPage::GetPriceText(FName ItemId) const
 	{
 		return FText::GetEmpty();
 	}
-	if (Item->Type == EIkkiItemType::Ship && Inventory.IsValid() && !Inventory->HasLevelFor(*Item))
+	if (Inventory.IsValid() && !Inventory->HasLevelFor(*Item))
 	{
 		return FText::FromString(FString::Printf(TEXT("Pilote %s requis"), *IkkiLevelText::Make(Item->Level)));
 	}
@@ -98,7 +98,7 @@ void SIkkiShopPage::SelectItem(FName ItemId)
 		return;
 	}
 	SelectedId = ItemId;
-	const bool bBuyable = Item->Type != EIkkiItemType::Ship || !Inventory.IsValid() || Inventory->HasLevelFor(*Item);
+	const bool bBuyable = !Inventory.IsValid() || Inventory->HasLevelFor(*Item);
 	Browser->SetDetail(SIkkiShopBrowser::MakeDetail(*Item, MakeComparison(*Item), GetPriceText(ItemId), bBuyable ? TEXT("Acheter") : nullptr,
 		FSimpleDelegate::CreateSP(this, &SIkkiShopPage::BuyItem, ItemId)));
 }
@@ -162,7 +162,7 @@ void SIkkiShopPage::BuyItem(FName ItemId)
 		LastResult = TEXT("Le sac est plein.");
 		break;
 	case UIkkiInventory::EBuyResult::LevelTooLow:
-		LastResult = TEXT("Ton niveau est trop bas pour ce vaisseau.");
+		LastResult = TEXT("Ton niveau de pilote est trop bas.");
 		break;
 	}
 }

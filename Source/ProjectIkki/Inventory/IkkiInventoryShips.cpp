@@ -36,10 +36,10 @@ const TArray<FName>& UIkkiInventory::GetShipParts(int32 ShipIndex) const
 	return Ships.IsValidIndex(ShipIndex) && ShipIndex != CurrentShip ? Ships[ShipIndex].Equipped : Equipped;
 }
 
-bool UIkkiInventory::HasLevelFor(const FIkkiItemDefinition& Ship) const
+bool UIkkiInventory::HasLevelFor(const FIkkiItemDefinition& Item) const
 {
 	const UIkkiProgression* Progression = GetGameInstance()->GetSubsystem<UIkkiProgression>();
-	return Progression && Progression->GetLevel() >= Ship.Level;
+	return Progression && Progression->GetLevel() >= Item.Level;
 }
 
 bool UIkkiInventory::PilotShip(int32 ShipIndex)
@@ -85,12 +85,20 @@ FIkkiOwnedShip& UIkkiInventory::AddShip(FName ShipId)
 void UIkkiInventory::FitStandardParts(FIkkiOwnedShip& Ship, const FIkkiItemDefinition& Definition) const
 {
 	const FString Classes = IkkiAircraftClass::FromShip(Definition);
+	const FIkkiItemDefinition* Best[IkkiEquipmentSlotCount] = {};
 	for (const FIkkiItemDefinition& Item : GetGameInstance()->GetSubsystem<UIkkiItemCatalog>()->GetAll())
 	{
 		const int32 Type = static_cast<int32>(Item.Type);
-		if (Type < IkkiEquipmentSlotCount && Ship.Equipped[Type].IsNone() && Item.Level <= Definition.Level && Item.FitsClass(Classes))
+		if (Type < IkkiEquipmentSlotCount && Item.Level <= Definition.Level && Item.FitsClass(Classes) && (!Best[Type] || Item.Level > Best[Type]->Level))
 		{
-			Ship.Equipped[Type] = Item.Id;
+			Best[Type] = &Item;
+		}
+	}
+	for (int32 Type = 0; Type < IkkiEquipmentSlotCount; ++Type)
+	{
+		if (Best[Type] && Ship.Equipped[Type].IsNone())
+		{
+			Ship.Equipped[Type] = Best[Type]->Id;
 		}
 	}
 }
@@ -216,7 +224,10 @@ void UIkkiInventory::MountFirstShip(TCHAR WantedClass)
 		{
 			return;
 		}
-		FitPartsFromBag(AddShip(Gift->Id), *Gift);
+		// Avec les pièces du sac (ancienne sauvegarde), puis celles de base là où il en manque.
+		FIkkiOwnedShip& GiftShip = AddShip(Gift->Id);
+		FitPartsFromBag(GiftShip, *Gift);
+		FitStandardParts(GiftShip, *Gift);
 	}
 	const int32 First = Ships.IndexOfByPredicate([Catalog, WantedClass](const FIkkiOwnedShip& Ship)
 	{

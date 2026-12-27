@@ -102,23 +102,6 @@ bool UIkkiInventory::Move(const FIkkiSlotRef& From, const FIkkiSlotRef& To)
 	return true;
 }
 
-void UIkkiInventory::FillWithStarterItems()
-{
-	// Pour essayer : un exemplaire de chaque objet du jeu dans le sac (les vaisseaux, eux, s'achètent).
-	int32 Index = 0;
-	for (const FIkkiItemDefinition& Item : GetGameInstance()->GetSubsystem<UIkkiItemCatalog>()->GetAll())
-	{
-		if (Index >= BagSize)
-		{
-			break;
-		}
-		if (Item.Type != EIkkiItemType::Ship)
-		{
-			Bag.Set(Index++, Item.Id, 1);
-		}
-	}
-}
-
 void UIkkiInventory::AddCredits(int32 Amount)
 {
 	Credits = FMath::Max(0, Credits + Amount);
@@ -131,6 +114,10 @@ UIkkiInventory::EBuyResult UIkkiInventory::Buy(const FIkkiItemDefinition& Item)
 	if (Item.Type == EIkkiItemType::Ship)
 	{
 		return BuyShip(Item);
+	}
+	if (!HasLevelFor(Item))
+	{
+		return EBuyResult::LevelTooLow;
 	}
 	if (Credits < Item.Price)
 	{
@@ -156,8 +143,7 @@ void UIkkiInventory::Load()
 	if (!Saved)
 	{
 		Credits = InventoryStartingCredits;
-		FillWithStarterItems();
-		LoadShips(nullptr);
+		LoadShips(nullptr); // Sac vide : le vaisseau offert arrive avec ses pièces.
 		return;
 	}
 	Bag.Load(Saved->Bag, Saved->BagCounts);

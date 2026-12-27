@@ -130,8 +130,8 @@ public:
 	/** Pièces montées sur un vaisseau acheté, une case par type (None = vide). */
 	const TArray<FName>& GetShipParts(int32 ShipIndex) const;
 
-	/** Vrai si la classe de ce vaisseau a le niveau qu'il demande. */
-	bool HasLevelFor(const FIkkiItemDefinition& Ship) const;
+	/** Vrai si le pilote a le niveau que demande cet objet pour l'acheter. */
+	bool HasLevelFor(const FIkkiItemDefinition& Item) const;
 
 	/** Prend un autre vaisseau acheté ; le précédent garde ses pièces. En ville seulement : c'est à l'appelant d'y veiller. */
 	bool PilotShip(int32 ShipIndex);
@@ -151,14 +151,13 @@ private:
 	void Set(const FIkkiSlotRef& Slot, FName ItemId, int32 Count);
 	/** Enregistre après un changement entre ces deux cases (le coffre aussi s'il est touché) et prévient. */
 	void SaveSlots(const FIkkiSlotRef& A, const FIkkiSlotRef& B);
-	void FillWithStarterItems();
 	const FIkkiItemDefinition* GetEquipped(EIkkiItemType Type) const;
 	EBuyResult BuyShip(const FIkkiItemDefinition& Ship);
 	/** Place du premier exemplaire de ce vaisseau, ou INDEX_NONE. */
 	int32 FindShip(FName ShipId) const;
 	/** Ajoute un vaisseau au hangar, sans pièce. */
 	FIkkiOwnedShip& AddShip(FName ShipId);
-	/** Remplit les cases vides avec la première pièce de la liste qui convient (livraison à l'achat). */
+	/** Remplit les cases vides avec les pièces de base du vaisseau : par type, la plus haute qui ne dépasse pas son niveau (la première de la liste à égalité). */
 	void FitStandardParts(FIkkiOwnedShip& Ship, const FIkkiItemDefinition& Definition) const;
 	/** Remplit les cases vides avec les pièces du sac qui conviennent. */
 	void FitPartsFromBag(FIkkiOwnedShip& Ship, const FIkkiItemDefinition& Definition);

@@ -3,3 +3,7 @@ MOTEUR_C1;Réacteur nerveux;C;1;110;450;E0A030;Accélère vite;turbine;C
 MOTEUR_B1;Moteur de croisière;B;1;85;400;C08040;Endurant, peu rapide;turbine;B
 MOTEUR_S1;Moteur équilibré;S;1;95;400;D0A050;Ni rapide ni lent;turbine;S
 MOTEUR_T1;Moteur de poussée;T;1;75;400;A07030;Lent mais solide;turbine;T
+MOTEUR_C10;Réacteur nerveux;C;10;115;2200;6A8FC0;Accélère vite;turbine;C
+MOTEUR_B10;Moteur de croisière;B;10;90;2000;6A8FC0;Endurant, peu rapide;turbine;B
+MOTEUR_S10;Moteur équilibré;S;10;100;2000;6A8FC0;Ni rapide ni lent;turbine;S
+MOTEUR_T10;Moteur de poussée;T;10;80;2000;6A8FC0;Lent mais solide;turbine;T

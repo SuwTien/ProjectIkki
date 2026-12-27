@@ -25,9 +25,9 @@ public:
 
 private:
 	void AddItemCard(const FIkkiItemDefinition& Item);
-	/** Vrai si l'objet ne va pas sur le vaisseau piloté ; pour un vaisseau, si sa classe n'a pas le niveau. */
+	/** Vrai si le pilote n'a pas le niveau, ou si la pièce ne va pas sur le vaisseau piloté. */
 	bool DoesNotFit(FName ItemId) const;
-	/** Bas de la carte et du détail : le prix, ou pourquoi un vaisseau ne s'achète pas. */
+	/** Bas de la carte et du détail : le prix, ou le niveau de pilote qui manque. */
 	FText GetPriceText(FName ItemId) const;
 	/** Sous la description : l'effet de l'objet, celui de l'objet monté à sa place, et combien on en a. */
 	TSharedRef<SWidget> MakeComparison(const FIkkiItemDefinition& Item) const;

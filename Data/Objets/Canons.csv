@@ -1,2 +1,3 @@
 ﻿Id;Nom;Classe;Niveau;Valeur;Prix;Couleur;Description;Icone;Lettres
 CANON_1;Canon standard;*;1;10;400;D94A2B;Canon de tous les avions;cannon;-
+CANON_10;Canon standard;*;10;13;2000;6A8FC0;Canon de tous les avions;cannon;-
