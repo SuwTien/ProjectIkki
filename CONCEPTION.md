@@ -143,6 +143,7 @@ Ces règles remplacent celles de l'étape 23 plus bas quand elles se contredisen
 - **Huit stats** : attaque, précision, cadence, évasion, défense, vie, bouclier, Flux. `Data/Stats.csv` dit ce que donne un point.
 - **Chaque avion a sa fiche** (`Data/Fiches.csv`) : ce qu'il vaut sans aucun point, son vol, et combien il fait rapporter chaque point (coefficient). Exemple : 20 points d'évasion donnent +6 % dans le Chasseur et +3,2 % dans le Support.
 - **Les bonus s'additionnent, ils ne se multiplient jamais entre eux.** Le but du joueur : chercher des petits pourcents partout pour arriver à une grosse évasion, une grosse attaque ou une grosse défense.
+- **Quand on débloque les vaisseaux** (Ced, 27/12 22h54, « pour l'instant ») : purs et hybrides alternent. Niveau 1 : les 4 types de base ; niveau 10 : premiers hybrides ; niveau 20 : les 4 types de la génération suivante ; niveau 30 : les hybrides de la génération suivante. Donc un vaisseau d'un même type tous les 20 niveaux. Il faut toujours les crédits en plus. La même alternance jusqu'au niveau 100 est à confirmer, comme la liste des hybrides (6 mélanges possibles).
 - Les chiffres sont des exemples à régler ; ce qui compte est que la mécanique soit là.
 - Suite prévue : combat (précision, plafonds), maîtrises qui montent à l'usage, pièces complètes (préfixe, suffixe, enchantements dont on choisit la stat ; raté = l'objet ne perd rien), avions de plus haut niveau et hybrides.
 
