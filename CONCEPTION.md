@@ -136,6 +136,16 @@ Le **chasseur** peut enchaîner les tonneaux d'esquive presque sans temps de rec
 - **Redistribuer** ses points : contre des crédits du jeu, ou grâce à des missions.
 - **Jeu gratuit** : on ne paie que le cosmétique et le confort (rangements d'inventaire), jamais ce qui rend plus fort.
 
+### Pilote et avions (Ced, 27/12/2026, étape 31b)
+
+Ces règles remplacent celles de l'étape 23 plus bas quand elles se contredisent.
+- **Un seul niveau : celui du pilote**, quel que soit l'avion. Il ouvre les vaisseaux et les compétences. **1 point par niveau** (100 au maximum), une seule répartition pour tous ses avions.
+- **Huit stats** : attaque, précision, cadence, évasion, défense, vie, bouclier, Flux. `Data/Stats.csv` dit ce que donne un point.
+- **Chaque avion a sa fiche** (`Data/Fiches.csv`) : ce qu'il vaut sans aucun point, son vol, et combien il fait rapporter chaque point (coefficient). Exemple : 20 points d'évasion donnent +6 % dans le Chasseur et +3,2 % dans le Support.
+- **Les bonus s'additionnent, ils ne se multiplient jamais entre eux.** Le but du joueur : chercher des petits pourcents partout pour arriver à une grosse évasion, une grosse attaque ou une grosse défense.
+- Les chiffres sont des exemples à régler ; ce qui compte est que la mécanique soit là.
+- Suite prévue : combat (précision, plafonds), maîtrises qui montent à l'usage, pièces complètes (préfixe, suffixe, enchantements dont on choisit la stat ; raté = l'objet ne perd rien), avions de plus haut niveau et hybrides.
+
 ### Règles des niveaux (Ced, 22/12/2026, étape 23)
 
 - Chaque avion (classe) monte de niveau séparément, jusqu'au niveau 100. **Pas de niveau de joueur** (Ced, 22/12 19h30). Chaque niveau donne **5 points** à placer : **500 points** au maximum (`Data/Niveaux.csv`, colonne Points).
@@ -235,7 +245,7 @@ Chaque étape est petite. Ced la teste sur son PC avant de passer à la suivante
 
 31. **Vaisseaux à acheter** (Ced, 27/12) : à la place des armures, on achète des vaisseaux, chacun avec ses stats ; il faut l'argent **et** le niveau.
    - 31a. Boutique et hangar : les 4 armures deviennent 4 vaisseaux, livrés avec leurs pièces de base ; chaque vaisseau garde les siennes. Les armures déjà possédées sont converties.
-   - 31b. Chaque vaisseau a ses multiplicateurs (attaque, défense, évasion, soin, Flux), à la place des points à répartir.
+   - 31b. Un seul niveau de pilote, 1 point par niveau dans huit stats, et une fiche par avion avec ses coefficients (section 5).
    - 31c. Armes, pièces et énergie : six cases (canon, missile, moteur, bouclier, radar, blindage).
    - 31d. Améliorations des pièces (peuvent rater, sans être trop punitif), puis vaisseaux hybrides et de plus haut niveau.
 

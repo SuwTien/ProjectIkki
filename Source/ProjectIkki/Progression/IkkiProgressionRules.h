@@ -9,11 +9,11 @@
  * Règles de progression, lues dans Data/ :
  * - Niveaux.csv (Niveau;XP;Points) : XP pour passer au niveau suivant (vide au dernier), points à placer gagnés
  *   en atteignant ce niveau. Le niveau maximum est la dernière ligne.
- * - Stats.csv (Id;Nom;Classe;A0;AMax;Unite) : pour chaque classe (C, B, T, S, ou * pour toutes), valeur d'une stat
- *   avec 0 point et avec le maximum de points (GetMaxPoints) ; le jeu calcule entre les deux.
- * - Reprise.csv (De;A;Objet;Quantite) : prix pour reprendre un point, par palier de points déjà repris avec ce
- *   vaisseau (A vide = sans fin) ; Objet = CREDITS ou l'id d'un objet du jeu.
- * Chaque avion (classe) a son niveau ; pas de niveau de joueur.
+ * - Stats.csv (Id;Nom;ParPoint;Unite;Note) : ce que donne un point placé dans une stat, avant le coefficient
+ *   de l'avion (Fiches.csv, UIkkiShipSheets).
+ * - Reprise.csv (De;A;Objet;Quantite) : prix pour reprendre un point, par palier de points déjà repris
+ *   (A vide = sans fin) ; Objet = CREDITS ou l'id d'un objet du jeu.
+ * Un seul niveau : celui du pilote, quel que soit l'avion.
  */
 UCLASS()
 class PROJECTIKKI_API UIkkiProgressionRules : public UGameInstanceSubsystem
@@ -31,16 +31,9 @@ public:
 	/** Points à placer gagnés en tout au niveau Level. */
 	int32 GetPointsAtLevel(int32 Level) const;
 
-	/** Points au niveau maximum : une stat avec tous ces points vaut sa valeur AMax. */
-	int32 GetMaxPoints() const { return GetPointsAtLevel(GetMaxLevel()); }
+	const FIkkiStatDefinition& GetStat(EIkkiStat Stat) const { return Stats[static_cast<int32>(Stat)]; }
 
-	/** La stat pour cette classe (ligne de la classe, sinon ligne « * »). */
-	const FIkkiStatDefinition& GetStat(TCHAR Class, EIkkiStat Stat) const;
-
-	/** Valeur d'une stat pour cette classe avec ce nombre de points. */
-	float GetStatValue(TCHAR Class, EIkkiStat Stat, int32 Points) const;
-
-	/** Prix du prochain point repris, quand on en a déjà repris RefundedSoFar avec ce vaisseau. */
+	/** Prix du prochain point repris, quand on en a déjà repris RefundedSoFar. */
 	FIkkiRefundCost GetRefundCost(int32 RefundedSoFar) const;
 
 private:
@@ -65,11 +58,5 @@ private:
 	/** Index = niveau - 1. */
 	TArray<FLevelRow> Levels;
 
-	struct FClassStats
-	{
-		FIkkiStatDefinition Stats[IkkiStatCount];
-	};
-
-	/** Clé : lettre de la classe, ou '*'. */
-	TMap<TCHAR, FClassStats> StatsByClass;
+	FIkkiStatDefinition Stats[IkkiStatCount];
 };

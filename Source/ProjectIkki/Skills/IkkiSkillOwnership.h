@@ -11,7 +11,7 @@ DECLARE_MULTICAST_DELEGATE(FIkkiOnSkillsOwnedChanged);
 
 /**
  * Compétences achetées, gardées sur le PC, pour chaque avion (classe). Un rang s'achète en crédits (colonne Prix)
- * quand l'avion a atteint son niveau ; les lignes Offert = OUI sont données d'office. Le serveur reçoit les rangs
+ * quand le pilote a atteint son niveau ; les lignes Offert = OUI sont données d'office. Le serveur reçoit les rangs
  * avec l'équipement (UIkkiLoadoutComponent) et lance chaque compétence au rang acheté.
  */
 UCLASS()

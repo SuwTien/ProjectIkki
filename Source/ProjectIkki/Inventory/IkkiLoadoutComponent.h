@@ -3,45 +3,16 @@
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
 #include "Data/IkkiFlightSettings.h"
+#include "Data/IkkiShipSheet.h"
 #include "Data/IkkiStatDefinition.h"
+#include "Inventory/IkkiLoadout.h"
 #include "IkkiLoadoutComponent.generated.h"
-
-/** Classe et équipement monté d'un avion, tels qu'envoyés au serveur puis recopiés à tous. */
-USTRUCT()
-struct FIkkiLoadout
-{
-	GENERATED_BODY()
-
-	/** Lettre de la classe (C, B, S, T), déduite du vaisseau par le serveur ; 0 sans vaisseau. */
-	UPROPERTY()
-	uint8 AircraftClass = 0;
-
-	/** Un identifiant par type d'objet (None = case vide). */
-	UPROPERTY()
-	TArray<FName> Equipped;
-
-	/** Niveau de la classe pilotée (compétences). */
-	UPROPERTY()
-	int32 ClassLevel = 1;
-
-	/** Points placés dans chaque stat pour ce vaisseau (ordre de EIkkiStat). */
-	UPROPERTY()
-	TArray<int32> StatPoints;
-
-	/** Compétences achetées pour cette classe et leur rang (deux listes de même taille). */
-	UPROPERTY()
-	TArray<FName> SkillIds;
-
-	UPROPERTY()
-	TArray<int32> SkillRanks;
-};
 
 /**
  * Équipement de l'avion : le joueur qui pilote envoie ses objets montés (inventaire) au serveur,
- * qui en déduit la classe (celle du vaisseau), vérifie le reste (existe, va dans cette case, convient
- * à la classe) et recopie
- * le résultat à tous. Chaque machine applique alors les mêmes effets (IkkiItemEffects) aux
- * composants : vitesses, vie, dégâts du canon et des missiles, portée de verrouillage.
+ * qui en déduit la classe (celle du vaisseau), vérifie le reste (IkkiLoadoutCheck) et recopie le résultat à tous.
+ * Chaque machine applique alors les mêmes effets aux composants : fiche de l'avion et points du pilote
+ * (UIkkiShipSheets), puis pièces montées (IkkiItemEffects).
  */
 UCLASS(ClassGroup = (Ikki), meta = (BlueprintSpawnableComponent))
 class PROJECTIKKI_API UIkkiLoadoutComponent : public UActorComponent
@@ -54,13 +25,16 @@ public:
 	/** Classe de l'avion (C, B, S, T), une fois connue du serveur ; 0 avant. */
 	TCHAR GetAircraftClass() const { return static_cast<TCHAR>(Loadout.AircraftClass); }
 
-	/** Niveau de la classe pilotée (1 avant d'être connu). */
-	int32 GetClassLevel() const { return Loadout.ClassLevel; }
+	/** Niveau du pilote (1 avant d'être connu). */
+	int32 GetPilotLevel() const { return Loadout.PilotLevel; }
 
 	/** Rang acheté de cette compétence (0 = pas achetée). */
 	int32 GetSkillRank(FName SkillId) const;
 
-	/** Valeur d'une stat d'après les points placés (Data/Stats.csv) : % pour attaque, défense, évasion ; PV pour la vie. */
+	/** Fiche du vaisseau piloté. */
+	const FIkkiShipSheet& GetShipSheet() const;
+
+	/** Valeur d'une stat : avion + points du pilote (en %, sauf vie, bouclier et Flux). */
 	float GetStatValue(EIkkiStat Stat) const;
 
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
@@ -88,9 +62,10 @@ private:
 
 	// Valeurs de base, relevées au démarrage avant tout objet.
 	FIkkiFlightSettings BaseFlight;
-	float BaseMaxHealth = 0.f;
 	float BaseCannonDamage = 0.f;
+	float BaseFireInterval = 0.f;
 	float BaseMissileDamage = 0.f;
+	float BaseMissileCooldown = 0.f;
 	float BaseRange = 0.f;
 
 	FDelegateHandle InventoryChangedHandle;

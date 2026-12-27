@@ -4,9 +4,11 @@
 #include "Combat/IkkiCannonComponent.h"
 #include "Combat/IkkiHealthComponent.h"
 #include "Combat/IkkiMissileLauncherComponent.h"
+#include "Core/IkkiNumberText.h"
 #include "Data/IkkiItemDefinition.h"
 #include "Flight/IkkiFlightComponent.h"
 #include "GameFramework/Pawn.h"
+#include "Inventory/IkkiLoadoutComponent.h"
 #include "Skills/IkkiFluxComponent.h"
 #include "Skills/IkkiSkillComponent.h"
 
@@ -48,6 +50,10 @@ FString IkkiAircraftStats::Describe(const APawn* Pawn, TCHAR Class)
 	if (const UIkkiMissileLauncherComponent* Launcher = Pawn->FindComponentByClass<UIkkiMissileLauncherComponent>())
 	{
 		Lines.Add(FString::Printf(TEXT("D\u00E9g\u00E2ts missile : %d (%d salve(s) par tir)"), FMath::RoundToInt(Launcher->Settings.Damage * Buffs.DamageFactor), Buffs.MissilesPerShot));
+	}
+	if (const UIkkiLoadoutComponent* Loadout = Pawn->FindComponentByClass<UIkkiLoadoutComponent>())
+	{
+		Lines.Add(FString::Printf(TEXT("Cadence : %s %%"), *IkkiNumberText::MakeSigned(Loadout->GetStatValue(EIkkiStat::FireRate))));
 	}
 	if (const UIkkiAimComponent* Aim = Pawn->FindComponentByClass<UIkkiAimComponent>())
 	{

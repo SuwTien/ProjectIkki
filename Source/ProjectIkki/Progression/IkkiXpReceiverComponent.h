@@ -5,9 +5,9 @@
 #include "IkkiXpReceiverComponent.generated.h"
 
 /**
- * Sur l'avion : reçoit l'expérience des mobs abattus et la donne à la classe pilotée
+ * Sur l'avion : reçoit l'expérience des mobs abattus et la donne au pilote
  * (progression gardée sur le PC du joueur). Le serveur décide qui a abattu le mob.
- * Garde le dernier message (« +12 XP », « Niveau 5 ! ») pour le HUD.
+ * Garde le dernier message (« +12 XP », « Pilote Lv5 ! ») pour le HUD.
  */
 UCLASS(ClassGroup = (Ikki), meta = (BlueprintSpawnableComponent))
 class PROJECTIKKI_API UIkkiXpReceiverComponent : public UActorComponent

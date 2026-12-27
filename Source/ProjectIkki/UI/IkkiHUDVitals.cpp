@@ -84,7 +84,7 @@ void AIkkiHUD::DrawVitals(const APawn& ViewedPawn)
 	const UIkkiLoadoutComponent* Loadout = ViewedPawn.FindComponentByClass<UIkkiLoadoutComponent>();
 	if (Loadout && Loadout->GetAircraftClass() != 0)
 	{
-		Paint.Text(FString::Printf(TEXT("%s  %s"), *IkkiAircraftClass::GetName(Loadout->GetAircraftClass()), *IkkiLevelText::Make(Loadout->GetClassLevel())),
+		Paint.Text(FString::Printf(TEXT("%s  %s"), *IkkiAircraftClass::GetName(Loadout->GetAircraftClass()), *IkkiLevelText::Make(Loadout->GetPilotLevel())),
 			FVector2D(FIkkiHudPaint::ScreenMargin + FluxWidth, FluxTop + 18.f), SmallFont, IkkiUiStyle::Text(), 1.f);
 	}
 }

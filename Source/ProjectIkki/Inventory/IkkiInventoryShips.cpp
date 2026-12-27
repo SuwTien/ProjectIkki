@@ -35,7 +35,7 @@ const TArray<FName>& UIkkiInventory::GetShipParts(FName ShipId) const
 bool UIkkiInventory::HasLevelFor(const FIkkiItemDefinition& Ship) const
 {
 	const UIkkiProgression* Progression = GetGameInstance()->GetSubsystem<UIkkiProgression>();
-	return Progression && Progression->GetLevel(IkkiAircraftClass::FromShip(Ship)) >= Ship.Level;
+	return Progression && Progression->GetLevel() >= Ship.Level;
 }
 
 bool UIkkiInventory::PilotShip(FName ShipId)

@@ -495,3 +495,12 @@
 - Personnages existants : armure montée et armures du sac deviennent des vaisseaux ; un double est remboursé au prix de revente. Une armure restée au coffre commun part au hangar par un double-clic.
 - Nouveau personnage : le Chasseur est offert, les autres s'achètent.
 - Les vaisseaux ne tombent plus des mobs, ne se fabriquent plus à l'atelier et ne se revendent pas pour l'instant.
+
+## Étape 31b : niveau du pilote et fiches d'avion (27/12/2026, à tester par Ced)
+- Demandé par Ced (22h36), d'après ses deux fiches d'exemple : un seul niveau de pilote, 1 point par niveau dans huit stats, et des avions qui font rapporter ces points plus ou moins.
+- `Data/Fiches.csv` : une ligne par avion (stats de base, vol, coefficients). `Data/Stats.csv` : ce que donne un point. `Niveaux.csv` : 1 point par niveau. `Flux.csv` disparaît, la recharge est dans la fiche.
+- Vie, bouclier et Flux de départ : comme avant. Nouveau au niveau 1 : un peu d'attaque, d'évasion et de défense selon l'avion, poids (accélération et freinage), vitesse, maniabilité, +20 % de soin pour le Support.
+- La vitesse de l'avion s'ajoute au bonus du moteur. La cadence agit sur le canon et sur la recharge des missiles. La précision se place déjà, mais n'agira qu'à l'étape combat.
+- Canon : le retard d'une image est rattrapé sur la balle suivante, sinon un petit bonus de cadence ne se verrait pas ; il tire donc un peu plus vite qu'avant à certaines vitesses d'affichage.
+- Personnages existants : le pilote prend son meilleur niveau de classe et replace tous ses points (gratuit).
+- La fiche s'affiche à la boutique et au hangar ; au ravitaillement, le bouclier s'affiche maintenant en %.

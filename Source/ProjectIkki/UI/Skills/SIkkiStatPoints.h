@@ -8,10 +8,10 @@ class UGameInstance;
 class UIkkiProgression;
 
 /**
- * Panneau de progression (onglet Niveau et stats) : niveau et expérience de l'avion, points à placer,
+ * Panneau de progression (onglet Niveau et stats) : niveau et expérience du pilote, points à placer,
  * une ligne par stat avec « + » (gratuit) et « − » (reprendre un point, payant, au hangar seulement dans les releases :
  * prix dans Data/Reprise.csv ; cliquables seulement quand le bouton Restat est enfoncé).
- * Les points vont au vaisseau piloté. Tout est relu à chaque image.
+ * Chaque ligne montre ce que donnent l'avion et les points dans le vaisseau piloté. Tout est relu à chaque image.
  */
 class PROJECTIKKI_API SIkkiStatPoints : public SCompoundWidget
 {
@@ -33,8 +33,6 @@ private:
 	void RefundPoint(EIkkiStat Stat);
 
 	UIkkiProgression* GetProgression() const;
-	TCHAR GetClass() const;
-	FName GetShipId() const;
 
 	TWeakObjectPtr<UGameInstance> GameInstance;
 	bool bCanRefund = false;

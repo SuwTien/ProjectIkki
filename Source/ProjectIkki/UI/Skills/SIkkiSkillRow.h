@@ -7,7 +7,7 @@ class UGameInstance;
 
 /**
  * Une ligne de l'onglet Compétences : la case (à glisser sur la barre si achetée, grisée sinon), le rang débloqué,
- * le rang suivant (prix, niveau d'avion requis) et, au hangar, le bouton pour l'acheter.
+ * le rang suivant (prix, niveau du pilote requis) et, au hangar, le bouton pour l'acheter.
  */
 class PROJECTIKKI_API SIkkiSkillRow : public SCompoundWidget
 {

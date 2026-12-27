@@ -8,16 +8,15 @@ namespace
 {
 	/** Colonnes de Niveaux.csv et de Stats.csv. */
 	enum ELevelColumn : int32 { LevelColLevel, LevelColXp, LevelColPoints };
-	enum EStatColumn : int32 { StatColId, StatColName, StatColClass, StatColAtZero, StatColAtMax, StatColUnit };
+	enum EStatColumn : int32 { StatColId, StatColName, StatColPerPoint, StatColUnit, StatColNote };
 
 	/** Identifiants des stats dans Stats.csv, dans l'ordre de EIkkiStat. */
-	const TCHAR* const StatCsvIds[IkkiStatCount] = { TEXT("ATTAQUE"), TEXT("DEFENSE"), TEXT("EVASION"), TEXT("VIE"), TEXT("FLUX") };
+	const TCHAR* const StatCsvIds[IkkiStatCount] = {
+		TEXT("ATTAQUE"), TEXT("PRECISION"), TEXT("CADENCE"), TEXT("EVASION"), TEXT("DEFENSE"), TEXT("VIE"), TEXT("BOUCLIER"), TEXT("FLUX") };
 
-	/** Si Niveaux.csv manque : 100 niveaux, 5 points par niveau, même courbe d'XP que le tableau livré. */
+	/** Si Niveaux.csv manque : 100 niveaux, 1 point par niveau, même courbe d'XP que le tableau livré. */
 	constexpr int32 ProgressionFallbackMaxLevel = 100;
-	constexpr int32 ProgressionFallbackPoints = 5;
-
-	constexpr TCHAR AllClassesKey = TEXT('*');
+	constexpr int32 ProgressionFallbackPoints = 1;
 
 	/** Colonnes de Reprise.csv ; prix si le tableau manque. */
 	enum ERefundColumn : int32 { RefundColFirst, RefundColLast, RefundColItem, RefundColQuantity };
@@ -30,7 +29,7 @@ void UIkkiProgressionRules::Initialize(FSubsystemCollectionBase& Collection)
 	ReadLevels();
 	ReadStats();
 	ReadRefunds();
-	UE_LOG(LogIkkiProgression, Log, TEXT("Progression : %d niveaux, %d points au maximum"), GetMaxLevel(), GetMaxPoints());
+	UE_LOG(LogIkkiProgression, Log, TEXT("Progression : %d niveaux, %d points au maximum"), GetMaxLevel(), GetPointsAtLevel(GetMaxLevel()));
 }
 
 void UIkkiProgressionRules::ReadLevels()
@@ -72,40 +71,28 @@ void UIkkiProgressionRules::ReadLevels()
 
 void UIkkiProgressionRules::ReadStats()
 {
+	// Une stat absente du tableau garde un nom.
+	for (int32 Index = 0; Index < IkkiStatCount; ++Index)
+	{
+		Stats[Index].Name = StatCsvIds[Index];
+	}
 	TArray<TArray<FString>> Rows;
 	IkkiCsv::ReadRows(IkkiCsv::GetDataPath(TEXT("Stats.csv")), Rows);
 	for (const TArray<FString>& Fields : Rows)
 	{
-		if (!Fields.IsValidIndex(StatColAtMax))
+		if (!Fields.IsValidIndex(StatColPerPoint))
 		{
 			continue;
 		}
 		for (int32 Index = 0; Index < IkkiStatCount; ++Index)
 		{
-			if (Fields[StatColId].ToUpper() != StatCsvIds[Index])
+			if (Fields[StatColId].ToUpper() == StatCsvIds[Index])
 			{
-				continue;
+				Stats[Index].Name = Fields[StatColName];
+				Stats[Index].ValuePerPoint = IkkiCsv::ParseFloat(Fields[StatColPerPoint]);
+				Stats[Index].Unit = Fields.IsValidIndex(StatColUnit) ? Fields[StatColUnit] : FString();
+				Stats[Index].Note = Fields.IsValidIndex(StatColNote) ? Fields[StatColNote] : FString();
 			}
-			FIkkiStatDefinition Stat;
-			Stat.Name = Fields[StatColName];
-			Stat.ValueAtZero = IkkiCsv::ParseFloat(Fields[StatColAtZero]);
-			Stat.ValueAtMax = IkkiCsv::ParseFloat(Fields[StatColAtMax]);
-			Stat.Unit = Fields.IsValidIndex(StatColUnit) ? Fields[StatColUnit] : FString();
-			// Une ligne peut viser plusieurs classes (« TS ») ou toutes (« * »).
-			const FString Classes = Fields[StatColClass].IsEmpty() ? FString(TEXT("*")) : Fields[StatColClass].ToUpper();
-			for (const TCHAR Class : Classes)
-			{
-				StatsByClass.FindOrAdd(Class).Stats[Index] = Stat;
-			}
-		}
-	}
-	// Ligne « * » de secours, pour qu'une stat ait toujours un nom.
-	FClassStats& Fallback = StatsByClass.FindOrAdd(AllClassesKey);
-	for (int32 Index = 0; Index < IkkiStatCount; ++Index)
-	{
-		if (Fallback.Stats[Index].Name.IsEmpty())
-		{
-			Fallback.Stats[Index].Name = StatCsvIds[Index];
 		}
 	}
 }
@@ -123,24 +110,6 @@ int32 UIkkiProgressionRules::GetPointsAtLevel(int32 Level) const
 		Total += Levels[Index].Points;
 	}
 	return Total;
-}
-
-const FIkkiStatDefinition& UIkkiProgressionRules::GetStat(TCHAR Class, EIkkiStat Stat) const
-{
-	const int32 Index = static_cast<int32>(Stat);
-	const FClassStats* ForClass = StatsByClass.Find(Class);
-	if (ForClass && !ForClass->Stats[Index].Name.IsEmpty())
-	{
-		return ForClass->Stats[Index];
-	}
-	return StatsByClass.FindChecked(AllClassesKey).Stats[Index];
-}
-
-float UIkkiProgressionRules::GetStatValue(TCHAR Class, EIkkiStat Stat, int32 Points) const
-{
-	const FIkkiStatDefinition& Definition = GetStat(Class, Stat);
-	const float Alpha = FMath::Clamp(float(Points) / FMath::Max(1, GetMaxPoints()), 0.f, 1.f);
-	return FMath::Lerp(Definition.ValueAtZero, Definition.ValueAtMax, Alpha);
 }
 
 void UIkkiProgressionRules::ReadRefunds()

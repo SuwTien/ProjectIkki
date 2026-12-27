@@ -12,10 +12,9 @@
 #include "Inventory/IkkiInventory.h"
 #include "Inventory/IkkiItemCatalog.h"
 #include "Inventory/IkkiItemEffects.h"
+#include "Inventory/IkkiShipSheets.h"
 #include "Net/UnrealNetwork.h"
 #include "Progression/IkkiProgression.h"
-#include "Progression/IkkiProgressionRules.h"
-#include "Skills/IkkiSkillCatalog.h"
 #include "Skills/IkkiSkillOwnership.h"
 #include "Supply/IkkiSupplyRules.h"
 #include "UI/NameTags/IkkiNameTagComponent.h"
@@ -53,17 +52,15 @@ void UIkkiLoadoutComponent::BeginPlay()
 	{
 		BaseFlight = Flight->Settings;
 	}
-	if (const UIkkiHealthComponent* Health = OwningActor->FindComponentByClass<UIkkiHealthComponent>())
-	{
-		BaseMaxHealth = Health->MaxHealth;
-	}
 	if (const UIkkiCannonComponent* Cannon = OwningActor->FindComponentByClass<UIkkiCannonComponent>())
 	{
 		BaseCannonDamage = Cannon->Settings.Damage;
+		BaseFireInterval = Cannon->Settings.FireInterval;
 	}
 	if (const UIkkiMissileLauncherComponent* Launcher = OwningActor->FindComponentByClass<UIkkiMissileLauncherComponent>())
 	{
 		BaseMissileDamage = Launcher->Settings.Damage;
+		BaseMissileCooldown = Launcher->Settings.Cooldown;
 	}
 	if (const UIkkiAimComponent* Aim = OwningActor->FindComponentByClass<UIkkiAimComponent>())
 	{
@@ -142,14 +139,13 @@ void UIkkiLoadoutComponent::SendLocalLoadout()
 	}
 	FIkkiLoadout Requested; // La classe sera déduite du vaisseau par le serveur.
 	Requested.Equipped = Inventory->GetEquippedIds();
-	// Progression (gardée sur le PC) : niveau de la classe et points du vaisseau.
+	// Progression (gardée sur le PC) : niveau et points du pilote.
 	if (const UIkkiProgression* Progression = GetLoadoutSubsystem<UIkkiProgression>(*this))
 	{
-		const FName ShipId = Requested.Equipped.IsValidIndex(static_cast<int32>(EIkkiItemType::Ship)) ? Requested.Equipped[static_cast<int32>(EIkkiItemType::Ship)] : NAME_None;
-		Requested.ClassLevel = Progression->GetLevel(Inventory->GetAircraftClass());
+		Requested.PilotLevel = Progression->GetLevel();
 		for (int32 Index = 0; Index < IkkiStatCount; ++Index)
 		{
-			Requested.StatPoints.Add(Progression->GetStatPoints(ShipId, static_cast<EIkkiStat>(Index)));
+			Requested.StatPoints.Add(Progression->GetStatPoints(static_cast<EIkkiStat>(Index)));
 		}
 	}
 	if (const UIkkiSkillOwnership* Owned = GetLoadoutSubsystem<UIkkiSkillOwnership>(*this))
@@ -161,58 +157,12 @@ void UIkkiLoadoutComponent::SendLocalLoadout()
 
 void UIkkiLoadoutComponent::ServerSetLoadout_Implementation(const FIkkiLoadout& Requested)
 {
-	const UIkkiItemCatalog* Catalog = GetLoadoutSubsystem<UIkkiItemCatalog>(*this);
-	constexpr int32 SlotCount = IkkiEquipmentSlotCount;
-	auto FindInSlot = [Catalog, &Requested](int32 Type) -> const FIkkiItemDefinition*
+	const UGameInstance* GameInstance = GetWorld()->GetGameInstance();
+	if (!GameInstance)
 	{
-		const FIkkiItemDefinition* Item = Catalog && Requested.Equipped.IsValidIndex(Type) ? Catalog->Find(Requested.Equipped[Type]) : nullptr;
-		return Item && static_cast<int32>(Item->Type) == Type ? Item : nullptr;
-	};
-
-	// Le serveur ne garde que ce qui est permis : la classe vient du vaisseau, le reste doit aller avec.
-	const FIkkiItemDefinition* Ship = FindInSlot(static_cast<int32>(EIkkiItemType::Ship));
-	const TCHAR Class = Ship ? IkkiAircraftClass::FromShip(*Ship) : 0;
-
-	FIkkiLoadout Checked;
-	Checked.AircraftClass = static_cast<uint8>(Class);
-	Checked.Equipped.Init(NAME_None, SlotCount);
-	for (int32 Type = 0; Type < SlotCount; ++Type)
-	{
-		const FIkkiItemDefinition* Item = FindInSlot(Type);
-		if (Item && (Item == Ship || Item->FitsClass(Class)))
-		{
-			Checked.Equipped[Type] = Item->Id;
-		}
+		return;
 	}
-	// Progression : dans les limites des règles (niveau maximum, points gagnés à ce niveau).
-	const UIkkiProgressionRules* Rules = GetLoadoutSubsystem<UIkkiProgressionRules>(*this);
-	const int32 MaxLevel = Rules ? Rules->GetMaxLevel() : 1;
-	Checked.ClassLevel = FMath::Clamp(Requested.ClassLevel, 1, MaxLevel);
-	const int32 MaxPoints = Rules ? Rules->GetPointsAtLevel(Checked.ClassLevel) : 0;
-	int32 TotalPoints = 0;
-	Checked.StatPoints.Init(0, IkkiStatCount);
-	for (int32 Index = 0; Index < IkkiStatCount && Requested.StatPoints.IsValidIndex(Index); ++Index)
-	{
-		Checked.StatPoints[Index] = FMath::Max(0, Requested.StatPoints[Index]);
-		TotalPoints += Checked.StatPoints[Index];
-	}
-	if (TotalPoints > MaxPoints)
-	{
-		Checked.StatPoints.Init(0, IkkiStatCount);
-	}
-	// Compétences : un rang qui existe, de la classe, dont le niveau requis est atteint.
-	const UIkkiSkillCatalog* SkillCatalog = GetLoadoutSubsystem<UIkkiSkillCatalog>(*this);
-	for (int32 Index = 0; SkillCatalog && Index < Requested.SkillIds.Num() && Requested.SkillRanks.IsValidIndex(Index); ++Index)
-	{
-		const int32 Rank = Requested.SkillRanks[Index];
-		const FIkkiSkillDefinition* Skill = Rank > 0 ? SkillCatalog->FindRank(Requested.SkillIds[Index], Rank) : nullptr;
-		if (Skill && Skill->Rank == Rank && Skill->Level <= Checked.ClassLevel && Skill->FitsClass(Class))
-		{
-			Checked.SkillIds.Add(Skill->Id);
-			Checked.SkillRanks.Add(Rank);
-		}
-	}
-	Loadout = Checked;
+	Loadout = IkkiLoadoutCheck::Validate(Requested, *GameInstance);
 	ApplyLoadout(); // Le serveur ne reçoit pas OnRep.
 }
 
@@ -243,16 +193,25 @@ void UIkkiLoadoutComponent::ApplyLoadout()
 		}
 	}
 
-	// Bouclier et réserves de munitions de cette classe (Ravitaillement.csv).
+	// Réserves de munitions de cette classe (Ravitaillement.csv).
 	const UIkkiSupplyRules* Supplies = GetLoadoutSubsystem<UIkkiSupplyRules>(*this);
 	auto GetSupplyMax = [this, Supplies](EIkkiSupply Supply) { return Supplies ? Supplies->Get(Supply, GetAircraftClass()).Maximum : 0; };
+
+	// Fiche de l'avion ; les bonus de vitesse de l'avion et du moteur s'additionnent.
+	const FIkkiShipSheet& Sheet = GetShipSheet();
+	const float SpeedFactor = FMath::Max(0.2f, Stats.SpeedFactor + (Sheet.Speed - 100.f) / 100.f);
+	const float HandlingFactor = Sheet.Handling / 100.f;
+	const float RateFactor = FMath::Max(0.2f, 1.f + GetStatValue(EIkkiStat::FireRate) / 100.f);
 
 	AActor* OwningActor = GetOwner();
 	if (UIkkiFlightComponent* Flight = OwningActor->FindComponentByClass<UIkkiFlightComponent>())
 	{
-		Flight->Settings.SlowSpeed = BaseFlight.SlowSpeed * Stats.SpeedFactor;
-		Flight->Settings.NormalSpeed = BaseFlight.NormalSpeed * Stats.SpeedFactor;
-		Flight->Settings.FastSpeed = BaseFlight.FastSpeed * Stats.SpeedFactor;
+		Flight->Settings.SlowSpeed = BaseFlight.SlowSpeed * SpeedFactor;
+		Flight->Settings.NormalSpeed = BaseFlight.NormalSpeed * SpeedFactor;
+		Flight->Settings.FastSpeed = BaseFlight.FastSpeed * SpeedFactor;
+		Flight->Settings.Acceleration = BaseFlight.Acceleration * 100.f / Sheet.Weight;
+		Flight->Settings.MaxYawRate = BaseFlight.MaxYawRate * HandlingFactor;
+		Flight->Settings.MaxPitchRate = BaseFlight.MaxPitchRate * HandlingFactor;
 	}
 	if (UIkkiHullComponent* Hull = OwningActor->FindComponentByClass<UIkkiHullComponent>())
 	{
@@ -260,17 +219,19 @@ void UIkkiLoadoutComponent::ApplyLoadout()
 	}
 	if (UIkkiHealthComponent* Health = OwningActor->FindComponentByClass<UIkkiHealthComponent>())
 	{
-		Health->SetMaxHealth(BaseMaxHealth + Stats.BonusHealth + GetStatValue(EIkkiStat::Health));
-		Health->SetMaxHullShield(GetSupplyMax(EIkkiSupply::Shield));
+		Health->SetMaxHealth(GetStatValue(EIkkiStat::Health));
+		Health->SetMaxHullShield(GetStatValue(EIkkiStat::Shield));
 	}
 	if (UIkkiCannonComponent* Cannon = OwningActor->FindComponentByClass<UIkkiCannonComponent>())
 	{
 		Cannon->Settings.Damage = Stats.CannonDamage >= 0.f ? Stats.CannonDamage : BaseCannonDamage;
+		Cannon->Settings.FireInterval = BaseFireInterval / RateFactor;
 		Cannon->Ammo.SetMax(GetSupplyMax(EIkkiSupply::Cannon));
 	}
 	if (UIkkiMissileLauncherComponent* Launcher = OwningActor->FindComponentByClass<UIkkiMissileLauncherComponent>())
 	{
 		Launcher->Settings.Damage = Stats.MissileDamage >= 0.f ? Stats.MissileDamage : BaseMissileDamage;
+		Launcher->Settings.Cooldown = BaseMissileCooldown / RateFactor;
 		Launcher->Ammo.SetMax(GetSupplyMax(EIkkiSupply::Missile));
 	}
 	if (UIkkiAimComponent* Aim = OwningActor->FindComponentByClass<UIkkiAimComponent>())
@@ -279,15 +240,23 @@ void UIkkiLoadoutComponent::ApplyLoadout()
 	}
 	if (UIkkiNameTagComponent* NameTag = OwningActor->FindComponentByClass<UIkkiNameTagComponent>())
 	{
-		NameTag->SetLevel(Loadout.ClassLevel);
+		NameTag->SetLevel(Loadout.PilotLevel);
 	}
+}
+
+const FIkkiShipSheet& UIkkiLoadoutComponent::GetShipSheet() const
+{
+	static const FIkkiShipSheet NoSheet;
+	const UIkkiShipSheets* Sheets = GetLoadoutSubsystem<UIkkiShipSheets>(*this);
+	return Sheets ? Sheets->Get(Loadout.GetShipId()) : NoSheet;
 }
 
 float UIkkiLoadoutComponent::GetStatValue(EIkkiStat Stat) const
 {
-	const UIkkiProgressionRules* Rules = GetLoadoutSubsystem<UIkkiProgressionRules>(*this);
+	const UIkkiShipSheets* Sheets = GetLoadoutSubsystem<UIkkiShipSheets>(*this);
 	const int32 Index = static_cast<int32>(Stat);
-	return Rules && Loadout.StatPoints.IsValidIndex(Index) ? Rules->GetStatValue(GetAircraftClass(), Stat, Loadout.StatPoints[Index]) : 0.f;
+	const int32 Points = Loadout.StatPoints.IsValidIndex(Index) ? Loadout.StatPoints[Index] : 0;
+	return Sheets ? Sheets->GetStatValue(Loadout.GetShipId(), Stat, Points) : 0.f;
 }
 
 int32 UIkkiLoadoutComponent::GetSkillRank(FName SkillId) const

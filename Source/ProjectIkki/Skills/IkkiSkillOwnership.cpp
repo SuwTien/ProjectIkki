@@ -83,7 +83,7 @@ UIkkiSkillOwnership::EBuyResult UIkkiSkillOwnership::CanBuyNext(TCHAR Class, FNa
 		return EBuyResult::WrongClass;
 	}
 	const UIkkiProgression* Progression = GetGameInstance()->GetSubsystem<UIkkiProgression>();
-	if (!Progression || Progression->GetLevel(Class) < Next->Level)
+	if (!Progression || Progression->GetLevel() < Next->Level)
 	{
 		return EBuyResult::LevelTooLow;
 	}

@@ -195,7 +195,9 @@ void UIkkiSkillComponent::Apply(const FIkkiSkillDefinition& Skill, FName SourceI
 	{
 		if (Health)
 		{
-			Health->Heal(Skill.Power);
+			// Bonus de soin de l'avion qui lance.
+			const UIkkiLoadoutComponent* Healer = Caster.FindComponentByClass<UIkkiLoadoutComponent>();
+			Health->Heal(Skill.Power * (1.f + (Healer ? Healer->GetShipSheet().Healing : 0.f) / 100.f));
 		}
 		return;
 	}
@@ -266,7 +268,7 @@ FIkkiBuffStats UIkkiSkillComponent::ComputeStats() const
 {
 	FIkkiBuffStats Stats;
 	const float Now = GetNetTime();
-	// Points placés (progression), puis buffs en cours.
+	// Avion et points du pilote, puis buffs en cours : tout s'additionne.
 	const UIkkiLoadoutComponent* Loadout = GetOwner()->FindComponentByClass<UIkkiLoadoutComponent>();
 	float Attack = Loadout ? Loadout->GetStatValue(EIkkiStat::Attack) : 0.f;
 	float Defense = Loadout ? Loadout->GetStatValue(EIkkiStat::Defense) : 0.f;

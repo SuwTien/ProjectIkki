@@ -4,12 +4,12 @@
 #include "Engine/GameInstance.h"
 #include "Inventory/IkkiInventory.h"
 #include "Inventory/IkkiItemCatalog.h"
-#include "Inventory/IkkiItemEffects.h"
 #include "Progression/IkkiProgression.h"
+#include "UI/Inventory/SIkkiShipSheetView.h"
 #include "UI/Kit/IkkiUiStyle.h"
 #include "UI/Kit/SIkkiCard.h"
 #include "UI/Town/SIkkiShopBrowser.h"
-#include "Widgets/SBoxPanel.h"
+#include "Widgets/Layout/SScrollBox.h"
 #include "Widgets/Text/STextBlock.h"
 
 void SIkkiShipsPage::Construct(const FArguments& InArgs)
@@ -76,7 +76,6 @@ void SIkkiShipsPage::PilotShip(FName ShipId)
 
 TSharedRef<SWidget> SIkkiShipsPage::MakeShipDetails(const FIkkiItemDefinition& Ship) const
 {
-	const TCHAR Class = IkkiAircraftClass::FromShip(Ship);
 	TArray<FString> Parts;
 	for (const FName PartId : Inventory->GetShipParts(Ship.Id))
 	{
@@ -88,17 +87,17 @@ TSharedRef<SWidget> SIkkiShipsPage::MakeShipDetails(const FIkkiItemDefinition& S
 	}
 	const FString PartsText = Parts.IsEmpty() ? FString(TEXT("aucune pi\u00E8ce")) : FString::Join(Parts, TEXT(", "));
 
-	return SNew(SVerticalBox)
-		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 4.f)
+	return SNew(SScrollBox)
+		+ SScrollBox::Slot().Padding(0.f, 0.f, 0.f, 6.f)
 		[
-			SIkkiShopBrowser::MakeLine(FText::FromString(TEXT("Effet")), FText::FromString(IkkiItemEffects::GetEffectText(Ship)))
+			SIkkiShopBrowser::MakeLine(FText::FromString(TEXT("Ton niveau de pilote")),
+				FText::FromString(IkkiLevelText::Make(Progression.IsValid() ? Progression->GetLevel() : 1)))
 		]
-		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 4.f)
+		+ SScrollBox::Slot().Padding(0.f, 0.f, 0.f, 6.f)
 		[
-			SIkkiShopBrowser::MakeLine(FText::FromString(FString::Printf(TEXT("Ton niveau de %s"), *IkkiAircraftClass::GetName(Class).ToLower())),
-				FText::FromString(IkkiLevelText::Make(Progression.IsValid() ? Progression->GetLevel(Class) : 1)))
+			SNew(SIkkiShipSheetView).GameInstance(Inventory->GetGameInstance()).ShipId(Ship.Id)
 		]
-		+ SVerticalBox::Slot().AutoHeight()
+		+ SScrollBox::Slot()
 		[
 			SNew(STextBlock)
 			.Text(FText::FromString(FString::Printf(TEXT("Mont\u00E9 : %s"), *PartsText)))
