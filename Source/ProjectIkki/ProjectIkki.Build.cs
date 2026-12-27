@@ -14,6 +14,7 @@ public class ProjectIkki : ModuleRules
 			"Core",
 			"CoreUObject",
 			"Engine",
+			"AudioExtensions",
 			"InputCore",
 			"EnhancedInput",
 			"ProceduralMeshComponent",
