@@ -438,3 +438,13 @@
 ## Release 0.16 (27/12/2026)
 - Demandée par Ced (01h20). Faite depuis 4db7b54, 321 Mo : la 0.15, plus l'armure qui se change partout en ville.
 - Lancée 45 s sans affichage ni Steam, sans plantage. Rien n'a été essayé à deux. Ced l'envoie lui-même sur itch.io.
+
+## Fuite de mémoire en vol (27/12/2026, à tester)
+- Signalé par Ced (02h12) : la mémoire vidéo se remplit, puis la RAM, puis le jeu plante. Windows a relevé 79 Go pour la 0.16.
+- Cause, depuis la 0.13 : le cadran de vol rechargeait ses images à chaque image affichée, sans jamais libérer les copies.
+- `IkkiIconLibrary::LoadDataTexture` garde maintenant chaque image chargée et la rend à chaque demande.
+- Mesuré dans l'éditeur (`-game`, zone 0) : avant, 15 Go après une quarantaine de secondes de vol ; après, stable pendant une minute (2,9 Go de RAM, 534 Mo de mémoire vidéo). Stable aussi en ville.
+
+## Release 0.17 (27/12/2026)
+- Accord de Ced (02h13). Faite depuis 4ae14f1, 321 Mo : la 0.16, plus la fuite de mémoire corrigée.
+- Lancée 45 s sur l'accueil, sans fenêtre ni Steam : pas de plantage, mémoire stable. Le vol a été mesuré dans l'éditeur, pas dans la release. Rien n'a été essayé à deux, et elle n'est pas sur itch.io.
