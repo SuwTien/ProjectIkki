@@ -136,6 +136,8 @@ Le **chasseur** peut enchaîner les tonneaux d'esquive presque sans temps de rec
 - **Redistribuer** ses points : contre des crédits du jeu, ou grâce à des missions.
 - **Jeu gratuit** : on ne paie que le cosmétique et le confort (rangements d'inventaire), jamais ce qui rend plus fort.
 
+**Nouvelle mécanique des stats, de l'équipement et des enchantes (Ced, 27/12/2026)** : voir `EQUIPEMENT.md`. Pas encore codée. Elle remplacera notamment deux règles de la section 4 : canon et missile communs à toutes les classes, et moteur réservé à la classe. Les règles ci-dessous restent celles du jeu actuel.
+
 ### Règles des niveaux (Ced, 22/12/2026, étape 23)
 
 - Chaque avion (classe) monte de niveau séparément, jusqu'au niveau 100. **Pas de niveau de joueur** (Ced, 22/12 19h30). Chaque niveau donne **5 points** à placer : **500 points** au maximum (`Data/Niveaux.csv`, colonne Points).
