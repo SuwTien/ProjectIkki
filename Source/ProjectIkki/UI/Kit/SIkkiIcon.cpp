@@ -47,7 +47,7 @@ void SIkkiIcon::Construct(const FArguments& InArgs)
 			[
 				SNew(SImage)
 				.Image_Lambda([this]() { return GetImage(); })
-				.ColorAndOpacity_Lambda([this]() { return Color.Get(); })
+				.ColorAndOpacity(this, &SIkkiIcon::GetImageColor)
 				.Visibility_Lambda([this]() { return HasImage() ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
 			]
 			+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)
@@ -83,6 +83,13 @@ void SIkkiIcon::Construct(const FArguments& InArgs)
 FText SIkkiIcon::MakeLevelText(int32 Level)
 {
 	return FText::FromString(FString::Printf(TEXT("LV.%d"), Level));
+}
+
+FSlateColor SIkkiIcon::GetImageColor() const
+{
+	const FSlateColor Tint = Color.Get();
+	// Une photo garde ses couleurs ; seule la transparence de la case s'applique.
+	return IkkiIconLibrary::IsColored(IconName.Get()) ? FSlateColor(FLinearColor(1.f, 1.f, 1.f, Tint.GetSpecifiedColor().A)) : Tint;
 }
 
 const FSlateBrush* SIkkiIcon::GetImage() const

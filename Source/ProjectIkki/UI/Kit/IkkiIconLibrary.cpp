@@ -68,6 +68,11 @@ const FSlateBrush* IkkiIconLibrary::FindBrush(FName IconName)
 	return Icon ? Icon->Brush.Get() : nullptr;
 }
 
+bool IkkiIconLibrary::IsColored(FName IconName)
+{
+	return IconName.ToString().StartsWith(TEXT("avion_"));
+}
+
 UTexture2D* IkkiIconLibrary::FindTexture(FName IconName)
 {
 	const FIkkiLoadedIcon* Icon = LoadIkkiIcon(IconName);

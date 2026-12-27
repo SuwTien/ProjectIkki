@@ -12,7 +12,7 @@ import bpy
 from bpy_extras.object_utils import world_to_camera_view
 from mathutils import Vector
 
-ICON_SIZE = 256
+ICON_SIZE = 128  # Comme les autres icônes : plus grand, l'image scintille dans les petites cases.
 MARGIN = 1.04  # Un peu d'air autour de l'avion.
 VIEW_FROM = Vector((1.0, -1.0, 1.35))  # De trois quarts avant, vu d'en haut (le nez est vers +X) : remplit bien une case carrée.
 # Direction d'où vient la lumière, force, couleur : une principale, une turquoise en contre-jour, une douce de face.

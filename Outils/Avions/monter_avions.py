@@ -12,14 +12,15 @@ import bpy
 from mathutils import Matrix, Vector
 
 # Un avion de plus = une ligne ici, une dans Data/Avions.csv, et son nom dans la colonne Avion des armures.
+# Nom du fichier = classe + niveau de l'armure (chasseur_1, chasseur_10...) : repère seulement, le niveau lu par le jeu est celui de Blindages.csv.
 # Nom du fichier : (modèle d'origine, image de l'animation, pièces gardées ; None = pas d'animation, toutes les pièces visibles).
 KIT = "star_sparrow_modular_spaceship.glb"
 SHIPS = {
-    "chasseur": (KIT, 220, None),
-    "bombardier": (KIT, 85, None),
-    "support": (KIT, 145, None),  # Même allure que « tank », mais son propre fichier.
+    "chasseur_1": (KIT, 220, None),
+    "bombardier_1": (KIT, 85, None),
+    "support_1": (KIT, 145, None),  # Même allure que « tank » (ancien avion du tank, gardé), mais son propre fichier.
     "tank": (KIT, 145, None),
-    "practica": ("practica_-_texturizado_con_substance_painter.glb", None, None),  # Armure du tank (Ced, 27/12).
+    "tank_1": ("practica_-_texturizado_con_substance_painter.glb", None, None),  # Armure du tank (Ced, 27/12).
 }
 HIDDEN_SCALE = 0.05  # En dessous, la pièce est rangée (échelle presque nulle).
 SHIP_LENGTH = 6.0  # Mètres, dans la plus grande dimension horizontale.

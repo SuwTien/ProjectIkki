@@ -473,3 +473,9 @@
 ## Release 0.19 (27/12/2026)
 - Demandée par Ced (12h37). Faite depuis 759de82, 347 Mo : la 0.18, plus l'avion nommé par chaque armure, l'avion de MatiasMyma pour le tank et les auteurs des avions cités à l'accueil. `CREDITS.md` est dans le paquet.
 - Lancée 40 s sur l'accueil, sans affichage ni Steam : pas de plantage, mémoire stable. Les cinq modèles sont dans le paquet, mais l'avion du tank n'a été vu en vol que dans l'éditeur, pas dans la release. Rien n'a été essayé à deux. Ced l'envoie lui-même sur itch.io.
+
+## Icônes des armures (27/12/2026, à tester par Ced)
+- Demandé par Ced (12h38) : l'icône de chaque armure est tirée de son vrai avion 3D. Images validées par Ced (12h42).
+- `Outils/Avions/icones_avions.py` (Blender) photographie les avions d'`import/montes/` : `Data/Icones/avion_<nom>.png`, en couleurs, fond transparent. Une image dont le nom commence par `avion_` n'est pas teintée par le jeu.
+- Nouvel avion : lancer l'outil avec son nom, puis écrire `avion_<nom>` dans la colonne Icone de `Blindages.csv`.
+- Noms (Ced, 12h43) : avions et icônes s'appellent classe + niveau : `chasseur_1`, `bombardier_1`, `support_1`, `tank_1` (l'ancien `practica`). Le niveau lu par le jeu reste celui de la ligne de `Blindages.csv` ; il est affiché, mais n'empêche pas encore de monter l'armure.

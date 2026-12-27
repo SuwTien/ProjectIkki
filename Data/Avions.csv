@@ -1,6 +1,6 @@
 ﻿Id;Modele;Longueur
-chasseur;/Game/Avions/chasseur/StaticMeshes/chasseur.chasseur;600
-bombardier;/Game/Avions/bombardier/StaticMeshes/bombardier.bombardier;600
-support;/Game/Avions/support/StaticMeshes/support.support;600
+chasseur_1;/Game/Avions/chasseur_1/StaticMeshes/chasseur_1.chasseur_1;600
+bombardier_1;/Game/Avions/bombardier_1/StaticMeshes/bombardier_1.bombardier_1;600
+support_1;/Game/Avions/support_1/StaticMeshes/support_1.support_1;600
 tank;/Game/Avions/tank/StaticMeshes/tank.tank;600
-practica;/Game/Avions/practica/StaticMeshes/practica.practica;600
+tank_1;/Game/Avions/tank_1/StaticMeshes/tank_1.tank_1;600
