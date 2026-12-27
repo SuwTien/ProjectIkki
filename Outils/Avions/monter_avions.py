@@ -11,9 +11,14 @@ import sys
 import bpy
 from mathutils import Matrix, Vector
 
+sys.dont_write_bytecode = True  # Pas de dossier __pycache__ dans le dépôt.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from hybrides import HYBRIDS
+
 # Un avion de plus = une ligne ici, une dans Data/Avions.csv, et son nom dans la colonne Avion des vaisseaux.
 # Nom du fichier = classe + niveau du vaisseau (chasseur_1, chasseur_10...) : repère seulement, le niveau lu par le jeu est celui de Vaisseaux.csv.
 # Nom du fichier : (modèle d'origine, image de l'animation, pièces gardées ; None = pas d'animation, toutes les pièces visibles).
+# Les hybrides, montés pièce par pièce, sont dans hybrides.py.
 KIT = "star_sparrow_modular_spaceship.glb"
 SHIPS = {
     "chasseur_1": (KIT, 220, None),
@@ -26,10 +31,34 @@ HIDDEN_SCALE = 0.05  # En dessous, la pièce est rangée (échelle presque nulle
 SHIP_LENGTH = 6.0  # Mètres, dans la plus grande dimension horizontale.
 
 folder, output, *wanted = sys.argv[sys.argv.index("--") + 1:]
+SHIPS.update({name: (KIT, None, pieces) for name, pieces in HYBRIDS.items()})
 assert set(wanted) <= set(SHIPS), "Avion inconnu"
 os.makedirs(output, exist_ok=True)
 scene = bpy.context.scene
 loaded = None
+
+
+def show_frame(frame):
+    if frame is not None:
+        scene.frame_set(frame)
+    bpy.context.view_layer.update()
+
+
+def list_pieces(parts, frame, kept):
+    """Pièces de l'avion et leur place : la liste d'un hybride, ou les pièces visibles à l'image donnée."""
+    if isinstance(kept, list):
+        by_name = {p.parent.name.replace("StarSparrow_", "").rsplit("_", 1)[0]: p for p in parts}
+        pieces = []
+        for label, image, move in kept:
+            show_frame(image)
+            place = by_name[label].matrix_world.copy()
+            pieces.append((by_name[label], move(place) @ place if move else place))
+        return pieces
+    show_frame(frame)
+    return [(p, p.matrix_world.copy()) for p in parts
+        if (frame is None or p.matrix_world.to_scale()[0] >= HIDDEN_SCALE)
+        and (not kept or p.parent.name.replace("StarSparrow_", "").startswith(kept))]
+
 
 for name, (source, frame, kept) in SHIPS.items():
     if wanted and name not in wanted:
@@ -40,16 +69,10 @@ for name, (source, frame, kept) in SHIPS.items():
         bpy.ops.import_scene.gltf(filepath=os.path.join(os.path.abspath(folder), source))
         parts = [o for o in scene.objects if o.type == "MESH"]
         loaded = source
-    if frame is not None:
-        scene.frame_set(frame)
-    bpy.context.view_layer.update()
     copies = []
-    for part in parts:
-        label = part.parent.name.replace("StarSparrow_", "")
-        if (frame is not None and part.matrix_world.to_scale()[0] < HIDDEN_SCALE) or (kept and not label.startswith(kept)):
-            continue
+    for part, place in list_pieces(parts, frame, kept):
         copy = bpy.data.objects.new(name, part.data.copy())
-        copy.data.transform(part.matrix_world)
+        copy.data.transform(place)
         scene.collection.objects.link(copy)
         copies.append(copy)
     bpy.ops.object.select_all(action="DESELECT")
