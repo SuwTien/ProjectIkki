@@ -1,6 +1,6 @@
 ﻿Id;Nom;ParPoint;Unite;Note
 ATTAQUE;Attaque;0,5;%;
-PRECISION;Précision;0,2;%;effet à venir
+PRECISION;Précision;0,2;%;
 CADENCE;Cadence;0,2;%;
 EVASION;Évasion;0,2;%;
 DEFENSE;Défense;0,2;%;

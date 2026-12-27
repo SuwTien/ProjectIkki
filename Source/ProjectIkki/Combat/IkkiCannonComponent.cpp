@@ -3,6 +3,7 @@
 
 #include "Combat/IkkiAimComponent.h"
 #include "Combat/IkkiHealthComponent.h"
+#include "Combat/IkkiHitRoll.h"
 #include "Combat/IkkiTargetableComponent.h"
 #include "Core/IkkiNetLibrary.h"
 #include "GameFramework/Actor.h"
@@ -44,9 +45,13 @@ void UIkkiCannonComponent::TickComponent(float DeltaTime, ELevelTick TickType, F
 	}
 
 	Cooldown -= DeltaTime;
-	if (bTriggerHeld && Cooldown <= 0.f && Ammo.TryUse())
+	if (bTriggerHeld && Cooldown <= 0.f && !Ammo.IsEmpty())
 	{
-		FireOnce();
+		const int32 Rounds = Settings.Shots * Settings.Rounds;
+		for (int32 Round = 0; Round < Rounds && Ammo.TryUse(); ++Round)
+		{
+			FireOnce();
+		}
 		// Le retard d'une image compte pour la balle suivante : la cadence est exacte à toute vitesse d'affichage.
 		Cooldown = FMath::Max(0.f, Cooldown + Settings.FireInterval);
 	}
@@ -64,10 +69,10 @@ void UIkkiCannonComponent::FireOnce()
 	FVector ViewLocation, ViewDirection;
 	AimComponent->GetView(ViewLocation, ViewDirection);
 
-	// Touche assurée si la cible ciblée est dans le cercle et à portée ; sinon la balle se perd vers le centre de l'écran.
+	// Cible ciblée dans le cercle et à portée : tirage au sort (précision moins évasion). Sinon la balle se perd vers le centre de l'écran.
 	// Ce que le tireur voit sur son écran fait foi (le serveur vérifie seulement que c'est possible).
 	UIkkiTargetableComponent* Target = AimComponent->GetLockedTarget();
-	AActor* HitActor = (Target && CanHitLockedTarget()) ? Target->GetOwner() : nullptr;
+	AActor* HitActor = (Target && CanHitLockedTarget() && IkkiHitRoll::Roll(Settings.HitChance, *Target->GetOwner())) ? Target->GetOwner() : nullptr;
 	const FVector MissEnd = ViewLocation + ViewDirection * Settings.Range;
 	AddTracerTo(HitActor, MissEnd);
 
@@ -143,5 +148,5 @@ void UIkkiCannonComponent::MulticastShot_Implementation(AActor* HitActor, FVecto
 
 bool UIkkiCannonComponent::CanHitLockedTarget() const
 {
-	return Aim.IsValid() && Aim->IsLockedTargetInAimWithin(Settings.Range);
+	return Aim.IsValid() && Aim->IsLockedTargetInAimWithin(Settings.Range, Settings.AimHalfAngle);
 }

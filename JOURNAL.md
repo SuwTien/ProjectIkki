@@ -536,3 +536,11 @@
 - Demandé par Ced (0h05) : une jolie fiche au survol, petite écriture, hauteur selon le nombre d'informations, la même pour tout. Nom et niveau sur la même ligne, stats dessous, avions compatibles en bas, toujours par leurs noms (jamais « tous »). Les armes d'abord, les moteurs ensuite.
 - Remplace les deux vieilles bulles (objets, compétences) et apparaît aussi sur les cartes des boutiques, de l'atelier, du hangar et sur les ingrédients.
 - Armes : seuls les dégâts sont propres à chaque arme. Le reste de la fiche, dans l'ordre donné par Ced (0h09 : tirs, dégâts, probabilité de toucher, cadence, portée, angle de visée), montre les réglages communs d'aujourd'hui, dont 100 % de chances de toucher. Les armes du Tank et les missiles du Bombardier n'existent pas encore.
+
+## Étape 30 : de vraies stats pour chaque arme (28/12/2026, à tester par Ced)
+- Demandé par Ced (0h09 à 0h12), d'après son exemple du chasseur de niveau 10. Nouvelles colonnes de `Canons.csv` et `Missiles.csv` : Tirs, Munitions, Toucher, Portee (m), Angle (degrés depuis le centre de l'écran), puis Cadence (tirs/s), ou Recharge (s), Vitesse (km/h) et Braquage (degrés/s). Le jeu s'en sert en vol et la fiche les affiche.
+- Niveau 10 = les chiffres de Ced ; niveau 1 = un peu en dessous, choisis par Claude, provisoires. Unités de la vitesse et de la portée supposées : km/h et m.
+- Toucher : un tirage par balle, et un à l'arrivée du missile. Chance = arme + précision (avion et points du pilote, qui sert enfin) - évasion de la cible, 10 % au minimum. Les mobs n'ont pas d'évasion.
+- Ced (0h12) : le tonneau n'esquive que les missiles. Il ne sert donc plus contre les boules des mobs ; il marche encore contre leurs missiles et les kamikazes.
+- Le cercle à l'écran est celui du canon ; il passe à l'orange dès que la cible verrouillée est dans l'angle d'acquisition du missile, même hors du cercle.
+- Pas encore fait : armes propres au Tank, missiles propres au Bombardier.

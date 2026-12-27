@@ -3,6 +3,9 @@
 #include "CoreMinimal.h"
 #include "Data/IkkiItemDefinition.h"
 
+struct FIkkiCannonSettings;
+struct FIkkiMissileSettings;
+
 /** Ce que l'équipement monté change sur l'avion. Sans objet dans une case, la valeur de base reste. */
 struct FIkkiLoadoutStats
 {
@@ -35,7 +38,7 @@ struct FIkkiItemEffect
 
 /**
  * Seul endroit qui dit ce que fait la « Valeur » d'un objet, selon son type :
- * canon et missile = dégâts, moteur = vitesse en % de la normale, électronique du chasseur (radar) = portée de verrouillage en plus, en %. Les autres électroniques
+ * canon et missile = dégâts par munition (leurs autres stats : FIkkiWeaponStats), moteur = vitesse en % de la normale, électronique du chasseur (radar) = portée de verrouillage en plus, en %. Les autres électroniques
  * (viseur, soins, bouclier) n'ont pas encore d'effet. Un vaisseau n'a pas de Valeur : tout est dans sa fiche (UIkkiShipSheets).
  */
 namespace IkkiItemEffects
@@ -43,9 +46,12 @@ namespace IkkiItemEffects
 	/** Ajoute l'effet d'un objet monté. */
 	PROJECTIKKI_API void Apply(const FIkkiItemDefinition& Item, FIkkiLoadoutStats& Stats);
 
+	/** Donne au canon ou au lance-missiles de l'avion toutes les stats de l'arme montée, dans les unités du moteur. */
+	PROJECTIKKI_API void SetWeapon(const FIkkiItemDefinition& Item, FIkkiCannonSettings& Settings);
+	PROJECTIKKI_API void SetWeapon(const FIkkiItemDefinition& Item, FIkkiMissileSettings& Settings);
+
 	/**
 	 * Effets chiffrés d'une pièce, dans l'ordre de la fiche ; vide pour un matériau, un vaisseau ou une pièce sans effet encore.
-	 * Pour une arme, seuls les dégâts lui sont propres : le reste est encore commun à toutes (réglages du canon, du missile et de la visée).
 	 */
 	PROJECTIKKI_API TArray<FIkkiItemEffect> GetEffects(const FIkkiItemDefinition& Item);
 

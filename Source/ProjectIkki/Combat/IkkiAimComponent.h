@@ -34,11 +34,8 @@ public:
 
 	UIkkiTargetableComponent* GetLockedTarget() const { return LockedTarget.Get(); }
 
-	/** Vrai si la cible ciblée est en ce moment dans le cercle de visée et à portée de verrouillage. */
-	bool IsLockedTargetInAim() const;
-
-	/** Vrai si la cible ciblée est dans le cercle et à moins de Range (cm) : portée d'une arme (canon, missiles). */
-	bool IsLockedTargetInAimWithin(float Range) const;
+	/** Vrai si une arme peut viser la cible ciblée : à moins de Range (cm) et de HalfAngle (degrés) du centre de l'écran. */
+	bool IsLockedTargetInAimWithin(float Range, float HalfAngle) const;
 
 	/** Vrai si la cible est à portée de verrouillage (Maj). */
 	bool IsInLockRange(const UIkkiTargetableComponent& Target) const;
@@ -50,7 +47,8 @@ protected:
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 
 private:
-	bool IsInAim(const UIkkiTargetableComponent& Target, const FVector& ViewLocation, const FVector& ViewDirection) const;
+	/** Vrai si la cible est à portée de verrouillage et dans le cône autour du centre de l'écran. */
+	bool IsInAim(const UIkkiTargetableComponent& Target, const FVector& ViewLocation, const FVector& ViewDirection, float HalfAngle) const;
 
 	TWeakObjectPtr<UIkkiTargetableComponent> LockedTarget;
 };

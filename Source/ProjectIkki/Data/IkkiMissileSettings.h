@@ -3,7 +3,7 @@
 #include "CoreMinimal.h"
 #include "IkkiMissileSettings.generated.h"
 
-/** Réglages d'un lance-missiles (clic droit) et de ses missiles. Unités : cm, s, degrés. */
+/** Réglages d'un lance-missiles (clic droit) et de ses missiles. L'arme montée les remplace (Missiles.csv). Unités : cm, s, degrés. */
 USTRUCT(BlueprintType)
 struct PROJECTIKKI_API FIkkiMissileSettings
 {
@@ -13,7 +13,7 @@ struct PROJECTIKKI_API FIkkiMissileSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Missile")
 	float Cooldown = 1.5f;
 
-	/** Portée de tir guidé, en cm : au-delà, le missile part tout droit même si la cible verrouillée est dans le cercle. */
+	/** Portée de poursuite, en cm : cible plus loin au tir, le missile part tout droit ; plus loin en vol, il ne la suit plus. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Missile")
 	float Range = 80000.f;
 
@@ -43,4 +43,19 @@ struct PROJECTIKKI_API FIkkiMissileSettings
 	/** Durée de vie du missile avant de disparaître, en secondes. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Missile")
 	float Lifetime = 6.f;
+
+	/** Tirs à chaque appui, et munitions à chaque tir. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Missile")
+	int32 Shots = 1;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Missile")
+	int32 Rounds = 1;
+
+	/** Probabilité de toucher en %, précision du pilote comprise, avant l'évasion de la cible (IkkiHitRoll). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Missile")
+	float HitChance = 100.f;
+
+	/** Demi-angle d'acquisition : la cible verrouillée doit y être au moment du tir, en degrés. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Missile")
+	float AimHalfAngle = 4.f;
 };

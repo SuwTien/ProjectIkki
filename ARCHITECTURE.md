@@ -28,7 +28,7 @@
 | `AIkkiAircraftPawn` | Assemble : sphère de collision (racine), `VisualRoot` (blocs, reçoit l'inclinaison), bras + caméra, `UIkkiFlightComponent`. |
 | `UIkkiFlightComponent` | Vitesse (3 régimes), curseur virtuel de pilotage, orientation libre en quaternion (tangage/lacet autour des axes de l'avion, boucles possibles) + correction de l'horizon, inclinaison sur le visuel, déplacement avec glissement sur obstacle, **seul composant qui déplace l'avion** (avant + glissade du strafe), rebond au sol (nez relevé) et sur les murs/colonnes (cap réfléchi), perte de vitesse selon l'angle du choc, `ResetState` pour replacer l'avion. |
 | `UIkkiStrafeComponent` | Strafe Q/D : vitesse latérale et inclinaison ajoutée, lues par le vol. Ne déplace rien lui-même. |
-| `UIkkiRollComponent` | Tonneau d'esquive : double appui Q/D, un tour avec écart sur le côté, temps de recharge. `IsRolling()` servira à annuler les tirs esquivés. |
+| `UIkkiRollComponent` | Tonneau d'esquive : double appui Q/D, un tour avec écart sur le côté, temps de recharge. `IsRolling()` fait perdre les missiles tout proches ; rien contre les balles et les boules. |
 | `UIkkiBoostComponent` | Boost (Espace maintenu) avec réserve qui se recharge après un délai. |
 | `UIkkiEngineSoundComponent` | Sons de son propre avion : réacteur permanent (bouge un peu avec la vitesse) et souffle du boost (coup doux au départ, souffle tenu ensuite). Lit le vol, ne le change pas. Réglages : `FIkkiEngineSoundSettings`. |
 | `UIkkiGroundSkimComponent` | Rase-mottes : mesure la hauteur sous l'avion et donne un bonus de vitesse près du sol. |
@@ -72,7 +72,8 @@
 | `FIkkiBoostSettings` | Boost : vitesse, accélération, réserve, recharge. |
 | `FIkkiGroundSkimSettings` | Rase-mottes : bonus maximal, hauteurs du bonus complet et nul. |
 | `FIkkiMissileSettings` | Missiles : recharge, vitesse, virage, dégâts, rayon d'impact, distance d'esquive, durée de vie. |
-| `FIkkiCannonSettings` | Canon : cadence, dégâts, durée des traînées. |
+| `FIkkiCannonSettings` | Canon : cadence, dégâts, portée, angle, chance de toucher, durée des traînées. Remplacé par l'arme montée. |
+| `FIkkiWeaponStats` | Les stats d'une arme telles qu'écrites dans `Canons.csv` et `Missiles.csv` (m, km/h, s, degrés). |
 | `FIkkiAimSettings` | Visée d'une arme : demi-angle du cercle central, portée. |
 | `FIkkiNetSettings` | Réseau : envois par seconde, retard d'affichage des autres, prolongation max, distance de téléportation. |
 | `FIkkiMobSettings` | Fiche d'un type de mob volant (Id, nom, vie, vitesse, balade, hauteurs, réapparition, couleur, taille, butin), lue dans `Data/Mobs.csv`. |
@@ -88,9 +89,10 @@
 | `UIkkiNameTagComponent` (`NameTags/`) | À poser sur tout ce qui a un nom au-dessus de lui (personnage de la ville, avion, mob) : dit le nom et le niveau. `AIkkiHUD::DrawNameTags` (`IkkiHUDNames.cpp`) dessine toutes les étiquettes ; joueurs en blanc, mobs selon l'écart de niveau. |
 | `UIkkiNameTagRules` (`NameTags/`) | Sous-système : tailles et distances des noms (`Data/Etiquettes.csv`, une ligne par genre : VILLE, VOL, MOB) et couleur selon l'écart de niveau mob - joueur (`Data/CouleursNiveau.csv`). |
 | `UIkkiAimComponent` (`Combat/`) | Visée arcade et ciblage (Maj) : cible du cône central de la vue et à portée ; garde la cible ciblée jusqu'à la portée. Indépendant de l'écran (refaisable par le serveur). |
-| `UIkkiCannonComponent` (`Combat/`) | Canon (clic gauche maintenu) : rafale ; touche assurée sur la cible ciblée si elle est dans le cercle. Garde les traînées pour le HUD. En ligne : le tireur décide de la touche, `ServerFire` (fiable) fait vérifier la portée (marge x1,5) et appliquer les dégâts par le serveur, `MulticastShot` montre la balle aux autres. |
+| `UIkkiCannonComponent` (`Combat/`) | Canon (clic gauche maintenu) : rafale ; cible ciblée dans le cercle et à portée = un tirage par balle (`IkkiHitRoll`). Garde les traînées pour le HUD. En ligne : le tireur décide de la touche, `ServerFire` (fiable) fait vérifier la portée (marge x1,5) et appliquer les dégâts par le serveur, `MulticastShot` montre la balle aux autres. |
 | `UIkkiHealthComponent` (`Combat/`) | Points de vie (répliqués), `OnDeath`. Seule la machine qui fait autorité sur l'acteur les change (serveur pour les avions, chaque joueur pour ses cibles d'entraînement locales). |
-| `UIkkiMissileLauncherComponent` (`Combat/`) | Clic droit : tire un `AIkkiMissile` si rechargé, guidé vers la cible ciblée si elle est dans le cercle de visée au tir. |
+| `IkkiHitRoll` (`Combat/`) | **Seul endroit** du tirage « est-ce que ça touche » d'un tir de joueur : arme + précision du pilote - évasion de la cible, 10 % au minimum. |
+| `UIkkiMissileLauncherComponent` (`Combat/`) | Clic droit : tire un `AIkkiMissile` si rechargé, guidé vers la cible ciblée si elle est dans l'angle d'acquisition au tir. Tirs x munitions selon l'arme, tirs doublés par la Frénésie. |
 | `AIkkiMissile` (`Combat/`) | Missile : suit sa cible (virage limité) ou va tout droit ; touche à moins de `HitRadius` ; perdu si la cible fait un tonneau à moins de `DodgeDistance` ; disparaît contre le décor ou en fin de vie. Traînée lue par le HUD. |
 | `UIkkiTargetableComponent` (`Combat/`) | Marque un acteur comme cible ; `GetAllTargets` les liste. `IsTargetingPlayer` servira pour la grosse flèche. |
 | `AIkkiRaceCourse` (`World/`) | Course : place les anneaux d'un tracé fixe, suit le tour du joueur local (départ/arrivée = anneau 0, ordre obligatoire, tours enchaînés), dernier et meilleur temps. |
@@ -176,7 +178,7 @@
 | `IkkiCrafting` | Fabrication : `Check` (ce qui manque), `Craft` (retire ingrédients et crédits, range le résultat). |
 | `UIkkiLootCatalog` | Sous-système : tables de butin lues dans `Data/Butin.csv` (Source;Objet;Chance;Min;Max ; Objet = CREDITS ou un id d'objet). `Roll(Source)` tire le contenu d'une caisse. |
 | `UIkkiLootReceiverComponent` | Sur l'avion : `ClientReceiveLoot` range crédits et objets dans l'inventaire du joueur ; dernier message pour le HUD. |
-| `IkkiItemEffects` | **Seul endroit** qui dit ce que fait la Valeur d'un objet : canon/missile = dégâts, moteur = vitesse en %, vaisseau = vie en plus, radar du chasseur = portée de verrouillage en plus en %. `GetEffects` donne les lignes chiffrées de la fiche au survol, `GetEffectText` l'effet principal en une ligne. |
+| `IkkiItemEffects` | **Seul endroit** qui dit ce que fait la Valeur d'un objet : canon/missile = dégâts, moteur = vitesse en %, vaisseau = vie en plus, radar du chasseur = portée de verrouillage en plus en %. `SetWeapon` donne toutes les stats d'une arme au canon ou au lance-missiles, `GetEffects` donne les lignes chiffrées de la fiche au survol, `GetEffectText` l'effet principal en une ligne. |
 | `UIkkiLoadoutComponent` | Sur l'avion : le pilote envoie son équipement, son niveau et ses points au serveur (au départ et à chaque changement) ; le serveur garde ce qui est permis (`IkkiLoadoutCheck::Validate`) et recopie à tous ; chaque machine applique la fiche de l'avion, les points et les pièces aux composants (vol, vie, bouclier, canon, missiles, visée). `GetStatValue(Stat)` = avion + points. |
 | `FIkkiLoadout`, `IkkiLoadoutCheck` (`IkkiLoadout.h`) | Ce qui est envoyé (classe, pièces, niveau du pilote, points, compétences) et sa vérification par le serveur. |
 | `SIkkiTestButtons` | Onglet Niveau et stats : boutons d'essai (niveaux, crédits), absents des releases. |

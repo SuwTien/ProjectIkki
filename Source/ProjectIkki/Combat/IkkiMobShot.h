@@ -12,7 +12,7 @@ class UIkkiMobAttackComponent;
 /**
  * Tir d'un mob : boule (BOULE) en ligne droite, missile (MISSILE) qui vire vers l'avion, ou le mob lui-même (KAMIKAZE). Propre à chaque machine
  * (pas recopiée) : toutes la font partir au même endroit. Seule la machine du joueur visé regarde si elle le touche :
- * un tonneau à ce moment-là, ou un virage, et elle passe. La touche est annoncée au serveur (UIkkiMobShotReceiverComponent).
+ * un virage, l'évasion, ou un tonneau contre un missile ou un kamikaze, et le tir passe. La touche est annoncée au serveur (UIkkiMobShotReceiverComponent).
  */
 UCLASS()
 class PROJECTIKKI_API AIkkiMobShot : public AActor
@@ -31,7 +31,7 @@ protected:
 	virtual void BeginPlay() override;
 
 private:
-	/** Machine du joueur visé : vrai si la boule l'atteint (et qu'il n'est pas en plein tonneau). */
+	/** Machine du joueur visé : vrai si la boule l'atteint (évasion, et tonneau contre un tir qui vire). */
 	bool HitsVictim();
 
 	/** Tête chercheuse : tourne la vitesse vers l'avion, au plus TurnRate degrés/s ; décroche sur un tonneau tout près. */

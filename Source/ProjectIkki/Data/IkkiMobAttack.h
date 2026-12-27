@@ -9,7 +9,7 @@ enum class EIkkiMobAttackType : uint8
 {
 	/** Aucune attaque. */
 	None,
-	/** BOULE : boule lente et bien visible, tirée là où sera la cible ; on l'esquive en virant ou d'un tonneau. */
+	/** BOULE : boule lente et bien visible, tirée là où sera la cible ; on l'esquive en virant ; le tonneau n'y fait rien. */
 	Orb,
 	/** MISSILE : tir à tête chercheuse qui vire vers l'avion (colonne Virage) ; un tonneau près de lui le fait décrocher. */
 	Missile,

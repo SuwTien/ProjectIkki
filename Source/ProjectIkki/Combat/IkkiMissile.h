@@ -10,7 +10,7 @@ class UIkkiTargetableComponent;
 
 /**
  * Missile : avance tout droit, ou suit sa cible s'il en a une (cible ciblée au moment du tir).
- * Touche quand il passe assez près de la cible ; un tonneau de la cible au dernier moment
+ * Quand il passe assez près de la cible, un tirage dit s'il touche (IkkiHitRoll) ; un tonneau de la cible au dernier moment
  * le fait perdre (il ne touche plus personne). Disparaît au bout de sa durée de vie
  * ou contre le décor. Garde quelques positions passées pour la traînée dessinée par le HUD.
  */

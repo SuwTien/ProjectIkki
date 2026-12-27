@@ -155,13 +155,13 @@ bool AIkkiMobShot::HitsVictim()
 	{
 		return false;
 	}
-	// Tonneau au bon moment : la boule passe (ce que le joueur voit sur son écran fait foi).
+	// Tonneau au bon moment : un missile (ou un kamikaze) passe. Contre une boule il ne sert à rien : l'évasion ou un virage (Ced).
 	const UIkkiRollComponent* Roll = Pawn->FindComponentByClass<UIkkiRollComponent>();
-	if (Roll && Roll->IsRolling())
+	if (TurnRate > 0.f && Roll && Roll->IsRolling())
 	{
 		return false;
 	}
-	// Buff d'évasion : un seul tirage par tir, au moment où il arrive.
+	// Évasion : un seul tirage par tir, au moment où il arrive.
 	if (!bEvasionRolled)
 	{
 		bEvasionRolled = true;

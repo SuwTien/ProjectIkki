@@ -8,7 +8,7 @@
 /**
  * Tonneau d'esquive : double appui sur Q ou D, un tour complet avec un écart sur le côté.
  * Ne déplace rien lui-même : UIkkiFlightComponent lit GetLateralSpeed() et GetVisualRoll().
- * IsRolling() servira plus tard à annuler les tirs esquivés (CONCEPTION.md, section 9).
+ * IsRolling() fait perdre les missiles (et kamikazes) tout proches ; il n'arrête ni balle ni boule (CONCEPTION.md, section 4).
  */
 UCLASS(ClassGroup = (Ikki), meta = (BlueprintSpawnableComponent))
 class PROJECTIKKI_API UIkkiRollComponent : public UActorComponent

@@ -117,7 +117,7 @@ Quatre classes comme esprit de départ : **chasseur**, **bombardier**, **support
 Le **chasseur** peut enchaîner les tonneaux d'esquive presque sans temps de recharge (voir section 7).
 
 ### Deux façons d'éviter un tir (Ced, 19/12/2026)
-1. **Le tonneau** (double Q ou D) : une esquive d'habileté. Un missile esquivé à temps est toujours évité.
+1. **Le tonneau** (double Q ou D) : une esquive d'habileté. Un missile esquivé à temps est toujours évité. Le tonneau n'esquive que les missiles, pas le canon (Ced, 28/12/2026).
 2. **La stat d'évasion** du vaisseau : une chance d'esquiver un tir qui touche, comme une stat de jeu de rôle. **Simple chance au hasard, sans règle contre les séries** (décision de Ced : on ne complique pas). Un plafond reste possible à l'équilibrage.
 
 ## 5. Progression du pilote et de l'avion (dans l'ancien code)

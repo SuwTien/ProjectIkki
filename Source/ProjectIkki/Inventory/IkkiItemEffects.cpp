@@ -1,26 +1,33 @@
 #include "Inventory/IkkiItemEffects.h"
 
 #include "Core/IkkiNumberText.h"
-#include "Data/IkkiAimSettings.h"
 #include "Data/IkkiCannonSettings.h"
 #include "Data/IkkiMissileSettings.h"
 
 namespace
 {
-	constexpr float ItemEffectCmToM = 0.01f;
-	constexpr float ItemEffectCmPerSecondToKmh = 0.036f;
-
-	/** Communs à toutes les armes pour l'instant : un tir d'une munition, et une cible dans le cercle est toujours touchée. */
-	const TCHAR* const ItemEffectShots = TEXT("1 x 1");
-	constexpr float ItemEffectHitChance = 100.f;
+	constexpr float ItemEffectMToCm = 100.f;
+	constexpr float ItemEffectKmhToCmPerSecond = 100000.f / 3600.f;
 
 	/** Début de la fiche d'une arme, le même pour un canon et un missile. */
-	TArray<FIkkiItemEffect> MakeWeaponEffects(const TCHAR* DamageName, float Damage)
+	TArray<FIkkiItemEffect> MakeWeaponEffects(const TCHAR* DamageName, const FIkkiItemDefinition& Item)
 	{
 		FIkkiItemEffect Shots;
 		Shots.Name = TEXT("Tirs");
-		Shots.Text = ItemEffectShots;
-		return { Shots, { DamageName, Damage }, { TEXT("Probabilit\u00E9 de toucher"), ItemEffectHitChance, TEXT("%") } };
+		Shots.Text = FString::Printf(TEXT("%d x %d"), Item.Weapon.Shots, Item.Weapon.Rounds);
+		return { Shots, { DamageName, Item.Value }, { TEXT("Probabilit\u00E9 de toucher"), Item.Weapon.HitChance, TEXT("%") } };
+	}
+
+	/** Réglages communs au canon et au missile. */
+	template <typename TSettings>
+	void SetCommonWeapon(const FIkkiItemDefinition& Item, TSettings& Settings)
+	{
+		Settings.Shots = Item.Weapon.Shots;
+		Settings.Rounds = Item.Weapon.Rounds;
+		Settings.Damage = Item.Value;
+		Settings.HitChance = Item.Weapon.HitChance;
+		Settings.Range = Item.Weapon.Range * ItemEffectMToCm;
+		Settings.AimHalfAngle = Item.Weapon.Angle;
 	}
 
 	/** Électronique qui allonge la portée de verrouillage : le radar du chasseur. */
@@ -54,6 +61,20 @@ void IkkiItemEffects::Apply(const FIkkiItemDefinition& Item, FIkkiLoadoutStats& 
 	}
 }
 
+void IkkiItemEffects::SetWeapon(const FIkkiItemDefinition& Item, FIkkiCannonSettings& Settings)
+{
+	SetCommonWeapon(Item, Settings);
+	Settings.FireInterval = 1.f / Item.Weapon.FireRate;
+}
+
+void IkkiItemEffects::SetWeapon(const FIkkiItemDefinition& Item, FIkkiMissileSettings& Settings)
+{
+	SetCommonWeapon(Item, Settings);
+	Settings.Cooldown = Item.Weapon.Reload;
+	Settings.Speed = Item.Weapon.Speed * ItemEffectKmhToCmPerSecond;
+	Settings.TurnRate = Item.Weapon.TurnRate;
+}
+
 FString FIkkiItemEffect::GetValueText() const
 {
 	if (!Text.IsEmpty())
@@ -70,22 +91,20 @@ TArray<FIkkiItemEffect> IkkiItemEffects::GetEffects(const FIkkiItemDefinition& I
 	{
 	case EIkkiItemType::Cannon:
 	{
-		const FIkkiCannonSettings Cannon;
-		TArray<FIkkiItemEffect> Effects = MakeWeaponEffects(TEXT("D\u00E9g\u00E2ts"), Item.Value);
-		Effects.Add({ TEXT("Cadence de tir"), 1.f / Cannon.FireInterval, TEXT("/s") });
-		Effects.Add({ TEXT("Port\u00E9e"), Cannon.Range * ItemEffectCmToM, TEXT("m") });
-		Effects.Add({ TEXT("Angle de vis\u00E9e"), FIkkiAimSettings().AimHalfAngle, TEXT("\u00B0") });
+		TArray<FIkkiItemEffect> Effects = MakeWeaponEffects(TEXT("D\u00E9g\u00E2ts"), Item);
+		Effects.Add({ TEXT("Cadence de tir"), Item.Weapon.FireRate, TEXT("/s") });
+		Effects.Add({ TEXT("Port\u00E9e"), Item.Weapon.Range, TEXT("m") });
+		Effects.Add({ TEXT("Angle de vis\u00E9e"), Item.Weapon.Angle, TEXT("\u00B0") });
 		return Effects;
 	}
 	case EIkkiItemType::Missile:
 	{
-		const FIkkiMissileSettings Missile;
-		TArray<FIkkiItemEffect> Effects = MakeWeaponEffects(TEXT("D\u00E9g\u00E2ts par munition"), Item.Value);
-		Effects.Add({ TEXT("Temps de recharge"), Missile.Cooldown, TEXT("s"), false, true });
-		Effects.Add({ TEXT("Vitesse du missile"), Missile.Speed * ItemEffectCmPerSecondToKmh, TEXT("km/h") });
-		Effects.Add({ TEXT("Angle de braquage max"), Missile.TurnRate, TEXT("\u00B0/s") });
-		Effects.Add({ TEXT("Port\u00E9e de poursuite"), Missile.Range * ItemEffectCmToM, TEXT("m") });
-		Effects.Add({ TEXT("Angle d'acquisition"), FIkkiAimSettings().AimHalfAngle, TEXT("\u00B0") });
+		TArray<FIkkiItemEffect> Effects = MakeWeaponEffects(TEXT("D\u00E9g\u00E2ts par munition"), Item);
+		Effects.Add({ TEXT("Temps de recharge"), Item.Weapon.Reload, TEXT("s"), false, true });
+		Effects.Add({ TEXT("Vitesse du missile"), Item.Weapon.Speed, TEXT("km/h") });
+		Effects.Add({ TEXT("Angle de braquage max"), Item.Weapon.TurnRate, TEXT("\u00B0/s") });
+		Effects.Add({ TEXT("Port\u00E9e de poursuite"), Item.Weapon.Range, TEXT("m") });
+		Effects.Add({ TEXT("Angle d'acquisition"), Item.Weapon.Angle, TEXT("\u00B0") });
 		return Effects;
 	}
 	case EIkkiItemType::Engine: return { { TEXT("Vitesse"), Item.Value, TEXT("%") } };

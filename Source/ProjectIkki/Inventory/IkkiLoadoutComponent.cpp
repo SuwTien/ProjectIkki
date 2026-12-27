@@ -54,13 +54,11 @@ void UIkkiLoadoutComponent::BeginPlay()
 	}
 	if (const UIkkiCannonComponent* Cannon = OwningActor->FindComponentByClass<UIkkiCannonComponent>())
 	{
-		BaseCannonDamage = Cannon->Settings.Damage;
-		BaseFireInterval = Cannon->Settings.FireInterval;
+		BaseCannon = Cannon->Settings;
 	}
 	if (const UIkkiMissileLauncherComponent* Launcher = OwningActor->FindComponentByClass<UIkkiMissileLauncherComponent>())
 	{
-		BaseMissileDamage = Launcher->Settings.Damage;
-		BaseMissileCooldown = Launcher->Settings.Cooldown;
+		BaseMissile = Launcher->Settings;
 	}
 	if (const UIkkiAimComponent* Aim = OwningActor->FindComponentByClass<UIkkiAimComponent>())
 	{
@@ -173,6 +171,9 @@ void UIkkiLoadoutComponent::ApplyLoadout()
 	FIkkiLoadoutStats Stats;
 	FName HullId; // Avion nommé par le vaisseau, et sa teinte.
 	FLinearColor HullTint = FLinearColor::White;
+	// Armes montées ; sans arme, les réglages de base restent.
+	FIkkiCannonSettings CannonSettings = BaseCannon;
+	FIkkiMissileSettings MissileSettings = BaseMissile;
 	if (const UIkkiItemCatalog* Catalog = GetLoadoutSubsystem<UIkkiItemCatalog>(*this))
 	{
 		for (const FName& Id : Loadout.Equipped)
@@ -180,7 +181,15 @@ void UIkkiLoadoutComponent::ApplyLoadout()
 			if (const FIkkiItemDefinition* Item = Catalog->Find(Id))
 			{
 				IkkiItemEffects::Apply(*Item, Stats);
-				if (Item->Type == EIkkiItemType::Ship)
+				if (Item->Type == EIkkiItemType::Cannon)
+				{
+					IkkiItemEffects::SetWeapon(*Item, CannonSettings);
+				}
+				else if (Item->Type == EIkkiItemType::Missile)
+				{
+					IkkiItemEffects::SetWeapon(*Item, MissileSettings);
+				}
+				else if (Item->Type == EIkkiItemType::Ship)
 				{
 					HullId = Item->Hull;
 					HullTint = Item->Tint;
@@ -198,6 +207,13 @@ void UIkkiLoadoutComponent::ApplyLoadout()
 	const float SpeedFactor = FMath::Max(0.2f, Stats.SpeedFactor + (Sheet.Speed - 100.f) / 100.f);
 	const float HandlingFactor = Sheet.Handling / 100.f;
 	const float RateFactor = FMath::Max(0.2f, 1.f + GetStatValue(EIkkiStat::FireRate) / 100.f);
+
+	// Cadence et précision de l'avion et du pilote s'ajoutent à celles de l'arme.
+	CannonSettings.FireInterval /= RateFactor;
+	MissileSettings.Cooldown /= RateFactor;
+	const float Precision = GetStatValue(EIkkiStat::Precision);
+	CannonSettings.HitChance += Precision;
+	MissileSettings.HitChance += Precision;
 
 	AActor* OwningActor = GetOwner();
 	if (UIkkiFlightComponent* Flight = OwningActor->FindComponentByClass<UIkkiFlightComponent>())
@@ -220,19 +236,18 @@ void UIkkiLoadoutComponent::ApplyLoadout()
 	}
 	if (UIkkiCannonComponent* Cannon = OwningActor->FindComponentByClass<UIkkiCannonComponent>())
 	{
-		Cannon->Settings.Damage = Stats.CannonDamage >= 0.f ? Stats.CannonDamage : BaseCannonDamage;
-		Cannon->Settings.FireInterval = BaseFireInterval / RateFactor;
+		Cannon->Settings = CannonSettings;
 		Cannon->Ammo.SetMax(GetSupplyMax(EIkkiSupply::Cannon));
 	}
 	if (UIkkiMissileLauncherComponent* Launcher = OwningActor->FindComponentByClass<UIkkiMissileLauncherComponent>())
 	{
-		Launcher->Settings.Damage = Stats.MissileDamage >= 0.f ? Stats.MissileDamage : BaseMissileDamage;
-		Launcher->Settings.Cooldown = BaseMissileCooldown / RateFactor;
+		Launcher->Settings = MissileSettings;
 		Launcher->Ammo.SetMax(GetSupplyMax(EIkkiSupply::Missile));
 	}
 	if (UIkkiAimComponent* Aim = OwningActor->FindComponentByClass<UIkkiAimComponent>())
 	{
 		Aim->Settings.Range = BaseRange * Stats.RangeFactor;
+		Aim->Settings.AimHalfAngle = CannonSettings.AimHalfAngle; // Le cercle à l'écran est celui du canon.
 	}
 	if (UIkkiNameTagComponent* NameTag = OwningActor->FindComponentByClass<UIkkiNameTagComponent>())
 	{

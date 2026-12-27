@@ -2,7 +2,9 @@
 
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
+#include "Data/IkkiCannonSettings.h"
 #include "Data/IkkiFlightSettings.h"
+#include "Data/IkkiMissileSettings.h"
 #include "Data/IkkiShipSheet.h"
 #include "Data/IkkiStatDefinition.h"
 #include "Inventory/IkkiLoadout.h"
@@ -62,10 +64,8 @@ private:
 
 	// Valeurs de base, relevées au démarrage avant tout objet.
 	FIkkiFlightSettings BaseFlight;
-	float BaseCannonDamage = 0.f;
-	float BaseFireInterval = 0.f;
-	float BaseMissileDamage = 0.f;
-	float BaseMissileCooldown = 0.f;
+	FIkkiCannonSettings BaseCannon;
+	FIkkiMissileSettings BaseMissile;
 	float BaseRange = 0.f;
 
 	FDelegateHandle ProgressionChangedHandle;

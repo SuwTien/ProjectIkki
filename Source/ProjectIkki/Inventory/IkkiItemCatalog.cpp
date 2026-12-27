@@ -6,8 +6,14 @@ DEFINE_LOG_CATEGORY_STATIC(LogIkkiItems, Log, All);
 
 namespace
 {
-	/** Colonnes attendues (dans cet ordre) : Id;Nom;Classe;Niveau;Valeur;Prix;Couleur;Description;Icone;Lettres;Avion;Teinte (les quatre dernières facultatives ; Avion et Teinte : vaisseaux seulement) */
-	enum EColumn : int32 { Id, Name, Class, Level, Value, Price, Color, Description, IconColumn, LettersColumn, HullColumn, TintColumn, ColumnCount };
+	/** Colonnes attendues (dans cet ordre) : Id;Nom;Classe;Niveau;Valeur;Prix;Couleur;Description;Icone;Lettres (les deux dernières facultatives), puis celles du type. */
+	enum EColumn : int32 { Id, Name, Class, Level, Value, Price, Color, Description, IconColumn, LettersColumn, FirstTypeColumn };
+
+	/** Suite des colonnes pour un vaisseau : Avion;Teinte. */
+	enum EShipColumn : int32 { HullColumn = FirstTypeColumn, TintColumn };
+
+	/** Suite pour une arme : Tirs;Munitions;Toucher;Portee;Angle, puis Cadence (canon) ou Recharge;Vitesse;Braquage (missile). */
+	enum EWeaponColumn : int32 { ShotsColumn = FirstTypeColumn, RoundsColumn, HitChanceColumn, RangeColumn, AngleColumn, FireRateColumn, ReloadColumn = FireRateColumn, SpeedColumn, TurnRateColumn };
 
 	/** Fichier de chaque type, dans l'ordre de EIkkiItemType. */
 	const TCHAR* const TypeFiles[] = { TEXT("Canons.csv"), TEXT("Missiles.csv"), TEXT("Moteurs.csv"), TEXT("Vaisseaux.csv"), TEXT("Electronique.csv"), TEXT("Materiaux.csv") };
@@ -25,6 +31,40 @@ namespace
 			}
 		}
 		return Classes.IsEmpty() ? FString(TEXT("*")) : Classes;
+	}
+
+	/** Nombre d'une colonne facultative : Value ne change pas si la colonne manque ou est vide. Jamais sous Min. */
+	void ReadItemNumber(const TArray<FString>& Fields, int32 Column, float Min, float& Value)
+	{
+		if (Fields.IsValidIndex(Column) && !Fields[Column].IsEmpty())
+		{
+			Value = FMath::Max(Min, IkkiCsv::ParseFloat(Fields[Column]));
+		}
+	}
+
+	FIkkiWeaponStats ReadWeapon(const TArray<FString>& Fields, EIkkiItemType Type)
+	{
+		FIkkiWeaponStats Weapon;
+		float Shots = Weapon.Shots;
+		float Rounds = Weapon.Rounds;
+		ReadItemNumber(Fields, ShotsColumn, 1.f, Shots);
+		ReadItemNumber(Fields, RoundsColumn, 1.f, Rounds);
+		Weapon.Shots = FMath::RoundToInt(Shots);
+		Weapon.Rounds = FMath::RoundToInt(Rounds);
+		ReadItemNumber(Fields, HitChanceColumn, 0.f, Weapon.HitChance);
+		ReadItemNumber(Fields, RangeColumn, 1.f, Weapon.Range);
+		ReadItemNumber(Fields, AngleColumn, 0.5f, Weapon.Angle);
+		if (Type == EIkkiItemType::Cannon)
+		{
+			ReadItemNumber(Fields, FireRateColumn, 0.1f, Weapon.FireRate);
+		}
+		else
+		{
+			ReadItemNumber(Fields, ReloadColumn, 0.1f, Weapon.Reload);
+			ReadItemNumber(Fields, SpeedColumn, 1.f, Weapon.Speed);
+			ReadItemNumber(Fields, TurnRateColumn, 0.f, Weapon.TurnRate);
+		}
+		return Weapon;
 	}
 }
 
@@ -81,8 +121,15 @@ void UIkkiItemCatalog::LoadFromFile(const FString& Path, EIkkiItemType Type)
 		Item.Description = Fields.IsValidIndex(Description) ? Fields[Description] : FString();
 		Item.Icon = Fields.IsValidIndex(IconColumn) && !Fields[IconColumn].IsEmpty() ? FName(*Fields[IconColumn]) : NAME_None;
 		Item.Letters = Fields.IsValidIndex(LettersColumn) ? Fields[LettersColumn].TrimStartAndEnd() : FString();
-		Item.Hull = Fields.IsValidIndex(HullColumn) && !Fields[HullColumn].IsEmpty() ? FName(*Fields[HullColumn]) : NAME_None;
-		Item.Tint = Fields.IsValidIndex(TintColumn) && !Fields[TintColumn].IsEmpty() ? FLinearColor::FromSRGBColor(FColor::FromHex(Fields[TintColumn])) : FLinearColor::White;
+		if (Type == EIkkiItemType::Ship)
+		{
+			Item.Hull = Fields.IsValidIndex(HullColumn) && !Fields[HullColumn].IsEmpty() ? FName(*Fields[HullColumn]) : NAME_None;
+			Item.Tint = Fields.IsValidIndex(TintColumn) && !Fields[TintColumn].IsEmpty() ? FLinearColor::FromSRGBColor(FColor::FromHex(Fields[TintColumn])) : FLinearColor::White;
+		}
+		else if (Type == EIkkiItemType::Cannon || Type == EIkkiItemType::Missile)
+		{
+			Item.Weapon = ReadWeapon(Fields, Type);
+		}
 
 		if (IndexById.Contains(Item.Id))
 		{

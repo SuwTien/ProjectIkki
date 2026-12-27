@@ -10,7 +10,7 @@ class UIkkiAimComponent;
 
 /**
  * Lance-missiles (clic droit) : tire un missile s'il est rechargé. Le missile suit la cible
- * ciblée (Maj) si elle est dans le cercle de visée au moment du tir, sinon il part tout droit.
+ * ciblée (Maj) si elle est dans son angle d'acquisition au moment du tir, sinon il part tout droit.
  */
 UCLASS(ClassGroup = (Ikki), meta = (BlueprintSpawnableComponent))
 class PROJECTIKKI_API UIkkiMissileLauncherComponent : public UActorComponent
@@ -28,7 +28,7 @@ public:
 
 	void Fire();
 
-	/** Vrai si un missile tiré maintenant suivrait la cible verrouillée (dans le cercle et à portée des missiles). */
+	/** Vrai si un missile tiré maintenant suivrait la cible verrouillée (dans l'angle d'acquisition et à portée). */
 	bool CanGuideToLockedTarget() const;
 
 	/** Recharge restante, en secondes (0 = prêt). */
@@ -39,12 +39,14 @@ protected:
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 
 private:
-	/** Une salve : ce que l'arme tire en une fois (un missile pour l'instant). */
+	/** Un tir : toutes les munitions que l'arme lance en une fois. */
 	void FireVolley();
+	/** Un missile, décalé sur le côté de SideOffset cm. */
+	void LaunchMissile(float SideOffset);
 
 	TWeakObjectPtr<UIkkiAimComponent> Aim;
 	float CooldownLeft = 0.f;
-	/** Salves de Frénésie encore à tirer, et temps avant la prochaine. */
+	/** Tirs de cet appui encore à faire, et temps avant le prochain. */
 	int32 VolleysLeft = 0;
 	float VolleyDelayLeft = 0.f;
 };

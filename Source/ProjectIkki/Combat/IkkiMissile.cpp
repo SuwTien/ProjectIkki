@@ -1,6 +1,7 @@
 #include "Combat/IkkiMissile.h"
 
 #include "Combat/IkkiHealthComponent.h"
+#include "Combat/IkkiHitRoll.h"
 #include "Combat/IkkiTargetableComponent.h"
 #include "Flight/IkkiRollComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -81,9 +82,15 @@ void AIkkiMissile::SteerTowardTarget(float DeltaTime)
 		return;
 	}
 
+	const FVector ToTarget = TargetComponent->GetTargetLocation() - GetActorLocation();
+	if (ToTarget.SizeSquared() > FMath::Square(Settings.Range))
+	{
+		return; // Hors de la portée de poursuite : tout droit.
+	}
+
 	// Tourne la direction vers la cible, au plus TurnRate degrés par seconde.
 	const FVector Current = Velocity.GetSafeNormal();
-	const FVector Desired = (TargetComponent->GetTargetLocation() - GetActorLocation()).GetSafeNormal();
+	const FVector Desired = ToTarget.GetSafeNormal();
 	const float MaxStep = FMath::DegreesToRadians(Settings.TurnRate * DeltaTime);
 	const float Angle = FMath::Acos(FMath::Clamp(FVector::DotProduct(Current, Desired), -1.f, 1.f));
 	const FVector NewDirection = Angle <= MaxStep
@@ -111,6 +118,12 @@ bool AIkkiMissile::CheckTargetHit()
 
 	if (Distance > Settings.HitRadius)
 	{
+		return false;
+	}
+	// Arrivé sur la cible : un seul tirage (précision moins évasion). Raté, il passe à côté et file tout droit.
+	if (!IkkiHitRoll::Roll(Settings.HitChance, *TargetComponent->GetOwner()))
+	{
+		Target.Reset();
 		return false;
 	}
 	if (UIkkiHealthComponent* Health = TargetComponent->GetOwner()->FindComponentByClass<UIkkiHealthComponent>())

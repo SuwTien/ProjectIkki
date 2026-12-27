@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Algo/AnyOf.h"
+#include "Data/IkkiWeaponStats.h"
 
 /** Type d'emplacement d'un objet : où il se monte sur l'avion. */
 enum class EIkkiItemType : uint8
@@ -52,6 +53,9 @@ struct FIkkiItemDefinition
 
 	/** Vaisseaux : teinte du modèle 3D et de sa photo (colonne Teinte) ; blanc = couleurs d'origine. */
 	FLinearColor Tint = FLinearColor::White;
+
+	/** Canons et missiles : le reste de leurs stats (les dégâts sont dans Value). */
+	FIkkiWeaponStats Weapon;
 
 	/** Vrai si un avion de ces classes (deux pour un hybride) peut monter l'objet. */
 	bool FitsClass(const FString& ShipClasses) const { return IkkiClassListFits(AircraftClasses, ShipClasses); }

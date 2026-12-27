@@ -5,7 +5,7 @@
 
 /**
  * Réglages de la zone de visée d'une arme (visée arcade au centre de l'écran).
- * Plus tard, chaque arme (chaque canon, chaque missile) aura les siens.
+ * Le cercle affiché est celui du canon monté ; un missile a en plus son angle d'acquisition (FIkkiMissileSettings).
  */
 USTRUCT(BlueprintType)
 struct PROJECTIKKI_API FIkkiAimSettings

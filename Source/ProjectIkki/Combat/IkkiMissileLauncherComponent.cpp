@@ -8,8 +8,10 @@
 
 namespace
 {
-	/** Temps entre deux salves de la Frénésie, en s. */
+	/** Temps entre deux tirs d'un même appui (arme à plusieurs tirs, Frénésie), en s. */
 	constexpr float MissileVolleyInterval = 0.5f;
+	/** Écart entre les missiles d'un même tir, en cm. */
+	constexpr float MissileSpacing = 200.f;
 }
 
 UIkkiMissileLauncherComponent::UIkkiMissileLauncherComponent()
@@ -46,21 +48,27 @@ void UIkkiMissileLauncherComponent::Fire()
 		return;
 	}
 	FireVolley();
-	// Frénésie : d'autres salves suivent, à intervalle régulier (tac, tac).
-	VolleysLeft = FMath::Max(1, UIkkiSkillComponent::GetBuffStats(GetOwner()).MissilesPerShot) - 1;
+	// Les autres tirs suivent, à intervalle régulier (tac, tac) ; la Frénésie les multiplie.
+	VolleysLeft = Settings.Shots * FMath::Max(1, UIkkiSkillComponent::GetBuffStats(GetOwner()).MissilesPerShot) - 1;
 	VolleyDelayLeft = MissileVolleyInterval;
 	CooldownLeft = Settings.Cooldown;
 }
 
 void UIkkiMissileLauncherComponent::FireVolley()
 {
-	if (!Ammo.TryUse())
+	for (int32 Round = 0; Round < Settings.Rounds && Ammo.TryUse(); ++Round)
 	{
-		return; // Réserve vidée pendant une Frénésie.
+		// Côte à côte, centrés sous l'avion.
+		LaunchMissile((Round - (Settings.Rounds - 1) * 0.5f) * MissileSpacing);
 	}
+}
+
+void UIkkiMissileLauncherComponent::LaunchMissile(float SideOffset)
+{
 	const AActor* OwningActor = GetOwner();
 	const FVector Forward = OwningActor->GetActorForwardVector();
-	const FVector Start = OwningActor->GetActorLocation() + Forward * 350.f - OwningActor->GetActorUpVector() * 80.f;
+	const FVector Start = OwningActor->GetActorLocation() + Forward * 350.f - OwningActor->GetActorUpVector() * 80.f
+		+ OwningActor->GetActorRightVector() * SideOffset;
 
 	// Buff d'attaque : dégâts en plus.
 	FIkkiMissileSettings ShotSettings = Settings;
@@ -76,12 +84,12 @@ void UIkkiMissileLauncherComponent::FireVolley()
 		return;
 	}
 
-	// Comme le canon : guidé seulement si la cible verrouillée est dans le cercle et à portée des missiles au moment du tir.
+	// Comme le canon : guidé seulement si la cible verrouillée est dans l'angle d'acquisition et à portée au moment du tir.
 	const bool bGuided = CanGuideToLockedTarget();
 	Missile->Launch(ShotSettings, bGuided ? Aim->GetLockedTarget() : nullptr, Forward);
 }
 
 bool UIkkiMissileLauncherComponent::CanGuideToLockedTarget() const
 {
-	return Aim.IsValid() && Aim->IsLockedTargetInAimWithin(Settings.Range);
+	return Aim.IsValid() && Aim->IsLockedTargetInAimWithin(Settings.Range, Settings.AimHalfAngle);
 }

@@ -18,8 +18,8 @@ struct FIkkiTracer
 };
 
 /**
- * Canon (clic gauche maintenu) : tire en rafale. Visée arcade : chaque balle touche à coup sûr
- * la cible ciblée (Maj) si elle est dans le cercle de visée et à portée, sinon elle se perd.
+ * Canon (clic gauche maintenu) : tire en rafale. Visée arcade : si la cible ciblée (Maj) est
+ * dans le cercle de visée et à portée, chaque balle est tirée au sort (IkkiHitRoll) ; sinon elle se perd.
  * Aucun calcul de trajectoire. Les traînées sont gardées pour le HUD.
  */
 UCLASS(ClassGroup = (Ikki), meta = (BlueprintSpawnableComponent))
@@ -40,7 +40,7 @@ public:
 
 	const TArray<FIkkiTracer>& GetTracers() const { return Tracers; }
 
-	/** Vrai si une balle tirée maintenant toucherait : cible verrouillée dans le cercle et à portée du canon. */
+	/** Vrai si une balle tirée maintenant a une chance de toucher : cible verrouillée dans le cercle et à portée du canon. */
 	bool CanHitLockedTarget() const;
 
 protected:

@@ -25,14 +25,14 @@ void UIkkiAimComponent::GetView(FVector& OutLocation, FVector& OutDirection) con
 	OutDirection = ViewRotation.Vector();
 }
 
-bool UIkkiAimComponent::IsInAim(const UIkkiTargetableComponent& Target, const FVector& ViewLocation, const FVector& ViewDirection) const
+bool UIkkiAimComponent::IsInAim(const UIkkiTargetableComponent& Target, const FVector& ViewLocation, const FVector& ViewDirection, float HalfAngle) const
 {
 	if (!IsInLockRange(Target))
 	{
 		return false;
 	}
 	const FVector TargetLocation = Target.GetTargetLocation();
-	const float MinCos = FMath::Cos(FMath::DegreesToRadians(Settings.AimHalfAngle));
+	const float MinCos = FMath::Cos(FMath::DegreesToRadians(HalfAngle));
 	return FVector::DotProduct((TargetLocation - ViewLocation).GetSafeNormal(), ViewDirection) >= MinCos;
 }
 
@@ -49,7 +49,7 @@ UIkkiTargetableComponent* UIkkiAimComponent::FindAimedTarget() const
 	float BestDistance = TNumericLimits<float>::Max();
 	for (UIkkiTargetableComponent* Target : Targets)
 	{
-		if (Target->GetOwner() == GetOwner() || !IsInAim(*Target, ViewLocation, ViewDirection))
+		if (Target->GetOwner() == GetOwner() || !IsInAim(*Target, ViewLocation, ViewDirection, Settings.AimHalfAngle))
 		{
 			continue;
 		}
@@ -69,18 +69,6 @@ void UIkkiAimComponent::ToggleLock()
 	LockedTarget = FindAimedTarget();
 }
 
-bool UIkkiAimComponent::IsLockedTargetInAim() const
-{
-	const UIkkiTargetableComponent* Target = LockedTarget.Get();
-	if (!Target)
-	{
-		return false;
-	}
-	FVector ViewLocation, ViewDirection;
-	GetView(ViewLocation, ViewDirection);
-	return IsInAim(*Target, ViewLocation, ViewDirection);
-}
-
 void UIkkiAimComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
 {
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
@@ -98,9 +86,15 @@ bool UIkkiAimComponent::IsInLockRange(const UIkkiTargetableComponent& Target) co
 	return FVector::DistSquared(GetOwner()->GetActorLocation(), Target.GetTargetLocation()) <= FMath::Square(Settings.Range);
 }
 
-bool UIkkiAimComponent::IsLockedTargetInAimWithin(float Range) const
+bool UIkkiAimComponent::IsLockedTargetInAimWithin(float Range, float HalfAngle) const
 {
 	const UIkkiTargetableComponent* Target = LockedTarget.Get();
-	return Target && IsLockedTargetInAim()
+	if (!Target)
+	{
+		return false;
+	}
+	FVector ViewLocation, ViewDirection;
+	GetView(ViewLocation, ViewDirection);
+	return IsInAim(*Target, ViewLocation, ViewDirection, HalfAngle)
 		&& FVector::DistSquared(GetOwner()->GetActorLocation(), Target->GetTargetLocation()) <= FMath::Square(Range);
 }

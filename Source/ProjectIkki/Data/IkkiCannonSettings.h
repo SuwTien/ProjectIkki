@@ -3,7 +3,7 @@
 #include "CoreMinimal.h"
 #include "IkkiCannonSettings.generated.h"
 
-/** Réglages du canon (clic gauche). Le cercle de visée et la portée de verrouillage sont dans FIkkiAimSettings. */
+/** Réglages du canon (clic gauche). La portée de verrouillage est dans FIkkiAimSettings. L'arme montée les remplace (Canons.csv). */
 USTRUCT(BlueprintType)
 struct PROJECTIKKI_API FIkkiCannonSettings
 {
@@ -24,4 +24,19 @@ struct PROJECTIKKI_API FIkkiCannonSettings
 	/** Durée d'affichage d'une traînée de balle, en secondes. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Canon")
 	float TracerLifetime = 0.08f;
+
+	/** Tirs à chaque appui, et munitions à chaque tir. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Canon")
+	int32 Shots = 1;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Canon")
+	int32 Rounds = 1;
+
+	/** Probabilité de toucher en %, précision du pilote comprise, avant l'évasion de la cible (IkkiHitRoll). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Canon")
+	float HitChance = 100.f;
+
+	/** Demi-angle du cercle de visée : la cible doit y être pour être touchée, en degrés. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Canon")
+	float AimHalfAngle = 4.f;
 };
