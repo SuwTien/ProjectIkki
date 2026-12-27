@@ -133,7 +133,10 @@ UIkkiProgression::ERefundResult UIkkiProgression::RefundPoint(EIkkiStat Stat)
 		return ERefundResult::CannotPay;
 	}
 	--Saved->PilotPoints.Points[static_cast<int32>(Stat)];
-	++Saved->PilotPoints.Refunded;
+	if (Cost.Quantity > 0)
+	{
+		++Saved->PilotPoints.Refunded; // Une reprise gratuite ne fait pas monter les prix de plus tard.
+	}
 	Save();
 	OnChanged.Broadcast();
 	return ERefundResult::Refunded;

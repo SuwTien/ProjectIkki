@@ -511,3 +511,4 @@
 - Forces et faiblesses données par Ced (22h59) : les fiches du niveau 1 ont été retouchées aussi (Bombardier +10 % d'attaque, Support 14 % de défense, Tank 450 de vie et 160 de bouclier).
 - Hybride : colonne Classe à deux lettres (`CS`). Pièces et compétences des deux classes ; une compétence achetée pour le Chasseur sert aussi dans ses hybrides. Barre de raccourcis à part pour chaque hybride. Stats : la moyenne des deux types, moins 5 à 7 %.
 - Colonne Teinte de `Vaisseaux.csv` : vert au niveau 5, bleu au niveau 10. En attendant leurs modèles 3D, les hybrides prennent celui d'un de leurs deux types.
+- Ced (23h00) : reprendre un point de stat est gratuit pour l'instant (`Reprise.csv`).

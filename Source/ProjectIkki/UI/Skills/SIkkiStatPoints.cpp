@@ -153,8 +153,8 @@ FString SIkkiStatPoints::DescribeRefund() const
 		return TEXT("Reprendre un point : au hangar");
 	}
 	const FIkkiRefundCost Cost = Progression->GetNextRefundCost();
-	FString Price = FString::Printf(TEXT("%d cr\u00E9dits"), Cost.Quantity);
-	if (!Cost.ItemId.IsNone())
+	FString Price = Cost.Quantity > 0 ? FString::Printf(TEXT("%d cr\u00E9dits"), Cost.Quantity) : FString(TEXT("gratuit"));
+	if (Cost.Quantity > 0 && !Cost.ItemId.IsNone())
 	{
 		const UIkkiItemCatalog* Catalog = GameInstance.IsValid() ? GameInstance->GetSubsystem<UIkkiItemCatalog>() : nullptr;
 		const FIkkiItemDefinition* Item = Catalog ? Catalog->Find(Cost.ItemId) : nullptr;
