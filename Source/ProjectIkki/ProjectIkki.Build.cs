@@ -33,6 +33,7 @@ public class ProjectIkki : ModuleRules
 		RuntimeDependencies.Add("$(ProjectDir)/Data/*.csv", StagedFileType.NonUFS);
 		// Images des icônes (game-icons.net, CC BY 3.0 : voir CREDITS.md).
 		RuntimeDependencies.Add("$(ProjectDir)/Data/Icones/*.png", StagedFileType.NonUFS);
+		RuntimeDependencies.Add("$(ProjectDir)/Data/Icones/grands/*.png", StagedFileType.NonUFS);
 		// Formes et police de l'interface (Chakra Petch, licence OFL : voir CREDITS.md).
 		RuntimeDependencies.Add("$(ProjectDir)/Data/Interface/*", StagedFileType.NonUFS);
 		// Sons (liste : Data/Sons.csv).
