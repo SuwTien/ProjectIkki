@@ -1,5 +1,6 @@
 #include "Progression/IkkiXpReceiverComponent.h"
 
+#include "Core/IkkiLevelText.h"
 #include "Data/IkkiItemDefinition.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
@@ -41,7 +42,7 @@ void UIkkiXpReceiverComponent::ClientReceiveXp_Implementation(int32 Amount)
 	const int32 Gained = Progression->AddXp(Class, Amount);
 	bLevelUp = Gained > 0;
 	Message = bLevelUp
-		? FString::Printf(TEXT("%s niveau %d !"), *IkkiAircraftClass::GetName(Class), Progression->GetLevel(Class))
+		? FString::Printf(TEXT("%s %s !"), *IkkiAircraftClass::GetName(Class), *IkkiLevelText::Make(Progression->GetLevel(Class)))
 		: FString::Printf(TEXT("+%d XP"), Amount);
 	MessageTime = GetWorld()->GetTimeSeconds();
 }

@@ -1,5 +1,6 @@
 #include "UI/Skills/SIkkiSkillRow.h"
 
+#include "Core/IkkiLevelText.h"
 #include "Engine/GameInstance.h"
 #include "Skills/IkkiSkillCatalog.h"
 #include "Skills/IkkiSkillOwnership.h"
@@ -62,9 +63,9 @@ FString SIkkiSkillRow::DescribeRank() const
 	}
 	const int32 Rank = Owned->GetOwnedRank(Class, SkillId);
 	const FIkkiSkillDefinition* Next = Catalog->FindNextRank(SkillId, Rank);
-	const FString Have = Rank > 0 ? FString::Printf(TEXT("%s - niveau %d"), *First->Name, Rank) : FString::Printf(TEXT("%s - pas achet\u00E9e"), *First->Name);
+	const FString Have = Rank > 0 ? FString::Printf(TEXT("%s - %s"), *First->Name, *IkkiLevelText::Make(Rank)) : FString::Printf(TEXT("%s - pas achet\u00E9e"), *First->Name);
 	const FString Then = Next
-		? FString::Printf(TEXT("Niveau %d : %d cr\u00E9dits, avion niveau %d"), Next->Rank, Next->Price, Next->Level)
+		? FString::Printf(TEXT("%s : %d cr\u00E9dits, avion %s"), *IkkiLevelText::Make(Next->Rank), Next->Price, *IkkiLevelText::Make(Next->Level))
 		: FString(TEXT("Niveau maximum"));
 	return Feedback.IsEmpty() ? Have + TEXT("\n") + Then : Have + TEXT("\n") + Then + TEXT(" - ") + Feedback;
 }

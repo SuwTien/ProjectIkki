@@ -1,5 +1,6 @@
 #include "UI/Town/SIkkiShopPage.h"
 
+#include "Core/IkkiLevelText.h"
 #include "Data/IkkiTownShop.h"
 #include "Inventory/IkkiInventory.h"
 #include "Inventory/IkkiItemCatalog.h"
@@ -51,7 +52,7 @@ void SIkkiShopPage::Construct(const FArguments& InArgs)
 void SIkkiShopPage::AddItemCard(const FIkkiItemDefinition& Item)
 {
 	const FName Id = Item.Id;
-	const FString Corner = Item.Type == EIkkiItemType::Material ? FString(TEXT("Mat\u00E9riau")) : FString::Printf(TEXT("Niv. %d"), Item.Level);
+	const FString Corner = Item.Type == EIkkiItemType::Material ? FString(TEXT("Mat\u00E9riau")) : IkkiLevelText::Make(Item.Level);
 	Browser->AddCard(
 		SNew(SIkkiCard)
 		.Icon(SIkkiShopBrowser::MakeItemIcon(Item, SIkkiShopBrowser::CardIconSize))

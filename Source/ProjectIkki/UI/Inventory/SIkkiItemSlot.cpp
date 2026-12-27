@@ -1,5 +1,6 @@
 #include "UI/Inventory/SIkkiItemSlot.h"
 
+#include "Core/IkkiLevelText.h"
 #include "Inventory/IkkiItemCatalog.h"
 #include "Inventory/IkkiItemEffects.h"
 #include "UI/Kit/IkkiUiStyle.h"
@@ -68,7 +69,7 @@ FText SIkkiItemSlot::GetBottomText() const
 	const FIkkiItemDefinition* Item = GetItem();
 	if (Item && Item->Type < EIkkiItemType::Material)
 	{
-		return SIkkiIcon::MakeLevelText(Item->Level);
+		return FText::FromString(IkkiLevelText::Make(Item->Level));
 	}
 	const UIkkiInventory* Owner = Inventory.Get();
 	const int32 Count = Owner ? Owner->GetCount(SlotRef) : 0;
@@ -140,8 +141,8 @@ FText SIkkiItemSlot::GetTooltip() const
 	{
 		Warning = TEXT("\nPas pour ton armure : change d'armure en ville");
 	}
-	return FText::FromString(FString::Printf(TEXT("%s\n%s niveau %d - avion : %s\n%s - Prix %d\n%s%s"),
-		*Item->Name, *UIkkiItemCatalog::GetTypeName(Item->Type), Item->Level, *ForClass,
+	return FText::FromString(FString::Printf(TEXT("%s\n%s %s - avion : %s\n%s - Prix %d\n%s%s"),
+		*Item->Name, *UIkkiItemCatalog::GetTypeName(Item->Type), *IkkiLevelText::Make(Item->Level), *ForClass,
 		*IkkiItemEffects::GetEffectText(*Item), Item->Price, *Item->Description,
 		*(bAllowSell && !SlotRef.IsEquipment() ? FString::Printf(TEXT("\nClic droit : vendre pour %d cr\u00E9dits"), UIkkiInventory::GetSellPrice(*Item)) : Warning)));
 }

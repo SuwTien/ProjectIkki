@@ -1,5 +1,6 @@
 #include "UI/Skills/SIkkiSkillSlot.h"
 
+#include "Core/IkkiLevelText.h"
 #include "Engine/GameInstance.h"
 #include "Skills/IkkiSkillBar.h"
 #include "Skills/IkkiSkillOwnership.h"
@@ -99,7 +100,7 @@ FText SIkkiSkillSlot::GetShortName() const
 FText SIkkiSkillSlot::GetLevelText() const
 {
 	const int32 Rank = GetSkill() ? GetOwnedRank() : 0;
-	return Rank > 0 ? SIkkiIcon::MakeLevelText(Rank) : FText::GetEmpty();
+	return Rank > 0 ? FText::FromString(IkkiLevelText::Make(Rank)) : FText::GetEmpty();
 }
 
 FText SIkkiSkillSlot::GetTooltip() const
@@ -109,8 +110,8 @@ FText SIkkiSkillSlot::GetTooltip() const
 	{
 		return FText::GetEmpty();
 	}
-	return FText::FromString(FString::Printf(TEXT("%s (niveau %d)\n%s\nFlux %d - recharge %d s - avion : %s\n%s%s"),
-		*Skill->Name, Skill->Rank, *UIkkiSkillCatalog::GetEffectText(*Skill), FMath::RoundToInt(Skill->FluxCost), FMath::RoundToInt(Skill->Cooldown),
+	return FText::FromString(FString::Printf(TEXT("%s (%s)\n%s\nFlux %d - recharge %d s - avion : %s\n%s%s"),
+		*Skill->Name, *IkkiLevelText::Make(Skill->Rank), *UIkkiSkillCatalog::GetEffectText(*Skill), FMath::RoundToInt(Skill->FluxCost), FMath::RoundToInt(Skill->Cooldown),
 		*IkkiAircraftClass::DescribeClasses(Skill->AircraftClasses), *Skill->Description,
 		IsBarSlot() ? TEXT("\nClic droit : retirer de la barre") : TEXT("\nGlisser sur la barre (touches 1 \u00E0 0)")));
 }

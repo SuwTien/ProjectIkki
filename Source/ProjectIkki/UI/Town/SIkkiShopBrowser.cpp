@@ -1,5 +1,6 @@
 #include "UI/Town/SIkkiShopBrowser.h"
 
+#include "Core/IkkiLevelText.h"
 #include "Data/IkkiItemDefinition.h"
 #include "UI/Inventory/SIkkiItemSlot.h"
 #include "UI/Kit/IkkiUiStyle.h"
@@ -77,7 +78,7 @@ TSharedRef<SWidget> SIkkiShopBrowser::MakeDetail(const FIkkiItemDefinition& Item
 	const TCHAR* ActionLabel, const FSimpleDelegate& OnAction)
 {
 	const FString Origin = Item.Type == EIkkiItemType::Material ? FString(TEXT("Mat\u00E9riau"))
-		: FString::Printf(TEXT("%s, niveau %d"), *IkkiAircraftClass::DescribeClasses(Item.AircraftClasses), Item.Level);
+		: FString::Printf(TEXT("%s, %s"), *IkkiAircraftClass::DescribeClasses(Item.AircraftClasses), *IkkiLevelText::Make(Item.Level));
 
 	return SNew(SVerticalBox)
 		+ SVerticalBox::Slot().AutoHeight()

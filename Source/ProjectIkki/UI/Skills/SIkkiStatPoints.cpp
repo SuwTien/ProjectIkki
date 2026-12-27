@@ -1,5 +1,6 @@
 #include "UI/Skills/SIkkiStatPoints.h"
 
+#include "Core/IkkiLevelText.h"
 #include "Data/IkkiItemDefinition.h"
 #include "Engine/GameInstance.h"
 #include "Inventory/IkkiInventory.h"
@@ -130,8 +131,8 @@ FString SIkkiStatPoints::DescribeLevel() const
 	const FString Xp = Level >= Rules->GetMaxLevel()
 		? FString(TEXT("niveau maximum"))
 		: FString::Printf(TEXT("XP %d / %d"), Progression->GetXp(Class), Rules->GetXpToNext(Level));
-	return FString::Printf(TEXT("%s niveau %d   (%s)\nPoints \u00E0 placer : %d"),
-		*IkkiAircraftClass::GetName(Class), Level, *Xp, Progression->GetFreePoints(ArmorId, Class));
+	return FString::Printf(TEXT("%s %s   (%s)\nPoints \u00E0 placer : %d"),
+		*IkkiAircraftClass::GetName(Class), *IkkiLevelText::Make(Level), *Xp, Progression->GetFreePoints(ArmorId, Class));
 }
 
 FString SIkkiStatPoints::DescribeStat(EIkkiStat Stat) const

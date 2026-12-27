@@ -80,11 +80,6 @@ void SIkkiIcon::Construct(const FArguments& InArgs)
 	];
 }
 
-FText SIkkiIcon::MakeLevelText(int32 Level)
-{
-	return FText::FromString(FString::Printf(TEXT("LV.%d"), Level));
-}
-
 FSlateColor SIkkiIcon::GetImageColor() const
 {
 	const FSlateColor Tint = Color.Get();

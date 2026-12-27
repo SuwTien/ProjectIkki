@@ -1,8 +1,8 @@
 #include "UI/NameTags/IkkiNameTagComponent.h"
 
+#include "Core/IkkiLevelText.h"
 #include "Core/IkkiPlayerState.h"
 #include "GameFramework/Pawn.h"
-#include "UI/Kit/SIkkiIcon.h"
 #include "UObject/UObjectIterator.h"
 
 const AIkkiPlayerState* UIkkiNameTagComponent::GetPlayer() const
@@ -15,7 +15,7 @@ FString UIkkiNameTagComponent::GetText() const
 {
 	const AIkkiPlayerState* Player = GetPlayer();
 	const FString Name = Player ? Player->GetPlayerName() : DisplayName;
-	return Name.IsEmpty() || Level <= 0 ? Name : Name + TEXT("  ") + SIkkiIcon::MakeLevelText(Level).ToString();
+	return Name.IsEmpty() || Level <= 0 ? Name : Name + TEXT("  ") + IkkiLevelText::Make(Level);
 }
 
 void UIkkiNameTagComponent::GetAll(const UWorld* World, TArray<const UIkkiNameTagComponent*>& OutTags)

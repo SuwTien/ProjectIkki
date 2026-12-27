@@ -18,6 +18,7 @@
 | `IkkiFlightMath` | Partagé : `GetRollToLevel` (roulis pour remettre à plat), `RollAroundNose`. |
 | `IkkiNet` (`IkkiNetLibrary`) | Partagé : `IsLocallySimulated(Actor)`, vrai si cette machine pilote cet avion. Le vol et la réapparition ne tournent que là. |
 | `IkkiCsv` | Partagé : lecture des listes Excel de `Data/` (CSV UTF-8, « ; » ou « , »), `GetDataPath`, `ReadRows`, `ParseFloat`. Objets et butin. |
+| `IkkiLevelText` | Partagé : `Make`, la seule écriture d'un niveau à l'écran (« Lv1 » : avion, objets, compétences, noms des mobs). |
 | `UIkkiUserSettings` | Réglages du joueur gardés sur son PC (SaveGame `IkkiSettings`) : sensibilité de la souris (x0,25 à x3), appliquée par le contrôleur. |
 | `UIkkiVisualLibrary` | Partagé : formes de base du moteur (`GetBasicShape`), couleur unie (`ApplyColor`), bloc de silhouette provisoire (`CreateBlock`), silhouette de l'avion (`CreatePlaceholderShip`). |
 
@@ -122,7 +123,7 @@
 | `SIkkiButton` | Bouton à la charte (Slate) ; `Primary` = action principale de la page, en couleur vive. |
 | `SIkkiCard` | Carte à choisir dans une liste : icône, coin, nom, ligne du bas ; choisie = trait lumineux, éteinte = ne convient pas. |
 | `SIkkiPanel` | Panneau centré avec titre ; chaque page de menu en est un. `MakeGlass` = le verre et son trait autour d'un contenu. |
-| `SIkkiIcon`, `IkkiIconLibrary` | Icône commune de toutes les cases (objets, compétences, HUD) : image `Data/Icones/<nom>.png` (colonne Icone des tableaux, blanche, teintée de la couleur de la ligne sur fond sombre ; une image `avion_<nom>`, photo de l'avion 3D faite par `Outils/Avions/icones_avions.py`, garde ses couleurs ; sans image, carré de couleur et initiales) + petit texte en bas (« LV.2 », quantité), en haut à gauche (touche) et en haut à droite (lettres, sur une image). Colonne Lettres : vide = initiales du nom, « - » = aucune, sinon le texte écrit. Images game-icons.net, CC BY 3.0 : `CREDITS.md`, et une ligne au menu d'accueil. |
+| `SIkkiIcon`, `IkkiIconLibrary` | Icône commune de toutes les cases (objets, compétences, HUD) : image `Data/Icones/<nom>.png` (colonne Icone des tableaux, blanche, teintée de la couleur de la ligne sur fond sombre ; une image `avion_<nom>`, photo de l'avion 3D faite par `Outils/Avions/icones_avions.py`, garde ses couleurs ; sans image, carré de couleur et initiales) + petit texte en bas (« Lv2 », quantité), en haut à gauche (touche) et en haut à droite (lettres, sur une image). Colonne Lettres : vide = initiales du nom, « - » = aucune, sinon le texte écrit. Images game-icons.net, CC BY 3.0 : `CREDITS.md`, et une ligne au menu d'accueil. |
 | `SIkkiTabs` | Onglets (rangée de boutons + une page visible) ; `Select`, `GetActiveIndex`, `OnTabSelected`. |
 | `SIkkiLoadingScreen` | Écran de chargement (fond sombre, texte au centre). |
 | `SIkkiConfirm` | Question avant une action sans retour (titre, explication, bouton de l'action, Annuler). |

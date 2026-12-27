@@ -1,5 +1,6 @@
 #include "UI/Town/SIkkiWorkshopPage.h"
 
+#include "Core/IkkiLevelText.h"
 #include "Inventory/IkkiCrafting.h"
 #include "Inventory/IkkiInventory.h"
 #include "Inventory/IkkiItemCatalog.h"
@@ -80,7 +81,7 @@ void SIkkiWorkshopPage::AddRecipeCard(int32 RecipeIndex)
 		SNew(SIkkiCard)
 		.Icon(SIkkiShopBrowser::MakeItemIcon(Result, SIkkiShopBrowser::CardIconSize))
 		.Name(FText::FromString(Result.Name))
-		.Corner(FText::FromString(FString::Printf(TEXT("Niv. %d"), Result.Level)))
+		.Corner(FText::FromString(IkkiLevelText::Make(Result.Level)))
 		.Bottom_Lambda([this, RecipeIndex]()
 		{
 			const TCHAR* Problem = GetProblem(RecipeIndex);
