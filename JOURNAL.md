@@ -467,3 +467,5 @@
 - Ajouter une armure : une ligne dans `Blindages.csv`, avec le nom d'un avion dans la colonne Avion.
 - Ajouter un avion : son GLB dans `import/montes/` (à la main, ou une ligne dans `Outils/Avions/monter_avions.py`), lancer `Outils/Avions/importer_avions.py`, puis une ligne dans `Data/Avions.csv`. Aucun code à écrire.
 - Armure sans avion, nom inconnu ou modèle absent : silhouette en blocs.
+- Ced (12h31) : l'armure du tank prend l'avion « Practica » de MatiasMyma (CC BY 4.0) ; le support garde le sien. L'ancien avion du tank reste disponible sous le nom `tank`.
+- Ced (12h25) : pas de release sans les crédits. Auteurs des avions cités à l'accueil.

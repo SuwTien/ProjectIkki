@@ -50,7 +50,7 @@ void SIkkiHomePage::Construct(const FArguments& InArgs)
 			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, IkkiUiStyle::Spacing, 0.f, 0.f)
 			[
 				SNew(STextBlock)
-				.Text(FText::FromString(TEXT("Ic\u00F4nes : Lorc et Delapouite, game-icons.net (CC BY 3.0)\nAvions : Star Sparrow Modular Spaceship, Ebal Studios")))
+				.Text(FText::FromString(TEXT("Ic\u00F4nes : Lorc et Delapouite, game-icons.net (CC BY 3.0)\nAvions : Star Sparrow Modular Spaceship, Ebal Studios ; Practica, MatiasMyma (CC BY 4.0)")))
 				.Justification(ETextJustify::Center)
 				.Font(IkkiUiStyle::BodyFont())
 				.ColorAndOpacity(IkkiUiStyle::TextDim())
