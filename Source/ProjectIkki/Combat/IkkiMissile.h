@@ -32,7 +32,7 @@ protected:
 
 private:
 	void SteerTowardTarget(float DeltaTime);
-	bool CheckTargetHit();
+	bool CheckTargetHit(const FVector& PreviousLocation);
 	void AddTrailPoint();
 
 	UPROPERTY(VisibleAnywhere, Category = "Ikki")

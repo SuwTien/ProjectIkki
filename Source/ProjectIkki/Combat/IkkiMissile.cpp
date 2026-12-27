@@ -68,7 +68,7 @@ void AIkkiMissile::Tick(float DeltaTime)
 		AddTrailPoint();
 	}
 
-	if (CheckTargetHit())
+	if (CheckTargetHit(Start))
 	{
 		Destroy();
 	}
@@ -99,14 +99,15 @@ void AIkkiMissile::SteerTowardTarget(float DeltaTime)
 	Velocity = NewDirection.GetSafeNormal() * Settings.Speed;
 }
 
-bool AIkkiMissile::CheckTargetHit()
+bool AIkkiMissile::CheckTargetHit(const FVector& PreviousLocation)
 {
 	UIkkiTargetableComponent* TargetComponent = Target.Get();
 	if (!TargetComponent || !TargetComponent->IsAvailable())
 	{
 		return false;
 	}
-	const float Distance = FVector::Dist(GetActorLocation(), TargetComponent->GetTargetLocation());
+	// Au plus près sur le trajet de cette image : un missile rapide ne saute pas par-dessus sa cible.
+	const float Distance = FMath::PointDistToSegment(TargetComponent->GetTargetLocation(), PreviousLocation, GetActorLocation());
 
 	// Tonneau à temps : le missile est perdu, il file tout droit et ne touchera plus personne.
 	const UIkkiRollComponent* Roll = TargetComponent->GetOwner()->FindComponentByClass<UIkkiRollComponent>();
