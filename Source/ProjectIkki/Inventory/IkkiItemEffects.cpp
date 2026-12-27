@@ -1,7 +1,28 @@
 #include "Inventory/IkkiItemEffects.h"
 
+#include "Core/IkkiNumberText.h"
+#include "Data/IkkiAimSettings.h"
+#include "Data/IkkiCannonSettings.h"
+#include "Data/IkkiMissileSettings.h"
+
 namespace
 {
+	constexpr float ItemEffectCmToM = 0.01f;
+	constexpr float ItemEffectCmPerSecondToKmh = 0.036f;
+
+	/** Communs à toutes les armes pour l'instant : un tir d'une munition, et une cible dans le cercle est toujours touchée. */
+	const TCHAR* const ItemEffectShots = TEXT("1 x 1");
+	constexpr float ItemEffectHitChance = 100.f;
+
+	/** Début de la fiche d'une arme, le même pour un canon et un missile. */
+	TArray<FIkkiItemEffect> MakeWeaponEffects(float Damage)
+	{
+		FIkkiItemEffect Shots;
+		Shots.Name = TEXT("Tirs");
+		Shots.Text = ItemEffectShots;
+		return { Shots, { TEXT("D\u00E9g\u00E2ts"), Damage }, { TEXT("Probabilit\u00E9 de toucher"), ItemEffectHitChance, TEXT("%") } };
+	}
+
 	/** Électronique qui allonge la portée de verrouillage : le radar du chasseur. */
 	bool IsRadar(const FIkkiItemDefinition& Item)
 	{
@@ -33,17 +54,56 @@ void IkkiItemEffects::Apply(const FIkkiItemDefinition& Item, FIkkiLoadoutStats& 
 	}
 }
 
+FString FIkkiItemEffect::GetValueText() const
+{
+	if (!Text.IsEmpty())
+	{
+		return Text;
+	}
+	const FString Number = bBonus ? IkkiNumberText::MakeSigned(Value) : IkkiNumberText::Make(Value);
+	return Unit.IsEmpty() ? Number : Number + TEXT(" ") + Unit;
+}
+
+TArray<FIkkiItemEffect> IkkiItemEffects::GetEffects(const FIkkiItemDefinition& Item)
+{
+	switch (Item.Type)
+	{
+	case EIkkiItemType::Cannon:
+	{
+		const FIkkiCannonSettings Cannon;
+		TArray<FIkkiItemEffect> Effects = MakeWeaponEffects(Item.Value);
+		Effects.Add({ TEXT("Cadence de tir"), 1.f / Cannon.FireInterval, TEXT("/s") });
+		Effects.Add({ TEXT("Port\u00E9e"), Cannon.Range * ItemEffectCmToM, TEXT("m") });
+		Effects.Add({ TEXT("Angle de vis\u00E9e"), FIkkiAimSettings().AimHalfAngle, TEXT("\u00B0") });
+		return Effects;
+	}
+	case EIkkiItemType::Missile:
+	{
+		const FIkkiMissileSettings Missile;
+		TArray<FIkkiItemEffect> Effects = MakeWeaponEffects(Item.Value);
+		Effects.Add({ TEXT("Temps de recharge"), Missile.Cooldown, TEXT("s"), false, true });
+		Effects.Add({ TEXT("Vitesse"), Missile.Speed * ItemEffectCmPerSecondToKmh, TEXT("km/h") });
+		Effects.Add({ TEXT("Angle de braquage"), Missile.TurnRate, TEXT("\u00B0/s") });
+		Effects.Add({ TEXT("Port\u00E9e"), Missile.Range * ItemEffectCmToM, TEXT("m") });
+		Effects.Add({ TEXT("Angle de vis\u00E9e"), FIkkiAimSettings().AimHalfAngle, TEXT("\u00B0") });
+		return Effects;
+	}
+	case EIkkiItemType::Engine: return { { TEXT("Vitesse"), Item.Value, TEXT("%") } };
+	case EIkkiItemType::Electronics:
+		return IsRadar(Item) ? TArray<FIkkiItemEffect>{ { TEXT("Port\u00E9e de verrouillage"), Item.Value, TEXT("%"), true } } : TArray<FIkkiItemEffect>();
+	default: return {};
+	}
+}
+
 FString IkkiItemEffects::GetEffectText(const FIkkiItemDefinition& Item)
 {
 	switch (Item.Type)
 	{
-	case EIkkiItemType::Cannon: return FString::Printf(TEXT("D\u00E9g\u00E2ts par balle %g"), Item.Value);
-	case EIkkiItemType::Missile: return FString::Printf(TEXT("D\u00E9g\u00E2ts du missile %g"), Item.Value);
-	case EIkkiItemType::Engine: return FString::Printf(TEXT("Vitesse %g %%"), Item.Value);
 	case EIkkiItemType::Ship: return TEXT("Voir sa fiche au hangar");
-	case EIkkiItemType::Electronics:
-		return IsRadar(Item) ? FString::Printf(TEXT("Port\u00E9e de verrouillage +%g %%"), Item.Value) : FString(TEXT("Effet \u00E0 venir"));
 	case EIkkiItemType::Material: return TEXT("Mat\u00E9riau de fabrication (atelier)");
-	default: return FString();
+	default: break;
 	}
+	const TArray<FIkkiItemEffect> Effects = GetEffects(Item);
+	const FIkkiItemEffect* Main = Effects.FindByPredicate([](const FIkkiItemEffect& Effect) { return Effect.Text.IsEmpty(); });
+	return Main ? Main->Name + TEXT(" ") + Main->GetValueText() : FString(TEXT("Effet \u00E0 venir"));
 }

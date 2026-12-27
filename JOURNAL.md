@@ -531,3 +531,8 @@
 - Fabriquée avec `-nodebuginfo` : plus de fichier .pdb dans le paquet, d'où la taille plus petite.
 - Lancée 40 s sur l'accueil, sans affichage, Steam ni son : pas de plantage, mémoire stable. Fichiers du paquet contrôlés (données, images, sons, modèles, crédits). Rien n'a été vu à l'écran ni en vol dans la release, ni essayé à deux. Ced l'envoie lui-même sur itch.io.
 - Ce lancement a réécrit les sauvegardes d'inventaire et de progression de la release sur le PC de Ced, sans copie avant. À l'avenir, copier `%LOCALAPPDATA%\ProjectIkki\Saved\SaveGames` avant de lancer une release.
+
+## Étape 29e : fiche au survol des objets (28/12/2026, à tester par Ced)
+- Demandé par Ced (0h05) : une jolie fiche au survol, petite écriture, hauteur selon le nombre d'informations, la même pour tout. Nom et niveau sur la même ligne, stats dessous, avions compatibles en bas, toujours par leurs noms (jamais « tous »). Les armes d'abord, les moteurs ensuite.
+- Remplace les deux vieilles bulles (objets, compétences) et apparaît aussi sur les cartes des boutiques, de l'atelier, du hangar et sur les ingrédients.
+- Armes : seuls les dégâts sont propres à chaque arme. Le reste de la fiche, dans l'ordre donné par Ced (0h09 : tirs, dégâts, probabilité de toucher, cadence, portée, angle de visée), montre les réglages communs d'aujourd'hui, dont 100 % de chances de toucher. Les armes du Tank et les missiles du Bombardier n'existent pas encore.

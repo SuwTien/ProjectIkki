@@ -1,6 +1,7 @@
 #include "UI/Skills/SIkkiSkillSlot.h"
 
 #include "Core/IkkiLevelText.h"
+#include "Core/IkkiNumberText.h"
 #include "Engine/GameInstance.h"
 #include "Skills/IkkiSkillBar.h"
 #include "Skills/IkkiSkillOwnership.h"
@@ -8,6 +9,7 @@
 #include "UI/Inventory/SIkkiItemSlot.h"
 #include "UI/Kit/IkkiUiStyle.h"
 #include "UI/Kit/SIkkiIcon.h"
+#include "UI/Kit/SIkkiInfoToolTip.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/SOverlay.h"
 #include "Widgets/Text/STextBlock.h"
@@ -47,7 +49,7 @@ void SIkkiSkillSlot::Construct(const FArguments& InArgs)
 		.BorderImage(IkkiUiStyle::SolidBrush())
 		.BorderBackgroundColor(FLinearColor(0.f, 0.f, 0.f, 0.6f))
 		.Padding(2.f)
-		.ToolTipText(this, &SIkkiSkillSlot::GetTooltip)
+		.ToolTip(SIkkiInfoToolTip::Make(FIkkiOnMakeInfo::CreateSP(this, &SIkkiSkillSlot::MakeInfo)))
 		[
 			// Niveau acheté en bas, touche de la barre en haut à gauche.
 			SIkkiItemSlot::MakeIcon(TAttribute<FSlateColor>(this, &SIkkiSkillSlot::GetIconColor), TAttribute<FText>(this, &SIkkiSkillSlot::GetShortName),
@@ -103,17 +105,26 @@ FText SIkkiSkillSlot::GetLevelText() const
 	return Rank > 0 ? FText::FromString(IkkiLevelText::Make(Rank)) : FText::GetEmpty();
 }
 
-FText SIkkiSkillSlot::GetTooltip() const
+TOptional<FIkkiInfoCard> SIkkiSkillSlot::MakeInfo() const
 {
 	const FIkkiSkillDefinition* Skill = GetSkill();
 	if (!Skill)
 	{
-		return FText::GetEmpty();
+		return TOptional<FIkkiInfoCard>();
 	}
-	return FText::FromString(FString::Printf(TEXT("%s (%s)\n%s\nFlux %d - recharge %d s - avion : %s\n%s%s"),
-		*Skill->Name, *IkkiLevelText::Make(Skill->Rank), *UIkkiSkillCatalog::GetEffectText(*Skill), FMath::RoundToInt(Skill->FluxCost), FMath::RoundToInt(Skill->Cooldown),
-		*IkkiAircraftClass::DescribeClasses(Skill->AircraftClasses), *Skill->Description,
-		IsBarSlot() ? TEXT("\nClic droit : retirer de la barre") : TEXT("\nGlisser sur la barre (touches 1 \u00E0 0)")));
+	FIkkiInfoCard Info;
+	Info.Key = Skill->Id.ToString() + FString::FromInt(Skill->Rank);
+	Info.Title = Skill->Name;
+	Info.Subtitle = FString::Printf(TEXT("Comp\u00E9tence %s\nPour : %s"), *IkkiLevelText::Make(Skill->Rank), *IkkiAircraftClass::DescribeClasses(Skill->AircraftClasses));
+	Info.IconName = Skill->Icon;
+	Info.IconColor = Skill->Color;
+	Info.IconLetters = GetShortName();
+	Info.Lines.Add({ TEXT("Flux"), IkkiNumberText::Make(Skill->FluxCost) });
+	Info.Lines.Add({ TEXT("Recharge"), IkkiNumberText::Make(Skill->Cooldown) + TEXT(" s") });
+	Info.Description = Skill->Description;
+	Info.Notes.Add({ UIkkiSkillCatalog::GetEffectText(*Skill), IkkiUiStyle::Gain() });
+	Info.Notes.Add({ IsBarSlot() ? TEXT("Clic droit : retirer de la barre") : TEXT("Glisser sur la barre (touches 1 \u00E0 0)") });
+	return Info;
 }
 
 FReply SIkkiSkillSlot::OnMouseButtonDown(const FGeometry& MyGeometry, const FPointerEvent& MouseEvent)

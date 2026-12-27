@@ -5,9 +5,11 @@
 #include "Inventory/IkkiInventory.h"
 #include "Inventory/IkkiItemCatalog.h"
 #include "Inventory/IkkiRecipeCatalog.h"
+#include "UI/Inventory/IkkiItemInfo.h"
 #include "UI/Kit/SIkkiCard.h"
 #include "UI/Town/SIkkiShopBrowser.h"
 #include "UI/Town/SIkkiShopFrame.h"
+#include "Widgets/Layout/SBox.h"
 #include "Widgets/SBoxPanel.h"
 
 namespace
@@ -79,6 +81,7 @@ void SIkkiWorkshopPage::AddRecipeCard(int32 RecipeIndex)
 	const FIkkiItemDefinition& Result = *GetResult(RecipeIndex);
 	Browser->AddCard(
 		SNew(SIkkiCard)
+		.ToolTip(IkkiItemInfo::MakeToolTip(Result.Id, Inventory.Get()))
 		.Icon(SIkkiShopBrowser::MakeItemIcon(Result, SIkkiShopBrowser::CardIconSize))
 		.Name(FText::FromString(Result.Name))
 		.Corner(FText::FromString(IkkiLevelText::Make(Result.Level)))
@@ -114,11 +117,14 @@ TSharedRef<SWidget> SIkkiWorkshopPage::MakeIngredients(const FIkkiRecipe& Recipe
 		const FIkkiItemDefinition* Item = Catalog.IsValid() ? Catalog->Find(Ingredient.Key) : nullptr;
 		Lines->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 4.f)
 		[
-			SIkkiShopBrowser::MakeLine(FText::FromString(Item ? Item->Name : Ingredient.Key.ToString()),
-				TAttribute<FText>::CreateLambda([WeakInventory = Inventory, Id = Ingredient.Key, Needed = Ingredient.Value]()
-				{
-					return FText::FromString(FString::Printf(TEXT("%d / %d"), WeakInventory.IsValid() ? WeakInventory->CountOf(Id) : 0, Needed));
-				}))
+			SNew(SBox).ToolTip(IkkiItemInfo::MakeToolTip(Ingredient.Key, Inventory.Get()))
+			[
+				SIkkiShopBrowser::MakeLine(FText::FromString(Item ? Item->Name : Ingredient.Key.ToString()),
+					TAttribute<FText>::CreateLambda([WeakInventory = Inventory, Id = Ingredient.Key, Needed = Ingredient.Value]()
+					{
+						return FText::FromString(FString::Printf(TEXT("%d / %d"), WeakInventory.IsValid() ? WeakInventory->CountOf(Id) : 0, Needed));
+					}))
+			]
 		];
 	}
 	return Lines;

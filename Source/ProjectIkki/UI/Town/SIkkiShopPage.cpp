@@ -5,6 +5,7 @@
 #include "Inventory/IkkiInventory.h"
 #include "Inventory/IkkiItemCatalog.h"
 #include "Inventory/IkkiItemEffects.h"
+#include "UI/Inventory/IkkiItemInfo.h"
 #include "UI/Inventory/SIkkiShipSheetView.h"
 #include "UI/Kit/SIkkiCard.h"
 #include "UI/Town/SIkkiShopBrowser.h"
@@ -57,6 +58,7 @@ void SIkkiShopPage::AddItemCard(const FIkkiItemDefinition& Item)
 	const FString Corner = Item.Type == EIkkiItemType::Material ? FString(TEXT("Mat\u00E9riau")) : IkkiLevelText::Make(Item.Level);
 	Browser->AddCard(
 		SNew(SIkkiCard)
+		.ToolTip(IkkiItemInfo::MakeToolTip(Id, Inventory.Get()))
 		.Icon(SIkkiShopBrowser::MakeItemIcon(Item, SIkkiShopBrowser::CardIconSize))
 		.Name(FText::FromString(Item.Name))
 		.Corner(FText::FromString(Corner))

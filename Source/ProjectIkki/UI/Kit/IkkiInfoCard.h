@@ -1,0 +1,38 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "UI/Kit/IkkiUiStyle.h"
+
+/** Une ligne chiffrée : nom à gauche, valeur à droite, puis un complément facultatif (écart, coefficient). */
+struct FIkkiInfoLine
+{
+	FString Name;
+	FString Value;
+	FString Extra;
+	FLinearColor ExtraColor = IkkiUiStyle::TextDim();
+};
+
+/** Une phrase en bas de la fiche (avertissement, geste possible). */
+struct FIkkiInfoNote
+{
+	FString Text;
+	FLinearColor Color = IkkiUiStyle::TextDim();
+};
+
+/** Ce que montre la fiche au survol (SIkkiInfoCard) : objet, compétence, ou ce qui viendra. Une partie vide n'est pas affichée. */
+struct FIkkiInfoCard
+{
+	/** Change quand la fiche doit être refaite alors qu'elle est ouverte (objet remplacé sous la souris). */
+	FString Key;
+
+	FString Title;
+	FString Subtitle;
+	FName IconName;
+	FLinearColor IconColor = FLinearColor::White;
+	FLinearColor IconPhotoTint = FLinearColor::White;
+	FText IconLetters;
+
+	TArray<FIkkiInfoLine> Lines;
+	FString Description;
+	TArray<FIkkiInfoNote> Notes;
+};

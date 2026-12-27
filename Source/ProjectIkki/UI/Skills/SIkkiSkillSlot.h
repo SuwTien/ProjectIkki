@@ -56,7 +56,8 @@ private:
 	int32 GetOwnedRank() const;
 	FSlateColor GetIconColor() const;
 	FText GetShortName() const;
-	FText GetTooltip() const;
+	/** Fiche au survol ; rien si la case est vide. */
+	TOptional<FIkkiInfoCard> MakeInfo() const;
 	FText GetLevelText() const;
 	bool IsBarSlot() const { return BarIndex != INDEX_NONE; }
 

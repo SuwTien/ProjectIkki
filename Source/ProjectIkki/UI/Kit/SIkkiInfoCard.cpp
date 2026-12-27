@@ -1,0 +1,128 @@
+#include "UI/Kit/SIkkiInfoCard.h"
+
+#include "Algo/AnyOf.h"
+#include "UI/Kit/SIkkiIcon.h"
+#include "Widgets/Images/SImage.h"
+#include "Widgets/Layout/SBorder.h"
+#include "Widgets/Layout/SBox.h"
+#include "Widgets/SBoxPanel.h"
+#include "Widgets/SOverlay.h"
+#include "Widgets/Text/STextBlock.h"
+
+namespace
+{
+	constexpr float InfoCardWidth = 330.f;
+	constexpr float InfoCardIconSize = 56.f;
+	constexpr float InfoCardPadding = 16.f;
+	constexpr float InfoCardExtraWidth = 52.f;
+
+	TSharedRef<STextBlock> MakeInfoText(const FString& Text, const FSlateFontInfo& Font, const FLinearColor& Color)
+	{
+		return SNew(STextBlock).Text(FText::FromString(Text)).Font(Font).ColorAndOpacity(Color).AutoWrapText(true);
+	}
+
+	/** Trait fin entre deux parties de la fiche. */
+	void AddInfoSeparator(SVerticalBox& Box)
+	{
+		Box.AddSlot().AutoHeight().Padding(0.f, 8.f)
+		[
+			SNew(SBox).HeightOverride(1.f)
+			[
+				SNew(SBorder).BorderImage(IkkiUiStyle::SolidBrush()).BorderBackgroundColor(IkkiUiStyle::Line().CopyWithNewOpacity(0.35f))
+			]
+		];
+	}
+}
+
+void SIkkiInfoCard::Construct(const FArguments& InArgs)
+{
+	const FIkkiInfoCard& Info = InArgs._Info;
+	const FSlateFontInfo Small = IkkiUiStyle::SmallFont();
+	const TSharedRef<SVerticalBox> Box = SNew(SVerticalBox);
+	Box->AddSlot().AutoHeight()[ MakeHeader(Info) ];
+
+	if (!Info.Lines.IsEmpty())
+	{
+		AddInfoSeparator(*Box);
+		const bool bHasExtra = Algo::AnyOf(Info.Lines, [](const FIkkiInfoLine& Line) { return !Line.Extra.IsEmpty(); });
+		for (const FIkkiInfoLine& Line : Info.Lines)
+		{
+			Box->AddSlot().AutoHeight().Padding(0.f, 1.f)[ MakeLine(Line, Small, bHasExtra ? InfoCardExtraWidth : 0.f) ];
+		}
+	}
+	if (!Info.Description.IsEmpty())
+	{
+		AddInfoSeparator(*Box);
+		Box->AddSlot().AutoHeight()[ MakeInfoText(Info.Description, Small, IkkiUiStyle::TextDim()) ];
+	}
+	if (!Info.Notes.IsEmpty())
+	{
+		AddInfoSeparator(*Box);
+		for (const FIkkiInfoNote& Note : Info.Notes)
+		{
+			Box->AddSlot().AutoHeight()[ MakeInfoText(Note.Text, Small, Note.Color) ];
+		}
+	}
+
+	ChildSlot
+	[
+		SNew(SBox).WidthOverride(InfoCardWidth)
+		[
+			SNew(SOverlay)
+			+ SOverlay::Slot()
+			[
+				SNew(SBorder)
+				.BorderImage(IkkiUiStyle::ButtonBrush())
+				.BorderBackgroundColor(IkkiUiStyle::Panel().CopyWithNewOpacity(0.97f))
+				.Padding(InfoCardPadding)
+				[
+					Box
+				]
+			]
+			+ SOverlay::Slot()
+			[
+				SNew(SImage).Image(IkkiUiStyle::ButtonLineBrush()).ColorAndOpacity(IkkiUiStyle::Line()).Visibility(EVisibility::HitTestInvisible)
+			]
+		]
+	];
+}
+
+TSharedRef<SWidget> SIkkiInfoCard::MakeHeader(const FIkkiInfoCard& Info)
+{
+	return SNew(SHorizontalBox)
+		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Top).Padding(0.f, 0.f, IkkiUiStyle::Spacing, 0.f)
+		[
+			SNew(SIkkiIcon).Size(InfoCardIconSize).Color(FSlateColor(Info.IconColor)).PhotoTint(Info.IconPhotoTint)
+			.ShortName(Info.IconLetters).IconName(Info.IconName)
+		]
+		+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)
+		[
+			SNew(SVerticalBox)
+			+ SVerticalBox::Slot().AutoHeight()[ MakeInfoText(Info.Title, IkkiUiStyle::BodyFont(), IkkiUiStyle::Accent()) ]
+			+ SVerticalBox::Slot().AutoHeight()[ MakeInfoText(Info.Subtitle, IkkiUiStyle::SmallFont(), IkkiUiStyle::TextDim()) ]
+		];
+}
+
+TSharedRef<SWidget> SIkkiInfoCard::MakeLine(const FIkkiInfoLine& Line, const FSlateFontInfo& Font, float ExtraWidth)
+{
+	const TSharedRef<SHorizontalBox> Row = SNew(SHorizontalBox)
+		+ SHorizontalBox::Slot().FillWidth(1.f)
+		[
+			SNew(STextBlock).Text(FText::FromString(Line.Name)).Font(Font).ColorAndOpacity(IkkiUiStyle::TextDim())
+		]
+		+ SHorizontalBox::Slot().AutoWidth()
+		[
+			SNew(STextBlock).Text(FText::FromString(Line.Value)).Font(Font).ColorAndOpacity(IkkiUiStyle::Text())
+		];
+	if (ExtraWidth > 0.f)
+	{
+		Row->AddSlot().AutoWidth()
+		[
+			SNew(SBox).WidthOverride(ExtraWidth).HAlign(HAlign_Right)
+			[
+				SNew(STextBlock).Text(FText::FromString(Line.Extra)).Font(Font).ColorAndOpacity(Line.ExtraColor)
+			]
+		];
+	}
+	return Row;
+}

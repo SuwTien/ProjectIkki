@@ -4,67 +4,49 @@
 #include "Engine/GameInstance.h"
 #include "Inventory/IkkiShipSheets.h"
 #include "Progression/IkkiProgressionRules.h"
-#include "UI/Kit/IkkiUiStyle.h"
-#include "Widgets/Layout/SBox.h"
+#include "UI/Kit/SIkkiInfoCard.h"
 #include "Widgets/SBoxPanel.h"
-#include "Widgets/Text/STextBlock.h"
 
 namespace
 {
-	constexpr float SheetValueWidth = 90.f;
-	constexpr float SheetCoefficientWidth = 80.f;
-
-	TSharedRef<SWidget> MakeSheetText(const FString& Text, bool bDim)
-	{
-		return SNew(STextBlock)
-			.Text(FText::FromString(Text))
-			.Font(IkkiUiStyle::BodyFont())
-			.ColorAndOpacity(bDim ? IkkiUiStyle::TextDim() : IkkiUiStyle::Text());
-	}
+	constexpr float SheetCoefficientWidth = 90.f;
 }
 
-void SIkkiShipSheetView::Construct(const FArguments& InArgs)
+TArray<FIkkiInfoLine> SIkkiShipSheetView::MakeLines(const UGameInstance* GameInstance, FName ShipId)
 {
-	const UIkkiShipSheets* Sheets = InArgs._GameInstance ? InArgs._GameInstance->GetSubsystem<UIkkiShipSheets>() : nullptr;
-	const UIkkiProgressionRules* Rules = InArgs._GameInstance ? InArgs._GameInstance->GetSubsystem<UIkkiProgressionRules>() : nullptr;
+	TArray<FIkkiInfoLine> Lines;
+	const UIkkiShipSheets* Sheets = GameInstance ? GameInstance->GetSubsystem<UIkkiShipSheets>() : nullptr;
+	const UIkkiProgressionRules* Rules = GameInstance ? GameInstance->GetSubsystem<UIkkiProgressionRules>() : nullptr;
 	if (!Sheets || !Rules)
 	{
-		return;
+		return Lines;
 	}
-	const FIkkiShipSheet& Sheet = Sheets->Get(InArgs._ShipId);
-	const TSharedRef<SVerticalBox> Rows = SNew(SVerticalBox);
-	AddRow(*Rows, FString(), TEXT("Avion"), TEXT("Tes points"), true);
+	const FIkkiShipSheet& Sheet = Sheets->Get(ShipId);
+	Lines.Add({ FString(), TEXT("Avion"), TEXT("Points") });
 	for (int32 Index = 0; Index < IkkiStatCount; ++Index)
 	{
 		const EIkkiStat Stat = static_cast<EIkkiStat>(Index);
 		const FIkkiStatDefinition& Definition = Rules->GetStat(Stat);
-		AddRow(*Rows, Definition.Name, IkkiNumberText::Make(Sheet.GetBase(Stat)) + TEXT(" ") + Definition.Unit,
-			TEXT("x") + IkkiNumberText::Make(Sheet.GetCoefficient(Stat)));
+		Lines.Add({ Definition.Name, IkkiNumberText::Make(Sheet.GetBase(Stat)) + TEXT(" ") + Definition.Unit,
+			TEXT("x") + IkkiNumberText::Make(Sheet.GetCoefficient(Stat)) });
 	}
-	AddRow(*Rows, TEXT("Recharge du Flux"), IkkiNumberText::Make(Sheet.FluxRecharge) + TEXT(" /s"), FString());
-	AddRow(*Rows, TEXT("Vitesse"), IkkiNumberText::Make(Sheet.Speed) + TEXT(" %"), FString());
-	AddRow(*Rows, TEXT("Maniabilit\u00E9"), IkkiNumberText::Make(Sheet.Handling) + TEXT(" %"), FString());
-	AddRow(*Rows, TEXT("Poids"), IkkiNumberText::Make(Sheet.Weight), FString());
+	Lines.Add({ TEXT("Recharge du Flux"), IkkiNumberText::Make(Sheet.FluxRecharge) + TEXT(" /s") });
+	Lines.Add({ TEXT("Vitesse"), IkkiNumberText::Make(Sheet.Speed) + TEXT(" %") });
+	Lines.Add({ TEXT("Maniabilit\u00E9"), IkkiNumberText::Make(Sheet.Handling) + TEXT(" %") });
+	Lines.Add({ TEXT("Poids"), IkkiNumberText::Make(Sheet.Weight) });
 	if (Sheet.Healing != 0.f)
 	{
-		AddRow(*Rows, TEXT("Soins"), IkkiNumberText::MakeSigned(Sheet.Healing) + TEXT(" %"), FString());
+		Lines.Add({ TEXT("Soins"), IkkiNumberText::MakeSigned(Sheet.Healing) + TEXT(" %") });
 	}
-	ChildSlot[ Rows ];
+	return Lines;
 }
 
-void SIkkiShipSheetView::AddRow(SVerticalBox& Rows, const FString& Name, const FString& Value, const FString& Coefficient, bool bDim)
+void SIkkiShipSheetView::Construct(const FArguments& InArgs)
 {
-	Rows.AddSlot().AutoHeight().Padding(0.f, 1.f)
-	[
-		SNew(SHorizontalBox)
-		+ SHorizontalBox::Slot().FillWidth(1.f)[ MakeSheetText(Name, true) ]
-		+ SHorizontalBox::Slot().AutoWidth()
-		[
-			SNew(SBox).WidthOverride(SheetValueWidth).HAlign(HAlign_Right)[ MakeSheetText(Value, bDim) ]
-		]
-		+ SHorizontalBox::Slot().AutoWidth()
-		[
-			SNew(SBox).WidthOverride(SheetCoefficientWidth).HAlign(HAlign_Right)[ MakeSheetText(Coefficient, bDim) ]
-		]
-	];
+	const TSharedRef<SVerticalBox> Rows = SNew(SVerticalBox);
+	for (const FIkkiInfoLine& Line : MakeLines(InArgs._GameInstance, InArgs._ShipId))
+	{
+		Rows->AddSlot().AutoHeight().Padding(0.f, 1.f)[ SIkkiInfoCard::MakeLine(Line, IkkiUiStyle::BodyFont(), SheetCoefficientWidth) ];
+	}
+	ChildSlot[ Rows ];
 }

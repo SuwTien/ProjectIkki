@@ -5,6 +5,7 @@
 #include "Inventory/IkkiInventory.h"
 #include "Inventory/IkkiItemCatalog.h"
 #include "Progression/IkkiProgression.h"
+#include "UI/Inventory/IkkiItemInfo.h"
 #include "UI/Inventory/SIkkiShipSheetView.h"
 #include "UI/Kit/IkkiUiStyle.h"
 #include "UI/Kit/SIkkiCard.h"
@@ -39,6 +40,7 @@ void SIkkiShipsPage::AddShipCard(int32 ShipIndex, const FIkkiItemDefinition& Shi
 {
 	Browser->AddCard(
 		SNew(SIkkiCard)
+		.ToolTip(IkkiItemInfo::MakeToolTip(Ship.Id, Inventory.Get()))
 		.Icon(SIkkiShopBrowser::MakeItemIcon(Ship, SIkkiShopBrowser::CardIconSize))
 		.Name(FText::FromString(MakeShipName(*Inventory, ShipIndex, Ship)))
 		.Corner(FText::FromString(IkkiLevelText::Make(Ship.Level)))

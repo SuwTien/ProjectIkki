@@ -2,9 +2,10 @@
 
 #include "Core/IkkiLevelText.h"
 #include "Inventory/IkkiItemCatalog.h"
-#include "Inventory/IkkiItemEffects.h"
+#include "UI/Inventory/IkkiItemInfo.h"
 #include "UI/Kit/IkkiUiStyle.h"
 #include "UI/Kit/SIkkiIcon.h"
+#include "UI/Kit/SIkkiInfoToolTip.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/SOverlay.h"
@@ -69,7 +70,7 @@ void SIkkiItemSlot::Construct(const FArguments& InArgs)
 		.BorderImage(IkkiUiStyle::SolidBrush())
 		.BorderBackgroundColor(FLinearColor(0.f, 0.f, 0.f, 0.6f))
 		.Padding(2.f)
-		.ToolTipText(this, &SIkkiItemSlot::GetTooltip)
+		.ToolTip(SIkkiInfoToolTip::Make(FIkkiOnMakeInfo::CreateSP(this, &SIkkiItemSlot::MakeInfo)))
 		[
 			// Nombre d'une pile de matériaux en bas de l'icône.
 			MakeIcon(TAttribute<FSlateColor>(this, &SIkkiItemSlot::GetIconColor), TAttribute<FText>(this, &SIkkiItemSlot::GetShortName),
@@ -140,27 +141,33 @@ FText SIkkiItemSlot::GetShortName() const
 	return Item ? MakeShortName(Item->Name, Item->Letters) : FText::GetEmpty();
 }
 
-FText SIkkiItemSlot::GetTooltip() const
+TOptional<FIkkiInfoCard> SIkkiItemSlot::MakeInfo() const
 {
 	const FIkkiItemDefinition* Item = GetItem();
 	if (!Item)
 	{
-		return FText::GetEmpty();
+		return TOptional<FIkkiInfoCard>();
 	}
-	const FString ForClass = IkkiAircraftClass::DescribeClasses(Item->AircraftClasses);
-	FString Warning;
-	if (Item->Type == EIkkiItemType::Ship)
+	FIkkiInfoCard Info = IkkiItemInfo::Make(*Item, Inventory.Get());
+	// Ce qu'on peut faire de l'objet dans cette case.
+	const bool bPart = Item->Type < EIkkiItemType::Material && Item->Type != EIkkiItemType::Ship;
+	if (SlotRef.IsEquipment())
 	{
-		Warning = TEXT("\nVaisseau : double-clic pour le mettre dans ton hangar");
+		Info.Notes.Add({ TEXT("Mont\u00E9 sur ton avion") });
 	}
-	else if (!FitsAircraft(*Item))
+	else if (bChestOpen)
 	{
-		Warning = TEXT("\nPas pour ton vaisseau");
+		Info.Notes.Add({ TEXT("Double-clic : passer de l'autre c\u00F4t\u00E9") });
 	}
-	return FText::FromString(FString::Printf(TEXT("%s\n%s %s - avion : %s\n%s - Prix %d\n%s%s"),
-		*Item->Name, *UIkkiItemCatalog::GetTypeName(Item->Type), *IkkiLevelText::Make(Item->Level), *ForClass,
-		*IkkiItemEffects::GetEffectText(*Item), Item->Price, *Item->Description,
-		*(bAllowSell && !SlotRef.IsEquipment() ? FString::Printf(TEXT("\nClic droit : vendre pour %d cr\u00E9dits"), UIkkiInventory::GetSellPrice(*Item)) : Warning)));
+	else if (bPart && FitsAircraft(*Item))
+	{
+		Info.Notes.Add({ bCanEquip ? TEXT("Double-clic : monter cette pi\u00E8ce") : TEXT("\u00C0 monter en ville") });
+	}
+	if (bAllowSell && !SlotRef.IsEquipment())
+	{
+		Info.Notes.Add({ FString::Printf(TEXT("Clic droit : vendre pour %d cr\u00E9dits"), UIkkiInventory::GetSellPrice(*Item)) });
+	}
+	return Info;
 }
 
 void SIkkiItemSlot::OnMouseEnter(const FGeometry& MyGeometry, const FPointerEvent& MouseEvent)

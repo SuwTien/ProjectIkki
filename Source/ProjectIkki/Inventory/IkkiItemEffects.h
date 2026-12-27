@@ -16,6 +16,23 @@ struct FIkkiLoadoutStats
 	float RangeFactor = 1.f;
 };
 
+/** Un effet chiffré d'un objet, pour l'affichage (« Vitesse 110 % »). */
+struct FIkkiItemEffect
+{
+	FString Name;
+	float Value = 0.f;
+	/** Unité affichée (« % » ou vide). */
+	FString Unit;
+	/** Vrai pour un supplément, écrit avec son signe (« +45 % »). */
+	bool bBonus = false;
+	/** Vrai si un nombre plus petit est mieux (temps de recharge). */
+	bool bLowerIsBetter = false;
+	/** Écrit tel quel à la place de Value, pour ce qui n'est pas un simple nombre (« 1 x 1 »). */
+	FString Text;
+
+	PROJECTIKKI_API FString GetValueText() const;
+};
+
 /**
  * Seul endroit qui dit ce que fait la « Valeur » d'un objet, selon son type :
  * canon et missile = dégâts, moteur = vitesse en % de la normale, électronique du chasseur (radar) = portée de verrouillage en plus, en %. Les autres électroniques
@@ -26,6 +43,12 @@ namespace IkkiItemEffects
 	/** Ajoute l'effet d'un objet monté. */
 	PROJECTIKKI_API void Apply(const FIkkiItemDefinition& Item, FIkkiLoadoutStats& Stats);
 
-	/** Effet en une ligne, pour les bulles d'aide (« Vitesse 110 % »). */
+	/**
+	 * Effets chiffrés d'une pièce, dans l'ordre de la fiche ; vide pour un matériau, un vaisseau ou une pièce sans effet encore.
+	 * Pour une arme, seuls les dégâts lui sont propres : le reste est encore commun à toutes (réglages du canon, du missile et de la visée).
+	 */
+	PROJECTIKKI_API TArray<FIkkiItemEffect> GetEffects(const FIkkiItemDefinition& Item);
+
+	/** Effet principal en une ligne (« Vitesse 110 % »), ou une phrase s'il n'y a rien à chiffrer. */
 	PROJECTIKKI_API FString GetEffectText(const FIkkiItemDefinition& Item);
 }

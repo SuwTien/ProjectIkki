@@ -1,9 +1,9 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "UI/Kit/IkkiInfoCard.h"
 #include "Widgets/SCompoundWidget.h"
 
-class SVerticalBox;
 class UGameInstance;
 
 /**
@@ -20,7 +20,6 @@ public:
 
 	void Construct(const FArguments& InArgs);
 
-private:
-	/** Une ligne en trois colonnes ; bDim = en-tête. */
-	static void AddRow(SVerticalBox& Rows, const FString& Name, const FString& Value, const FString& Coefficient, bool bDim = false);
+	/** Les lignes de la fiche, en-tête comprise ; servent aussi à la fiche au survol (IkkiItemInfo). */
+	static TArray<FIkkiInfoLine> MakeLines(const UGameInstance* GameInstance, FName ShipId);
 };

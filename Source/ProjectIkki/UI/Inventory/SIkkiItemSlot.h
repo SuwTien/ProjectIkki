@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "Input/DragAndDrop.h"
 #include "Inventory/IkkiInventory.h"
+#include "UI/Kit/IkkiInfoCard.h"
 #include "Widgets/SCompoundWidget.h"
 
 /** Objet en cours de glisser-déposer : d'où il vient, et son icône sous la souris. */
@@ -68,7 +69,8 @@ private:
 	FSlateColor GetIconColor() const;
 	FText GetShortName() const;
 	FText GetBottomText() const;
-	FText GetTooltip() const;
+	/** Fiche au survol, avec les gestes possibles dans cette case ; rien si elle est vide. */
+	TOptional<FIkkiInfoCard> MakeInfo() const;
 	bool FitsAircraft(const FIkkiItemDefinition& Item) const;
 	/** Déplace un objet, si l'inventaire l'accepte et si on a le droit de toucher à l'avion ici. */
 	void MoveItem(const FIkkiSlotRef& From, const FIkkiSlotRef& To);

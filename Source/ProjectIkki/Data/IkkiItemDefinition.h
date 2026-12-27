@@ -115,17 +115,17 @@ namespace IkkiAircraftClass
 		return FString::Join(Names, TEXT("-"));
 	}
 
-	/** Pour qui est un objet, en clair : « tous », « Tank », « Chasseur, Bombardier, Support ». */
+	/** Pour qui est un objet, en clair : « Tank », « Chasseur, Support ». Toujours les noms, même si l'objet va à tous (« * »). */
 	inline FString DescribeClasses(const FString& Classes)
 	{
-		if (Classes == TEXT("*"))
-		{
-			return TEXT("tous");
-		}
 		TArray<FString> Names;
-		for (const TCHAR Class : Classes)
+		for (const TCHAR Class : All)
 		{
-			Names.Add(GetName(Class));
+			int32 Unused;
+			if (Classes == TEXT("*") || Classes.FindChar(Class, Unused))
+			{
+				Names.Add(GetName(Class));
+			}
 		}
 		return FString::Join(Names, TEXT(", "));
 	}
