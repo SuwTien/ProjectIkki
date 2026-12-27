@@ -4,3 +4,9 @@ bombardier_1;/Game/Avions/bombardier_1/StaticMeshes/bombardier_1.bombardier_1;60
 support_1;/Game/Avions/support_1/StaticMeshes/support_1.support_1;600
 tank;/Game/Avions/tank/StaticMeshes/tank.tank;600
 tank_1;/Game/Avions/tank_1/StaticMeshes/tank_1.tank_1;600
+chasseur_bombardier_1;/Game/Avions/chasseur_bombardier_1/StaticMeshes/chasseur_bombardier_1.chasseur_bombardier_1;600
+chasseur_tank_1;/Game/Avions/chasseur_tank_1/StaticMeshes/chasseur_tank_1.chasseur_tank_1;600
+chasseur_support_1;/Game/Avions/chasseur_support_1/StaticMeshes/chasseur_support_1.chasseur_support_1;600
+bombardier_tank_1;/Game/Avions/bombardier_tank_1/StaticMeshes/bombardier_tank_1.bombardier_tank_1;600
+bombardier_support_1;/Game/Avions/bombardier_support_1/StaticMeshes/bombardier_support_1.bombardier_support_1;600
+support_tank_1;/Game/Avions/support_tank_1/StaticMeshes/support_tank_1.support_tank_1;600

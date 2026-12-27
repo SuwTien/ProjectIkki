@@ -510,5 +510,6 @@
 - Demandé par Ced (22h57) : les 4 avions purs du niveau 10, puis les 6 hybrides du niveau 5. Prix provisoires : 5 000 et 10 000 crédits.
 - Forces et faiblesses données par Ced (22h59) : les fiches du niveau 1 ont été retouchées aussi (Bombardier +10 % d'attaque, Support 14 % de défense, Tank 450 de vie et 160 de bouclier).
 - Hybride : colonne Classe à deux lettres (`CS`). Pièces et compétences des deux classes ; une compétence achetée pour le Chasseur sert aussi dans ses hybrides. Barre de raccourcis à part pour chaque hybride. Stats : la moyenne des deux types, moins 5 à 7 %.
-- Colonne Teinte de `Vaisseaux.csv` : vert au niveau 5, bleu au niveau 10. En attendant leurs modèles 3D, les hybrides prennent celui d'un de leurs deux types.
+- Colonne Teinte de `Vaisseaux.csv` : vert au niveau 5, bleu au niveau 10.
 - Ced (23h00) : reprendre un point de stat est gratuit pour l'instant (`Reprise.csv`).
+- Ced (23h05) : les formes des 6 hybrides sont acceptées (à affiner plus tard). Chacune est montée avec les pièces du kit Star Sparrow : `chasseur_bombardier_1`, `chasseur_support_1`, `chasseur_tank_1`, `bombardier_support_1`, `bombardier_tank_1`, `support_tank_1`.

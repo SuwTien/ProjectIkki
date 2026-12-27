@@ -11,7 +11,7 @@ Converties en PNG blanc sur fond transparent (fond noir retiré), 128 x 128.
 | broadsword, checked-shield, wingfoot, rally-the-troops, missile-swarm, overdrive, energy-shield, heart-bottle, breastplate, cannon, radar-sweep, rocket, metal-bar, processor, crystal-growth | Lorc (https://lorcblog.blogspot.com) |
 | turbine | Delapouite (https://delapouite.com) |
 
-Les images `avion_<nom>` sont des photos des avions 3D du jeu, faites par `Outils/Avions/icones_avions.py` : `avion_chasseur_1`, `avion_bombardier_1` et `avion_support_1` montrent Star Sparrow Modular Spaceship d'Ebal Studios, `avion_tank_1` montre Practica de MatiasMyma (CC BY 4.0). Auteurs, liens et licences : section « Avions ».
+Les images `avion_<nom>` sont des photos des avions 3D du jeu, faites par `Outils/Avions/icones_avions.py` : `avion_chasseur_1`, `avion_bombardier_1`, `avion_support_1` et les six hybrides (`avion_chasseur_bombardier_1`, `avion_chasseur_support_1`, `avion_chasseur_tank_1`, `avion_bombardier_support_1`, `avion_bombardier_tank_1`, `avion_support_tank_1`) montrent Star Sparrow Modular Spaceship d'Ebal Studios, `avion_tank_1` montre Practica de MatiasMyma (CC BY 4.0). Auteurs, liens et licences : section « Avions ».
 
 Pour ajouter une icône : prendre l'image sur game-icons.net, la mettre dans `Data/Icones/<nom>.png`,
 écrire `<nom>` dans la colonne Icone du tableau, et ajouter son auteur ici.
