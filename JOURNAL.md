@@ -524,3 +524,10 @@
 - Pas encore dans la fenêtre, car pas encore dans le jeu : module, préfixes, suffixes, enchantements. La boutique Vendre garde l'ancienne présentation.
 - Grandes images des avions : `Data/Icones/grands`, faites par `icones_avions.py --taille 512`. Sans elles, la petite icône est agrandie.
 - Ced (23h42), après essai : fenêtre validée (« j'aime beaucoup »). Les pièces de l'avion ne se changent qu'en ville, comme le vaisseau ; en vol on regarde, on compare et on range le sac. Le serveur garde l'avion et les pièces du départ (`UIkkiLoadoutComponent`).
+
+## Release 0.20 (27/12/2026)
+- Demandée par Ced (23h55). Faite depuis 5c4af7f, 297 Mo : la 0.19, plus les icônes des avions, les sons du réacteur et du boost, la boutique et le hangar de vaisseaux, le niveau du pilote, les avions du niveau 10, les six hybrides et la grande fenêtre d'inventaire.
+- Corrigé avant de la faire : les grandes images des avions (`Data/Icones/grands`) n'étaient pas embarquées, un sous-dossier de `Data/` demande sa propre ligne dans `ProjectIkki.Build.cs`. Police et personnages de la ville ajoutés aux crédits de l'accueil.
+- Fabriquée avec `-nodebuginfo` : plus de fichier .pdb dans le paquet, d'où la taille plus petite.
+- Lancée 40 s sur l'accueil, sans affichage, Steam ni son : pas de plantage, mémoire stable. Fichiers du paquet contrôlés (données, images, sons, modèles, crédits). Rien n'a été vu à l'écran ni en vol dans la release, ni essayé à deux. Ced l'envoie lui-même sur itch.io.
+- Ce lancement a réécrit les sauvegardes d'inventaire et de progression de la release sur le PC de Ced, sans copie avant. À l'avenir, copier `%LOCALAPPDATA%\ProjectIkki\Saved\SaveGames` avant de lancer une release.
