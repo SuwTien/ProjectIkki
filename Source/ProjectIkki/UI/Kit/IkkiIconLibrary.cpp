@@ -45,8 +45,16 @@ namespace
 
 UTexture2D* IkkiIconLibrary::LoadDataTexture(const FString& RelativePath)
 {
+	// Le HUD demande ses images à chaque image affichée : une seule lecture du fichier, une seule texture.
+	// Une image absente est notée aussi, pour ne pas la rechercher.
+	static TMap<FString, UTexture2D*> LoadedTextures;
+	if (UTexture2D* const* Found = LoadedTextures.Find(RelativePath))
+	{
+		return *Found;
+	}
 	const FString File = IkkiCsv::GetDataPath(RelativePath);
 	UTexture2D* Texture = FPaths::FileExists(File) ? FImageUtils::ImportFileAsTexture2D(File) : nullptr;
+	LoadedTextures.Add(RelativePath, Texture);
 	if (Texture)
 	{
 		Texture->AddToRoot();

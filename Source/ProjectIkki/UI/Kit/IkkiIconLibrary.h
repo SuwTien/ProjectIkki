@@ -12,7 +12,7 @@ struct FSlateBrush;
  */
 namespace IkkiIconLibrary
 {
-	/** Charge une image de Data/ (« Icones/turbine.png ») et la garde pour toute la partie ; nullptr si elle manque. */
+	/** Charge une image de Data/ (« Icones/turbine.png ») une seule fois et la garde pour toute la partie ; nullptr si elle manque. */
 	PROJECTIKKI_API UTexture2D* LoadDataTexture(const FString& RelativePath);
 
 	/** Pinceau Slate de l'icône, ou nullptr si le nom est vide ou l'image absente. */
