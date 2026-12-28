@@ -81,6 +81,8 @@ private:
 
 	void UpdateSpeed(float DeltaTime);
 	void UpdateRotation(float DeltaTime);
+	/** Inclinaison visée du modèle, en degrés : virage à la souris et strafe. Visuel seulement. */
+	float ComputeTargetBank(float SteerX) const;
 	/** Applique l'orientation, et l'inclinaison (avec le tonneau) sur le visuel. */
 	void ApplyRotation();
 	void Move(float DeltaTime);

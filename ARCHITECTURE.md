@@ -27,7 +27,7 @@
 |---|---|
 | `AIkkiAircraftPawn` | Assemble : sphère de collision (racine), `VisualRoot` (blocs, reçoit l'inclinaison), bras + caméra, `UIkkiFlightComponent`. |
 | `UIkkiFlightComponent` | Vitesse (3 régimes), curseur virtuel de pilotage, orientation libre en quaternion (tangage/lacet autour des axes de l'avion, boucles possibles) + correction de l'horizon, inclinaison sur le visuel, déplacement avec glissement sur obstacle, **seul composant qui déplace l'avion** (avant + glissade du strafe), rebond au sol (nez relevé) et sur les murs/colonnes (cap réfléchi), perte de vitesse selon l'angle du choc, `ResetState` pour replacer l'avion. |
-| `UIkkiStrafeComponent` | Strafe Q/D : vitesse latérale et inclinaison ajoutée, lues par le vol. Ne déplace rien lui-même. |
+| `UIkkiStrafeComponent` | Strafe Q/D : vitesse latérale et inclinaison (qui l'emporte sur celle du virage), lues par le vol. Ne déplace rien lui-même. |
 | `UIkkiRollComponent` | Tonneau d'esquive : double appui Q/D, un tour avec écart sur le côté, temps de recharge. `IsRolling()` fait perdre les missiles tout proches ; rien contre les balles et les boules. |
 | `UIkkiBoostComponent` | Boost (Espace maintenu) avec réserve qui se recharge après un délai. |
 | `UIkkiEngineSoundComponent` | Sons de son propre avion : réacteur permanent (bouge un peu avec la vitesse) et souffle du boost (coup doux au départ, souffle tenu ensuite). Lit le vol, ne le change pas. Réglages : `FIkkiEngineSoundSettings`. |

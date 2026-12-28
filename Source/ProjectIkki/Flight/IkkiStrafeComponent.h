@@ -7,7 +7,7 @@
 
 /**
  * Strafe : glissade latérale avec Q/D, indépendante de la direction du nez (souris).
- * Ne déplace rien lui-même : UIkkiFlightComponent lit GetLateralSpeed() et GetBankOffset()
+ * Ne déplace rien lui-même : UIkkiFlightComponent lit GetLateralSpeed() et GetBank()
  * pour un seul déplacement (et une seule gestion des collisions) par image.
  * Le double appui (tonneau) viendra ici plus tard.
  */
@@ -28,8 +28,8 @@ public:
 	/** Vitesse latérale actuelle, en cm/s (positive = vers la droite de l'avion). */
 	float GetLateralSpeed() const { return LateralSpeed; }
 
-	/** Inclinaison à ajouter au visuel, en degrés. */
-	float GetBankOffset() const;
+	/** Inclinaison voulue par le strafe, en degrés (0 = pas de strafe). Suit la touche, pas la glissade : l'avion penche tout de suite. */
+	float GetBank() const { return Input * Settings.StrafeBankAngle; }
 
 	/** Annule la glissade (choc, réapparition). */
 	void ResetStrafe();

@@ -588,3 +588,7 @@
 - Ced (11h03) : défense du vaisseau, du pilote, des compétences et plus tard des enchantements s'additionnent, 80 au maximum. Plafond dans `Stats.csv` (colonne Maximum), le même pour l'évasion (avant : 85 et 90, dans le code).
 - Pour rester dans cette norme, Défense et Évasion donnent 10 à 20 % au lieu de 20 à 30, et leurs versions d'équipe 5 à 10 %. Le Tank le plus solide d'aujourd'hui arrive juste à 80 : 20 du vaisseau, 30 des 100 points du pilote, 20 de Défense, 10 de Défense d'équipe.
 - Pas modifiées en vol : Attaque ne donne pas encore de précision, Surcharge reste un bonus de dégâts pendant 40 s.
+
+## Inclinaison de l'avion (28/12/2026, à tester par Ced)
+- Demandé par Ced (11h16) : en strafe, l'avion reste penché du côté du strafe même si la souris tire de l'autre côté ; il penche plus, près de 90° sans les atteindre, et plus tôt. Visuel seulement, le pilotage ne change pas.
+- Chiffres choisis par Claude : 70° en strafe (avant 35), 80° au plus en virage (avant 60), deux fois plus rapide, et penché fort dès un petit mouvement de souris (`BankCurve`).
