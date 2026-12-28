@@ -58,6 +58,10 @@ bool UIkkiInventory::PilotShip(int32 ShipIndex)
 
 UIkkiInventory::EBuyResult UIkkiInventory::BuyShip(const FIkkiItemDefinition& Ship)
 {
+	if (FindShip(Ship.Id) != INDEX_NONE)
+	{
+		return EBuyResult::AlreadyOwned;
+	}
 	if (!HasLevelFor(Ship))
 	{
 		return EBuyResult::LevelTooLow;

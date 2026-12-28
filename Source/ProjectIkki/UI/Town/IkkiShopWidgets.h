@@ -14,6 +14,7 @@ namespace IkkiShopWidgets
 	/** Une ligne d'information : texte à gauche, valeur à droite. */
 	PROJECTIKKI_API TSharedRef<SWidget> MakeLine(const FText& Label, const TAttribute<FText>& Value);
 
-	/** Prix à gauche et bouton principal à droite (absent sans ActionLabel). */
-	PROJECTIKKI_API TSharedRef<SWidget> MakeAction(const FText& Price, const TCHAR* ActionLabel, const FSimpleDelegate& OnAction);
+	/** Prix à gauche et bouton principal à droite, caché tant que CanAct est faux. */
+	PROJECTIKKI_API TSharedRef<SWidget> MakeAction(const TAttribute<FText>& Price, const TCHAR* ActionLabel, const FSimpleDelegate& OnAction,
+		const TAttribute<bool>& CanAct = true);
 }

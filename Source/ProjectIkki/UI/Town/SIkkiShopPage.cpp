@@ -21,9 +21,8 @@ void SIkkiShopPage::Construct(const FArguments& InArgs)
 	}
 
 	TArray<FIkkiBrowserEntry> Entries;
-	TArray<FText> Prices;
 	TArray<bool> Dimmed;
-	// Ouvre sur le premier objet utile au pilote, et autre que ce qu'il a pour avoir quelque chose à comparer.
+	// Ouvre sur le premier objet utile au pilote, et qu'il n'a pas déjà, pour avoir quelque chose à comparer.
 	int32 First = INDEX_NONE;
 	for (const EIkkiItemType Type : InArgs._Shop->ItemTypes)
 	{
@@ -34,12 +33,12 @@ void SIkkiShopPage::Construct(const FArguments& InArgs)
 				continue;
 			}
 			const bool bDimmed = DoesNotFit(*InArgs._Inventory, Item);
-			if (First == INDEX_NONE && !bDimmed && !InArgs._Inventory->GetEquippedIds().Contains(Item.Id))
+			if (First == INDEX_NONE && !bDimmed && IkkiShopPurchase::IsForSale(InArgs._Inventory, Item)
+				&& !InArgs._Inventory->GetEquippedIds().Contains(Item.Id))
 			{
 				First = Entries.Num();
 			}
 			Entries.Add({ Item.Id, Item.Name });
-			Prices.Add(IkkiShopPurchase::GetPriceText(InArgs._Inventory, Item));
 			Dimmed.Add(bDimmed);
 		}
 	}
@@ -57,7 +56,11 @@ void SIkkiShopPage::Construct(const FArguments& InArgs)
 			SAssignNew(Browser, SIkkiItemBrowser)
 			.GameInstance(InArgs._Inventory->GetGameInstance())
 			.Entries(Entries)
-			.Bottom([Prices](int32 Index) { return Prices[Index]; })
+			.Bottom([this, Entries](int32 Index)
+			{
+				const FIkkiItemDefinition* Item = Catalog.IsValid() ? Catalog->Find(Entries[Index].ItemId) : nullptr;
+				return Item ? IkkiShopPurchase::GetPriceText(Inventory.Get(), *Item) : FText::GetEmpty();
+			})
 			.IsDimmed([Dimmed](int32 Index) { return Dimmed[Index]; })
 			.MakeFooter([this, Entries](int32 Index) -> TSharedRef<SWidget>
 			{
@@ -77,23 +80,26 @@ bool SIkkiShopPage::DoesNotFit(const UIkkiInventory& Inventory, const FIkkiItemD
 
 TSharedRef<SWidget> SIkkiShopPage::MakeFooter(const FIkkiItemDefinition& Item)
 {
-	// Un vaisseau peut s'acheter plusieurs fois : chaque exemplaire garde ses pièces.
-	const bool bShip = Item.Type == EIkkiItemType::Ship;
-	return SNew(SVerticalBox)
-		+ SVerticalBox::Slot().AutoHeight()
+	// Relus à chaque image : un vaisseau devient « Possédé » dès l'achat.
+	const TSharedRef<SVerticalBox> Lines = SNew(SVerticalBox);
+	if (Item.Type != EIkkiItemType::Ship)
+	{
+		Lines->AddSlot().AutoHeight()
 		[
-			IkkiShopWidgets::MakeLine(FText::FromString(bShip ? TEXT("Dans ton hangar") : TEXT("Dans ton sac")),
-				TAttribute<FText>::CreateLambda([WeakInventory = Inventory, Id = Item.Id, bShip]()
-				{
-					const UIkkiInventory* Owner = WeakInventory.Get();
-					return FText::AsNumber(!Owner ? 0 : bShip ? Owner->CountShips(Id) : Owner->CountOf(Id));
-				}))
-		]
-		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, IkkiUiStyle::Spacing, 0.f, 0.f)
-		[
-			IkkiShopWidgets::MakeAction(IkkiShopPurchase::GetPriceText(Inventory.Get(), Item), Inventory->HasLevelFor(Item) ? TEXT("Acheter") : nullptr,
-				FSimpleDelegate::CreateSP(this, &SIkkiShopPage::BuyItem, Item.Id))
+			IkkiShopWidgets::MakeLine(FText::FromString(TEXT("Dans ton sac")), TAttribute<FText>::CreateLambda([WeakInventory = Inventory, Id = Item.Id]()
+			{
+				return FText::AsNumber(WeakInventory.IsValid() ? WeakInventory->CountOf(Id) : 0);
+			}))
 		];
+	}
+	Lines->AddSlot().AutoHeight().Padding(0.f, IkkiUiStyle::Spacing, 0.f, 0.f)
+	[
+		IkkiShopWidgets::MakeAction(
+			TAttribute<FText>::CreateLambda([WeakInventory = Inventory, Item]() { return IkkiShopPurchase::GetPriceText(WeakInventory.Get(), Item); }),
+			TEXT("Acheter"), FSimpleDelegate::CreateSP(this, &SIkkiShopPage::BuyItem, Item.Id),
+			TAttribute<bool>::CreateLambda([WeakInventory = Inventory, Item]() { return IkkiShopPurchase::IsForSale(WeakInventory.Get(), Item); }))
+	];
+	return Lines;
 }
 
 void SIkkiShopPage::BuyItem(FName ItemId)

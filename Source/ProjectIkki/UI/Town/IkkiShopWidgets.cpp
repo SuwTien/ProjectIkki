@@ -4,7 +4,6 @@
 #include "UI/Kit/SIkkiButton.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/SBoxPanel.h"
-#include "Widgets/SNullWidget.h"
 #include "Widgets/Text/STextBlock.h"
 
 namespace
@@ -36,17 +35,17 @@ TSharedRef<SWidget> IkkiShopWidgets::MakeLine(const FText& Label, const TAttribu
 		];
 }
 
-TSharedRef<SWidget> IkkiShopWidgets::MakeAction(const FText& Price, const TCHAR* ActionLabel, const FSimpleDelegate& OnAction)
+TSharedRef<SWidget> IkkiShopWidgets::MakeAction(const TAttribute<FText>& Price, const TCHAR* ActionLabel, const FSimpleDelegate& OnAction,
+	const TAttribute<bool>& CanAct)
 {
-	TSharedRef<SWidget> Button = SNullWidget::NullWidget;
-	if (ActionLabel)
-	{
-		Button = SNew(SIkkiButton).Text(FText::FromString(ActionLabel)).Primary(true).Width(ShopActionWidth).OnClicked(OnAction);
-	}
 	return SNew(SHorizontalBox)
 		+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)
 		[
 			SNew(STextBlock).Text(Price).Font(IkkiUiStyle::HeadingFont()).ColorAndOpacity(IkkiUiStyle::Accent())
 		]
-		+ SHorizontalBox::Slot().AutoWidth()[ Button ];
+		+ SHorizontalBox::Slot().AutoWidth()
+		[
+			SNew(SIkkiButton).Text(FText::FromString(ActionLabel)).Primary(true).Width(ShopActionWidth).OnClicked(OnAction)
+			.Visibility_Lambda([CanAct]() { return CanAct.Get() ? EVisibility::Visible : EVisibility::Hidden; })
+		];
 }

@@ -69,9 +69,9 @@ public:
 	/** Retire des objets du sac (rien si on n'en a pas assez). */
 	bool RemoveItems(FName ItemId, int32 Quantity);
 
-	enum class EBuyResult : uint8 { Bought, NotEnoughCredits, BagFull, LevelTooLow };
+	enum class EBuyResult : uint8 { Bought, NotEnoughCredits, BagFull, LevelTooLow, AlreadyOwned };
 
-	/** Achète un objet : retire son prix et le range dans le sac (un vaisseau va au hangar, livré avec ses pièces de base). */
+	/** Achète un objet : retire son prix et le range dans le sac (un vaisseau va au hangar, livré avec ses pièces de base ; il ne s'achète qu'une fois). */
 	EBuyResult Buy(const FIkkiItemDefinition& Item);
 
 	/** Part du prix rendue à la revente. */
@@ -117,7 +117,7 @@ public:
 	// Vaisseaux achetés (IkkiInventoryShips.cpp).
 
 	/**
-	 * Vaisseaux du personnage, dans l'ordre d'achat. On peut avoir plusieurs exemplaires du même, équipés différemment :
+	 * Vaisseaux du personnage, dans l'ordre d'achat. Un modèle ne s'achète qu'une fois, mais une ancienne sauvegarde peut en avoir plusieurs exemplaires :
 	 * un exemplaire se désigne par sa place dans cette liste. Pour leurs pièces, passer par GetShipParts.
 	 */
 	const TArray<FIkkiOwnedShip>& GetShips() const { return Ships; }

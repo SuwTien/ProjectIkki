@@ -4,8 +4,25 @@
 #include "Inventory/IkkiInventory.h"
 #include "UI/Town/IkkiShopWidgets.h"
 
+namespace
+{
+	bool IsShipOwned(const UIkkiInventory& Inventory, const FIkkiItemDefinition& Item)
+	{
+		return Item.Type == EIkkiItemType::Ship && Inventory.CountShips(Item.Id) > 0;
+	}
+}
+
+bool IkkiShopPurchase::IsForSale(const UIkkiInventory* Inventory, const FIkkiItemDefinition& Item)
+{
+	return Inventory && Inventory->HasLevelFor(Item) && !IsShipOwned(*Inventory, Item);
+}
+
 FText IkkiShopPurchase::GetPriceText(const UIkkiInventory* Inventory, const FIkkiItemDefinition& Item)
 {
+	if (Inventory && IsShipOwned(*Inventory, Item))
+	{
+		return FText::FromString(TEXT("Poss\u00E9d\u00E9"));
+	}
 	if (Inventory && !Inventory->HasLevelFor(Item))
 	{
 		return FText::FromString(FString::Printf(TEXT("Pilote %s requis"), *IkkiLevelText::Make(Item.Level)));
@@ -26,6 +43,8 @@ FString IkkiShopPurchase::Buy(UIkkiInventory& Inventory, const FIkkiItemDefiniti
 		return TEXT("Le sac est plein.");
 	case UIkkiInventory::EBuyResult::LevelTooLow:
 		return TEXT("Ton niveau de pilote est trop bas.");
+	case UIkkiInventory::EBuyResult::AlreadyOwned:
+		return TEXT("Tu as d\u00E9j\u00E0 ce vaisseau.");
 	}
 	return FString();
 }
