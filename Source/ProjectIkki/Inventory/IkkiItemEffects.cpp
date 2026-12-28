@@ -127,7 +127,7 @@ FString FIkkiItemEffect::GetValueText() const
 		return Text;
 	}
 	const FString Number = bBonus ? IkkiNumberText::MakeSigned(Value) : IkkiNumberText::Make(Value);
-	return Unit.IsEmpty() ? Number : Number + TEXT(" ") + Unit;
+	return IkkiNumberText::WithUnit(Number, Unit);
 }
 
 TArray<FIkkiItemEffect> IkkiItemEffects::GetEffects(const FIkkiItemDefinition& Item)

@@ -28,12 +28,12 @@ namespace
 
 	/** Une ligne : nom, écart, valeur, dernière colonne. Sert aussi à l'en-tête. */
 	TSharedRef<SWidget> MakeStatBarLine(const FString& Name, const FString& Gap, const FLinearColor& GapColor, const FString& Value,
-		const FString& Extra, const FSlateFontInfo& Font)
+		const FString& Extra, const FSlateFontInfo& Font, const FLinearColor& ValueColor = IkkiUiStyle::Text())
 	{
 		return SNew(SHorizontalBox)
 			+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[ MakeStatBarText(Name, Font, IkkiUiStyle::TextDim()) ]
 			+ SHorizontalBox::Slot().AutoWidth()[ MakeStatBarCell(Gap, IkkiUiStyle::SmallFont(), GapColor, StatBarSmallWidth) ]
-			+ SHorizontalBox::Slot().AutoWidth()[ MakeStatBarCell(Value, Font, IkkiUiStyle::Text(), StatBarValueWidth) ]
+			+ SHorizontalBox::Slot().AutoWidth()[ MakeStatBarCell(Value, Font, ValueColor, StatBarValueWidth) ]
 			+ SHorizontalBox::Slot().AutoWidth()[ MakeStatBarCell(Extra, IkkiUiStyle::SmallFont(), IkkiUiStyle::Pilot(), StatBarSmallWidth) ];
 	}
 
@@ -107,8 +107,9 @@ void SIkkiStatBars::AddBar(SVerticalBox& Rows, const FIkkiStatBar& Bar)
 	const FLinearColor GapColor = (Gap > 0.f) != Bar.bLowerIsBetter ? IkkiUiStyle::Gain() : IkkiUiStyle::Loss();
 	Rows.AddSlot().AutoHeight().Padding(0.f, 4.f, 0.f, 0.f)
 	[
-		MakeStatBarLine(Bar.Name, FMath::Abs(Gap) < StatBarMinGap ? FString() : IkkiNumberText::MakeSigned(Gap), GapColor,
-			bHasText ? Bar.Text : IkkiNumberText::Make(Bar.Value) + (Bar.Unit.IsEmpty() ? FString() : TEXT(" ") + Bar.Unit), Bar.Extra, IkkiUiStyle::BodyFont())
+		MakeStatBarLine(Bar.Name, FMath::Abs(Gap) < StatBarMinGap ? FString() : IkkiNumberText::WithPercent(IkkiNumberText::MakeSigned(Gap * Bar.ShownSign), Bar.Unit), GapColor,
+			bHasText ? Bar.Text : IkkiNumberText::WithUnit(IkkiNumberText::Make(Bar.Value * Bar.ShownSign), Bar.Unit), Bar.Extra, IkkiUiStyle::BodyFont(),
+			Bar.bIsBonus ? IkkiUiStyle::Gain() : IkkiUiStyle::Text())
 	];
 	if (bHasText)
 	{

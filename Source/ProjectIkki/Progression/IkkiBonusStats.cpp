@@ -46,6 +46,7 @@ FString IkkiBonusStats::GetUnit(EIkkiBonusStat Stat, const UIkkiProgressionRules
 
 FString IkkiBonusStats::MakeValueText(EIkkiBonusStat Stat, float Value, const UIkkiProgressionRules& Rules)
 {
-	const FString Unit = GetUnit(Stat, Rules);
-	return IkkiNumberText::MakeSigned(Value) + (Unit.IsEmpty() ? FString() : TEXT(" ") + Unit);
+	const int32 Index = static_cast<int32>(Stat);
+	const float Sign = Index < IkkiStatCount ? Rules.GetStat(static_cast<EIkkiStat>(Index)).ShownSign : 1.f;
+	return IkkiNumberText::WithUnit(IkkiNumberText::MakeSigned(Value * Sign), GetUnit(Stat, Rules));
 }

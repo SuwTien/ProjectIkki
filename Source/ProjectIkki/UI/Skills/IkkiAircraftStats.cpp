@@ -4,11 +4,13 @@
 #include "Combat/IkkiCannonComponent.h"
 #include "Combat/IkkiHealthComponent.h"
 #include "Combat/IkkiMissileLauncherComponent.h"
-#include "Core/IkkiNumberText.h"
 #include "Data/IkkiItemDefinition.h"
+#include "Engine/GameInstance.h"
 #include "Flight/IkkiFlightComponent.h"
 #include "GameFramework/Pawn.h"
 #include "Inventory/IkkiLoadoutComponent.h"
+#include "Progression/IkkiBonusStats.h"
+#include "Progression/IkkiProgressionRules.h"
 #include "Skills/IkkiFluxComponent.h"
 #include "Skills/IkkiSkillComponent.h"
 
@@ -51,9 +53,12 @@ FString IkkiAircraftStats::Describe(const APawn* Pawn, const FString& Classes)
 	{
 		Lines.Add(FString::Printf(TEXT("D\u00E9g\u00E2ts missile : %d (%d salve(s) par tir)"), FMath::RoundToInt(Buffs.GetDamage(Launcher->Settings.Damage, Launcher->Settings.AttackBonus)), Buffs.MissilesPerShot));
 	}
-	if (const UIkkiLoadoutComponent* Loadout = Pawn->FindComponentByClass<UIkkiLoadoutComponent>())
+	const UIkkiLoadoutComponent* Loadout = Pawn->FindComponentByClass<UIkkiLoadoutComponent>();
+	const UIkkiProgressionRules* Rules = Pawn->GetGameInstance() ? Pawn->GetGameInstance()->GetSubsystem<UIkkiProgressionRules>() : nullptr;
+	if (Loadout && Rules)
 	{
-		Lines.Add(FString::Printf(TEXT("R\u00E9act : %s %%"), *IkkiNumberText::MakeSigned(Loadout->GetStatValue(EIkkiStat::FireRate))));
+		Lines.Add(IkkiBonusStats::GetName(EIkkiBonusStat::FireRate, *Rules) + TEXT(" : ")
+			+ IkkiBonusStats::MakeValueText(EIkkiBonusStat::FireRate, Loadout->GetStatValue(EIkkiStat::FireRate), *Rules));
 	}
 	if (const UIkkiAimComponent* Aim = Pawn->FindComponentByClass<UIkkiAimComponent>())
 	{

@@ -20,7 +20,7 @@ TArray<FIkkiInfoLine> IkkiShipSheetInfo::MakeLines(const UGameInstance* GameInst
 	{
 		const EIkkiStat Stat = static_cast<EIkkiStat>(Index);
 		const FIkkiStatDefinition& Definition = Rules->GetStat(Stat);
-		Lines.Add({ Definition.Name, IkkiNumberText::Make(Sheet.GetBase(Stat)) + TEXT(" ") + Definition.Unit,
+		Lines.Add({ Definition.Name, IkkiNumberText::WithUnit(IkkiNumberText::Make(Sheet.GetBase(Stat) * Definition.ShownSign), Definition.Unit),
 			TEXT("x") + IkkiNumberText::Make(Sheet.GetCoefficient(Stat)) });
 	}
 	Lines.Add({ TEXT("Recharge du Flux"), IkkiNumberText::Make(Sheet.FluxRecharge) + TEXT(" /s") });

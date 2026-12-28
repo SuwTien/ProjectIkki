@@ -51,7 +51,7 @@ namespace IkkiBonusStats
 	/** Nom affiché : celui de Data/Stats.csv pour les stats du pilote. */
 	PROJECTIKKI_API FString GetName(EIkkiBonusStat Stat, const UIkkiProgressionRules& Rules);
 
-	/** « +3 % », « +20 ». */
+	/** « +3 % », « +20 », et « -5 % » pour la réact, qui enlève du temps (FIkkiStatDefinition::ShownSign). */
 	PROJECTIKKI_API FString MakeValueText(EIkkiBonusStat Stat, float Value, const UIkkiProgressionRules& Rules);
 	PROJECTIKKI_API FString GetUnit(EIkkiBonusStat Stat, const UIkkiProgressionRules& Rules);
 

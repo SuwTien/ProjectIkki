@@ -18,6 +18,10 @@ struct FIkkiStatBar
 	/** Valeurs d'une barre vide et d'une barre pleine. */
 	FFloatInterval Range = FFloatInterval(0.f, 0.f);
 	bool bLowerIsBetter = false;
+	/** Signe à l'écran (FIkkiStatDefinition::ShownSign) ; Value et Own restent positives. */
+	float ShownSign = 1.f;
+	/** Un bonus : sa valeur s'écrit en vert. */
+	bool bIsBonus = false;
 	/** Dernière colonne, souvent vide. */
 	FString Extra;
 	/** Titre écrit au-dessus de la ligne, si elle ouvre un groupe. */

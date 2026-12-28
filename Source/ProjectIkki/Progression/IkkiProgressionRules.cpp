@@ -9,7 +9,7 @@ namespace
 {
 	/** Colonnes de Niveaux.csv et de Stats.csv. */
 	enum ELevelColumn : int32 { LevelColLevel, LevelColXp, LevelColPoints };
-	enum EStatColumn : int32 { StatColId, StatColName, StatColPerPoint, StatColUnit, StatColNote, StatColMaximum };
+	enum EStatColumn : int32 { StatColId, StatColName, StatColPerPoint, StatColUnit, StatColNote, StatColMaximum, StatColSign };
 
 	/** Si Niveaux.csv manque : 100 niveaux, 1 point par niveau, même courbe d'XP que le tableau livré. */
 	constexpr int32 ProgressionFallbackMaxLevel = 100;
@@ -90,6 +90,7 @@ void UIkkiProgressionRules::ReadStats()
 				Stats[Index].Unit = Fields.IsValidIndex(StatColUnit) ? Fields[StatColUnit] : FString();
 				Stats[Index].Note = Fields.IsValidIndex(StatColNote) ? Fields[StatColNote] : FString();
 				Stats[Index].Maximum = Fields.IsValidIndex(StatColMaximum) ? FMath::Max(0.f, IkkiCsv::ParseFloat(Fields[StatColMaximum])) : 0.f;
+				Stats[Index].ShownSign = Fields.IsValidIndex(StatColSign) && Fields[StatColSign].TrimStartAndEnd().ToUpper() == TEXT("MOINS") ? -1.f : 1.f;
 			}
 		}
 	}

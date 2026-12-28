@@ -134,7 +134,8 @@ FIkkiStatBarSheet SIkkiEnchantPage::MakeStats(int32 Index) const
 		FIkkiStatBar& Bar = Sheet.Bars.AddDefaulted_GetRef();
 		Bar.Name = IkkiBonusStats::GetName(Choice.Stat, Names);
 		Bar.Text = IkkiBonusStats::MakeValueText(Choice.Stat, Totals.Get(Choice.Stat), Names);
-		Bar.Extra = IkkiNumberText::MakeSigned(Choice.GetGain(Item->Level));
+		Bar.bIsBonus = Totals.Get(Choice.Stat) > 0.f;
+		Bar.Extra = IkkiBonusStats::MakeValueText(Choice.Stat, Choice.GetGain(Item->Level), Names);
 	}
 	bool bFirst = true;
 	for (const FIkkiBonusLine& Line : IkkiItemBonusMath::MakeLines(GameInstance, *Item, Bonuses))
@@ -142,6 +143,7 @@ FIkkiStatBarSheet SIkkiEnchantPage::MakeStats(int32 Index) const
 		FIkkiStatBar& Bar = Sheet.Bars.AddDefaulted_GetRef();
 		Bar.Name = Line.Name;
 		Bar.Text = Line.Value;
+		Bar.bIsBonus = true;
 		Bar.Group = bFirst ? FString(TEXT("D'o\u00F9 ils viennent")) : FString();
 		bFirst = false;
 	}

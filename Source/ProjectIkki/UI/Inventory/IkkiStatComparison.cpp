@@ -36,7 +36,8 @@ namespace
 			const FIkkiStatDefinition& Definition = Rules.GetStat(Stat);
 			FIkkiStatBar& Bar = Add(Definition.Name, Sheet.GetBase(Stat), Definition.Unit);
 			const float Bonus = Sheets.GetPointsBonus(ShipId, Stat, ComparePoints);
-			Bar.Extra = Bonus > 0.f ? IkkiNumberText::MakeSigned(Bonus) : FString();
+			Bar.ShownSign = Definition.ShownSign;
+			Bar.Extra = Bonus > 0.f ? IkkiNumberText::WithPercent(IkkiNumberText::MakeSigned(Bonus * Definition.ShownSign), Definition.Unit) : FString();
 			return Bar;
 		};
 		AddPointStat(EIkkiStat::Attack).Group = TEXT("Combat");

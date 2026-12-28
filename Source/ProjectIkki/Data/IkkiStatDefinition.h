@@ -9,7 +9,7 @@ enum class EIkkiStat : uint8
 	Attack,
 	/** +% de chances de toucher (étape combat ; sans effet pour l'instant). */
 	Precision,
-	/** Réact, en % de temps en moins entre deux tirs : +50 = divisé par 2 (canon et missiles). */
+	/** Réact, en % de temps en moins entre deux tirs : 50 = divisé par 2 (canon et missiles) ; écrite « -50 % » à l'écran. */
 	FireRate,
 	/** % de chances qu'un tir ennemi rate. */
 	Evasion,
@@ -37,6 +37,9 @@ struct FIkkiStatDefinition
 	FString Note;
 	/** Plafond du total en vol : avion, points, enchantements et compétences ensemble (0 = aucun). */
 	float Maximum = 0.f;
+
+	/** -1 = s'écrit avec un moins alors que c'est un bonus (réact : -50 % de temps entre deux tirs). La valeur, elle, reste positive partout. */
+	float ShownSign = 1.f;
 
 	float Limit(float Total) const { return Maximum > 0.f ? FMath::Min(Total, Maximum) : Total; }
 };

@@ -17,6 +17,8 @@ struct FIkkiStatLine
 	float Pilot = 0.f;
 	/** Les pièces montées, avec leurs préfixes, suffixes et enchantements. */
 	float Parts = 0.f;
+	/** Signe à l'écran (FIkkiStatDefinition::ShownSign). */
+	float ShownSign = 1.f;
 
 	float GetTotal() const { return Ship + Pilot + Parts; }
 };

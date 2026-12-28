@@ -68,7 +68,7 @@ TArray<FIkkiStatLine> IkkiStatBreakdown::Make(const UGameInstance& GameInstance,
 	{
 		const EIkkiStat Stat = static_cast<EIkkiStat>(Index);
 		const FIkkiStatDefinition& Definition = Rules->GetStat(Stat);
-		Lines.Add({ Definition.Name, Definition.Unit, Sheet.GetBase(Stat), Sheets->GetPointsBonus(ShipId, Stat, Progression->GetStatPoints(Stat)), Bonuses.Aircraft.Get(Stat) });
+		Lines.Add({ Definition.Name, Definition.Unit, Sheet.GetBase(Stat), Sheets->GetPointsBonus(ShipId, Stat, Progression->GetStatPoints(Stat)), Bonuses.Aircraft.Get(Stat), Definition.ShownSign });
 	}
 	const FIkkiStatLine Attack = Lines[static_cast<int32>(EIkkiStat::Attack)];
 

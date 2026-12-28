@@ -135,9 +135,9 @@ FString SIkkiStatPoints::DescribeStat(EIkkiStat Stat) const
 	const int32 Points = Progression->GetStatPoints(Stat);
 	// « Attaque : 12 pt x1,3   avion 10 + pilote 7,8 = 17,8 % »
 	const FString Line = FString::Printf(TEXT("%s : %d pt x%s   avion %s + pilote %s = %s %s"), *Definition.Name, Points,
-		*IkkiNumberText::Make(Sheet.GetCoefficient(Stat)), *IkkiNumberText::Make(Sheet.GetBase(Stat)),
-		*IkkiNumberText::Make(Sheets->GetPointsBonus(ShipId, Stat, Points)),
-		*IkkiNumberText::Make(Sheets->GetStatValue(ShipId, Stat, Points)), *Definition.Unit);
+		*IkkiNumberText::Make(Sheet.GetCoefficient(Stat)), *IkkiNumberText::Make(Sheet.GetBase(Stat) * Definition.ShownSign),
+		*IkkiNumberText::Make(Sheets->GetPointsBonus(ShipId, Stat, Points) * Definition.ShownSign),
+		*IkkiNumberText::Make(Sheets->GetStatValue(ShipId, Stat, Points) * Definition.ShownSign), *Definition.Unit);
 	return Definition.Note.IsEmpty() ? Line : Line + TEXT(" (") + Definition.Note + TEXT(")");
 }
 

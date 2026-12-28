@@ -141,7 +141,7 @@ Le **chasseur** peut enchaîner les tonneaux d'esquive presque sans temps de rec
 
 Ces règles remplacent celles de l'étape 23 plus bas quand elles se contredisent.
 - **Un seul niveau : celui du pilote**, quel que soit l'avion. Il ouvre les vaisseaux et les compétences. **1 point par niveau** (100 au maximum), une seule répartition pour tous ses avions.
-- **Huit stats** : attaque, précision, réact (+50 divise par 2 le temps entre deux tirs, 80 au plus), évasion, défense, vie, bouclier, Flux. `Data/Stats.csv` dit ce que donne un point.
+- **Huit stats** : attaque, précision, réact (écrite -50 % en vert : divise par 2 le temps entre deux tirs, 80 au plus), évasion, défense, vie, bouclier, Flux. `Data/Stats.csv` dit ce que donne un point.
 - **Forces et faiblesses** (Ced, 27/12, 22h59) : tout cela est porté par l'avion lui-même.
   - Chasseur : beaucoup d'évasion, pas mal d'attaque, peu de défense.
   - Bombardier : pas mal d'attaque, un peu de défense, un petit peu d'évasion.

@@ -23,10 +23,15 @@ namespace
 			];
 	}
 
-	/** Une part : rien si elle est nulle ; signée, sauf celle de l'avion. */
-	FString DescribeBreakdownPart(float Value, bool bSigned)
+	/** Une part de cette stat : rien si elle est nulle ; signée, sauf celle de l'avion. */
+	FString DescribeBreakdownPart(const FIkkiStatLine& Line, float Value, bool bSigned)
 	{
-		return FMath::Abs(Value) < BreakdownMinChange ? FString() : bSigned ? IkkiNumberText::MakeSigned(Value) : IkkiNumberText::Make(Value);
+		if (FMath::Abs(Value) < BreakdownMinChange)
+		{
+			return FString();
+		}
+		const float Shown = Value * Line.ShownSign;
+		return IkkiNumberText::WithPercent(bSigned ? IkkiNumberText::MakeSigned(Shown) : IkkiNumberText::Make(Shown), Line.Unit);
 	}
 
 	/** Une ligne : nom, écart, total, puis avion, pilote et pièces. Sert aussi à l'en-tête. */
@@ -93,9 +98,9 @@ void SIkkiStatBreakdownView::AddRow(SVerticalBox& Rows, const FIkkiStatLine& Lin
 {
 	Rows.AddSlot().AutoHeight().Padding(0.f, 4.f, 0.f, 0.f)
 	[
-		MakeBreakdownLine(Line.Name, DescribeBreakdownPart(Change, true), Change > 0.f ? IkkiUiStyle::Gain() : IkkiUiStyle::Loss(),
-			IkkiNumberText::Make(Line.GetTotal()) + (Line.Unit.IsEmpty() ? FString() : TEXT(" ") + Line.Unit),
-			DescribeBreakdownPart(Line.Ship, false), DescribeBreakdownPart(Line.Pilot, true), DescribeBreakdownPart(Line.Parts, true), IkkiUiStyle::BodyFont())
+		MakeBreakdownLine(Line.Name, DescribeBreakdownPart(Line, Change, true), Change > 0.f ? IkkiUiStyle::Gain() : IkkiUiStyle::Loss(),
+			IkkiNumberText::WithUnit(IkkiNumberText::Make(Line.GetTotal() * Line.ShownSign), Line.Unit),
+			DescribeBreakdownPart(Line, Line.Ship, false), DescribeBreakdownPart(Line, Line.Pilot, true), DescribeBreakdownPart(Line, Line.Parts, true), IkkiUiStyle::BodyFont())
 	];
 	Rows.AddSlot().AutoHeight().Padding(0.f, 2.f, 0.f, 0.f)[ MakeBar(Line) ];
 }
