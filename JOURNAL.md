@@ -551,3 +551,4 @@
 - On tourne le mieux à vitesse normale. La maniabilité suit la vitesse réelle, donc elle change en douceur en accélérant ou en freinant.
 - Vitesses : celles du jeu d'avant, pour ne pas changer le vol d'un coup. L'exemple de Ced (250 / 400 / 600 / 900) est environ deux fois plus rapide. Maniabilité et boost du niveau 10 Chasseur et Support : ceux de son exemple (100 = 70 degrés par seconde). Niveau 1, Bombardier et Tank : provisoires, choisis par Claude.
 - La fiche de l'avion multiplie maintenant aussi la vitesse de boost.
+- Ced (28/12, 9h55), après essai : « c'est pas mal », mais la fiche du moteur devient un tableau : bas, normal, haut, boost à gauche ; vitesse et angle en deux colonnes ; durée et recharge du boost, puis le prix, en bas.

@@ -19,6 +19,13 @@ struct FIkkiInfoNote
 	FLinearColor Color = IkkiUiStyle::TextDim();
 };
 
+/** Une ligne de tableau : son nom, puis une case par colonne (seuls Value et Extra y servent). */
+struct FIkkiInfoRow
+{
+	FString Name;
+	TArray<FIkkiInfoLine> Cells;
+};
+
 /** Ce que montre la fiche au survol (SIkkiInfoCard) : objet, compétence, ou ce qui viendra. Une partie vide n'est pas affichée. */
 struct FIkkiInfoCard
 {
@@ -31,6 +38,10 @@ struct FIkkiInfoCard
 	FLinearColor IconColor = FLinearColor::White;
 	FLinearColor IconPhotoTint = FLinearColor::White;
 	FText IconLetters;
+
+	/** Tableau facultatif, au-dessus des lignes : titres des colonnes, puis ses lignes. */
+	TArray<FString> TableColumns;
+	TArray<FIkkiInfoRow> TableRows;
 
 	TArray<FIkkiInfoLine> Lines;
 	FString Description;

@@ -15,6 +15,17 @@ namespace
 	constexpr float InfoCardIconSize = 56.f;
 	constexpr float InfoCardPadding = 16.f;
 	constexpr float InfoCardExtraWidth = 52.f;
+	/** Tableau : largeur du chiffre et de son écart, dans chaque colonne. */
+	constexpr float InfoTableValueWidth = 66.f;
+	constexpr float InfoTableExtraWidth = 40.f;
+
+	TSharedRef<SWidget> MakeInfoTableCell(const FString& Text, const FLinearColor& Color, float Width)
+	{
+		return SNew(SBox).WidthOverride(Width).HAlign(HAlign_Right)
+			[
+				SNew(STextBlock).Text(FText::FromString(Text)).Font(IkkiUiStyle::SmallFont()).ColorAndOpacity(Color)
+			];
+	}
 
 	TSharedRef<STextBlock> MakeInfoText(const FString& Text, const FSlateFontInfo& Font, const FLinearColor& Color)
 	{
@@ -41,6 +52,11 @@ void SIkkiInfoCard::Construct(const FArguments& InArgs)
 	const TSharedRef<SVerticalBox> Box = SNew(SVerticalBox);
 	Box->AddSlot().AutoHeight()[ MakeHeader(Info) ];
 
+	if (!Info.TableRows.IsEmpty())
+	{
+		AddInfoSeparator(*Box);
+		Box->AddSlot().AutoHeight()[ MakeTable(Info) ];
+	}
 	if (!Info.Lines.IsEmpty())
 	{
 		AddInfoSeparator(*Box);
@@ -85,6 +101,39 @@ void SIkkiInfoCard::Construct(const FArguments& InArgs)
 			]
 		]
 	];
+}
+
+TSharedRef<SWidget> SIkkiInfoCard::MakeTable(const FIkkiInfoCard& Info)
+{
+	const TSharedRef<SVerticalBox> Table = SNew(SVerticalBox);
+	auto AddRow = [&Table](const FString& Name) -> TSharedRef<SHorizontalBox>
+	{
+		const TSharedRef<SHorizontalBox> Row = SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().FillWidth(1.f)
+			[
+				SNew(STextBlock).Text(FText::FromString(Name)).Font(IkkiUiStyle::SmallFont()).ColorAndOpacity(IkkiUiStyle::TextDim())
+			];
+		Table->AddSlot().AutoHeight().Padding(0.f, 1.f)[ Row ];
+		return Row;
+	};
+
+	// Le titre finit au même endroit que les chiffres ; l'écart avec la pièce montée est à leur droite.
+	const TSharedRef<SHorizontalBox> Titles = AddRow(FString());
+	for (const FString& Column : Info.TableColumns)
+	{
+		Titles->AddSlot().AutoWidth()[ MakeInfoTableCell(Column, IkkiUiStyle::Accent(), InfoTableValueWidth) ];
+		Titles->AddSlot().AutoWidth()[ SNew(SBox).WidthOverride(InfoTableExtraWidth) ];
+	}
+	for (const FIkkiInfoRow& Line : Info.TableRows)
+	{
+		const TSharedRef<SHorizontalBox> Row = AddRow(Line.Name);
+		for (const FIkkiInfoLine& Cell : Line.Cells)
+		{
+			Row->AddSlot().AutoWidth()[ MakeInfoTableCell(Cell.Value, IkkiUiStyle::Text(), InfoTableValueWidth) ];
+			Row->AddSlot().AutoWidth()[ MakeInfoTableCell(Cell.Extra, Cell.ExtraColor, InfoTableExtraWidth) ];
+		}
+	}
+	return Table;
 }
 
 TSharedRef<SWidget> SIkkiInfoCard::MakeHeader(const FIkkiInfoCard& Info)

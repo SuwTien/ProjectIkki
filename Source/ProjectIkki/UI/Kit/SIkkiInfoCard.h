@@ -18,5 +18,6 @@ public:
 	static TSharedRef<SWidget> MakeLine(const FIkkiInfoLine& Line, const FSlateFontInfo& Font, float ExtraWidth);
 
 private:
+	static TSharedRef<SWidget> MakeTable(const FIkkiInfoCard& Info);
 	static TSharedRef<SWidget> MakeHeader(const FIkkiInfoCard& Info);
 };

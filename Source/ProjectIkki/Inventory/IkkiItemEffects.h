@@ -32,6 +32,8 @@ struct FIkkiItemEffect
 	bool bLowerIsBetter = false;
 	/** L'effet montré quand il n'y a la place que d'un (GetEffectText) ; sinon le premier. */
 	bool bMain = false;
+	/** Non vide : case d'un tableau, à la ligne Name et dans cette colonne (moteur : « Vitesse », « Angle »). */
+	FString Column;
 	/** Écrit tel quel à la place de Value, pour ce qui n'est pas un simple nombre (« 1 x 1 »). */
 	FString Text;
 

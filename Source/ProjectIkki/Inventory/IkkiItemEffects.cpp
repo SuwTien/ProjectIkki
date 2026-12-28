@@ -130,19 +130,23 @@ TArray<FIkkiItemEffect> IkkiItemEffects::GetEffects(const FIkkiItemDefinition& I
 	}
 	case EIkkiItemType::Engine:
 	{
-		const TCHAR* const Kmh = TEXT("km/h");
-		const TCHAR* const Turn = TEXT("\u00B0/s");
-		return {
-			{ TEXT("Vitesse basse"), Item.Engine.SlowSpeed, Kmh },
-			MakeMainEffect(TEXT("Vitesse normale"), Item.Value, Kmh),
-			{ TEXT("Vitesse haute"), Item.Engine.FastSpeed, Kmh },
-			{ TEXT("Vitesse en boost"), Item.Engine.BoostSpeed, Kmh },
-			{ TEXT("Maniabilit\u00E9 basse"), Item.Engine.SlowTurn, Turn },
-			{ TEXT("Maniabilit\u00E9 normale"), Item.Engine.NormalTurn, Turn },
-			{ TEXT("Maniabilit\u00E9 haute"), Item.Engine.FastTurn, Turn },
-			{ TEXT("Maniabilit\u00E9 en boost"), Item.Engine.BoostTurn, Turn },
-			{ TEXT("Dur\u00E9e du boost"), Item.Engine.BoostTime, TEXT("s") },
-			{ TEXT("Recharge du boost"), Item.Engine.BoostReload, TEXT("s"), false, true } };
+		// Une ligne du tableau : la vitesse, puis l'angle dont on tourne à cette vitesse.
+		TArray<FIkkiItemEffect> Effects;
+		auto AddRow = [&Effects](const TCHAR* Name, float Speed, float Turn)
+		{
+			FIkkiItemEffect& SpeedCell = Effects.Add_GetRef({ Name, Speed, TEXT("km/h") });
+			SpeedCell.Column = TEXT("Vitesse");
+			FIkkiItemEffect& TurnCell = Effects.Add_GetRef({ Name, Turn, TEXT("\u00B0/s") });
+			TurnCell.Column = TEXT("Angle");
+		};
+		AddRow(TEXT("Bas"), Item.Engine.SlowSpeed, Item.Engine.SlowTurn);
+		AddRow(TEXT("Normal"), Item.Value, Item.Engine.NormalTurn);
+		Effects[Effects.Num() - 2].bMain = true; // La vitesse normale.
+		AddRow(TEXT("Haut"), Item.Engine.FastSpeed, Item.Engine.FastTurn);
+		AddRow(TEXT("Boost"), Item.Engine.BoostSpeed, Item.Engine.BoostTurn);
+		Effects.Add({ TEXT("Dur\u00E9e du boost"), Item.Engine.BoostTime, TEXT("s") });
+		Effects.Add({ TEXT("Recharge du boost"), Item.Engine.BoostReload, TEXT("s"), false, true });
+		return Effects;
 	}
 	case EIkkiItemType::Electronics:
 		return IsRadar(Item) ? TArray<FIkkiItemEffect>{ { TEXT("Port\u00E9e de verrouillage"), Item.Value, TEXT("%"), true } } : TArray<FIkkiItemEffect>();
@@ -161,5 +165,5 @@ FString IkkiItemEffects::GetEffectText(const FIkkiItemDefinition& Item)
 	const TArray<FIkkiItemEffect> Effects = GetEffects(Item);
 	const FIkkiItemEffect* Main = Effects.FindByPredicate([](const FIkkiItemEffect& Effect) { return Effect.bMain; });
 	Main = Main || Effects.IsEmpty() ? Main : &Effects[0];
-	return Main ? Main->Name + TEXT(" ") + Main->GetValueText() : FString(TEXT("Effet \u00E0 venir"));
+	return Main ? (Main->Column.IsEmpty() ? Main->Name : Main->Column) + TEXT(" ") + Main->GetValueText() : FString(TEXT("Effet \u00E0 venir"));
 }

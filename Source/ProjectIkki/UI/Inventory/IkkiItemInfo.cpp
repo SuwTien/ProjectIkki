@@ -18,16 +18,28 @@ namespace
 		const TArray<FIkkiItemEffect> MountedEffects = Mounted ? IkkiItemEffects::GetEffects(*Mounted) : TArray<FIkkiItemEffect>();
 		for (const FIkkiItemEffect& Effect : IkkiItemEffects::GetEffects(Item))
 		{
-			FIkkiInfoLine& Line = Info.Lines.AddDefaulted_GetRef();
+			FIkkiInfoLine Line;
 			Line.Name = Effect.Name;
 			Line.Value = Effect.GetValueText();
-			const FIkkiItemEffect* Other = MountedEffects.FindByPredicate([&Effect](const FIkkiItemEffect& Candidate) { return Candidate.Name == Effect.Name; });
+			const FIkkiItemEffect* Other = MountedEffects.FindByPredicate([&Effect](const FIkkiItemEffect& Candidate) { return Candidate.Name == Effect.Name && Candidate.Column == Effect.Column; });
 			const float Change = Other ? Effect.Value - Other->Value : 0.f;
 			if (!FMath::IsNearlyZero(Change))
 			{
 				Line.Extra = IkkiNumberText::MakeSigned(Change);
 				Line.ExtraColor = (Change > 0.f) != Effect.bLowerIsBetter ? IkkiUiStyle::Gain() : IkkiUiStyle::Loss();
 			}
+			if (Effect.Column.IsEmpty())
+			{
+				Info.Lines.Add(Line);
+				continue;
+			}
+			// Case de tableau : à la suite de sa ligne, sous sa colonne.
+			Info.TableColumns.AddUnique(Effect.Column);
+			if (Info.TableRows.IsEmpty() || Info.TableRows.Last().Name != Effect.Name)
+			{
+				Info.TableRows.Add({ Effect.Name });
+			}
+			Info.TableRows.Last().Cells.Add(Line);
 		}
 	}
 }
@@ -59,7 +71,7 @@ FIkkiInfoCard IkkiItemInfo::Make(const FIkkiItemDefinition& Item, const UIkkiInv
 	}
 	Info.Lines.Add({ TEXT("Prix"), FString::Printf(TEXT("%d cr\u00E9dits"), Item.Price) });
 
-	if (bPart && Info.Lines.Num() == 1)
+	if (bPart && Info.Lines.Num() == 1 && Info.TableRows.IsEmpty())
 	{
 		Info.Notes.Add({ IkkiItemEffects::GetEffectText(Item) }); // « Effet à venir ».
 	}
