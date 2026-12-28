@@ -552,3 +552,10 @@
 - Vitesses : celles du jeu d'avant, pour ne pas changer le vol d'un coup. L'exemple de Ced (250 / 400 / 600 / 900) est environ deux fois plus rapide. Maniabilité et boost du niveau 10 Chasseur et Support : ceux de son exemple (100 = 70 degrés par seconde). Niveau 1, Bombardier et Tank : provisoires, choisis par Claude.
 - La fiche de l'avion multiplie maintenant aussi la vitesse de boost.
 - Ced (28/12, 9h55), après essai : « c'est pas mal », mais la fiche du moteur devient un tableau : bas, normal, haut, boost à gauche ; vitesse et angle en deux colonnes ; durée et recharge du boost, puis le prix, en bas.
+
+## Étape 32 : nouvelle boutique de vaisseaux (28/12/2026, à tester par Ced)
+- Demandé par Ced (10h14) : fenêtre trop petite. Les vaisseaux sur une colonne à gauche, avec un filtre par type où les hybrides sortent pour chacune de leurs classes ; à droite, des stats plus parlantes et plus de place.
+- Grande fenêtre au milieu de l'écran : filtre et liste, vaisseau en grand avec le prix et Acheter, puis ses stats en trois groupes (Combat, Survie, Vol et Flux).
+- Chaque stat a une barre, qui va jusqu'au meilleur vaisseau du jeu, et l'écart avec l'avion piloté en vert ou en rouge. Pour le poids, moins est mieux.
+- Les « x1,3 » deviennent ce que rapportent vraiment 10 points du pilote dans ce vaisseau.
+- L'onglet Vaisseaux de l'inventaire garde l'ancienne présentation.

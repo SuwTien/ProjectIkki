@@ -10,6 +10,14 @@
 #include "Widgets/SOverlay.h"
 #include "Widgets/Text/STextBlock.h"
 
+namespace
+{
+	TSharedRef<STextBlock> MakeCardText(const TAttribute<FText>& Text, const FSlateFontInfo& Font, const FLinearColor& Color, bool bWrap)
+	{
+		return SNew(STextBlock).Text(Text).Font(Font).ColorAndOpacity(Color).AutoWrapText(bWrap);
+	}
+}
+
 void SIkkiCard::Construct(const FArguments& InArgs)
 {
 	OnClicked = InArgs._OnClicked;
@@ -20,7 +28,9 @@ void SIkkiCard::Construct(const FArguments& InArgs)
 
 	ChildSlot
 	[
-		SNew(SBox).WidthOverride(Width).HeightOverride(Height)
+		SNew(SBox)
+		.WidthOverride(InArgs._Row ? FOptionalSize() : FOptionalSize(Width))
+		.HeightOverride(InArgs._Row ? RowHeight : Height)
 		[
 			SNew(SOverlay)
 			+ SOverlay::Slot()
@@ -28,32 +38,12 @@ void SIkkiCard::Construct(const FArguments& InArgs)
 				SNew(SButton)
 				.ButtonStyle(&SIkkiButton::GetStyle())
 				.ButtonColorAndOpacity_Lambda([this]() { return FSlateColor(IsSelected.Get() ? IkkiUiStyle::CardSelected() : IkkiUiStyle::Card()); })
-				.ContentPadding(FMargin(14.f))
+				.ContentPadding(InArgs._Row ? FMargin(10.f) : FMargin(14.f))
 				.HAlign(HAlign_Fill)
 				.VAlign(VAlign_Fill)
 				.OnClicked(this, &SIkkiCard::HandleClicked)
 				[
-					SNew(SVerticalBox)
-					+ SVerticalBox::Slot().FillHeight(1.f)
-					[
-						SNew(SHorizontalBox)
-						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Top)
-						[
-							InArgs._Icon.IsValid() ? InArgs._Icon.ToSharedRef() : SNullWidget::NullWidget
-						]
-						+ SHorizontalBox::Slot().FillWidth(1.f).HAlign(HAlign_Right).VAlign(VAlign_Top)
-						[
-							SNew(STextBlock).Text(InArgs._Corner).Font(IkkiUiStyle::SmallFont()).ColorAndOpacity(IkkiUiStyle::Text())
-						]
-					]
-					+ SVerticalBox::Slot().AutoHeight()
-					[
-						SNew(STextBlock).Text(InArgs._Name).Font(IkkiUiStyle::ButtonFont()).ColorAndOpacity(IkkiUiStyle::Text()).AutoWrapText(true)
-					]
-					+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 3.f, 0.f, 0.f)
-					[
-						SNew(STextBlock).Text(InArgs._Bottom).Font(IkkiUiStyle::BodyFont()).ColorAndOpacity(IkkiUiStyle::Accent()).AutoWrapText(true)
-					]
+					InArgs._Row ? MakeRowContent(InArgs) : MakeColumnContent(InArgs)
 				]
 			]
 			+ SOverlay::Slot()
@@ -65,6 +55,54 @@ void SIkkiCard::Construct(const FArguments& InArgs)
 			]
 		]
 	];
+}
+
+TSharedRef<SWidget> SIkkiCard::MakeColumnContent(const FArguments& InArgs)
+{
+	return SNew(SVerticalBox)
+		+ SVerticalBox::Slot().FillHeight(1.f)
+		[
+			SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Top)
+			[
+				InArgs._Icon.IsValid() ? InArgs._Icon.ToSharedRef() : SNullWidget::NullWidget
+			]
+			+ SHorizontalBox::Slot().FillWidth(1.f).HAlign(HAlign_Right).VAlign(VAlign_Top)
+			[
+				MakeCardText(InArgs._Corner, IkkiUiStyle::SmallFont(), IkkiUiStyle::Text(), false)
+			]
+		]
+		+ SVerticalBox::Slot().AutoHeight()[ MakeCardText(InArgs._Name, IkkiUiStyle::ButtonFont(), IkkiUiStyle::Text(), true) ]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 3.f, 0.f, 0.f)
+		[
+			MakeCardText(InArgs._Bottom, IkkiUiStyle::BodyFont(), IkkiUiStyle::Accent(), true)
+		];
+}
+
+TSharedRef<SWidget> SIkkiCard::MakeRowContent(const FArguments& InArgs)
+{
+	return SNew(SHorizontalBox)
+		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+		[
+			InArgs._Icon.IsValid() ? InArgs._Icon.ToSharedRef() : SNullWidget::NullWidget
+		]
+		+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center).Padding(IkkiUiStyle::Spacing, 0.f, 0.f, 0.f)
+		[
+			SNew(SVerticalBox)
+			+ SVerticalBox::Slot().AutoHeight()[ MakeCardText(InArgs._Name, IkkiUiStyle::BodyFont(), IkkiUiStyle::Text(), false) ]
+			+ SVerticalBox::Slot().AutoHeight()
+			[
+				SNew(SHorizontalBox)
+				+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)
+				[
+					MakeCardText(InArgs._Bottom, IkkiUiStyle::SmallFont(), IkkiUiStyle::Accent(), false)
+				]
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+				[
+					MakeCardText(InArgs._Corner, IkkiUiStyle::SmallFont(), IkkiUiStyle::TextDim(), false)
+				]
+			]
+		];
 }
 
 FReply SIkkiCard::HandleClicked()

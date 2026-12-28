@@ -18,7 +18,7 @@ public:
 		SLATE_ARGUMENT(UIkkiInventory*, Inventory)
 		/** Résultat de la dernière action (« Pas assez de crédits »...). */
 		SLATE_ATTRIBUTE(FText, Status)
-		/** Au milieu de l'écran : fenêtre ouverte sans marchand à regarder. */
+		/** Au milieu de l'écran : fenêtre trop large pour laisser voir le marchand. */
 		SLATE_ARGUMENT(bool, Centered)
 		SLATE_EVENT(FSimpleDelegate, OnClose)
 		SLATE_DEFAULT_SLOT(FArguments, Content)

@@ -6,10 +6,9 @@
 #include "Inventory/IkkiItemCatalog.h"
 #include "Progression/IkkiProgression.h"
 #include "Rendering/DrawElements.h"
+#include "UI/Inventory/SIkkiShipPortrait.h"
 #include "UI/Inventory/SIkkiShipsPage.h"
-#include "UI/Kit/IkkiIconLibrary.h"
 #include "UI/Kit/IkkiUiStyle.h"
-#include "Widgets/Images/SImage.h"
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/SOverlay.h"
@@ -37,17 +36,6 @@ namespace
 		{ true, 0.24f, FVector2f(0.58f, 0.48f) },  // canon
 		{ true, 0.76f, FVector2f(0.76f, 0.66f) },  // électronique, vers le nez
 	};
-
-	TArray<FVector2f> MakeStageEllipse(const FVector2f& Center, const FVector2f& Radius, int32 Steps)
-	{
-		TArray<FVector2f> Points;
-		for (int32 Step = 0; Step <= Steps; ++Step)
-		{
-			const float Angle = UE_TWO_PI * Step / Steps;
-			Points.Add(Center + FVector2f(FMath::Cos(Angle), FMath::Sin(Angle)) * Radius);
-		}
-		return Points;
-	}
 }
 
 void SIkkiShipStage::Construct(const FArguments& InArgs)
@@ -60,12 +48,7 @@ void SIkkiShipStage::Construct(const FArguments& InArgs)
 			SNew(SOverlay)
 			+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Bottom)
 			[
-				SNew(SBox).WidthOverride(StageShipSize).HeightOverride(StageShipSize)
-				[
-					SNew(SImage)
-					.Image_Lambda([this]() { const FIkkiItemDefinition* Ship = GetShip(); return Ship ? IkkiIconLibrary::FindLargeBrush(Ship->Icon) : nullptr; })
-					.ColorAndOpacity_Lambda([this]() { const FIkkiItemDefinition* Ship = GetShip(); return FSlateColor(Ship ? Ship->Tint : FLinearColor::White); })
-				]
+				SNew(SIkkiShipPortrait).Size(StageShipSize).Ship_Lambda([this]() { return GetShip(); })
 			]
 			+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Top)
 			[
@@ -93,12 +76,7 @@ int32 SIkkiShipStage::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedG
 			IkkiUiStyle::Line().CopyWithNewOpacity(Opacity), true, Thickness);
 	};
 
-	// Socle lumineux, derrière l'avion.
-	const FVector2f Base(Size.X * 0.5f, Size.Y - StageShipSize * 0.14f);
-	DrawLine(LayerId, MakeStageEllipse(Base, FVector2f(190.f, 40.f), 48), 0.7f, 2.f);
-	DrawLine(LayerId, MakeStageEllipse(Base, FVector2f(150.f, 30.f), 48), 0.35f, 1.f);
-
-	const int32 ShipLayer = SCompoundWidget::OnPaint(Args, AllottedGeometry, MyCullingRect, OutDrawElements, LayerId + 1, InWidgetStyle, bParentEnabled);
+	const int32 ShipLayer = SCompoundWidget::OnPaint(Args, AllottedGeometry, MyCullingRect, OutDrawElements, LayerId, InWidgetStyle, bParentEnabled);
 
 	const FVector2f ShipCorner((Size.X - StageShipSize) * 0.5f, Size.Y - StageShipSize);
 	for (const FStageLine& Line : StageLines)
@@ -107,7 +85,7 @@ int32 SIkkiShipStage::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedG
 		const FVector2f Bend(Line.bRight ? Start.X - StageLineStart : StageLineStart, Start.Y);
 		const FVector2f End = ShipCorner + Line.Target * StageShipSize;
 		DrawLine(ShipLayer + 1, { Start, Bend, End }, 0.6f, 2.f);
-		DrawLine(ShipLayer + 1, MakeStageEllipse(End, FVector2f(StageDotRadius, StageDotRadius), 12), 1.f, 2.f);
+		DrawLine(ShipLayer + 1, SIkkiShipPortrait::MakeEllipse(End, FVector2f(StageDotRadius, StageDotRadius), 12), 1.f, 2.f);
 	}
 	return ShipLayer + 1;
 }

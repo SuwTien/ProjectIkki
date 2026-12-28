@@ -6,11 +6,10 @@
 #include "Inventory/IkkiItemCatalog.h"
 #include "Inventory/IkkiItemEffects.h"
 #include "UI/Inventory/IkkiItemInfo.h"
-#include "UI/Inventory/SIkkiShipSheetView.h"
 #include "UI/Kit/SIkkiCard.h"
+#include "UI/Town/IkkiShopPurchase.h"
 #include "UI/Town/SIkkiShopBrowser.h"
 #include "UI/Town/SIkkiShopFrame.h"
-#include "Widgets/Layout/SScrollBox.h"
 #include "Widgets/SBoxPanel.h"
 
 void SIkkiShopPage::Construct(const FArguments& InArgs)
@@ -75,7 +74,7 @@ bool SIkkiShopPage::DoesNotFit(FName ItemId) const
 	{
 		return false;
 	}
-	return !Inventory->HasLevelFor(*Item) || (Item->Type != EIkkiItemType::Ship && !Inventory->FitsAircraft(*Item));
+	return !Inventory->HasLevelFor(*Item) || !Inventory->FitsAircraft(*Item);
 }
 
 FText SIkkiShopPage::GetPriceText(FName ItemId) const
@@ -85,11 +84,7 @@ FText SIkkiShopPage::GetPriceText(FName ItemId) const
 	{
 		return FText::GetEmpty();
 	}
-	if (Inventory.IsValid() && !Inventory->HasLevelFor(*Item))
-	{
-		return FText::FromString(FString::Printf(TEXT("Pilote %s requis"), *IkkiLevelText::Make(Item->Level)));
-	}
-	return SIkkiShopBrowser::MakePrice(Item->Price);
+	return IkkiShopPurchase::GetPriceText(Inventory.Get(), *Item);
 }
 
 void SIkkiShopPage::SelectItem(FName ItemId)
@@ -107,22 +102,6 @@ void SIkkiShopPage::SelectItem(FName ItemId)
 
 TSharedRef<SWidget> SIkkiShopPage::MakeComparison(const FIkkiItemDefinition& Item) const
 {
-	if (Item.Type == EIkkiItemType::Ship)
-	{
-		// Le même vaisseau peut s'acheter plusieurs fois : chaque exemplaire garde ses pièces.
-		return SNew(SScrollBox)
-		+ SScrollBox::Slot().Padding(0.f, 0.f, 0.f, 6.f)
-		[
-			SIkkiShopBrowser::MakeLine(FText::FromString(TEXT("Dans ton hangar")), TAttribute<FText>::CreateLambda([WeakInventory = Inventory, Id = Item.Id]()
-			{
-				return FText::AsNumber(WeakInventory.IsValid() ? WeakInventory->CountShips(Id) : 0);
-			}))
-		]
-		+ SScrollBox::Slot()
-		[
-			SNew(SIkkiShipSheetView).GameInstance(Inventory.IsValid() ? Inventory->GetGameInstance() : nullptr).ShipId(Item.Id)
-		];
-	}
 	const TSharedRef<SVerticalBox> Lines = SNew(SVerticalBox);
 	auto AddLine = [&Lines](const TCHAR* Label, const TAttribute<FText>& Value)
 	{
@@ -145,26 +124,9 @@ TSharedRef<SWidget> SIkkiShopPage::MakeComparison(const FIkkiItemDefinition& Ite
 
 void SIkkiShopPage::BuyItem(FName ItemId)
 {
-	UIkkiInventory* Owner = Inventory.Get();
 	const FIkkiItemDefinition* Item = Catalog.IsValid() ? Catalog->Find(ItemId) : nullptr;
-	if (!Owner || !Item)
+	if (Item && Inventory.IsValid())
 	{
-		return;
-	}
-	switch (Owner->Buy(*Item))
-	{
-	case UIkkiInventory::EBuyResult::Bought:
-		LastResult = Item->Name + (Item->Type == EIkkiItemType::Ship
-			? TEXT(" achet\u00E9 ! Pour le piloter : touche I, onglet Vaisseaux.") : TEXT(" achet\u00E9, rang\u00E9 dans le sac."));
-		break;
-	case UIkkiInventory::EBuyResult::NotEnoughCredits:
-		LastResult = TEXT("Pas assez de cr\u00E9dits.");
-		break;
-	case UIkkiInventory::EBuyResult::BagFull:
-		LastResult = TEXT("Le sac est plein.");
-		break;
-	case UIkkiInventory::EBuyResult::LevelTooLow:
-		LastResult = TEXT("Ton niveau de pilote est trop bas.");
-		break;
+		LastResult = IkkiShopPurchase::Buy(*Inventory, *Item);
 	}
 }

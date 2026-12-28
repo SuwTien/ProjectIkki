@@ -7,7 +7,7 @@
 class UGameInstance;
 
 /**
- * Fiche d'un vaisseau (Data/Fiches.csv), à la boutique et au hangar : pour chaque stat, sa valeur sans aucun point
+ * Fiche d'un vaisseau (Data/Fiches.csv), au hangar : pour chaque stat, sa valeur sans aucun point
  * et combien il multiplie les points du pilote ; puis le vol, la recharge du Flux et le bonus de soin.
  */
 class PROJECTIKKI_API SIkkiShipSheetView : public SCompoundWidget
