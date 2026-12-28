@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Data/IkkiItemInstance.h"
 #include "GameFramework/SaveGame.h"
 #include "IkkiChestSave.generated.h"
 
@@ -16,4 +17,8 @@ public:
 
 	UPROPERTY()
 	TArray<int32> Counts;
+
+	/** Préfixe, suffixe et enchantements, case par case (absents dans les anciennes sauvegardes). */
+	UPROPERTY()
+	TArray<FIkkiItemBonuses> Bonuses;
 };

@@ -2,7 +2,9 @@
 
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
+#include "Inventory/IkkiAffixCatalog.h"
 #include "Inventory/IkkiInventory.h"
+#include "Inventory/IkkiItemBonusMath.h"
 #include "Inventory/IkkiItemCatalog.h"
 
 namespace
@@ -21,7 +23,8 @@ void UIkkiLootReceiverComponent::ClientReceiveLoot_Implementation(int32 Credits,
 	const UGameInstance* GameInstance = GetWorld() ? GetWorld()->GetGameInstance() : nullptr;
 	UIkkiInventory* Inventory = GameInstance ? GameInstance->GetSubsystem<UIkkiInventory>() : nullptr;
 	const UIkkiItemCatalog* Catalog = GameInstance ? GameInstance->GetSubsystem<UIkkiItemCatalog>() : nullptr;
-	if (!Inventory || !Catalog)
+	const UIkkiAffixCatalog* Affixes = GameInstance ? GameInstance->GetSubsystem<UIkkiAffixCatalog>() : nullptr;
+	if (!Inventory || !Catalog || !Affixes)
 	{
 		return;
 	}
@@ -32,6 +35,10 @@ void UIkkiLootReceiverComponent::ClientReceiveLoot_Implementation(int32 Credits,
 		Inventory->AddCredits(Credits);
 		Parts.Add(FString::Printf(TEXT("+%d cr\u00E9dits"), Credits));
 	}
+	auto AddToBag = [Inventory, &Parts](const FIkkiItemInstance& Found, int32 Quantity, const FString& Label)
+	{
+		Parts.Add(Inventory->AddItem(Found, Quantity) ? Label : FString::Printf(TEXT("%s perdu (sac plein)"), *Label));
+	};
 	// Même objet plusieurs fois (matériaux) : regroupé, « 3 x Ferraille ».
 	TMap<FName, int32> Quantities;
 	for (const FName& ItemId : Items)
@@ -45,8 +52,17 @@ void UIkkiLootReceiverComponent::ClientReceiveLoot_Implementation(int32 Credits,
 		{
 			continue;
 		}
-		const FString Label = Entry.Value > 1 ? FString::Printf(TEXT("%d x %s"), Entry.Value, *Item->Name) : Item->Name;
-		Parts.Add(Inventory->AddItem(Entry.Key, Entry.Value) ? Label : FString::Printf(TEXT("%s perdu (sac plein)"), *Label));
+		if (Item->Type == EIkkiItemType::Material)
+		{
+			AddToBag(Entry.Key, Entry.Value, Entry.Value > 1 ? FString::Printf(TEXT("%d x %s"), Entry.Value, *Item->Name) : Item->Name);
+			continue;
+		}
+		// Chaque pièce a son propre tirage de préfixe et de suffixe.
+		for (int32 Copy = 0; Copy < Entry.Value; ++Copy)
+		{
+			const FIkkiItemInstance Found = Affixes->MakeItem(*Item, UIkkiAffixCatalog::GetLootSource());
+			AddToBag(Found, 1, IkkiItemBonusMath::MakeName(GameInstance, *Item, Found.Bonuses));
+		}
 	}
 	Message = FString::Join(Parts, TEXT(", "));
 	MessageTime = GetWorld()->GetTimeSeconds();

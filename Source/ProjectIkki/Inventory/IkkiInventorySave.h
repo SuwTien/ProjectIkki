@@ -19,6 +19,13 @@ public:
 	UPROPERTY()
 	TArray<int32> BagCounts;
 
+	/** Préfixes, suffixes et enchantements des objets du sac et des pièces montées (absents dans les anciennes sauvegardes = aucun). */
+	UPROPERTY()
+	TArray<FIkkiItemBonuses> BagBonuses;
+
+	UPROPERTY()
+	TArray<FIkkiItemBonuses> EquippedBonuses;
+
 	/** Pièces du vaisseau piloté, et lui-même. */
 	UPROPERTY()
 	TArray<FName> Equipped;

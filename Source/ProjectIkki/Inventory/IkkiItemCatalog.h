@@ -25,6 +25,9 @@ public:
 	/** Nom affiché d'un type d'emplacement (Canon, Moteur...). */
 	static FString GetTypeName(EIkkiItemType Type);
 
+	/** Types d'une case de tableau : « CANON », « ELECTRONIQUE+MATERIAUX ». Un mot inconnu est ignoré et signalé dans le journal. */
+	static TArray<EIkkiItemType> ReadTypes(const FString& Field);
+
 private:
 	void LoadFromFile(const FString& Path, EIkkiItemType Type);
 

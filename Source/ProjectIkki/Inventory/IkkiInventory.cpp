@@ -91,7 +91,7 @@ bool UIkkiInventory::Move(const FIkkiSlotRef& From, const FIkkiSlotRef& To)
 	if (ItemId == Get(To) && Bag.IsStackable(ItemId))
 	{
 		const int32 Moved = FMath::Min(GetCount(From), FIkkiItemBag::MaxStack - GetCount(To));
-		Set(To, ItemId, GetCount(To) + Moved);
+		Set(To, ItemId, GetCount(To) + Moved); // Un matériau n'a jamais de bonus.
 		Set(From, ItemId, GetCount(From) - Moved);
 	}
 	else
@@ -136,7 +136,7 @@ void UIkkiInventory::Load()
 {
 	const UIkkiItemCatalog* Catalog = GetGameInstance()->GetSubsystem<UIkkiItemCatalog>();
 	Bag.Init(Catalog, BagSize);
-	Equipped.Init(NAME_None, EquipmentCount);
+	Equipped.Init(FIkkiItemInstance(), EquipmentCount);
 	SoldItems.Reset();
 
 	const UIkkiInventorySave* Saved = GetGameInstance()->GetSubsystem<UIkkiCharacterRoster>()->LoadSave<UIkkiInventorySave>(IkkiCharacterSaves::Inventory);
@@ -146,11 +146,12 @@ void UIkkiInventory::Load()
 		LoadShips(nullptr); // Sac vide : le vaisseau offert arrive avec ses pièces.
 		return;
 	}
-	Bag.Load(Saved->Bag, Saved->BagCounts);
-	for (int32 Index = 0; Index < FMath::Min(EquipmentCount, Saved->Equipped.Num()); ++Index)
+	Bag.Load(IkkiItemInstances::Join(Saved->Bag, Saved->BagBonuses), Saved->BagCounts);
+	const TArray<FIkkiItemInstance> SavedParts = IkkiItemInstances::Join(Saved->Equipped, Saved->EquippedBonuses);
+	for (int32 Index = 0; Index < FMath::Min(EquipmentCount, SavedParts.Num()); ++Index)
 	{
 		// Objet retiré des listes : sa case se vide.
-		Equipped[Index] = Catalog->Find(Saved->Equipped[Index]) ? Saved->Equipped[Index] : FName();
+		Equipped[Index] = Catalog->Find(SavedParts[Index].Id) ? SavedParts[Index] : FIkkiItemInstance();
 	}
 	Credits = Saved->Credits >= 0 ? Saved->Credits : InventoryStartingCredits;
 	LoadShips(Saved);
@@ -160,9 +161,9 @@ void UIkkiInventory::Save()
 {
 	StoreCurrentShip();
 	UIkkiInventorySave* Saved = Cast<UIkkiInventorySave>(UGameplayStatics::CreateSaveGameObject(UIkkiInventorySave::StaticClass()));
-	Saved->Bag = Bag.GetIds();
+	IkkiItemInstances::Split(Bag.GetItems(), Saved->Bag, Saved->BagBonuses);
 	Saved->BagCounts = Bag.GetCounts();
-	Saved->Equipped = Equipped;
+	IkkiItemInstances::Split(Equipped, Saved->Equipped, Saved->EquippedBonuses);
 	Saved->Ships = Ships;
 	Saved->CurrentShip = CurrentShip;
 	Saved->Credits = Credits;

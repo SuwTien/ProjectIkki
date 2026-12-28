@@ -116,6 +116,28 @@ FString UIkkiItemCatalog::GetTypeName(EIkkiItemType Type)
 	}
 }
 
+TArray<EIkkiItemType> UIkkiItemCatalog::ReadTypes(const FString& Field)
+{
+	static const TMap<FString, EIkkiItemType> Words = {
+		{ TEXT("CANON"), EIkkiItemType::Cannon }, { TEXT("MISSILE"), EIkkiItemType::Missile }, { TEXT("MOTEUR"), EIkkiItemType::Engine },
+		{ TEXT("VAISSEAU"), EIkkiItemType::Ship }, { TEXT("ELECTRONIQUE"), EIkkiItemType::Electronics }, { TEXT("MATERIAUX"), EIkkiItemType::Material } };
+	TArray<EIkkiItemType> Types;
+	TArray<FString> Fragments;
+	Field.ParseIntoArray(Fragments, TEXT("+"));
+	for (const FString& Fragment : Fragments)
+	{
+		if (const EIkkiItemType* Type = Words.Find(Fragment.TrimStartAndEnd().ToUpper()))
+		{
+			Types.AddUnique(*Type);
+		}
+		else
+		{
+			UE_LOG(LogIkkiItems, Warning, TEXT("Type d'objet « %s » inconnu"), *Fragment);
+		}
+	}
+	return Types;
+}
+
 void UIkkiItemCatalog::LoadFromFile(const FString& Path, EIkkiItemType Type)
 {
 	TArray<TArray<FString>> Rows;

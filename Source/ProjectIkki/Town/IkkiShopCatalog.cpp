@@ -1,6 +1,7 @@
 #include "Town/IkkiShopCatalog.h"
 
 #include "Core/IkkiCsv.h"
+#include "Inventory/IkkiItemCatalog.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogIkkiShops, Log, All);
 
@@ -8,28 +9,13 @@ namespace
 {
 	enum EShopColumn : int32 { ShopColPlace, ShopColName, ShopColKind, ShopColTypes, ShopColColor, ShopColLook, ShopColumnCount, ShopColPhrase = ShopColumnCount };
 
-	/** Valeur associée à un mot du tableau, ou nullptr si le mot est inconnu. */
-	template <typename TValue>
-	const TValue* FindShopWord(const TMap<FString, TValue>& Words, const FString& Word)
-	{
-		return Words.Find(Word.TrimStartAndEnd().ToUpper());
-	}
-
 	const TMap<FString, EIkkiShopKind>& GetShopKinds()
 	{
 		static const TMap<FString, EIkkiShopKind> Kinds = {
 			{ TEXT("OBJETS"), EIkkiShopKind::Items }, { TEXT("COMPETENCES"), EIkkiShopKind::Skills }, { TEXT("COFFRE"), EIkkiShopKind::Chest },
 			{ TEXT("VENDRE"), EIkkiShopKind::Sell }, { TEXT("ATELIER"), EIkkiShopKind::Workshop }, { TEXT("HANGAR"), EIkkiShopKind::Hangar },
-			{ TEXT("WARP"), EIkkiShopKind::Warp }, { TEXT("RAVITAILLEMENT"), EIkkiShopKind::Supply } };
+			{ TEXT("WARP"), EIkkiShopKind::Warp }, { TEXT("RAVITAILLEMENT"), EIkkiShopKind::Supply }, { TEXT("ENCHANTEMENT"), EIkkiShopKind::Enchant } };
 		return Kinds;
-	}
-
-	const TMap<FString, EIkkiItemType>& GetShopItemTypes()
-	{
-		static const TMap<FString, EIkkiItemType> Types = {
-			{ TEXT("CANON"), EIkkiItemType::Cannon }, { TEXT("MISSILE"), EIkkiItemType::Missile }, { TEXT("MOTEUR"), EIkkiItemType::Engine },
-			{ TEXT("VAISSEAU"), EIkkiItemType::Ship }, { TEXT("ELECTRONIQUE"), EIkkiItemType::Electronics }, { TEXT("MATERIAUX"), EIkkiItemType::Material } };
-		return Types;
 	}
 
 	TArray<FIkkiTownShop> ReadShops()
@@ -44,7 +30,7 @@ namespace
 				continue;
 			}
 			const int32 Place = FCString::Atoi(*Fields[ShopColPlace]);
-			const EIkkiShopKind* Kind = FindShopWord(GetShopKinds(), Fields[ShopColKind]);
+			const EIkkiShopKind* Kind = GetShopKinds().Find(Fields[ShopColKind].TrimStartAndEnd().ToUpper());
 			if (!Kind || Shops.ContainsByPredicate([Place](const FIkkiTownShop& Other) { return Other.Place == Place; }))
 			{
 				UE_LOG(LogIkkiShops, Warning, TEXT("Boutiques.csv : « %s » ignorée (genre inconnu ou place %d déjà prise)"), *Fields[ShopColName], Place);
@@ -60,19 +46,7 @@ namespace
 			// Colonne facultative.
 			Shop.Phrase = Fields.IsValidIndex(ShopColPhrase) ? Fields[ShopColPhrase] : FString();
 			// « ELECTRONIQUE+MATERIAUX » : plusieurs types dans la même boutique.
-			TArray<FString> TypeWords;
-			Fields[ShopColTypes].ParseIntoArray(TypeWords, TEXT("+"));
-			for (const FString& Word : TypeWords)
-			{
-				if (const EIkkiItemType* Type = FindShopWord(GetShopItemTypes(), Word))
-				{
-					Shop.ItemTypes.AddUnique(*Type);
-				}
-				else
-				{
-					UE_LOG(LogIkkiShops, Warning, TEXT("Boutiques.csv : type « %s » inconnu (%s)"), *Word, *Shop.Name);
-				}
-			}
+			Shop.ItemTypes = UIkkiItemCatalog::ReadTypes(Fields[ShopColTypes]);
 		}
 		UE_LOG(LogIkkiShops, Log, TEXT("%d boutiques lues"), Shops.Num());
 		return Shops;

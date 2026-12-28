@@ -21,13 +21,28 @@ bool UIkkiInventory::IsValidSlot(const FIkkiSlotRef& Slot) const
 	return Slot.IsEquipment() ? Equipped.IsValidIndex(Slot.Index) : GetBag(Slot.Place).IsValidIndex(Slot.Index);
 }
 
-FName UIkkiInventory::Get(const FIkkiSlotRef& Slot) const
+FIkkiItemInstance UIkkiInventory::GetInstance(const FIkkiSlotRef& Slot) const
 {
 	if (Slot.IsEquipment())
 	{
-		return Equipped.IsValidIndex(Slot.Index) ? Equipped[Slot.Index] : NAME_None;
+		return Equipped.IsValidIndex(Slot.Index) ? Equipped[Slot.Index] : FIkkiItemInstance();
 	}
-	return GetBag(Slot.Place).GetId(Slot.Index);
+	return GetBag(Slot.Place).GetInstance(Slot.Index);
+}
+
+void UIkkiInventory::SetBonuses(const FIkkiSlotRef& Slot, const FIkkiItemBonuses& Bonuses)
+{
+	const FName ItemId = Get(Slot);
+	if (!ItemId.IsNone())
+	{
+		Set(Slot, FIkkiItemInstance(ItemId, Bonuses), GetCount(Slot));
+		SaveSlots(Slot, Slot);
+	}
+}
+
+bool UIkkiInventory::IsEquipped(FName ItemId) const
+{
+	return Equipped.ContainsByPredicate([ItemId](const FIkkiItemInstance& Part) { return Part.Id == ItemId; });
 }
 
 int32 UIkkiInventory::GetCount(const FIkkiSlotRef& Slot) const
@@ -35,23 +50,23 @@ int32 UIkkiInventory::GetCount(const FIkkiSlotRef& Slot) const
 	return Slot.IsEquipment() ? (Get(Slot).IsNone() ? 0 : 1) : GetBag(Slot.Place).GetCount(Slot.Index);
 }
 
-void UIkkiInventory::Set(const FIkkiSlotRef& Slot, FName ItemId, int32 Count)
+void UIkkiInventory::Set(const FIkkiSlotRef& Slot, const FIkkiItemInstance& Item, int32 Count)
 {
 	if (Slot.IsEquipment())
 	{
-		Equipped[Slot.Index] = ItemId;
+		Equipped[Slot.Index] = Item;
 	}
 	else
 	{
-		GetBag(Slot.Place).Set(Slot.Index, ItemId, Count);
+		GetBag(Slot.Place).Set(Slot.Index, Item, Count);
 	}
 }
 
 void UIkkiInventory::SwapSlots(const FIkkiSlotRef& A, const FIkkiSlotRef& B)
 {
-	const FName ItemA = Get(A);
+	const FIkkiItemInstance ItemA = GetInstance(A);
 	const int32 CountA = GetCount(A);
-	Set(A, Get(B), GetCount(B));
+	Set(A, GetInstance(B), GetCount(B));
 	Set(B, ItemA, CountA);
 }
 
@@ -67,8 +82,8 @@ void UIkkiInventory::SaveSlots(const FIkkiSlotRef& A, const FIkkiSlotRef& B)
 
 bool UIkkiInventory::Transfer(const FIkkiSlotRef& From)
 {
-	const FName ItemId = Get(From);
-	if (From.IsEquipment() || ItemId.IsNone())
+	const FIkkiItemInstance Moved = GetInstance(From);
+	if (From.IsEquipment() || Moved.IsNone())
 	{
 		return false;
 	}
@@ -76,23 +91,23 @@ bool UIkkiInventory::Transfer(const FIkkiSlotRef& From)
 	if (Item && Item->Type == EIkkiItemType::Ship)
 	{
 		// Ancienne armure rangée au coffre : elle devient un vaisseau de ce personnage.
-		if (!AddItem(ItemId))
+		if (!AddItem(Moved))
 		{
 			return false;
 		}
-		Set(From, NAME_None, 0);
+		Set(From, FIkkiItemInstance(), 0);
 		SaveSlots(From, From);
 		return true;
 	}
 	FIkkiSlotRef To;
 	To.Place = From.Place == EIkkiSlotPlace::Chest ? EIkkiSlotPlace::Bag : EIkkiSlotPlace::Chest;
 	const int32 Count = GetCount(From);
-	const int32 Left = GetBag(To.Place).Add(ItemId, Count);
+	const int32 Left = GetBag(To.Place).Add(Moved, Count);
 	if (Left == Count)
 	{
 		return false; // Plus de place en face.
 	}
-	Set(From, ItemId, Left);
+	Set(From, Moved, Left);
 	SaveSlots(From, To);
 	return true;
 }
@@ -108,21 +123,21 @@ bool UIkkiInventory::HasRoomFor(FName ItemId, int32 Quantity) const
 	return Item && Item->Type == EIkkiItemType::Ship ? true : Bag.HasRoomFor(ItemId, Quantity);
 }
 
-bool UIkkiInventory::AddItem(FName ItemId, int32 Quantity)
+bool UIkkiInventory::AddItem(const FIkkiItemInstance& Item, int32 Quantity)
 {
-	const FIkkiItemDefinition* Item = GetGameInstance()->GetSubsystem<UIkkiItemCatalog>()->Find(ItemId);
-	if (!Item)
+	const FIkkiItemDefinition* Definition = GetGameInstance()->GetSubsystem<UIkkiItemCatalog>()->Find(Item.Id);
+	if (!Definition)
 	{
 		return false;
 	}
-	if (Item->Type == EIkkiItemType::Ship)
+	if (Definition->Type == EIkkiItemType::Ship)
 	{
-		FitPartsFromBag(AddShip(ItemId), *Item);
+		FitPartsFromBag(AddShip(Item), *Definition);
 		Save();
 		OnChanged.Broadcast();
 		return true;
 	}
-	const int32 Left = Bag.Add(ItemId, Quantity);
+	const int32 Left = Bag.Add(Item, Quantity);
 	Save();
 	OnChanged.Broadcast();
 	return Left == 0;

@@ -44,6 +44,12 @@ public:
 	/** Objet de cette case, ou nullptr si elle est vide. */
 	const FIkkiItemDefinition* GetItem(const FIkkiSlotRef& Slot) const;
 
+	/** L'exemplaire de cette case, avec ses bonus (vide si la case l'est). */
+	FIkkiItemInstance GetInstance(const FIkkiSlotRef& Slot) const;
+
+	/** Remplace les bonus de l'exemplaire d'une case (IkkiEnchanting). Enregistre et prévient. */
+	void SetBonuses(const FIkkiSlotRef& Slot, const FIkkiItemBonuses& Bonuses);
+
 	/** Classe de l'avion (C, B, S, T) : celle du vaisseau piloté ; 0 sans vaisseau. */
 	FString GetAircraftClasses() const;
 
@@ -61,7 +67,7 @@ public:
 	int32 CountOf(FName ItemId) const;
 
 	/** Range des objets dans le sac (matériaux empilés jusqu'à MaxStack). Faux s'il n'y a pas eu la place pour tout. */
-	bool AddItem(FName ItemId, int32 Quantity = 1);
+	bool AddItem(const FIkkiItemInstance& Item, int32 Quantity = 1);
 
 	/** Vrai si Quantity exemplaires de cet objet peuvent entrer dans le sac. */
 	bool HasRoomFor(FName ItemId, int32 Quantity) const;
@@ -86,7 +92,7 @@ public:
 	/** Objet vendu, récupérable au prix où il a été vendu (la vente est annulée). */
 	struct FSoldItem
 	{
-		FName Id;
+		FIkkiItemInstance Item;
 		int32 Price = 0;
 	};
 
@@ -99,8 +105,10 @@ public:
 	/** Récupère un objet vendu : rend son prix de vente et le remet dans le sac. */
 	EBuyResult BuyBack(int32 SoldIndex);
 
-	/** Identifiants montés, une case par type (None = vide). */
-	const TArray<FName>& GetEquippedIds() const { return Equipped; }
+	/** Pièces montées, une case par type, vaisseau compris (None = vide). */
+	const TArray<FIkkiItemInstance>& GetEquippedItems() const { return Equipped; }
+	/** Vrai si un exemplaire de cet objet est monté. */
+	bool IsEquipped(FName ItemId) const;
 
 	/** Vrai si l'objet peut aller dans cette case (une case d'équipement n'accepte que son type et la classe du vaisseau, qui lui ne change que par PilotShip). */
 	bool CanPlace(const FIkkiItemDefinition* Item, const FIkkiSlotRef& Slot) const;
@@ -128,7 +136,7 @@ public:
 	int32 CountShips(FName ShipId) const;
 
 	/** Pièces montées sur un vaisseau acheté, une case par type (None = vide). */
-	const TArray<FName>& GetShipParts(int32 ShipIndex) const;
+	TArray<FIkkiItemInstance> GetShipParts(int32 ShipIndex) const;
 
 	/** Vrai si le pilote a le niveau que demande cet objet pour l'acheter. */
 	bool HasLevelFor(const FIkkiItemDefinition& Item) const;
@@ -145,10 +153,10 @@ private:
 	FIkkiItemBag& GetBag(EIkkiSlotPlace Place);
 	const FIkkiItemBag& GetBag(EIkkiSlotPlace Place) const;
 	bool IsValidSlot(const FIkkiSlotRef& Slot) const;
-	FName Get(const FIkkiSlotRef& Slot) const;
-	/** Échange le contenu de deux cases (identifiant et nombre). */
+	FName Get(const FIkkiSlotRef& Slot) const { return GetInstance(Slot).Id; }
+	/** Échange le contenu de deux cases (exemplaire et nombre). */
 	void SwapSlots(const FIkkiSlotRef& A, const FIkkiSlotRef& B);
-	void Set(const FIkkiSlotRef& Slot, FName ItemId, int32 Count);
+	void Set(const FIkkiSlotRef& Slot, const FIkkiItemInstance& Item, int32 Count);
 	/** Enregistre après un changement entre ces deux cases (le coffre aussi s'il est touché) et prévient. */
 	void SaveSlots(const FIkkiSlotRef& A, const FIkkiSlotRef& B);
 	const FIkkiItemDefinition* GetEquipped(EIkkiItemType Type) const;
@@ -156,7 +164,7 @@ private:
 	/** Place du premier exemplaire de ce vaisseau, ou INDEX_NONE. */
 	int32 FindShip(FName ShipId) const;
 	/** Ajoute un vaisseau au hangar, sans pièce. */
-	FIkkiOwnedShip& AddShip(FName ShipId);
+	FIkkiOwnedShip& AddShip(const FIkkiItemInstance& Ship);
 	/** Remplit les cases vides avec les pièces de base du vaisseau : par type, la plus haute qui ne dépasse pas son niveau (la première de la liste à égalité). */
 	void FitStandardParts(FIkkiOwnedShip& Ship, const FIkkiItemDefinition& Definition) const;
 	/** Remplit les cases vides avec les pièces du sac qui conviennent. */
@@ -178,7 +186,7 @@ private:
 
 	FIkkiItemBag Bag;
 	/** Pièces du vaisseau piloté ; sa fiche dans Ships est remise à jour par StoreCurrentShip. */
-	TArray<FName> Equipped;
+	TArray<FIkkiItemInstance> Equipped;
 	TArray<FIkkiOwnedShip> Ships;
 	/** Place du vaisseau piloté dans Ships. */
 	int32 CurrentShip = INDEX_NONE;

@@ -4,13 +4,16 @@
 #include "Subsystems/GameInstanceSubsystem.h"
 #include "IkkiRecipeCatalog.generated.h"
 
-/** Une recette de l'atelier : ce qu'on fabrique, avec quels objets et combien de crédits. */
-struct FIkkiRecipe
+/** Une recette de l'atelier : ce qu'on fabrique, avec quels objets et combien de crédits. Sert aussi de prix pour un enchantement, sans résultat. */
+struct PROJECTIKKI_API FIkkiRecipe
 {
 	FName Result;
 	int32 Credits = 0;
 	/** Identifiant d'objet (souvent un matériau) et quantité. */
 	TArray<TPair<FName, int32>> Ingredients;
+
+	/** Lit les paires (objet, quantité) d'une ligne de tableau, à partir de cette colonne ; les cases vides sont sautées. */
+	void ReadIngredients(const TArray<FString>& Fields, int32 FirstColumn);
 };
 
 /**

@@ -16,9 +16,10 @@ int32 UIkkiInventory::SellOne(const FIkkiSlotRef& Slot)
 		return 0;
 	}
 	const int32 Gain = GetSellPrice(*Item);
-	Set(Slot, Item->Id, GetCount(Slot) - 1); // 0 = case vidée.
+	const FIkkiItemInstance Sold = GetInstance(Slot);
+	Set(Slot, Sold, GetCount(Slot) - 1); // 0 = case vidée.
 	Credits += Gain;
-	SoldItems.Insert({ Item->Id, Gain }, 0);
+	SoldItems.Insert({ Sold, Gain }, 0);
 	if (SoldItems.Num() > MaxSoldItems)
 	{
 		SoldItems.SetNum(MaxSoldItems);
@@ -39,12 +40,12 @@ UIkkiInventory::EBuyResult UIkkiInventory::BuyBack(int32 SoldIndex)
 	{
 		return EBuyResult::NotEnoughCredits;
 	}
-	if (!HasRoomFor(Sold.Id, 1))
+	if (!HasRoomFor(Sold.Item.Id, 1))
 	{
 		return EBuyResult::BagFull;
 	}
 	SoldItems.RemoveAt(SoldIndex);
 	Credits -= Sold.Price;
-	AddItem(Sold.Id); // Enregistre et prévient.
+	AddItem(Sold.Item); // Enregistre et prévient.
 	return EBuyResult::Bought;
 }

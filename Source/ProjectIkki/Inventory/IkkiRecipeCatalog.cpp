@@ -10,6 +10,18 @@ namespace
 	enum ERecipeColumn : int32 { RecipeResult, RecipeCredits, RecipeFirstIngredient };
 }
 
+void FIkkiRecipe::ReadIngredients(const TArray<FString>& Fields, int32 FirstColumn)
+{
+	for (int32 Column = FirstColumn; Column + 1 < Fields.Num(); Column += 2)
+	{
+		const int32 Quantity = FCString::Atoi(*Fields[Column + 1]);
+		if (!Fields[Column].IsEmpty() && Quantity > 0)
+		{
+			Ingredients.Emplace(FName(*Fields[Column]), Quantity);
+		}
+	}
+}
+
 void UIkkiRecipeCatalog::Initialize(FSubsystemCollectionBase& Collection)
 {
 	Super::Initialize(Collection);
@@ -25,14 +37,7 @@ void UIkkiRecipeCatalog::Initialize(FSubsystemCollectionBase& Collection)
 		FIkkiRecipe Recipe;
 		Recipe.Result = FName(*Fields[RecipeResult]);
 		Recipe.Credits = FMath::Max(0, FCString::Atoi(*Fields[RecipeCredits]));
-		for (int32 Column = RecipeFirstIngredient; Column + 1 < Fields.Num(); Column += 2)
-		{
-			const int32 Quantity = FCString::Atoi(*Fields[Column + 1]);
-			if (!Fields[Column].IsEmpty() && Quantity > 0)
-			{
-				Recipe.Ingredients.Emplace(FName(*Fields[Column]), Quantity);
-			}
-		}
+		Recipe.ReadIngredients(Fields, RecipeFirstIngredient);
 		Recipes.Add(Recipe);
 	}
 	UE_LOG(LogIkkiRecipes, Log, TEXT("%d recettes lues"), Recipes.Num());

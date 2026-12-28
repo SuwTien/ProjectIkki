@@ -1,6 +1,7 @@
 #include "Progression/IkkiProgressionRules.h"
 
 #include "Core/IkkiCsv.h"
+#include "Progression/IkkiBonusStats.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogIkkiProgression, Log, All);
 
@@ -9,10 +10,6 @@ namespace
 	/** Colonnes de Niveaux.csv et de Stats.csv. */
 	enum ELevelColumn : int32 { LevelColLevel, LevelColXp, LevelColPoints };
 	enum EStatColumn : int32 { StatColId, StatColName, StatColPerPoint, StatColUnit, StatColNote, StatColMaximum };
-
-	/** Identifiants des stats dans Stats.csv, dans l'ordre de EIkkiStat. */
-	const TCHAR* const StatCsvIds[IkkiStatCount] = {
-		TEXT("ATTAQUE"), TEXT("PRECISION"), TEXT("CADENCE"), TEXT("EVASION"), TEXT("DEFENSE"), TEXT("VIE"), TEXT("BOUCLIER"), TEXT("FLUX") };
 
 	/** Si Niveaux.csv manque : 100 niveaux, 1 point par niveau, même courbe d'XP que le tableau livré. */
 	constexpr int32 ProgressionFallbackMaxLevel = 100;
@@ -74,7 +71,7 @@ void UIkkiProgressionRules::ReadStats()
 	// Une stat absente du tableau garde un nom.
 	for (int32 Index = 0; Index < IkkiStatCount; ++Index)
 	{
-		Stats[Index].Name = StatCsvIds[Index];
+		Stats[Index].Name = IkkiBonusStats::GetId(static_cast<EIkkiBonusStat>(Index));
 	}
 	TArray<TArray<FString>> Rows;
 	IkkiCsv::ReadRows(IkkiCsv::GetDataPath(TEXT("Stats.csv")), Rows);
@@ -86,7 +83,7 @@ void UIkkiProgressionRules::ReadStats()
 		}
 		for (int32 Index = 0; Index < IkkiStatCount; ++Index)
 		{
-			if (Fields[StatColId].ToUpper() == StatCsvIds[Index])
+			if (Fields[StatColId].ToUpper() == IkkiBonusStats::GetId(static_cast<EIkkiBonusStat>(Index)))
 			{
 				Stats[Index].Name = Fields[StatColName];
 				Stats[Index].ValuePerPoint = IkkiCsv::ParseFloat(Fields[StatColPerPoint]);

@@ -18,14 +18,14 @@ void UIkkiChest::Initialize(FSubsystemCollectionBase& Collection)
 	Bag.Init(GetGameInstance()->GetSubsystem<UIkkiItemCatalog>(), Size);
 	if (const UIkkiChestSave* Saved = Cast<UIkkiChestSave>(UGameplayStatics::LoadGameFromSlot(ChestSlotName, 0)))
 	{
-		Bag.Load(Saved->Items, Saved->Counts);
+		Bag.Load(IkkiItemInstances::Join(Saved->Items, Saved->Bonuses), Saved->Counts);
 	}
 }
 
 void UIkkiChest::Save() const
 {
 	UIkkiChestSave* Saved = Cast<UIkkiChestSave>(UGameplayStatics::CreateSaveGameObject(UIkkiChestSave::StaticClass()));
-	Saved->Items = Bag.GetIds();
+	IkkiItemInstances::Split(Bag.GetItems(), Saved->Items, Saved->Bonuses);
 	Saved->Counts = Bag.GetCounts();
 	UGameplayStatics::SaveGameToSlot(Saved, ChestSlotName, 0);
 }

@@ -1,0 +1,51 @@
+#include "Progression/IkkiBonusStats.h"
+
+#include "Core/IkkiNumberText.h"
+#include "Progression/IkkiProgressionRules.h"
+
+namespace
+{
+	/** Dans l'ordre de EIkkiBonusStat. */
+	const TCHAR* const BonusStatIds[IkkiBonusStatCount] = {
+		TEXT("ATTAQUE"), TEXT("PRECISION"), TEXT("CADENCE"), TEXT("EVASION"), TEXT("DEFENSE"), TEXT("VIE"), TEXT("BOUCLIER"), TEXT("FLUX"),
+		TEXT("VITESSE"), TEXT("MANIABILITE"), TEXT("ANGLE"), TEXT("PORTEE") };
+
+	/** Celles que Stats.csv ne connaît pas, à partir de Speed. */
+	const TCHAR* const PartStatNames[IkkiBonusStatCount - IkkiStatCount] = {
+		TEXT("Vitesse"), TEXT("Maniabilit\u00E9"), TEXT("Angle de vis\u00E9e"), TEXT("Port\u00E9e") };
+}
+
+const TCHAR* IkkiBonusStats::GetId(EIkkiBonusStat Stat)
+{
+	return BonusStatIds[static_cast<int32>(Stat)];
+}
+
+TOptional<EIkkiBonusStat> IkkiBonusStats::Find(const FString& Id)
+{
+	for (int32 Index = 0; Index < IkkiBonusStatCount; ++Index)
+	{
+		if (Id.Equals(BonusStatIds[Index], ESearchCase::IgnoreCase))
+		{
+			return static_cast<EIkkiBonusStat>(Index);
+		}
+	}
+	return TOptional<EIkkiBonusStat>();
+}
+
+FString IkkiBonusStats::GetName(EIkkiBonusStat Stat, const UIkkiProgressionRules& Rules)
+{
+	const int32 Index = static_cast<int32>(Stat);
+	return Index < IkkiStatCount ? Rules.GetStat(static_cast<EIkkiStat>(Index)).Name : FString(PartStatNames[Index - IkkiStatCount]);
+}
+
+FString IkkiBonusStats::GetUnit(EIkkiBonusStat Stat, const UIkkiProgressionRules& Rules)
+{
+	const int32 Index = static_cast<int32>(Stat);
+	return Index < IkkiStatCount ? Rules.GetStat(static_cast<EIkkiStat>(Index)).Unit : FString(TEXT("%"));
+}
+
+FString IkkiBonusStats::MakeValueText(EIkkiBonusStat Stat, float Value, const UIkkiProgressionRules& Rules)
+{
+	const FString Unit = GetUnit(Stat, Rules);
+	return IkkiNumberText::MakeSigned(Value) + (Unit.IsEmpty() ? FString() : TEXT(" ") + Unit);
+}
