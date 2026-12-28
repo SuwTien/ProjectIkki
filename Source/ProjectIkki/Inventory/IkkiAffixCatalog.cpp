@@ -8,13 +8,40 @@ DEFINE_LOG_CATEGORY_STATIC(LogIkkiAffixes, Log, All);
 namespace
 {
 	/** Colonnes de Affixes.csv et de ChancesAffixes.csv. */
-	enum EAffixColumn : int32 { AffixColId, AffixColPlace, AffixColName, AffixColTypes, AffixColStat, AffixColMin1, AffixColMax1, AffixColMin100, AffixColMax100, AffixColWeight, AffixColumnCount };
+	enum EAffixColumn : int32 { AffixColId, AffixColPlace, AffixColName, AffixColStrength, AffixColTypes, AffixColWeight, AffixColFirstGain };
+	/** Colonnes d'une stat, répétées pour un hybride. */
+	enum EAffixGainColumn : int32 { AffixGainColStat, AffixGainColMin1, AffixGainColMax1, AffixGainColMin100, AffixGainColMax100, AffixGainColumnCount };
 	enum EAffixChanceColumn : int32 { AffixChanceColSource, AffixChanceColPrefix, AffixChanceColSuffix, AffixChanceColumnCount };
 
 	constexpr int32 AffixMaxRoll = 100;
+
+	TArray<FIkkiAffixGain> ReadAffixGains(const TArray<FString>& Fields)
+	{
+		TArray<FIkkiAffixGain> Gains;
+		for (int32 First = AffixColFirstGain; First + AffixGainColumnCount <= Fields.Num(); First += AffixGainColumnCount)
+		{
+			if (Fields[First + AffixGainColStat].IsEmpty())
+			{
+				continue;
+			}
+			const TOptional<EIkkiBonusStat> Stat = IkkiBonusStats::Find(Fields[First + AffixGainColStat]);
+			if (!Stat.IsSet())
+			{
+				UE_LOG(LogIkkiAffixes, Warning, TEXT("Affixes.csv : « %s », stat « %s » inconnue"), *Fields[AffixColId], *Fields[First + AffixGainColStat]);
+				continue;
+			}
+			FIkkiAffixGain& Gain = Gains.AddDefaulted_GetRef();
+			Gain.Stat = Stat.GetValue();
+			Gain.Min1 = IkkiCsv::ParseFloat(Fields[First + AffixGainColMin1]);
+			Gain.Max1 = IkkiCsv::ParseFloat(Fields[First + AffixGainColMax1]);
+			Gain.Min100 = IkkiCsv::ParseFloat(Fields[First + AffixGainColMin100]);
+			Gain.Max100 = IkkiCsv::ParseFloat(Fields[First + AffixGainColMax100]);
+		}
+		return Gains;
+	}
 }
 
-float FIkkiAffix::GetValue(int32 ItemLevel, uint8 Roll) const
+float FIkkiAffixGain::GetValue(int32 ItemLevel, uint8 Roll) const
 {
 	const float Low = IkkiBonusStats::ScaleToLevel(Min1, Min100, ItemLevel);
 	const float High = IkkiBonusStats::ScaleToLevel(Max1, Max100, ItemLevel);
@@ -35,14 +62,13 @@ void UIkkiAffixCatalog::ReadAffixes()
 	IkkiCsv::ReadRows(IkkiCsv::GetDataPath(TEXT("Affixes.csv")), Rows);
 	for (const TArray<FString>& Fields : Rows)
 	{
-		if (Fields.Num() < AffixColumnCount || Fields[AffixColId].IsEmpty())
+		if (Fields.Num() <= AffixColFirstGain || Fields[AffixColId].IsEmpty())
 		{
 			continue;
 		}
-		const TOptional<EIkkiBonusStat> Stat = IkkiBonusStats::Find(Fields[AffixColStat]);
-		if (!Stat.IsSet())
+		const TArray<FIkkiAffixGain> Gains = ReadAffixGains(Fields);
+		if (Gains.IsEmpty())
 		{
-			UE_LOG(LogIkkiAffixes, Warning, TEXT("Affixes.csv : « %s » ignoré (stat « %s » inconnue)"), *Fields[AffixColId], *Fields[AffixColStat]);
 			continue;
 		}
 		FIkkiAffix& Affix = Affixes.AddDefaulted_GetRef();
@@ -50,11 +76,7 @@ void UIkkiAffixCatalog::ReadAffixes()
 		Affix.Name = Fields[AffixColName];
 		Affix.bPrefix = !Fields[AffixColPlace].Equals(TEXT("SUFFIXE"), ESearchCase::IgnoreCase);
 		Affix.Types = UIkkiItemCatalog::ReadTypes(Fields[AffixColTypes]);
-		Affix.Stat = Stat.GetValue();
-		Affix.Min1 = IkkiCsv::ParseFloat(Fields[AffixColMin1]);
-		Affix.Max1 = IkkiCsv::ParseFloat(Fields[AffixColMax1]);
-		Affix.Min100 = IkkiCsv::ParseFloat(Fields[AffixColMin100]);
-		Affix.Max100 = IkkiCsv::ParseFloat(Fields[AffixColMax100]);
+		Affix.Gains = Gains;
 		Affix.Weight = FMath::Max(0.f, IkkiCsv::ParseFloat(Fields[AffixColWeight]));
 	}
 }
@@ -118,6 +140,18 @@ const FIkkiAffix* UIkkiAffixCatalog::Pick(bool bPrefix, EIkkiItemType Type) cons
 	return Candidates.IsEmpty() ? nullptr : Candidates.Last();
 }
 
+bool UIkkiAffixCatalog::Roll(bool bPrefix, EIkkiItemType Type, FIkkiItemBonuses& Bonuses) const
+{
+	const FIkkiAffix* Affix = Pick(bPrefix, Type);
+	if (!Affix)
+	{
+		return false;
+	}
+	(bPrefix ? Bonuses.Prefix : Bonuses.Suffix) = Affix->Id;
+	(bPrefix ? Bonuses.PrefixRoll : Bonuses.SuffixRoll) = static_cast<uint8>(FMath::RandRange(0, AffixMaxRoll));
+	return true;
+}
+
 FIkkiItemInstance UIkkiAffixCatalog::MakeItem(const FIkkiItemDefinition& Item, FName Source) const
 {
 	FIkkiItemInstance Made(Item.Id);
@@ -126,16 +160,13 @@ FIkkiItemInstance UIkkiAffixCatalog::MakeItem(const FIkkiItemDefinition& Item, F
 	{
 		return Made;
 	}
-	auto Draw = [this, &Item](float Chance, bool bPrefix, FName& OutId, uint8& OutRoll)
+	if (FMath::FRandRange(0.f, 100.f) < SourceChances->Prefix)
 	{
-		const FIkkiAffix* Affix = FMath::FRandRange(0.f, 100.f) < Chance ? Pick(bPrefix, Item.Type) : nullptr;
-		if (Affix)
-		{
-			OutId = Affix->Id;
-			OutRoll = static_cast<uint8>(FMath::RandRange(0, AffixMaxRoll));
-		}
-	};
-	Draw(SourceChances->Prefix, true, Made.Bonuses.Prefix, Made.Bonuses.PrefixRoll);
-	Draw(SourceChances->Suffix, false, Made.Bonuses.Suffix, Made.Bonuses.SuffixRoll);
+		Roll(true, Item.Type, Made.Bonuses);
+	}
+	if (FMath::FRandRange(0.f, 100.f) < SourceChances->Suffix)
+	{
+		Roll(false, Item.Type, Made.Bonuses);
+	}
 	return Made;
 }

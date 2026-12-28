@@ -28,7 +28,8 @@ void SIkkiShopPage::Construct(const FArguments& InArgs)
 	{
 		for (const FIkkiItemDefinition& Item : InArgs._Catalog->GetAll())
 		{
-			if (Item.Type != Type)
+			// Un matériau sans prix ne se vend pas : les cartes se trouvent en butin.
+			if (Item.Type != Type || (Item.Price <= 0 && Type == EIkkiItemType::Material))
 			{
 				continue;
 			}

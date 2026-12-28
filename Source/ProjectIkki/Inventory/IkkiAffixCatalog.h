@@ -7,6 +7,20 @@
 #include "Subsystems/GameInstanceSubsystem.h"
 #include "IkkiAffixCatalog.generated.h"
 
+/** Une stat améliorée par un préfixe ou un suffixe. */
+struct FIkkiAffixGain
+{
+	EIkkiBonusStat Stat = EIkkiBonusStat::Attack;
+	/** Tirage le plus bas et le plus haut, pour un objet de niveau 1 et de niveau 100. */
+	float Min1 = 0.f;
+	float Max1 = 0.f;
+	float Min100 = 0.f;
+	float Max100 = 0.f;
+
+	/** Bonus donné par un tirage de 0 à 100. */
+	float GetValue(int32 ItemLevel, uint8 Roll) const;
+};
+
 /** Un préfixe ou un suffixe : une ligne de Data/Affixes.csv. */
 struct FIkkiAffix
 {
@@ -15,23 +29,16 @@ struct FIkkiAffix
 	FString Name;
 	bool bPrefix = true;
 	TArray<EIkkiItemType> Types;
-	EIkkiBonusStat Stat = EIkkiBonusStat::Attack;
-	/** Tirage le plus bas et le plus haut, pour un objet de niveau 1 et de niveau 100. */
-	float Min1 = 0.f;
-	float Max1 = 0.f;
-	float Min100 = 0.f;
-	float Max100 = 0.f;
+	/** Une stat, ou deux pour un hybride ; le même tirage vaut pour toutes. */
+	TArray<FIkkiAffixGain> Gains;
 	/** Fréquence par rapport aux autres du même objet. */
 	float Weight = 1.f;
-
-	/** Bonus donné par un tirage de 0 à 100. */
-	float GetValue(int32 ItemLevel, uint8 Roll) const;
 };
 
 /**
  * Préfixes et suffixes, lus au démarrage dans Data/ :
- * - Affixes.csv (Id;Place;Nom;Types;Stat;Min1;Max1;Min100;Max100;Poids) : Place = PREFIXE ou SUFFIXE, Types séparés par « + »,
- *   Stat = un mot de IkkiBonusStats.
+ * - Affixes.csv (Id;Place;Nom;Force;Types;Poids, puis une ou deux fois Stat;MinLv1;MaxLv1;MinLv100;MaxLv100) : Place = PREFIXE ou SUFFIXE,
+ *   Force = pour s'y retrouver dans Excel (non lue), Types séparés par « + », Stat = un mot de IkkiBonusStats.
  * - ChancesAffixes.csv (Source;Prefixe;Suffixe) : chances en % d'en avoir un, selon d'où vient l'objet (BUTIN, ATELIER).
  */
 UCLASS()
@@ -49,7 +56,10 @@ public:
 	static FName GetLootSource();
 	static FName GetWorkshopSource();
 
-	/** Un nouvel exemplaire de cet objet, avec un préfixe et un suffixe tirés au hasard (souvent aucun ; jamais sur un matériau). */
+	/** Tire au hasard un préfixe (ou un suffixe) et sa qualité, à la place de l'ancien. Faux si aucun ne va sur ce type d'objet. */
+	bool Roll(bool bPrefix, EIkkiItemType Type, FIkkiItemBonuses& Bonuses) const;
+
+	/** Un nouvel exemplaire de cet objet, avec parfois un préfixe ou un suffixe selon ChancesAffixes.csv (0 aujourd'hui : ils viennent des cartes, IkkiAffixCards). */
 	FIkkiItemInstance MakeItem(const FIkkiItemDefinition& Item, FName Source) const;
 
 private:

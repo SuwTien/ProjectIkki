@@ -184,6 +184,7 @@
 | `IkkiCrafting` | Fabrication : `Check` (ce qui manque), `Craft` (retire ingrédients et crédits, tire préfixe et suffixe, range le résultat). `CheckCost` et `Pay` servent aussi aux enchantements. |
 | `IkkiBonusStats` (`Progression/`) | Les stats qu'un bonus peut toucher (`EIkkiBonusStat` : les huit du pilote, puis vitesse, maniabilité, angle, portée), leurs mots dans les tableaux, leurs noms, et `FIkkiBonusTotals` (tout s'additionne). |
 | `UIkkiAffixCatalog` | Sous-système : préfixes et suffixes (`Data/Affixes.csv`) et chances d'en avoir selon la source (`Data/ChancesAffixes.csv` : BUTIN, ATELIER). `MakeItem` tire un nouvel exemplaire. |
+| `IkkiAffixCards` | Cartes de préfixe et de suffixe (matériaux sans prix, trouvés en butin) : `Use` en dépense une et tire un nouveau préfixe ou suffixe à la place de l'ancien. |
 | `UIkkiEnchantRules` | Sous-système : stats au choix par type d'objet et gain par niveau (`Data/Enchantements.csv`), chances, niveaux perdus et prix de chaque niveau (`Data/NiveauxEnchantement.csv`, la dernière ligne est le maximum). |
 | `IkkiEnchanting` | Enchanter un exemplaire : `Check`, `Enchant` (paie, tire au sort, ajoute ou retire des niveaux). |
 | `IkkiItemBonusMath` | **Seul endroit** qui calcule et écrit les bonus d'un exemplaire : `Sum`, `SumEquipment` (attaque, précision, cadence, angle et portée d'une arme restent à cette arme, le reste va à l'avion), `MakeName`, `MakeLines`, `Validate` (serveur). |

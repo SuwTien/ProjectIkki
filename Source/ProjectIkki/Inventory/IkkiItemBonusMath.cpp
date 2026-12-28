@@ -31,18 +31,18 @@ namespace
 		return Totals;
 	}
 
-	/** Appelle Visit(affixe, valeur) pour le préfixe puis le suffixe, s'ils existent encore. */
+	/** Appelle Visit(affixe, tirage) pour le préfixe puis le suffixe, s'ils existent encore. */
 	template <typename TVisit>
 	void ForEachAffix(const UGameInstance& GameInstance, const FIkkiItemDefinition& Item, const FIkkiItemBonuses& Bonuses, TVisit Visit)
 	{
 		const UIkkiAffixCatalog* Catalog = GameInstance.GetSubsystem<UIkkiAffixCatalog>();
 		if (const FIkkiAffix* Prefix = Catalog ? Catalog->Find(Bonuses.Prefix, true, Item.Type) : nullptr)
 		{
-			Visit(*Prefix, Prefix->GetValue(Item.Level, Bonuses.PrefixRoll));
+			Visit(*Prefix, Bonuses.PrefixRoll);
 		}
 		if (const FIkkiAffix* Suffix = Catalog ? Catalog->Find(Bonuses.Suffix, false, Item.Type) : nullptr)
 		{
-			Visit(*Suffix, Suffix->GetValue(Item.Level, Bonuses.SuffixRoll));
+			Visit(*Suffix, Bonuses.SuffixRoll);
 		}
 	}
 }
@@ -50,7 +50,13 @@ namespace
 FIkkiBonusTotals IkkiItemBonusMath::Sum(const UGameInstance& GameInstance, const FIkkiItemDefinition& Item, const FIkkiItemBonuses& Bonuses)
 {
 	FIkkiBonusTotals Totals = SumEnchants(GameInstance, Item, Bonuses);
-	ForEachAffix(GameInstance, Item, Bonuses, [&Totals](const FIkkiAffix& Affix, float Value) { Totals.Add(Affix.Stat, Value); });
+	ForEachAffix(GameInstance, Item, Bonuses, [&Totals, &Item](const FIkkiAffix& Affix, uint8 Roll)
+	{
+		for (const FIkkiAffixGain& Gain : Affix.Gains)
+		{
+			Totals.Add(Gain.Stat, Gain.GetValue(Item.Level, Roll));
+		}
+	});
 	return Totals;
 }
 
@@ -83,7 +89,7 @@ FString IkkiItemBonusMath::MakeName(const UGameInstance* GameInstance, const FIk
 	FString Name = Item.Name;
 	if (GameInstance)
 	{
-		ForEachAffix(*GameInstance, Item, Bonuses, [&Name](const FIkkiAffix& Affix, float) { Name += TEXT(" ") + Affix.Name; });
+		ForEachAffix(*GameInstance, Item, Bonuses, [&Name](const FIkkiAffix& Affix, uint8) { Name += TEXT(" ") + Affix.Name; });
 	}
 	return Bonuses.Enchants.IsEmpty() ? Name : FString::Printf(TEXT("%s +%d"), *Name, Bonuses.Enchants.Num());
 }
@@ -100,7 +106,13 @@ TArray<FIkkiBonusLine> IkkiItemBonusMath::MakeLines(const UGameInstance& GameIns
 	{
 		Lines.Add({ FString::Printf(TEXT("%s (%s)"), *IkkiBonusStats::GetName(Stat, *Rules), *Source), IkkiBonusStats::MakeValueText(Stat, Value, *Rules) });
 	};
-	ForEachAffix(GameInstance, Item, Bonuses, [&AddLine](const FIkkiAffix& Affix, float Value) { AddLine(Affix.Stat, Affix.Name, Value); });
+	ForEachAffix(GameInstance, Item, Bonuses, [&AddLine, &Item](const FIkkiAffix& Affix, uint8 Roll)
+	{
+		for (const FIkkiAffixGain& Gain : Affix.Gains)
+		{
+			AddLine(Gain.Stat, Affix.Name, Gain.GetValue(Item.Level, Roll));
+		}
+	});
 	const FIkkiBonusTotals Enchants = SumEnchants(GameInstance, Item, Bonuses);
 	for (int32 Index = 0; Index < IkkiBonusStatCount; ++Index)
 	{
@@ -120,7 +132,7 @@ FIkkiItemBonuses IkkiItemBonusMath::Validate(const UGameInstance& GameInstance, 
 	if (Affixes && Affixes->Find(Requested.Prefix, true, Item.Type))
 	{
 		Checked.Prefix = Requested.Prefix;
-		Checked.PrefixRoll = Requested.PrefixRoll; // Un tirage au-dessus de 100 compte 100 (FIkkiAffix::GetValue).
+		Checked.PrefixRoll = Requested.PrefixRoll; // Un tirage au-dessus de 100 compte 100 (FIkkiAffixGain::GetValue).
 	}
 	if (Affixes && Affixes->Find(Requested.Suffix, false, Item.Type))
 	{

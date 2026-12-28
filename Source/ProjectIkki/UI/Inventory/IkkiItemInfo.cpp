@@ -80,7 +80,10 @@ FIkkiInfoCard IkkiItemInfo::Make(const FIkkiItemDefinition& Item, const UIkkiInv
 			Info.Lines.Add({ Bonus.Name, FString(), Bonus.Value, IkkiUiStyle::Gain() });
 		}
 	}
-	Info.Lines.Add({ TEXT("Prix"), FString::Printf(TEXT("%d cr\u00E9dits"), Item.Price) });
+	if (Item.Price > 0)
+	{
+		Info.Lines.Add({ TEXT("Prix"), FString::Printf(TEXT("%d cr\u00E9dits"), Item.Price) });
+	}
 
 	if (bPart && Info.Lines.Num() == 1 && Info.TableRows.IsEmpty())
 	{

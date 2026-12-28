@@ -3,15 +3,20 @@
 #include "Core/IkkiNumberText.h"
 #include "Data/IkkiTownShop.h"
 #include "Engine/GameInstance.h"
+#include "Inventory/IkkiAffixCards.h"
 #include "Inventory/IkkiEnchanting.h"
 #include "Inventory/IkkiEnchantRules.h"
 #include "Inventory/IkkiItemBonusMath.h"
 #include "Progression/IkkiProgressionRules.h"
 #include "UI/Kit/IkkiUiStyle.h"
 #include "UI/Kit/SIkkiButton.h"
+#include "UI/Kit/SIkkiConfirm.h"
 #include "UI/Town/IkkiShopWidgets.h"
 #include "UI/Town/SIkkiShopFrame.h"
+#include "Widgets/Layout/SBorder.h"
 #include "Widgets/SBoxPanel.h"
+#include "Widgets/SNullWidget.h"
+#include "Widgets/SOverlay.h"
 #include "Widgets/Text/STextBlock.h"
 
 namespace
@@ -41,23 +46,37 @@ void SIkkiEnchantPage::Construct(const FArguments& InArgs)
 	}
 	ChildSlot
 	[
-		SNew(SIkkiShopFrame)
-		.Shop(InArgs._Shop)
-		.Inventory(InArgs._Inventory)
-		.Centered(true)
-		.Status_Lambda([this]() { return FText::FromString(LastResult); })
-		.OnClose(InArgs._OnClose)
+		SNew(SOverlay)
+		+ SOverlay::Slot()
 		[
-			SAssignNew(Browser, SIkkiItemBrowser)
-			.GameInstance(InArgs._Inventory->GetGameInstance())
-			.Entries(ReadEntries())
-			.SmallPortrait(true)
-			.MakeStats([this](int32 Index) { return MakeStats(Index); })
-			.Bottom([this](int32 Index)
-			{
-				return FText::FromString(Slots.IsValidIndex(Index) && Slots[Index].IsEquipment() ? TEXT("Sur ton avion") : TEXT("Dans ton sac"));
-			})
-			.MakeFooter([this](int32 Index) { return MakeFooter(Index); })
+			SNew(SIkkiShopFrame)
+			.Shop(InArgs._Shop)
+			.Inventory(InArgs._Inventory)
+			.Centered(true)
+			.Status_Lambda([this]() { return FText::FromString(LastResult); })
+			.OnClose(InArgs._OnClose)
+			[
+				SAssignNew(Browser, SIkkiItemBrowser)
+				.GameInstance(InArgs._Inventory->GetGameInstance())
+				.Entries(ReadEntries())
+				.SmallPortrait(true)
+				.MakeStats([this](int32 Index) { return MakeStats(Index); })
+				.Bottom([this](int32 Index)
+				{
+					return FText::FromString(Slots.IsValidIndex(Index) && Slots[Index].IsEquipment() ? TEXT("Sur ton avion") : TEXT("Dans ton sac"));
+				})
+				.MakeFooter([this](int32 Index) { return MakeFooter(Index); })
+			]
+		]
+		+ SOverlay::Slot()
+		[
+			// Voile sombre : rien à cliquer derrière la question.
+			SAssignNew(ConfirmBox, SBorder)
+			.BorderImage(IkkiUiStyle::SolidBrush())
+			.BorderBackgroundColor(FLinearColor(0.f, 0.f, 0.f, 0.6f))
+			.HAlign(HAlign_Center)
+			.VAlign(VAlign_Center)
+			.Visibility(EVisibility::Collapsed)
 		]
 	];
 	Browser->Select(0);
@@ -72,7 +91,7 @@ TArray<FIkkiBrowserEntry> SIkkiEnchantPage::ReadEntries()
 		const FIkkiItemDefinition* Item = Inventory->GetItem(Slot);
 		if (Item && Item->Type != EIkkiItemType::Material)
 		{
-			Entries.Add(FIkkiBrowserEntry::FromItem(*Item, IkkiItemBonusMath::MakeName(Inventory->GetGameInstance(), *Item, Inventory->GetInstance(Slot).Bonuses)));
+			Entries.Add(FIkkiBrowserEntry::FromItem(*Item, DescribePart(Slot)));
 			Slots.Add(Slot);
 		}
 	};
@@ -160,6 +179,20 @@ TSharedRef<SWidget> SIkkiEnchantPage::MakeStatButtons(EIkkiItemType Type)
 	return Rows;
 }
 
+TSharedRef<SWidget> SIkkiEnchantPage::MakeCardButtons(int32 Index)
+{
+	auto MakeButton = [this, Index](const TCHAR* Label, bool bPrefix)
+	{
+		return SNew(SIkkiButton)
+			.Text(FText::FromString(FString::Printf(TEXT("%s (%d)"), Label, Inventory->CountOf(IkkiAffixCards::GetCardId(bPrefix)))))
+			.Width(EnchantStatButtonWidth)
+			.OnClicked(FSimpleDelegate::CreateSP(this, &SIkkiEnchantPage::AskUseCard, Index, bPrefix));
+	};
+	return SNew(SHorizontalBox)
+		+ SHorizontalBox::Slot().AutoWidth()[ MakeButton(TEXT("Carte de pr\u00E9fixe"), true) ]
+		+ SHorizontalBox::Slot().AutoWidth().Padding(IkkiUiStyle::Spacing, 0.f, 0.f, 0.f)[ MakeButton(TEXT("Carte de suffixe"), false) ];
+}
+
 TSharedRef<SWidget> SIkkiEnchantPage::MakeFooter(int32 Index)
 {
 	const TSharedRef<SVerticalBox> Lines = SNew(SVerticalBox);
@@ -172,6 +205,7 @@ TSharedRef<SWidget> SIkkiEnchantPage::MakeFooter(int32 Index)
 	const FIkkiEnchantLevel* Next = Inventory->GetGameInstance()->GetSubsystem<UIkkiEnchantRules>()->GetLevel(NextLevel);
 	if (!Next)
 	{
+		Lines->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, IkkiUiStyle::Spacing)[ MakeCardButtons(Index) ];
 		Lines->AddSlot().AutoHeight().HAlign(HAlign_Center)
 		[
 			SNew(STextBlock).Text(FText::FromString(TEXT("Enchantement au maximum"))).Font(IkkiUiStyle::HeadingFont()).ColorAndOpacity(IkkiUiStyle::Gain())
@@ -179,6 +213,7 @@ TSharedRef<SWidget> SIkkiEnchantPage::MakeFooter(int32 Index)
 		return Lines;
 	}
 	const FString Risk = Next->LevelsLost > 0 ? FString::Printf(TEXT(" (rat\u00E9 : -%d)"), Next->LevelsLost) : FString();
+	Lines->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, IkkiUiStyle::Spacing)[ MakeCardButtons(Index) ];
 	Lines->AddSlot().AutoHeight()[ MakeStatButtons(Item->Type) ];
 	Lines->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 4.f)
 	[
@@ -208,12 +243,74 @@ void SIkkiEnchantPage::Enchant(int32 Index)
 		LastResult = DescribeEnchantProblem(Result);
 		return;
 	}
-	const TArray<FIkkiBrowserEntry> Entries = ReadEntries();
 	const int32 Lost = LevelBefore - Inventory->GetInstance(Slot).Bonuses.Enchants.Num();
-	LastResult = Result == IkkiEnchanting::EResult::Success ? FString::Printf(TEXT("R\u00E9ussi : %s"), *Entries[Index].Name)
+	Refresh(Index);
+	LastResult = Result == IkkiEnchanting::EResult::Success ? TEXT("R\u00E9ussi : ") + DescribePart(Slot)
 		: Lost > 0 ? FString::Printf(TEXT("Rat\u00E9 : %d niveau(x) perdu(s)"), Lost)
 		: FString(TEXT("Rat\u00E9 : la pi\u00E8ce n'a rien perdu"));
-	// Le nom, les bonus, les chances et le prix ont changé ; la même ligne reste choisie.
-	Browser->SetEntries(Entries);
+}
+
+void SIkkiEnchantPage::AskUseCard(int32 Index, bool bPrefix)
+{
+	if (!Inventory.IsValid() || !Slots.IsValidIndex(Index))
+	{
+		return;
+	}
+	const FIkkiItemBonuses Bonuses = Inventory->GetInstance(Slots[Index]).Bonuses;
+	const bool bReplaces = !(bPrefix ? Bonuses.Prefix : Bonuses.Suffix).IsNone();
+	if (!bReplaces || Inventory->CountOf(IkkiAffixCards::GetCardId(bPrefix)) == 0)
+	{
+		UseCard(Index, bPrefix);
+		return;
+	}
+	const TCHAR* Kind = bPrefix ? TEXT("pr\u00E9fixe") : TEXT("suffixe");
+	ConfirmBox->SetContent(
+		SNew(SIkkiConfirm)
+		.Title(FText::FromString(FString::Printf(TEXT("REMPLACER LE %s ?"), *FString(Kind).ToUpper())))
+		.Message(FText::FromString(FString::Printf(TEXT("%s\nSon %s sera effac\u00E9, et le nouveau est tir\u00E9 au hasard."), *DescribePart(Slots[Index]), Kind)))
+		.ConfirmText(FText::FromString(TEXT("Remplacer")))
+		.OnConfirm(FSimpleDelegate::CreateSP(this, &SIkkiEnchantPage::UseCard, Index, bPrefix))
+		.OnCancel(FSimpleDelegate::CreateSP(this, &SIkkiEnchantPage::CloseConfirm)));
+	ConfirmBox->SetVisibility(EVisibility::Visible);
+}
+
+void SIkkiEnchantPage::CloseConfirm()
+{
+	ConfirmBox->SetVisibility(EVisibility::Collapsed);
+	ConfirmBox->SetContent(SNullWidget::NullWidget);
+}
+
+void SIkkiEnchantPage::UseCard(int32 Index, bool bPrefix)
+{
+	CloseConfirm();
+	if (!Inventory.IsValid() || !Slots.IsValidIndex(Index))
+	{
+		return;
+	}
+	const FIkkiSlotRef Slot = Slots[Index];
+	switch (IkkiAffixCards::Use(*Inventory, Slot, bPrefix))
+	{
+	case IkkiAffixCards::EResult::Applied:
+		Refresh(Index);
+		LastResult = TEXT("Carte utilis\u00E9e : ") + DescribePart(Slot);
+		break;
+	case IkkiAffixCards::EResult::NoCard:
+		LastResult = TEXT("Tu n'as pas cette carte : elle se trouve en d\u00E9truisant des ennemis");
+		break;
+	default:
+		LastResult = TEXT("Cette carte ne va pas sur cette pi\u00E8ce");
+		break;
+	}
+}
+
+FString SIkkiEnchantPage::DescribePart(const FIkkiSlotRef& Slot) const
+{
+	const FIkkiItemDefinition* Item = Inventory->GetItem(Slot);
+	return Item ? IkkiItemBonusMath::MakeName(Inventory->GetGameInstance(), *Item, Inventory->GetInstance(Slot).Bonuses) : FString();
+}
+
+void SIkkiEnchantPage::Refresh(int32 Index)
+{
+	Browser->SetEntries(ReadEntries());
 	Browser->Select(Index);
 }

@@ -619,3 +619,10 @@
 - Choix de Claude, provisoires : +5 au maximum, réussite 100/100/80/65/50 %, matériaux et crédits dépensés même si c'est raté ; 30 % de chances d'un préfixe et autant d'un suffixe au butin, 60 % à l'atelier, jamais sur un objet acheté ; une boutique à part plutôt que dans l'Atelier ; l'attaque, la cadence, la précision et l'angle d'une arme ne servent qu'à cette arme.
 - Les anciennes sauvegardes se relisent : leurs objets n'ont simplement aucun bonus.
 - Rien n'a été vu à l'écran ni essayé à deux.
+
+## Étape 37b : cartes de préfixe et de suffixe (29/12/2026, à tester par Ced)
+- Ced (00h49), en testant l'étape 37 : enchantement et préfixe/suffixe sont deux choses différentes. L'enchantement monte une stat avec des matériaux (+5), comme aujourd'hui. Le préfixe et le suffixe viennent chacun d'une carte trouvée en butin, et on ne sait pas ce qu'elle va donner.
+- Les pièces trouvées ou fabriquées n'en ont donc plus toutes seules (`ChancesAffixes.csv` à 0 ; remonter les chiffres suffit pour y revenir). Celles déjà obtenues gardent les leurs.
+- Choix de Claude, provisoires : les cartes s'utilisent chez l'Enchanteur ; chances en butin de 3 à 25 % selon l'ennemi (`Butin.csv`) ; pas en vente. Bouton d'essai « +20 cartes », jamais dans les releases.
+- Ced (00h51) : écrire plein de préfixes et suffixes, faibles, moyens et forts pour chaque stat, puis des hybrides ; même principe pour les deux. Première série : 48 préfixes et 48 suffixes, 13 familles en trois forces et 9 hybrides à deux stats. Noms, chiffres et fréquences (10 / 5 / 2, hybrides 3) de Claude, à revoir dans `Affixes.csv`.
+- Ced (00h52) : une nouvelle carte efface l'ancien préfixe ou suffixe, après une boîte de confirmation (`SIkkiConfirm`). Des cartes d'effacement, peut-être plus tard.

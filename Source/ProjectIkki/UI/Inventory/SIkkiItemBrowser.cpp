@@ -29,7 +29,7 @@ namespace
 	/** Place de l'image, remplie par une photo d'avion ; une icône, plus petite et moins fine, y est centrée. */
 	constexpr float ItemBrowserPortraitSize = 380.f;
 	constexpr float ItemBrowserIconPortraitSize = 210.f;
-	constexpr float ItemBrowserSmallPortraitSize = 200.f;
+	constexpr float ItemBrowserSmallPortraitSize = 150.f;
 	constexpr float ItemBrowserRowIconSize = 60.f;
 	/** Deux filtres de front. */
 	constexpr float ItemBrowserFilterWidth = (ItemBrowserListWidth - IkkiUiStyle::Spacing) * 0.5f;
