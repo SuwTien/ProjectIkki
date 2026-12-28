@@ -618,3 +618,4 @@
 - Choix de Claude, provisoires : +5 au maximum, réussite 100/100/80/65/50 %, matériaux et crédits dépensés même si c'est raté ; 30 % de chances d'un préfixe et autant d'un suffixe au butin, 60 % à l'atelier, jamais sur un objet acheté ; une boutique à part plutôt que dans l'Atelier ; l'attaque, la cadence, la précision et l'angle d'une arme ne servent qu'à cette arme.
 - Les anciennes sauvegardes se relisent : leurs objets n'ont simplement aucun bonus.
 - Rien n'a été vu à l'écran ni essayé à deux.
+- Préfixes en trois forces (Ced, 29/12) : faible, moyen, fort pour chaque stat, soit 27 préfixes. Les neuf premiers sont devenus les forts, avec les mêmes valeurs. Noms, valeurs et poids (10 / 5 / 2 : un fort est rare) proposés par Claude, à régler dans `Affixes.csv`. Suite : les hybrides, à deux stats, qui demandent une colonne de plus dans le tableau et le code.
