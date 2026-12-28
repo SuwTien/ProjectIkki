@@ -606,3 +606,5 @@
 ## Inclinaison de l'avion (28/12/2026, à tester par Ced)
 - Demandé par Ced (11h16) : en strafe, l'avion reste penché du côté du strafe même si la souris tire de l'autre côté ; il penche plus, près de 90° sans les atteindre, et plus tôt. Visuel seulement, le pilotage ne change pas.
 - Chiffres choisis par Claude : 70° en strafe (avant 35), 80° au plus en virage (avant 60), deux fois plus rapide, et penché fort dès un petit mouvement de souris (`BankCurve`).
+- Ced (14h08), après essai : l'inclinaison gauche-droite et le comportement en strafe sont bons, mais ça bouge un peu trop vite ; en haut-bas l'avion paraît figé ; le cercle de la souris peut être plus grand.
+- Réglé, chiffres de Claude, à tester : l'avion se penche un quart moins vite, en virage comme en strafe (la vitesse de glissade ne change pas : Ced précise que c'est l'effet visuel, 14h09) ; le nez du modèle se lève ou plonge jusqu'à 20° (`MaxVisualPitch`, visuel seulement, vu aussi par les autres joueurs) ; cercle à 80 % de la hauteur de l'écran au lieu de 66. Le curseur garde la même vitesse à l'écran, il faut donc aller un peu plus loin pour virer à fond.

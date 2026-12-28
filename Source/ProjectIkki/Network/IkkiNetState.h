@@ -27,4 +27,8 @@ struct PROJECTIKKI_API FIkkiNetState
 	/** Inclinaison visuelle (virage, strafe, tonneau), en degrés. */
 	UPROPERTY()
 	float VisualRoll = 0.f;
+
+	/** Nez du modèle levé ou baissé (montée, descente), en degrés. */
+	UPROPERTY()
+	float VisualPitch = 0.f;
 };

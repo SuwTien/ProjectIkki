@@ -15,6 +15,8 @@ struct FIkkiFormationStep
 	FQuat Rotation = FQuat::Identity;
 	/** Inclinaison du chef dans les virages. */
 	float Bank = 0.f;
+	/** Nez du modèle du chef, levé ou baissé. */
+	float Pitch = 0.f;
 };
 
 /**

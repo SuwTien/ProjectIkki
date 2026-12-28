@@ -130,7 +130,9 @@ bool UIkkiFormationFlightComponent::ComputeStep(float DeltaTime, FIkkiFormationS
 
 	Alignment = FMath::Min(1.f, Alignment + DeltaTime / FMath::Max(Settings.AlignTime, KINDA_SMALL_NUMBER));
 	OutStep.Rotation = FQuat::Slerp(GetOwner()->GetActorQuat(), LeaderRotation, FMath::Square(Alignment));
-	OutStep.Bank = Pawn->FindComponentByClass<UIkkiFlightComponent>()->GetVisualRoll();
+	const UIkkiFlightComponent* LeaderFlight = Pawn->FindComponentByClass<UIkkiFlightComponent>();
+	OutStep.Bank = LeaderFlight->GetVisualRoll();
+	OutStep.Pitch = LeaderFlight->GetVisualPitch();
 
 	LastTarget = Target;
 	LastLeaderLocation = Pawn->GetActorLocation();

@@ -46,6 +46,7 @@ void UIkkiFlightComponent::ResetState(const FVector& Location, float NewYaw)
 {
 	Orientation = FRotator(0.f, NewYaw, 0.f).Quaternion();
 	Bank = 0.f;
+	VisualPitch = 0.f;
 	SteerCursor = FVector2D::ZeroVector;
 	Speed = Settings.NormalSpeed;
 	if (UIkkiStrafeComponent* StrafeComponent = Strafe.Get())
@@ -209,13 +210,19 @@ void UIkkiFlightComponent::UpdateRotation(float DeltaTime)
 	Orientation.Normalize();
 
 	Bank = FMath::FInterpTo(Bank, ComputeTargetBank(Steer.X), DeltaTime, Settings.BankInterpSpeed);
+	VisualPitch = FMath::FInterpTo(VisualPitch, ShapeTilt(PitchSign * Steer.Y, Settings.MaxVisualPitch), DeltaTime, Settings.BankInterpSpeed);
 
 	ApplyRotation();
 }
 
+float UIkkiFlightComponent::ShapeTilt(float Value, float MaxAngle) const
+{
+	return FMath::Sign(Value) * FMath::Pow(FMath::Abs(Value), Settings.BankCurve) * MaxAngle;
+}
+
 float UIkkiFlightComponent::ComputeTargetBank(float SteerX) const
 {
-	const float TurnBank = FMath::Sign(SteerX) * FMath::Pow(FMath::Abs(SteerX), Settings.BankCurve) * Settings.MaxBankAngle;
+	const float TurnBank = ShapeTilt(SteerX, Settings.MaxBankAngle);
 	const float StrafeBank = Strafe.IsValid() ? Strafe->GetBank() : 0.f;
 	if (StrafeBank == 0.f)
 	{
@@ -232,13 +239,18 @@ void UIkkiFlightComponent::ApplyRotation()
 	if (USceneComponent* Visual = VisualRoot.Get())
 	{
 		const float RollAngle = Roll.IsValid() ? Roll->GetVisualRoll() : 0.f;
-		Visual->SetRelativeRotation(FRotator(0.f, 0.f, Bank + RollAngle));
+		Visual->SetRelativeRotation(FRotator(VisualPitch, 0.f, Bank + RollAngle));
 	}
 }
 
 float UIkkiFlightComponent::GetVisualRoll() const
 {
 	return VisualRoot.IsValid() ? VisualRoot->GetRelativeRotation().Roll : 0.f;
+}
+
+float UIkkiFlightComponent::GetVisualPitch() const
+{
+	return VisualRoot.IsValid() ? VisualRoot->GetRelativeRotation().Pitch : 0.f;
 }
 
 void UIkkiFlightComponent::SetFollowing(bool bNewFollowing)
@@ -262,6 +274,7 @@ void UIkkiFlightComponent::FollowFormation(const FIkkiFormationStep& Step, float
 	// Au-delà de l'inclinaison d'un virage, le chef fait un tonneau : chacun fait les siens (ils esquivent).
 	const float TargetBank = FMath::Abs(Step.Bank) <= Settings.MaxBankAngle + 1.f ? Step.Bank : 0.f;
 	Bank = FMath::FInterpTo(Bank, TargetBank, DeltaTime, Settings.BankInterpSpeed);
+	VisualPitch = FMath::FInterpTo(VisualPitch, Step.Pitch, DeltaTime, Settings.BankInterpSpeed);
 	ApplyRotation();
 
 	const FVector Before = GetOwner()->GetActorLocation();

@@ -48,17 +48,21 @@ struct PROJECTIKKI_API FIkkiFlightSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pilotage")
 	float MaxBankAngle = 80.f;
 
-	/** Précocité de l'inclinaison dans les virages : 1 = suit la souris, plus petit = penche fort dès un petit mouvement. */
+	/** Le nez du modèle se lève ou plonge jusqu'à cet angle quand on monte ou descend, en degrés. Visuel seulement. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pilotage")
+	float MaxVisualPitch = 20.f;
+
+	/** Précocité de l'inclinaison (virages, montées et descentes) : 1 = suit la souris, plus petit = penche fort dès un petit mouvement. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pilotage")
 	float BankCurve = 0.6f;
 
 	/** Rapidité avec laquelle l'avion prend son inclinaison. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pilotage")
-	float BankInterpSpeed = 8.f;
+	float BankInterpSpeed = 6.f;
 
 	/** Sensibilité de la souris : part du cercle de pilotage parcourue par unité de mouvement. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Souris")
-	float MouseSensitivity = 0.0055f;
+	float MouseSensitivity = 0.0045f;
 
 	/** Zone morte au centre du cercle de pilotage (0 à 1). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Souris")

@@ -96,7 +96,9 @@ FIkkiNetState UIkkiNetSyncComponent::CaptureState() const
 	State.Location = Owner->GetActorLocation();
 	State.Velocity = (Owner->GetActorLocation() - LastSentLocation) / Elapsed;
 	State.Rotation = Owner->GetActorRotation();
-	State.VisualRoll = VisualRoot.IsValid() ? VisualRoot->GetRelativeRotation().Roll : 0.f;
+	const FRotator Tilt = VisualRoot.IsValid() ? VisualRoot->GetRelativeRotation() : FRotator::ZeroRotator;
+	State.VisualRoll = Tilt.Roll;
+	State.VisualPitch = Tilt.Pitch;
 	return State;
 }
 
@@ -153,6 +155,7 @@ void UIkkiNetSyncComponent::ApplyInterpolated()
 	FVector Location;
 	FQuat Rotation;
 	float VisualRoll;
+	float VisualPitch;
 
 	const FIkkiNetState& Latest = Snapshots.Last();
 	if (RenderTime >= Latest.Time)
@@ -162,12 +165,14 @@ void UIkkiNetSyncComponent::ApplyInterpolated()
 		Location = Latest.Location + Latest.Velocity * Ahead;
 		Rotation = Latest.Rotation.Quaternion();
 		VisualRoll = Latest.VisualRoll;
+		VisualPitch = Latest.VisualPitch;
 	}
 	else if (RenderTime <= Snapshots[0].Time)
 	{
 		Location = Snapshots[0].Location;
 		Rotation = Snapshots[0].Rotation.Quaternion();
 		VisualRoll = Snapshots[0].VisualRoll;
+		VisualPitch = Snapshots[0].VisualPitch;
 	}
 	else
 	{
@@ -186,11 +191,12 @@ void UIkkiNetSyncComponent::ApplyInterpolated()
 		const FQuat To = B.Rotation.Quaternion();
 		Rotation = From.AngularDistance(To) > NetFlipAngle ? To : FQuat::Slerp(From, To, Alpha);
 		VisualRoll = A.VisualRoll + FMath::FindDeltaAngleDegrees(A.VisualRoll, B.VisualRoll) * Alpha; // tonneau : passe par 180
+		VisualPitch = FMath::Lerp(A.VisualPitch, B.VisualPitch, Alpha);
 	}
 
 	GetOwner()->SetActorLocationAndRotation(Location, Rotation);
 	if (USceneComponent* Visual = VisualRoot.Get())
 	{
-		Visual->SetRelativeRotation(FRotator(0.f, 0.f, VisualRoll));
+		Visual->SetRelativeRotation(FRotator(VisualPitch, 0.f, VisualRoll));
 	}
 }

@@ -62,6 +62,8 @@ public:
 
 	/** Inclinaison affichée (virage, strafe, tonneau), en degrés. */
 	float GetVisualRoll() const;
+	/** Tangage du modèle affiché, en degrés. */
+	float GetVisualPitch() const;
 
 	float GetSpeed() const { return Speed; }
 	EIkkiThrottle GetThrottle() const { return Throttle; }
@@ -84,6 +86,8 @@ private:
 	void UpdateRotation(float DeltaTime);
 	/** Inclinaison visée du modèle, en degrés : virage à la souris et strafe. Visuel seulement. */
 	float ComputeTargetBank(float SteerX) const;
+	/** Angle du modèle pour une commande de -1 à 1 : penche fort dès un petit mouvement (BankCurve). */
+	float ShapeTilt(float Value, float MaxAngle) const;
 	/** Applique l'orientation, et l'inclinaison (avec le tonneau) sur le visuel. */
 	void ApplyRotation();
 	void Move(float DeltaTime);
@@ -120,4 +124,6 @@ private:
 	float Speed = 0.f;
 	FQuat Orientation = FQuat::Identity;
 	float Bank = 0.f;
+	/** Nez du modèle levé (positif) ou baissé par rapport à la trajectoire, en degrés. */
+	float VisualPitch = 0.f;
 };
