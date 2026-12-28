@@ -8,6 +8,9 @@ struct FIkkiItemDefinition;
 /** Ce que toutes les boutiques à liste disent d'un achat : le prix ou ce qui l'empêche, puis son résultat. */
 namespace IkkiShopPurchase
 {
+	/** Vrai pour un vaisseau déjà acheté : il ne s'achète qu'une fois. */
+	PROJECTIKKI_API bool IsOwned(const UIkkiInventory* Inventory, const FIkkiItemDefinition& Item);
+
 	/** Vrai si on peut proposer l'achat : le pilote a le niveau, et ce n'est pas un vaisseau qu'il a déjà. */
 	PROJECTIKKI_API bool IsForSale(const UIkkiInventory* Inventory, const FIkkiItemDefinition& Item);
 

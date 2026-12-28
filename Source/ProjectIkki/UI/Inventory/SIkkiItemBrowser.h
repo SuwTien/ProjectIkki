@@ -32,6 +32,8 @@ public:
 		SLATE_ARGUMENT(TFunction<FText(int32)>, Bottom)
 		/** Ligne éteinte : pas encore possible, ou ne va pas à l'avion. Reste cliquable. */
 		SLATE_ARGUMENT(TFunction<bool(int32)>, IsDimmed)
+		/** Ligne d'un objet déjà à nous et qui ne s'achète qu'une fois : bien grisée, son bas en vert. */
+		SLATE_ARGUMENT(TFunction<bool(int32)>, IsOwned)
 		/** Ce qui va sous l'image de l'objet montré (prix et Acheter, pièces montées...). */
 		SLATE_ARGUMENT(TFunction<TSharedRef<SWidget>(int32)>, MakeFooter)
 		/** Clic sur une ligne, avant qu'elle soit montrée. */
@@ -65,6 +67,7 @@ private:
 	TWeakObjectPtr<UGameInstance> GameInstance;
 	TFunction<FText(int32)> Bottom;
 	TFunction<bool(int32)> IsDimmed;
+	TFunction<bool(int32)> IsOwned;
 	TFunction<TSharedRef<SWidget>(int32)> MakeFooter;
 	TFunction<void(int32)> OnClicked;
 	TSharedPtr<SBox> DetailBox;

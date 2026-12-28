@@ -4,22 +4,19 @@
 #include "Inventory/IkkiInventory.h"
 #include "UI/Town/IkkiShopWidgets.h"
 
-namespace
+bool IkkiShopPurchase::IsOwned(const UIkkiInventory* Inventory, const FIkkiItemDefinition& Item)
 {
-	bool IsShipOwned(const UIkkiInventory& Inventory, const FIkkiItemDefinition& Item)
-	{
-		return Item.Type == EIkkiItemType::Ship && Inventory.CountShips(Item.Id) > 0;
-	}
+	return Inventory && Item.Type == EIkkiItemType::Ship && Inventory->CountShips(Item.Id) > 0;
 }
 
 bool IkkiShopPurchase::IsForSale(const UIkkiInventory* Inventory, const FIkkiItemDefinition& Item)
 {
-	return Inventory && Inventory->HasLevelFor(Item) && !IsShipOwned(*Inventory, Item);
+	return Inventory && Inventory->HasLevelFor(Item) && !IsOwned(Inventory, Item);
 }
 
 FText IkkiShopPurchase::GetPriceText(const UIkkiInventory* Inventory, const FIkkiItemDefinition& Item)
 {
-	if (Inventory && IsShipOwned(*Inventory, Item))
+	if (IsOwned(Inventory, Item))
 	{
 		return FText::FromString(TEXT("Poss\u00E9d\u00E9"));
 	}

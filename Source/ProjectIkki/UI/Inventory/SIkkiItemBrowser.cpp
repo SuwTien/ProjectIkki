@@ -60,6 +60,7 @@ void SIkkiItemBrowser::Construct(const FArguments& InArgs)
 	GameInstance = InArgs._GameInstance;
 	Bottom = InArgs._Bottom;
 	IsDimmed = InArgs._IsDimmed;
+	IsOwned = InArgs._IsOwned;
 	MakeFooter = InArgs._MakeFooter;
 	OnClicked = InArgs._OnClicked;
 	Catalog = InArgs._GameInstance ? InArgs._GameInstance->GetSubsystem<UIkkiItemCatalog>() : nullptr;
@@ -146,6 +147,7 @@ TSharedRef<SWidget> SIkkiItemBrowser::MakeList(bool bPreviewOnHover)
 			.Bottom_Lambda([this, Index]() { return Bottom ? Bottom(Index) : FText::GetEmpty(); })
 			.IsSelected_Lambda([this, Index]() { return SelectedIndex == Index; })
 			.IsDimmed_Lambda([this, Index]() { return IsDimmed && IsDimmed(Index); })
+			.IsOwned_Lambda([this, Index]() { return IsOwned && IsOwned(Index); })
 			.Visibility_Lambda([this, Index]() { return PassesFilter(Index) ? EVisibility::Visible : EVisibility::Collapsed; })
 			.OnClicked(FSimpleDelegate::CreateSP(this, &SIkkiItemBrowser::Click, Index));
 		if (bPreviewOnHover)

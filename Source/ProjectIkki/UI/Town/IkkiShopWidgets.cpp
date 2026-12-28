@@ -36,12 +36,13 @@ TSharedRef<SWidget> IkkiShopWidgets::MakeLine(const FText& Label, const TAttribu
 }
 
 TSharedRef<SWidget> IkkiShopWidgets::MakeAction(const TAttribute<FText>& Price, const TCHAR* ActionLabel, const FSimpleDelegate& OnAction,
-	const TAttribute<bool>& CanAct)
+	const TAttribute<bool>& CanAct, const TAttribute<bool>& IsOwned)
 {
 	return SNew(SHorizontalBox)
 		+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)
 		[
-			SNew(STextBlock).Text(Price).Font(IkkiUiStyle::HeadingFont()).ColorAndOpacity(IkkiUiStyle::Accent())
+			SNew(STextBlock).Text(Price).Font(IkkiUiStyle::HeadingFont())
+			.ColorAndOpacity_Lambda([IsOwned]() { return FSlateColor(IsOwned.Get() ? IkkiUiStyle::Gain() : IkkiUiStyle::Accent()); })
 		]
 		+ SHorizontalBox::Slot().AutoWidth()
 		[

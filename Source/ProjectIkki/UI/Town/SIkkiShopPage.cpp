@@ -62,6 +62,11 @@ void SIkkiShopPage::Construct(const FArguments& InArgs)
 				return Item ? IkkiShopPurchase::GetPriceText(Inventory.Get(), *Item) : FText::GetEmpty();
 			})
 			.IsDimmed([Dimmed](int32 Index) { return Dimmed[Index]; })
+			.IsOwned([this, Entries](int32 Index)
+			{
+				const FIkkiItemDefinition* Item = Catalog.IsValid() ? Catalog->Find(Entries[Index].ItemId) : nullptr;
+				return Item && IkkiShopPurchase::IsOwned(Inventory.Get(), *Item);
+			})
 			.MakeFooter([this, Entries](int32 Index) -> TSharedRef<SWidget>
 			{
 				const FIkkiItemDefinition* Item = Catalog.IsValid() && Inventory.IsValid() ? Catalog->Find(Entries[Index].ItemId) : nullptr;
@@ -97,7 +102,8 @@ TSharedRef<SWidget> SIkkiShopPage::MakeFooter(const FIkkiItemDefinition& Item)
 		IkkiShopWidgets::MakeAction(
 			TAttribute<FText>::CreateLambda([WeakInventory = Inventory, Item]() { return IkkiShopPurchase::GetPriceText(WeakInventory.Get(), Item); }),
 			TEXT("Acheter"), FSimpleDelegate::CreateSP(this, &SIkkiShopPage::BuyItem, Item.Id),
-			TAttribute<bool>::CreateLambda([WeakInventory = Inventory, Item]() { return IkkiShopPurchase::IsForSale(WeakInventory.Get(), Item); }))
+			TAttribute<bool>::CreateLambda([WeakInventory = Inventory, Item]() { return IkkiShopPurchase::IsForSale(WeakInventory.Get(), Item); }),
+			TAttribute<bool>::CreateLambda([WeakInventory = Inventory, Item]() { return IkkiShopPurchase::IsOwned(WeakInventory.Get(), Item); }))
 	];
 	return Lines;
 }

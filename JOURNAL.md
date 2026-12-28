@@ -577,3 +577,4 @@
 ## Étape 34b : un vaisseau ne s'achète qu'une fois (28/12/2026, à tester par Ced)
 - Ced (11h00) : on ne voyait pas bien si un avion était déjà acheté ; un seul exemplaire de chaque, marqué « Possédé » à la place du prix dans la boutique, sans bouton Acheter. Remplace l'achat en plusieurs exemplaires du 27/12.
 - Les doubles déjà achetés restent au hangar, avec leurs pièces.
+- Ced (11h06) : l'avion possédé reste dans la liste, sa ligne bien grisée et « Possédé » en vert pour que ça saute aux yeux.

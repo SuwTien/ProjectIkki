@@ -4,6 +4,7 @@
 #include "UI/Kit/SIkkiButton.h"
 #include "Widgets/Images/SImage.h"
 #include "Widgets/Input/SButton.h"
+#include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/SNullWidget.h"
@@ -12,7 +13,10 @@
 
 namespace
 {
-	TSharedRef<STextBlock> MakeCardText(const TAttribute<FText>& Text, const FSlateFontInfo& Font, const FLinearColor& Color)
+	constexpr float CardDimmedBrightness = 0.55f;
+	constexpr float CardOwnedBrightness = 0.25f;
+
+	TSharedRef<STextBlock> MakeCardText(const TAttribute<FText>& Text, const FSlateFontInfo& Font, const TAttribute<FSlateColor>& Color)
 	{
 		return SNew(STextBlock).Text(Text).Font(Font).ColorAndOpacity(Color);
 	}
@@ -23,8 +27,7 @@ void SIkkiCard::Construct(const FArguments& InArgs)
 	OnClicked = InArgs._OnClicked;
 	IsSelected = InArgs._IsSelected;
 	IsDimmed = InArgs._IsDimmed;
-
-	SetColorAndOpacity(TAttribute<FLinearColor>::CreateLambda([this]() { return FLinearColor(1.f, 1.f, 1.f, IsDimmed.Get() ? 0.55f : 1.f); }));
+	IsOwned = InArgs._IsOwned;
 
 	ChildSlot
 	[
@@ -35,7 +38,7 @@ void SIkkiCard::Construct(const FArguments& InArgs)
 			[
 				SNew(SButton)
 				.ButtonStyle(&SIkkiButton::GetStyle())
-				.ButtonColorAndOpacity_Lambda([this]() { return FSlateColor(IsSelected.Get() ? IkkiUiStyle::CardSelected() : IkkiUiStyle::Card()); })
+				.ButtonColorAndOpacity_Lambda([this]() { return FSlateColor(Shade(IsSelected.Get() ? IkkiUiStyle::CardSelected() : IkkiUiStyle::Card())); })
 				.ContentPadding(FMargin(10.f))
 				.HAlign(HAlign_Fill)
 				.VAlign(VAlign_Fill)
@@ -55,30 +58,54 @@ void SIkkiCard::Construct(const FArguments& InArgs)
 	];
 }
 
-TSharedRef<SWidget> SIkkiCard::MakeContent(const FArguments& InArgs)
+TSharedRef<SWidget> SIkkiCard::MakeContent(const FArguments& InArgs) const
 {
+	auto MakeShaded = [this](const FLinearColor& Color)
+	{
+		return TAttribute<FSlateColor>::CreateLambda([this, Color]() { return FSlateColor(Shade(Color)); });
+	};
+	const TAttribute<FSlateColor> BottomColor = TAttribute<FSlateColor>::CreateLambda([this]()
+	{
+		return FSlateColor(IsOwned.Get() ? IkkiUiStyle::Gain() : Shade(IkkiUiStyle::Accent()));
+	});
 	return SNew(SHorizontalBox)
 		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
 		[
-			InArgs._Icon.IsValid() ? InArgs._Icon.ToSharedRef() : SNullWidget::NullWidget
+			SNew(SBorder)
+			.BorderImage(nullptr)
+			.Padding(0.f)
+			.ColorAndOpacity_Lambda([this]() { return Shade(FLinearColor::White); })
+			[
+				InArgs._Icon.IsValid() ? InArgs._Icon.ToSharedRef() : SNullWidget::NullWidget
+			]
 		]
 		+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center).Padding(IkkiUiStyle::Spacing, 0.f, 0.f, 0.f)
 		[
 			SNew(SVerticalBox)
-			+ SVerticalBox::Slot().AutoHeight()[ MakeCardText(InArgs._Name, IkkiUiStyle::BodyFont(), IkkiUiStyle::Text()) ]
+			+ SVerticalBox::Slot().AutoHeight()[ MakeCardText(InArgs._Name, IkkiUiStyle::BodyFont(), MakeShaded(IkkiUiStyle::Text())) ]
 			+ SVerticalBox::Slot().AutoHeight()
 			[
 				SNew(SHorizontalBox)
 				+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)
 				[
-					MakeCardText(InArgs._Bottom, IkkiUiStyle::SmallFont(), IkkiUiStyle::Accent())
+					MakeCardText(InArgs._Bottom, IkkiUiStyle::SmallFont(), BottomColor)
 				]
 				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
 				[
-					MakeCardText(InArgs._Corner, IkkiUiStyle::SmallFont(), IkkiUiStyle::TextDim())
+					MakeCardText(InArgs._Corner, IkkiUiStyle::SmallFont(), MakeShaded(IkkiUiStyle::TextDim()))
 				]
 			]
 		];
+}
+
+float SIkkiCard::GetBrightness() const
+{
+	return IsOwned.Get() ? CardOwnedBrightness : IsDimmed.Get() ? CardDimmedBrightness : 1.f;
+}
+
+FLinearColor SIkkiCard::Shade(const FLinearColor& Color) const
+{
+	return Color.CopyWithNewOpacity(Color.A * GetBrightness());
 }
 
 FReply SIkkiCard::HandleClicked()

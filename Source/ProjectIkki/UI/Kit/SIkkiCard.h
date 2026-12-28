@@ -7,7 +7,7 @@
 class PROJECTIKKI_API SIkkiCard : public SCompoundWidget
 {
 public:
-	SLATE_BEGIN_ARGS(SIkkiCard) : _IsSelected(false), _IsDimmed(false) {}
+	SLATE_BEGIN_ARGS(SIkkiCard) : _IsSelected(false), _IsDimmed(false), _IsOwned(false) {}
 		SLATE_ARGUMENT(TSharedPtr<SWidget>, Icon)
 		SLATE_ARGUMENT(FText, Name)
 		SLATE_ARGUMENT(FText, Corner)
@@ -15,6 +15,8 @@ public:
 		SLATE_ATTRIBUTE(bool, IsSelected)
 		/** Éteinte : ne convient pas, ou pas encore possible. Reste cliquable pour voir le détail. */
 		SLATE_ATTRIBUTE(bool, IsDimmed)
+		/** Déjà à nous, plus rien à y faire : bien grisée, la ligne du bas en vert pour qu'elle saute aux yeux. */
+		SLATE_ATTRIBUTE(bool, IsOwned)
 		SLATE_EVENT(FSimpleDelegate, OnClicked)
 	SLATE_END_ARGS()
 
@@ -23,10 +25,14 @@ public:
 	static constexpr float Height = 84.f;
 
 private:
-	static TSharedRef<SWidget> MakeContent(const FArguments& InArgs);
+	TSharedRef<SWidget> MakeContent(const FArguments& InArgs) const;
+	/** Part de lumière qui reste à la ligne : 1 = allumée. */
+	float GetBrightness() const;
+	FLinearColor Shade(const FLinearColor& Color) const;
 	FReply HandleClicked();
 
 	FSimpleDelegate OnClicked;
 	TAttribute<bool> IsSelected;
 	TAttribute<bool> IsDimmed;
+	TAttribute<bool> IsOwned;
 };

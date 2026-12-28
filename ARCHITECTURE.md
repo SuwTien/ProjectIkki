@@ -131,7 +131,7 @@
 |---|---|
 | `IkkiUiStyle` | **Seul endroit** des couleurs, polices et tailles des menus, style « Hologramme » (verre sombre, traits turquoise, coins coupés). Formes blanches étirables et police Chakra Petch dans `Data/Interface/`. |
 | `SIkkiButton` | Bouton à la charte (Slate) ; `Primary` = action principale de la page, en couleur vive. |
-| `SIkkiCard` | Ligne à choisir dans une liste : icône, nom, ligne du bas, petit texte à droite ; choisie = trait lumineux, éteinte = ne convient pas. |
+| `SIkkiCard` | Ligne à choisir dans une liste : icône, nom, ligne du bas, petit texte à droite ; choisie = trait lumineux, éteinte = ne convient pas, bien grisée avec le bas en vert = déjà possédé. |
 | `SIkkiStatBars` | Panneau de stats en barres, par groupes, avec l'écart en vert ou en rouge. Ne connaît pas les objets : `IkkiStatComparison` lui donne ses lignes. |
 | `SIkkiPanel` | Panneau centré avec titre ; chaque page de menu en est un. `MakeGlass` = le verre et son trait autour d'un contenu. |
 | `SIkkiInfoToolTip`, `SIkkiInfoCard`, `FIkkiInfoCard` | **La fiche au survol, une seule pour tout le jeu** : icône, titre, tableau facultatif, lignes chiffrées (avec écart vert ou rouge), description, notes. Largeur fixe, hauteur selon le contenu ; une partie vide disparaît. Fabriquée à l'ouverture seulement. Nouvel usage : remplir un `FIkkiInfoCard` et poser `.ToolTip(SIkkiInfoToolTip::Make(...))`. |
