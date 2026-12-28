@@ -20,4 +20,8 @@ struct PROJECTIKKI_API FIkkiStrafeSettings
 	/** Inclinaison gardée tant que le strafe est tenu, en degrés (du côté de la glissade), même si la souris tire de l'autre côté. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Strafe")
 	float StrafeBankAngle = 70.f;
+
+	/** Rapidité avec laquelle l'avion se penche et se redresse avec le strafe (plus petit = plus doux). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Strafe")
+	float StrafeBankInterpSpeed = 4.f;
 };

@@ -50,13 +50,13 @@ struct PROJECTIKKI_API FIkkiFlightSettings
 
 	/** Le nez du modèle se lève ou plonge jusqu'à cet angle quand on monte ou descend, en degrés. Visuel seulement. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pilotage")
-	float MaxVisualPitch = 20.f;
+	float MaxVisualPitch = 15.f;
 
 	/** Précocité de l'inclinaison (virages, montées et descentes) : 1 = suit la souris, plus petit = penche fort dès un petit mouvement. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pilotage")
 	float BankCurve = 0.6f;
 
-	/** Rapidité avec laquelle l'avion prend son inclinaison. */
+	/** Rapidité avec laquelle l'avion prend son inclinaison (le strafe a la sienne). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pilotage")
 	float BankInterpSpeed = 6.f;
 

@@ -209,7 +209,10 @@ void UIkkiFlightComponent::UpdateRotation(float DeltaTime)
 	}
 	Orientation.Normalize();
 
-	Bank = FMath::FInterpTo(Bank, ComputeTargetBank(Steer.X), DeltaTime, Settings.BankInterpSpeed);
+	// En strafe, et tant que la glissade n'est pas finie, l'avion se penche et se redresse plus doucement.
+	const bool bStrafing = Strafe.IsValid() && (Strafe->GetBank() != 0.f || Strafe->GetLateralSpeed() != 0.f);
+	const float BankSpeed = bStrafing ? Strafe->Settings.StrafeBankInterpSpeed : Settings.BankInterpSpeed;
+	Bank = FMath::FInterpTo(Bank, ComputeTargetBank(Steer.X), DeltaTime, BankSpeed);
 	VisualPitch = FMath::FInterpTo(VisualPitch, ShapeTilt(PitchSign * Steer.Y, Settings.MaxVisualPitch), DeltaTime, Settings.BankInterpSpeed);
 
 	ApplyRotation();
