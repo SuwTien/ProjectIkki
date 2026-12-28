@@ -588,3 +588,8 @@
 - Ced (11h03) : défense du vaisseau, du pilote, des compétences et plus tard des enchantements s'additionnent, 80 au maximum. Plafond dans `Stats.csv` (colonne Maximum), le même pour l'évasion (avant : 85 et 90, dans le code).
 - Pour rester dans cette norme, Défense et Évasion donnent 10 à 20 % au lieu de 20 à 30, et leurs versions d'équipe 5 à 10 %. Le Tank le plus solide d'aujourd'hui arrive juste à 80 : 20 du vaisseau, 30 des 100 points du pilote, 20 de Défense, 10 de Défense d'équipe.
 - Pas modifiées en vol : Attaque ne donne pas encore de précision, Surcharge reste un bonus de dégâts pendant 40 s.
+
+## Release 0.21 (28/12/2026)
+- Demandée par Ced (11h13). Faite depuis 1b326de, 297 Mo : la 0.20, plus la fiche au survol, les stats de chaque arme et de chaque moteur, les armes du Tank et du Bombardier, les boutiques, l'atelier et le hangar refaits, un seul exemplaire par avion et la boutique des compétences.
+- Lancée 40 s sur l'accueil, sans affichage, Steam ni son : pas de plantage, mémoire stable, sauvegardes inchangées (copiées avant). Fichiers du paquet contrôlés. Rien n'a été vu à l'écran ni en vol dans la release, ni essayé à deux. Ced l'envoie lui-même sur itch.io.
+- Connu : les missiles du Tank et du Bombardier partent tout droit sans exploser à proximité (étape 33) ; 18 compétences sur 26 sont marquées « Bientôt ».
