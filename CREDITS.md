@@ -8,8 +8,10 @@ Converties en PNG blanc sur fond transparent (fond noir retiré), 128 x 128.
 
 | Fichier | Auteur |
 |---|---|
-| broadsword, checked-shield, wingfoot, rally-the-troops, missile-swarm, overdrive, energy-shield, heart-bottle, breastplate, cannon, radar-sweep, rocket, metal-bar, processor, crystal-growth | Lorc (https://lorcblog.blogspot.com) |
-| turbine | Delapouite (https://delapouite.com) |
+| broadsword, checked-shield, wingfoot, rally-the-troops, missile-swarm, overdrive, energy-shield, heart-bottle, breastplate, cannon, radar-sweep, rocket, metal-bar, processor, crystal-growth, return-arrow, bullets, striking-arrows, land-mine, sentry-gun, shield-echoes, shouting, auto-repair, shield-reflect, crossed-swords, feathered-wing | Lorc (https://lorcblog.blogspot.com) |
+| turbine, fast-backward-button, clockwise-rotation, anticlockwise-rotation, falling-bomb, healing | Delapouite (https://delapouite.com) |
+| shield | Sbed (http://opengameart.org/content/95-game-icons) |
+| battery-plus | PriorBlue |
 
 Les images `avion_<nom>` sont des photos des avions 3D du jeu, faites par `Outils/Avions/icones_avions.py` : `avion_chasseur_1`, `avion_bombardier_1`, `avion_support_1` et les six hybrides (`avion_chasseur_bombardier_1`, `avion_chasseur_support_1`, `avion_chasseur_tank_1`, `avion_bombardier_support_1`, `avion_bombardier_tank_1`, `avion_support_tank_1`) montrent Star Sparrow Modular Spaceship d'Ebal Studios, `avion_tank_1` montre Practica de MatiasMyma (CC BY 4.0). Auteurs, liens et licences : section « Avions ».
 

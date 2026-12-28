@@ -1,8 +1,9 @@
 #include "UI/Inventory/SIkkiItemBrowser.h"
 
 #include "Core/IkkiLevelText.h"
+#include "Data/IkkiItemDefinition.h"
+#include "Data/IkkiSkillDefinition.h"
 #include "Engine/GameInstance.h"
-#include "Inventory/IkkiItemCatalog.h"
 #include "UI/Inventory/IkkiStatComparison.h"
 #include "UI/Inventory/SIkkiItemPortrait.h"
 #include "UI/Inventory/SIkkiItemSlot.h"
@@ -16,6 +17,7 @@
 #include "Widgets/Layout/SScrollBox.h"
 #include "Widgets/Layout/SSpacer.h"
 #include "Widgets/SBoxPanel.h"
+#include "Widgets/SNullWidget.h"
 #include "Widgets/Text/STextBlock.h"
 
 namespace
@@ -31,27 +33,48 @@ namespace
 	/** Deux filtres de front. */
 	constexpr float ItemBrowserFilterWidth = (ItemBrowserListWidth - IkkiUiStyle::Spacing) * 0.5f;
 
-	TSharedRef<SWidget> MakeItemBrowserIcon(const FIkkiItemDefinition& Item)
+	TSharedRef<SWidget> MakeItemBrowserIcon(const FIkkiBrowserEntry& Entry)
 	{
 		return SNew(SIkkiIcon)
 			.Size(ItemBrowserRowIconSize)
-			.Color(FSlateColor(Item.Color))
-			.PhotoTint(Item.Tint)
-			.ShortName(SIkkiItemSlot::MakeShortName(Item.Name, Item.Letters))
-			.IconName(Item.Icon);
+			.Color(FSlateColor(Entry.Color))
+			.PhotoTint(Entry.Tint)
+			.ShortName(SIkkiItemSlot::MakeShortName(Entry.Name, Entry.Letters))
+			.IconName(Entry.Icon);
 	}
+}
 
-	/** « Lv10 », ou rien pour un matériau. */
-	FString DescribeItemLevel(const FIkkiItemDefinition& Item)
-	{
-		return Item.Type == EIkkiItemType::Material ? FString() : IkkiLevelText::Make(Item.Level);
-	}
+FIkkiBrowserEntry FIkkiBrowserEntry::FromItem(const FIkkiItemDefinition& Item, const FString& Name)
+{
+	const bool bMaterial = Item.Type == EIkkiItemType::Material;
+	FIkkiBrowserEntry Entry;
+	Entry.Id = Item.Id;
+	Entry.Name = Name;
+	Entry.Level = bMaterial ? FString() : IkkiLevelText::Make(Item.Level);
+	Entry.Classes = Item.AircraftClasses;
+	// Un vaisseau porte déjà le nom de ses classes.
+	Entry.Subtitle = bMaterial || Item.Type == EIkkiItemType::Ship ? FString() : IkkiAircraftClass::DescribeClasses(Item.AircraftClasses);
+	Entry.Description = Item.Description;
+	Entry.Icon = Item.Icon;
+	Entry.Letters = Item.Letters;
+	Entry.Color = Item.Color;
+	Entry.Tint = Item.Tint;
+	return Entry;
+}
 
-	/** Sous le nom d'une pièce, les avions qui peuvent la monter ; un vaisseau porte déjà le nom de ses classes. */
-	FString DescribeItemClasses(const FIkkiItemDefinition& Item)
-	{
-		return Item.Type == EIkkiItemType::Ship || Item.Type == EIkkiItemType::Material ? FString() : IkkiAircraftClass::DescribeClasses(Item.AircraftClasses);
-	}
+FIkkiBrowserEntry FIkkiBrowserEntry::FromSkill(const FIkkiSkillDefinition& Skill)
+{
+	FIkkiBrowserEntry Entry;
+	Entry.Id = Skill.Id;
+	Entry.Name = Skill.Name;
+	Entry.Level = IkkiLevelText::Make(Skill.Rank);
+	Entry.Classes = Skill.AircraftClasses;
+	Entry.Subtitle = IkkiAircraftClass::DescribeClasses(Skill.AircraftClasses);
+	Entry.Description = Skill.Description;
+	Entry.Icon = Skill.Icon;
+	Entry.Letters = Skill.Letters;
+	Entry.Color = Skill.Color;
+	return Entry;
 }
 
 void SIkkiItemBrowser::Construct(const FArguments& InArgs)
@@ -63,7 +86,8 @@ void SIkkiItemBrowser::Construct(const FArguments& InArgs)
 	IsOwned = InArgs._IsOwned;
 	MakeFooter = InArgs._MakeFooter;
 	OnClicked = InArgs._OnClicked;
-	Catalog = InArgs._GameInstance ? InArgs._GameInstance->GetSubsystem<UIkkiItemCatalog>() : nullptr;
+	MakeStats = InArgs._MakeStats;
+	bPreviewOnHover = InArgs._PreviewOnHover;
 
 	ChildSlot
 	[
@@ -76,7 +100,7 @@ void SIkkiItemBrowser::Construct(const FArguments& InArgs)
 				[
 					SNew(SVerticalBox)
 					+ SVerticalBox::Slot().AutoHeight()[ MakeFilters() ]
-					+ SVerticalBox::Slot().FillHeight(1.f)[ MakeList(InArgs._PreviewOnHover) ]
+					+ SVerticalBox::Slot().FillHeight(1.f)[ SAssignNew(ListBox, SScrollBox) ]
 				]
 			]
 			+ SHorizontalBox::Slot().AutoWidth().Padding(IkkiUiStyle::PanelPadding, 0.f)
@@ -92,6 +116,7 @@ void SIkkiItemBrowser::Construct(const FArguments& InArgs)
 			]
 		]
 	];
+	FillList();
 }
 
 TSharedRef<SWidget> SIkkiItemBrowser::MakeFilters()
@@ -130,20 +155,19 @@ TSharedRef<SWidget> SIkkiItemBrowser::MakeFilterButton(const FString& Label, con
 		.OnClicked(FSimpleDelegate::CreateSP(this, &SIkkiItemBrowser::SetFilter, Classes));
 }
 
-TSharedRef<SWidget> SIkkiItemBrowser::MakeList(bool bPreviewOnHover)
+void SIkkiItemBrowser::FillList()
 {
-	const TSharedRef<SScrollBox> List = SNew(SScrollBox);
+	ListBox->ClearChildren();
 	for (int32 Index = 0; Index < Entries.Num(); ++Index)
 	{
-		const FIkkiItemDefinition* Item = FindItem(Index);
-		if (!Item)
+		if (Entries[Index].Id.IsNone())
 		{
 			continue;
 		}
 		const TSharedRef<SIkkiCard> Card = SNew(SIkkiCard)
-			.Icon(MakeItemBrowserIcon(*Item))
+			.Icon(MakeItemBrowserIcon(Entries[Index]))
 			.Name(FText::FromString(Entries[Index].Name))
-			.Corner(FText::FromString(DescribeItemLevel(*Item)))
+			.Corner(FText::FromString(Entries[Index].Level))
 			.Bottom_Lambda([this, Index]() { return Bottom ? Bottom(Index) : FText::GetEmpty(); })
 			.IsSelected_Lambda([this, Index]() { return SelectedIndex == Index; })
 			.IsDimmed_Lambda([this, Index]() { return IsDimmed && IsDimmed(Index); })
@@ -155,37 +179,39 @@ TSharedRef<SWidget> SIkkiItemBrowser::MakeList(bool bPreviewOnHover)
 			Card->SetOnMouseEnter(FNoReplyPointerEventHandler::CreateSPLambda(this, [this, Index](const FGeometry&, const FPointerEvent&) { Show(Index); }));
 			Card->SetOnMouseLeave(FSimpleNoReplyPointerEventHandler::CreateSPLambda(this, [this](const FPointerEvent&) { Show(SelectedIndex); }));
 		}
-		List->AddSlot().Padding(0.f, 0.f, 0.f, IkkiUiStyle::Spacing * 0.5f)[ Card ];
+		ListBox->AddSlot().Padding(0.f, 0.f, 0.f, IkkiUiStyle::Spacing * 0.5f)[ Card ];
 	}
-	return List;
 }
 
-TSharedRef<SWidget> SIkkiItemBrowser::MakeDetail(int32 Index, const FIkkiItemDefinition& Item)
+TSharedRef<SWidget> SIkkiItemBrowser::MakeDetail(int32 Index)
 {
+	const FIkkiBrowserEntry& Entry = Entries[Index];
 	const TSharedRef<SVerticalBox> Detail = SNew(SVerticalBox)
 		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
 		[
 			SNew(STextBlock)
-			.Text(FText::FromString(Entries[Index].Name + TEXT(" ") + DescribeItemLevel(Item)))
+			.Text(FText::FromString(Entry.Name + TEXT(" ") + Entry.Level))
 			.Font(IkkiUiStyle::HeadingFont())
 			.ColorAndOpacity(IkkiUiStyle::Accent())
 		]
 		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
 		[
-			SNew(STextBlock).Text(FText::FromString(DescribeItemClasses(Item))).Font(IkkiUiStyle::SmallFont()).ColorAndOpacity(IkkiUiStyle::Text())
+			SNew(STextBlock).Text(FText::FromString(Entry.Subtitle)).Font(IkkiUiStyle::SmallFont()).ColorAndOpacity(IkkiUiStyle::Text())
 		]
 		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
 		[
 			SNew(SBox).HeightOverride(ItemBrowserPortraitSize).VAlign(VAlign_Center)
 			[
 				SNew(SIkkiItemPortrait)
-				.Size(IkkiIconLibrary::IsColored(Item.Icon) ? ItemBrowserPortraitSize : ItemBrowserIconPortraitSize)
-				.Item_Lambda([this, Index]() { return FindItem(Index); })
+				.Size(IkkiIconLibrary::IsColored(Entry.Icon) ? ItemBrowserPortraitSize : ItemBrowserIconPortraitSize)
+				.IconName(Entry.Icon)
+				.Color(Entry.Color)
+				.PhotoTint(Entry.Tint)
 			]
 		]
 		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, IkkiUiStyle::Spacing)
 		[
-			SNew(STextBlock).Text(FText::FromString(Item.Description)).Font(IkkiUiStyle::BodyFont()).ColorAndOpacity(IkkiUiStyle::TextDim())
+			SNew(STextBlock).Text(FText::FromString(Entry.Description)).Font(IkkiUiStyle::BodyFont()).ColorAndOpacity(IkkiUiStyle::TextDim())
 			.Justification(ETextJustify::Center).AutoWrapText(true)
 		]
 		+ SVerticalBox::Slot().FillHeight(1.f)[ SNew(SSpacer) ];
@@ -198,19 +224,47 @@ TSharedRef<SWidget> SIkkiItemBrowser::MakeDetail(int32 Index, const FIkkiItemDef
 
 bool SIkkiItemBrowser::PassesFilter(int32 Index) const
 {
-	const FIkkiItemDefinition* Item = FindItem(Index);
-	return Item && (Item->AircraftClasses == TEXT("*") || IkkiClassListFits(Filter, Item->AircraftClasses));
+	return Entries.IsValidIndex(Index) && !Entries[Index].Id.IsNone()
+		&& (Entries[Index].Classes == TEXT("*") || IkkiClassListFits(Filter, Entries[Index].Classes));
 }
 
 void SIkkiItemBrowser::SetFilter(FString Classes)
 {
 	Filter = Classes;
-	for (int32 Index = 0; Index < Entries.Num() && !PassesFilter(SelectedIndex); ++Index)
+	if (!PassesFilter(SelectedIndex))
+	{
+		SelectFirst();
+	}
+}
+
+void SIkkiItemBrowser::SelectFirst()
+{
+	for (int32 Index = 0; Index < Entries.Num(); ++Index)
 	{
 		if (PassesFilter(Index))
 		{
 			Select(Index);
+			return;
 		}
+	}
+	SelectedIndex = INDEX_NONE;
+	DetailBox->SetContent(SNullWidget::NullWidget);
+	StatBars->Show(FIkkiStatBarSheet());
+}
+
+void SIkkiItemBrowser::SetEntries(const TArray<FIkkiBrowserEntry>& InEntries)
+{
+	const FName SelectedId = Entries.IsValidIndex(SelectedIndex) ? Entries[SelectedIndex].Id : NAME_None;
+	Entries = InEntries;
+	FillList();
+	SelectedIndex = Entries.IndexOfByPredicate([SelectedId](const FIkkiBrowserEntry& Entry) { return !SelectedId.IsNone() && Entry.Id == SelectedId; });
+	if (PassesFilter(SelectedIndex))
+	{
+		Show(SelectedIndex);
+	}
+	else
+	{
+		SelectFirst();
 	}
 }
 
@@ -231,14 +285,9 @@ void SIkkiItemBrowser::Select(int32 Index)
 
 void SIkkiItemBrowser::Show(int32 Index)
 {
-	if (const FIkkiItemDefinition* Item = FindItem(Index))
+	if (Entries.IsValidIndex(Index) && !Entries[Index].Id.IsNone())
 	{
-		DetailBox->SetContent(MakeDetail(Index, *Item));
-		StatBars->Show(IkkiStatComparison::Make(GameInstance.Get(), Item->Id));
+		DetailBox->SetContent(MakeDetail(Index));
+		StatBars->Show(MakeStats ? MakeStats(Index) : IkkiStatComparison::Make(GameInstance.Get(), Entries[Index].Id));
 	}
-}
-
-const FIkkiItemDefinition* SIkkiItemBrowser::FindItem(int32 Index) const
-{
-	return Catalog.IsValid() && Entries.IsValidIndex(Index) ? Catalog->Find(Entries[Index].ItemId) : nullptr;
 }

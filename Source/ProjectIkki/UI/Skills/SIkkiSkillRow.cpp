@@ -61,7 +61,7 @@ FString SIkkiSkillRow::DescribeRank() const
 	{
 		return FString();
 	}
-	const int32 Rank = Owned->GetOwnedRank(Classes, SkillId);
+	const int32 Rank = Owned->GetOwnedRank(SkillId);
 	const FIkkiSkillDefinition* Next = Catalog->FindNextRank(SkillId, Rank);
 	const FString Have = Rank > 0 ? FString::Printf(TEXT("%s - %s"), *First->Name, *IkkiLevelText::Make(Rank)) : FString::Printf(TEXT("%s - pas achet\u00E9e"), *First->Name);
 	const FString Then = Next
@@ -78,7 +78,7 @@ void SIkkiSkillRow::Buy()
 	{
 		return;
 	}
-	switch (Owned->BuyNext(Classes, SkillId))
+	switch (Owned->BuyNext(SkillId))
 	{
 	case UIkkiSkillOwnership::EBuyResult::LevelTooLow: Feedback = TEXT("niveau trop bas"); break;
 	case UIkkiSkillOwnership::EBuyResult::NotEnoughCredits: Feedback = TEXT("pas assez de cr\u00E9dits"); break;

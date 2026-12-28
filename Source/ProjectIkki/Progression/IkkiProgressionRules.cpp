@@ -8,7 +8,7 @@ namespace
 {
 	/** Colonnes de Niveaux.csv et de Stats.csv. */
 	enum ELevelColumn : int32 { LevelColLevel, LevelColXp, LevelColPoints };
-	enum EStatColumn : int32 { StatColId, StatColName, StatColPerPoint, StatColUnit, StatColNote };
+	enum EStatColumn : int32 { StatColId, StatColName, StatColPerPoint, StatColUnit, StatColNote, StatColMaximum };
 
 	/** Identifiants des stats dans Stats.csv, dans l'ordre de EIkkiStat. */
 	const TCHAR* const StatCsvIds[IkkiStatCount] = {
@@ -92,6 +92,7 @@ void UIkkiProgressionRules::ReadStats()
 				Stats[Index].ValuePerPoint = IkkiCsv::ParseFloat(Fields[StatColPerPoint]);
 				Stats[Index].Unit = Fields.IsValidIndex(StatColUnit) ? Fields[StatColUnit] : FString();
 				Stats[Index].Note = Fields.IsValidIndex(StatColNote) ? Fields[StatColNote] : FString();
+				Stats[Index].Maximum = Fields.IsValidIndex(StatColMaximum) ? FMath::Max(0.f, IkkiCsv::ParseFloat(Fields[StatColMaximum])) : 0.f;
 			}
 		}
 	}

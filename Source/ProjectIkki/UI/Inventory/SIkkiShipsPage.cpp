@@ -27,7 +27,7 @@ void SIkkiShipsPage::Construct(const FArguments& InArgs)
 	for (const FIkkiOwnedShip& Owned : Inventory->GetShips())
 	{
 		const FIkkiItemDefinition* Ship = Catalog->Find(Owned.Id);
-		Entries.Add({ Owned.Id, Ship ? MakeShipName(*Inventory, Entries.Num(), *Ship) : FString() });
+		Entries.Add(Ship ? FIkkiBrowserEntry::FromItem(*Ship, MakeShipName(*Inventory, Entries.Num(), *Ship)) : FIkkiBrowserEntry());
 	}
 
 	TSharedPtr<SIkkiItemBrowser> Browser;

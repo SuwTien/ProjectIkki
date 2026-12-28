@@ -48,7 +48,10 @@ void SIkkiShipStage::Construct(const FArguments& InArgs)
 			SNew(SOverlay)
 			+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Bottom)
 			[
-				SNew(SIkkiItemPortrait).Size(StageShipSize).Item_Lambda([this]() { return GetShip(); })
+				SNew(SIkkiItemPortrait)
+				.Size(StageShipSize)
+				.IconName_Lambda([this]() { const FIkkiItemDefinition* Ship = GetShip(); return Ship ? Ship->Icon : FName(); })
+				.PhotoTint_Lambda([this]() { const FIkkiItemDefinition* Ship = GetShip(); return Ship ? Ship->Tint : FLinearColor::White; })
 			]
 			+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Top)
 			[

@@ -1,31 +1,23 @@
 #include "UI/Inventory/SIkkiItemPortrait.h"
 
-#include "Data/IkkiItemDefinition.h"
 #include "Rendering/DrawElements.h"
 #include "UI/Kit/IkkiIconLibrary.h"
 #include "UI/Kit/IkkiUiStyle.h"
 #include "Widgets/Images/SImage.h"
 #include "Widgets/Layout/SBox.h"
 
-namespace
-{
-	/** Une photo d'avion garde ses couleurs (à la teinte du vaisseau près) ; une icône blanche prend la couleur de l'objet. */
-	FSlateColor GetPortraitColor(const FIkkiItemDefinition* Item)
-	{
-		return !Item ? FSlateColor(FLinearColor::White) : IkkiIconLibrary::IsColored(Item->Icon) ? FSlateColor(Item->Tint) : FSlateColor(Item->Color);
-	}
-}
-
 void SIkkiItemPortrait::Construct(const FArguments& InArgs)
 {
-	Item = InArgs._Item;
 	ChildSlot
 	[
 		SNew(SBox).WidthOverride(InArgs._Size).HeightOverride(InArgs._Size)
 		[
 			SNew(SImage)
-			.Image_Lambda([this]() { const FIkkiItemDefinition* Shown = Item.Get(); return Shown ? IkkiIconLibrary::FindLargeBrush(Shown->Icon) : nullptr; })
-			.ColorAndOpacity_Lambda([this]() { const FIkkiItemDefinition* Shown = Item.Get(); return GetPortraitColor(Shown); })
+			.Image_Lambda([IconName = InArgs._IconName]() { return IkkiIconLibrary::FindLargeBrush(IconName.Get()); })
+			.ColorAndOpacity_Lambda([IconName = InArgs._IconName, Color = InArgs._Color, PhotoTint = InArgs._PhotoTint]()
+			{
+				return FSlateColor(IkkiIconLibrary::IsColored(IconName.Get()) ? PhotoTint.Get() : Color.Get());
+			})
 		]
 	];
 }

@@ -79,7 +79,7 @@ int32 SIkkiSkillSlot::GetOwnedRank() const
 	const UIkkiSkillOwnership* Owned = GameInstance.IsValid() ? GameInstance->GetSubsystem<UIkkiSkillOwnership>() : nullptr;
 	UIkkiSkillBar* Bar = GameInstance.IsValid() ? GameInstance->GetSubsystem<UIkkiSkillBar>() : nullptr;
 	const FName Id = IsBarSlot() ? (Bar ? Bar->GetSlot(Classes, BarIndex) : NAME_None) : FixedSkillId;
-	return Owned && !Id.IsNone() ? Owned->GetOwnedRank(Classes, Id) : 0;
+	return Owned && !Id.IsNone() ? Owned->GetOwnedRank(Id) : 0;
 }
 
 FSlateColor SIkkiSkillSlot::GetIconColor() const

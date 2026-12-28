@@ -21,7 +21,35 @@ enum class EIkkiSkillEffect : uint8
 	MultiMissile,
 	/** GROUPE : lance d'un coup les compétences de la colonne Groupe (« ATTAQUE+DEFENSE+EVASION »), à leur rang ;
 	 *  Durée, si elle est remplie, remplace la leur. Un seul coût en Flux et une seule recharge, ceux du groupe. */
-	Group
+	Group,
+
+	// Briques du tableau qui ne font encore rien en vol : leurs lignes sont marquées Bientot, donc pas en vente.
+	/** TONNEAUX : tonneaux sans recharge tant qu'elle est active ; la colonne Flux est alors un coût par seconde. */
+	FreeRolls,
+	/** CADENCE : le canon tire Puissance % plus vite pendant Durée. */
+	FireRateBuff,
+	/** VOLTE_FACE : demi-tour instantané. */
+	HalfTurn,
+	/** SAUT_ARRIERE : recule pendant Durée, puis repart en avant. */
+	BackJump,
+	/** BOMBES_SOL : Nombre bombes tombent, Puissance dégâts chacune. */
+	GroundBombs,
+	/** BOMBES_AIR : Nombre missiles tout droit, qui traversent ce qu'ils touchent, Puissance dégâts chacun. */
+	AirBombs,
+	/** MINES : Nombre mines lâchées derrière, Puissance dégâts chacune. */
+	Mines,
+	/** TOURELLE : immobile, une grosse arme à Puissance dégâts par tir pendant Durée. */
+	Turret,
+	/** DOME : immobile, Puissance % de dégâts en moins pour lui et ses alliés proches pendant Durée. */
+	Dome,
+	/** PROVOCATION : les mobs à moins de Puissance mètres l'attaquent pendant Durée. */
+	Taunt,
+	/** BOUCLIER_RENDU : rend Puissance points de bouclier, tout de suite. */
+	ShieldRepair,
+	/** FLUX_RENDU : rend Puissance de Flux, tout de suite. */
+	FluxGift,
+	/** MARCHE_ARRIERE : S fait reculer au lieu de ralentir. */
+	Reverse
 };
 
 /** Qui une compétence peut viser (colonne Cible). Sans cible choisie, elle va toujours sur soi. */
@@ -32,14 +60,16 @@ enum class EIkkiSkillTarget : uint8
 	/** MEMBRE : soi ou un membre de sa formation, à toute distance sur la même map. */
 	Member,
 	/** JOUEUR : soi, un membre de sa formation, ou n'importe quel joueur assez proche. */
-	Player
+	Player,
+	/** FORMATION : toute sa formation d'un coup, sans choisir. Pas encore codé en vol. */
+	Formation
 };
 
 /** Une compétence, telle que décrite par une ligne de Data/Competences.csv. */
 struct FIkkiSkillDefinition
 {
 	FName Id;
-	/** Niveau d'avion qu'il faut pour acheter ce rang (colonne Niveau ; une ligne par rang dans le tableau). */
+	/** Niveau du pilote qu'il faut pour acheter ce rang (colonne Niveau ; une ligne par rang dans le tableau). */
 	int32 Level = 1;
 	/** Rang : 1, 2, 3… dans l'ordre des niveaux de ses lignes (calculé à la lecture, pas dans le tableau). */
 	int32 Rank = 1;
@@ -51,6 +81,10 @@ struct FIkkiSkillDefinition
 	EIkkiSkillTarget Target = EIkkiSkillTarget::Self;
 	/** Points de vie rendus, ou pourcentage du buff, selon l'effet. */
 	float Power = 0.f;
+	/** Bombes, missiles ou mines lancés d'un coup (colonne Nombre) ; 0 = sans objet. */
+	int32 Count = 0;
+	/** Précision en plus, en % (colonne Precision) ; 0 = sans objet. */
+	float Precision = 0.f;
 	/** Durée du buff, en s (0 pour un effet immédiat). */
 	float Duration = 0.f;
 	/** Temps avant de pouvoir la relancer, en s. */
@@ -62,10 +96,12 @@ struct FIkkiSkillDefinition
 	float FluxCost = 0.f;
 	/** GROUPE : ids des compétences lancées ensemble (colonne Groupe, séparés par « + »), chacune au rang acheté. */
 	TArray<FName> GroupParts;
-	/** Prix de ce rang en crédits (colonne Prix). Le rang s'achète quand l'avion a atteint son Niveau. */
+	/** Prix de ce rang en crédits (colonne Prix). Le rang s'achète quand le pilote a atteint son Niveau. */
 	int32 Price = 0;
 	/** Rang donné d'office (colonne Offert = OUI). */
 	bool bFree = false;
+	/** Écrite dans le tableau mais pas encore codée en vol (colonne Bientot = OUI) : la boutique la montre sans la vendre. */
+	bool bSoon = false;
 	/** Image de l'icône : Data/Icones/<Icon>.png (colonne Icone ; vide = initiales). */
 	FName Icon;
 	/** Lettres écrites sur l'icône (colonne Lettres ; vide = initiales du nom, « - » = aucune). */

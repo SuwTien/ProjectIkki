@@ -578,3 +578,13 @@
 - Ced (11h00) : on ne voyait pas bien si un avion était déjà acheté ; un seul exemplaire de chaque, marqué « Possédé » à la place du prix dans la boutique, sans bouton Acheter. Remplace l'achat en plusieurs exemplaires du 27/12.
 - Les doubles déjà achetés restent au hangar, avec leurs pièces.
 - Ced (11h06) : l'avion possédé reste dans la liste, sa ligne bien grisée et « Possédé » en vert pour que ça saute aux yeux.
+
+
+## Étape 35 : boutique des compétences (28/12/2026, à tester par Ced)
+- Demandé par Ced (10h59) : même présentation que les autres boutiques. Chaque compétence a cinq niveaux, aux niveaux 1, 10, 20, 30 et 40 du pilote ; la boutique ne montre que le prochain à acheter, jamais les anciens.
+- `Competences.csv` contient les 26 compétences de la liste, cinq lignes chacune. Certaines gagnent en nombre : les bombardements passent de 3 à 8 projectiles, les mines de 2 à 6. Chiffres et prix choisis par Claude, provisoires.
+- Les 18 compétences pas encore codées en vol sont marquées « Bientôt » (colonne Bientot) : on les voit avec leurs chiffres, on ne peut pas les acheter.
+- Un achat vaut pour tous les avions du pilote, plus par classe : la boutique ne demande pas pour quel avion on achète. Les anciens achats sont gardés, au meilleur niveau.
+- Ced (11h03) : défense du vaisseau, du pilote, des compétences et plus tard des enchantements s'additionnent, 80 au maximum. Plafond dans `Stats.csv` (colonne Maximum), le même pour l'évasion (avant : 85 et 90, dans le code).
+- Pour rester dans cette norme, Défense et Évasion donnent 10 à 20 % au lieu de 20 à 30, et leurs versions d'équipe 5 à 10 %. Le Tank le plus solide d'aujourd'hui arrive juste à 80 : 20 du vaisseau, 30 des 100 points du pilote, 20 de Défense, 10 de Défense d'équipe.
+- Pas modifiées en vol : Attaque ne donne pas encore de précision, Surcharge reste un bonus de dégâts pendant 40 s.

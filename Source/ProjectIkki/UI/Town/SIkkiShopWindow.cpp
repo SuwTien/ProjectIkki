@@ -11,11 +11,11 @@
 #include "UI/Kit/IkkiUiStyle.h"
 #include "UI/Kit/SIkkiButton.h"
 #include "UI/SIkkiAircraftWindow.h"
-#include "UI/Skills/SIkkiSkillsPage.h"
 #include "UI/Town/SIkkiChestPage.h"
 #include "UI/Town/SIkkiSellPage.h"
 #include "UI/Town/SIkkiShopFrame.h"
 #include "UI/Town/SIkkiShopPage.h"
+#include "UI/Town/SIkkiSkillShopPage.h"
 #include "UI/Town/SIkkiSupplyPage.h"
 #include "UI/Town/SIkkiWarpPage.h"
 #include "UI/Town/SIkkiWorkshopPage.h"
@@ -67,7 +67,7 @@ TSharedRef<SWidget> SIkkiShopWindow::MakePage(const FArguments& InArgs)
 	switch (Shop.Kind)
 	{
 	case EIkkiShopKind::Skills:
-		return MakeFramed(SNew(SIkkiSkillsPage).GameInstance(GameInstance).AtHangar(true));
+		return SNew(SIkkiSkillShopPage).Shop(&Shop).GameInstance(GameInstance).OnClose(InArgs._OnClose);
 
 	case EIkkiShopKind::Chest:
 		return MakeFramed(SNew(SIkkiChestPage).Inventory(Inventory));
