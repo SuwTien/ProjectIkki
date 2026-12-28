@@ -6,8 +6,8 @@
 #include "Inventory/IkkiInventory.h"
 #include "Inventory/IkkiItemCatalog.h"
 #include "Inventory/IkkiItemEffects.h"
+#include "UI/Inventory/IkkiShipSheetInfo.h"
 #include "UI/Inventory/SIkkiItemSlot.h"
-#include "UI/Inventory/SIkkiShipSheetView.h"
 #include "UI/Kit/SIkkiInfoToolTip.h"
 
 namespace
@@ -63,7 +63,7 @@ FIkkiInfoCard IkkiItemInfo::Make(const FIkkiItemDefinition& Item, const UIkkiInv
 
 	if (Item.Type == EIkkiItemType::Ship)
 	{
-		Info.Lines = SIkkiShipSheetView::MakeLines(Inventory ? Inventory->GetGameInstance() : nullptr, Item.Id);
+		Info.Lines = IkkiShipSheetInfo::MakeLines(Inventory ? Inventory->GetGameInstance() : nullptr, Item.Id);
 	}
 	else
 	{

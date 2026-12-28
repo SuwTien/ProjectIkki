@@ -5,18 +5,15 @@
 #include "Inventory/IkkiInventory.h"
 #include "Inventory/IkkiItemCatalog.h"
 #include "Progression/IkkiProgression.h"
-#include "UI/Inventory/IkkiItemInfo.h"
-#include "UI/Inventory/SIkkiShipSheetView.h"
+#include "UI/Inventory/SIkkiShipBrowser.h"
 #include "UI/Kit/IkkiUiStyle.h"
-#include "UI/Kit/SIkkiCard.h"
 #include "UI/Town/SIkkiShopBrowser.h"
-#include "Widgets/Layout/SScrollBox.h"
+#include "Widgets/SBoxPanel.h"
 #include "Widgets/Text/STextBlock.h"
 
 void SIkkiShipsPage::Construct(const FArguments& InArgs)
 {
 	bCanChange = InArgs._CanChange;
-	ChildSlot[ SAssignNew(Browser, SIkkiShopBrowser) ];
 	if (!InArgs._GameInstance)
 	{
 		return;
@@ -25,28 +22,26 @@ void SIkkiShipsPage::Construct(const FArguments& InArgs)
 	Catalog = InArgs._GameInstance->GetSubsystem<UIkkiItemCatalog>();
 	Progression = InArgs._GameInstance->GetSubsystem<UIkkiProgression>();
 
-	const TArray<FIkkiOwnedShip>& Ships = Inventory->GetShips();
-	for (int32 Index = 0; Index < Ships.Num(); ++Index)
+	// Une ligne par exemplaire, dans l'ordre de GetShips : même place dans les deux listes.
+	TArray<FIkkiShipEntry> Entries;
+	for (const FIkkiOwnedShip& Owned : Inventory->GetShips())
 	{
-		if (const FIkkiItemDefinition* Ship = Catalog->Find(Ships[Index].Id))
-		{
-			AddShipCard(Index, *Ship);
-		}
+		const FIkkiItemDefinition* Ship = Catalog->Find(Owned.Id);
+		Entries.Add({ Owned.Id, Ship ? MakeShipName(*Inventory, Entries.Num(), *Ship) : FString() });
 	}
-	SelectShip(Inventory->GetCurrentShipIndex());
-}
 
-void SIkkiShipsPage::AddShipCard(int32 ShipIndex, const FIkkiItemDefinition& Ship)
-{
-	Browser->AddCard(
-		SNew(SIkkiCard)
-		.ToolTip(IkkiItemInfo::MakeToolTip(Ship.Id, Inventory.Get()))
-		.Icon(SIkkiShopBrowser::MakeItemIcon(Ship, SIkkiShopBrowser::CardIconSize))
-		.Name(FText::FromString(MakeShipName(*Inventory, ShipIndex, Ship)))
-		.Corner(FText::FromString(IkkiLevelText::Make(Ship.Level)))
-		.Bottom_Lambda([this, ShipIndex]() { return FText::FromString(IsCurrent(ShipIndex) ? TEXT("En service") : TEXT("Au hangar")); })
-		.IsSelected_Lambda([this, ShipIndex]() { return SelectedIndex == ShipIndex; })
-		.OnClicked(FSimpleDelegate::CreateSP(this, &SIkkiShipsPage::ClickShip, ShipIndex)));
+	TSharedPtr<SIkkiShipBrowser> Browser;
+	ChildSlot
+	[
+		SAssignNew(Browser, SIkkiShipBrowser)
+		.GameInstance(InArgs._GameInstance)
+		.Ships(Entries)
+		.PreviewOnHover(true)
+		.Bottom([this](int32 ShipIndex) { return FText::FromString(IsCurrent(ShipIndex) ? TEXT("En service") : TEXT("Au hangar")); })
+		.MakeFooter([this](int32 ShipIndex) { return MakeFooter(ShipIndex); })
+		.OnClicked([this](int32 ShipIndex) { PilotShip(ShipIndex); })
+	];
+	Browser->Select(Inventory->GetCurrentShipIndex());
 }
 
 FString SIkkiShipsPage::MakeShipName(const UIkkiInventory& Inventory, int32 ShipIndex, const FIkkiItemDefinition& Ship)
@@ -68,59 +63,51 @@ bool SIkkiShipsPage::IsCurrent(int32 ShipIndex) const
 	return Inventory.IsValid() && Inventory->GetCurrentShipIndex() == ShipIndex;
 }
 
-void SIkkiShipsPage::SelectShip(int32 ShipIndex)
+bool SIkkiShipsPage::IsCurrent(int32 ShipIndex) const
 {
-	const bool bValid = Catalog.IsValid() && Inventory.IsValid() && Inventory->GetShips().IsValidIndex(ShipIndex);
-	const FIkkiItemDefinition* Ship = bValid ? Catalog->Find(Inventory->GetShips()[ShipIndex].Id) : nullptr;
-	if (!Ship)
-	{
-		return;
-	}
-	SelectedIndex = ShipIndex;
-	const bool bCurrent = IsCurrent(ShipIndex);
-	const TCHAR* Footer = bCurrent ? TEXT("Tu pilotes ce vaisseau") : TEXT("On change de vaisseau en ville");
-	Browser->SetDetail(SIkkiShopBrowser::MakeDetail(*Ship, MakeShipDetails(ShipIndex, *Ship), FText::FromString(Footer), nullptr, FSimpleDelegate()));
+	return Inventory.IsValid() && Inventory->GetCurrentShipIndex() == ShipIndex;
 }
 
-void SIkkiShipsPage::ClickShip(int32 ShipIndex)
+void SIkkiShipsPage::PilotShip(int32 ShipIndex)
 {
 	// En ville, le vaisseau cliqué est celui qu'on garde ; en vol, on regarde seulement sa fiche.
 	if (bCanChange && Inventory.IsValid())
 	{
 		Inventory->PilotShip(ShipIndex);
 	}
-	SelectShip(ShipIndex);
 }
 
-TSharedRef<SWidget> SIkkiShipsPage::MakeShipDetails(int32 ShipIndex, const FIkkiItemDefinition& Ship) const
+TSharedRef<SWidget> SIkkiShipsPage::MakeFooter(int32 ShipIndex) const
 {
 	TArray<FString> Parts;
 	for (const FName PartId : Inventory->GetShipParts(ShipIndex))
 	{
-		const FIkkiItemDefinition* Part = PartId == Ship.Id ? nullptr : Catalog->Find(PartId);
-		if (Part)
+		const FIkkiItemDefinition* Part = Catalog->Find(PartId);
+		if (Part && Part->Type != EIkkiItemType::Ship)
 		{
 			Parts.Add(Part->Name);
 		}
 	}
 	const FString PartsText = Parts.IsEmpty() ? FString(TEXT("aucune pi\u00E8ce")) : FString::Join(Parts, TEXT(", "));
+	const TCHAR* State = IsCurrent(ShipIndex) ? TEXT("Tu pilotes ce vaisseau")
+		: bCanChange ? TEXT("Clique dessus pour le piloter") : TEXT("On change de vaisseau en ville");
 
-	return SNew(SScrollBox)
-		+ SScrollBox::Slot().Padding(0.f, 0.f, 0.f, 6.f)
-		[
-			SIkkiShopBrowser::MakeLine(FText::FromString(TEXT("Ton niveau de pilote")),
-				FText::FromString(IkkiLevelText::Make(Progression.IsValid() ? Progression->GetLevel() : 1)))
-		]
-		+ SScrollBox::Slot().Padding(0.f, 0.f, 0.f, 6.f)
-		[
-			SNew(SIkkiShipSheetView).GameInstance(Inventory->GetGameInstance()).ShipId(Ship.Id)
-		]
-		+ SScrollBox::Slot()
+	return SNew(SVerticalBox)
+		+ SVerticalBox::Slot().AutoHeight()
 		[
 			SNew(STextBlock)
 			.Text(FText::FromString(FString::Printf(TEXT("Mont\u00E9 : %s"), *PartsText)))
 			.Font(IkkiUiStyle::BodyFont())
 			.ColorAndOpacity(IkkiUiStyle::Text())
 			.AutoWrapText(true)
+		]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, IkkiUiStyle::Spacing, 0.f, 0.f)
+		[
+			SIkkiShopBrowser::MakeLine(FText::FromString(TEXT("Ton niveau de pilote")),
+				FText::FromString(IkkiLevelText::Make(Progression.IsValid() ? Progression->GetLevel() : 1)))
+		]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, IkkiUiStyle::Spacing, 0.f, 0.f)
+		[
+			SNew(STextBlock).Text(FText::FromString(State)).Font(IkkiUiStyle::ButtonFont()).ColorAndOpacity(IkkiUiStyle::Accent())
 		];
 }

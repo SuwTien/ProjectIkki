@@ -3,14 +3,13 @@
 #include "CoreMinimal.h"
 #include "Widgets/SCompoundWidget.h"
 
-class SIkkiShopBrowser;
 class UGameInstance;
 class UIkkiInventory;
 class UIkkiItemCatalog;
 class UIkkiProgression;
 struct FIkkiItemDefinition;
 
-/** Onglet Vaisseaux : les vaisseaux achetés en cartes, la fiche du choisi et ses pièces. En ville, cliquer sur un vaisseau le pilote. */
+/** Onglet Vaisseaux : les vaisseaux achetés, présentés comme à la boutique (SIkkiShipBrowser), avec leurs pièces. En ville, cliquer sur un vaisseau le pilote ; passer la souris dessus le compare. */
 class PROJECTIKKI_API SIkkiShipsPage : public SCompoundWidget
 {
 public:
@@ -27,18 +26,14 @@ public:
 
 private:
 	// Un exemplaire se désigne par sa place dans UIkkiInventory::GetShips.
-	void AddShipCard(int32 ShipIndex, const FIkkiItemDefinition& Ship);
-	void SelectShip(int32 ShipIndex);
 	/** En ville, un clic suffit pour piloter ce vaisseau. */
-	void ClickShip(int32 ShipIndex);
+	void PilotShip(int32 ShipIndex);
 	bool IsCurrent(int32 ShipIndex) const;
-	/** Sous la description : niveau du pilote, fiche et pièces montées. */
-	TSharedRef<SWidget> MakeShipDetails(int32 ShipIndex, const FIkkiItemDefinition& Ship) const;
+	/** Sous l'image : pièces montées, niveau du pilote, et si on le pilote. */
+	TSharedRef<SWidget> MakeFooter(int32 ShipIndex) const;
 
 	TWeakObjectPtr<UIkkiInventory> Inventory;
 	TWeakObjectPtr<UIkkiItemCatalog> Catalog;
 	TWeakObjectPtr<UIkkiProgression> Progression;
-	TSharedPtr<SIkkiShopBrowser> Browser;
-	int32 SelectedIndex = INDEX_NONE;
 	bool bCanChange = false;
 };

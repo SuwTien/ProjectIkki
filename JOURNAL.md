@@ -558,4 +558,4 @@
 - Grande fenêtre au milieu de l'écran : filtre et liste, vaisseau en grand avec le prix et Acheter, puis ses stats en trois groupes (Combat, Survie, Vol et Flux).
 - Chaque stat a une barre, qui va jusqu'au meilleur vaisseau du jeu, et l'écart avec l'avion piloté en vert ou en rouge. Pour le poids, moins est mieux.
 - Les « x1,3 » deviennent ce que rapportent vraiment 10 points du pilote dans ce vaisseau.
-- L'onglet Vaisseaux de l'inventaire garde l'ancienne présentation.
+- Ced (10h23), après essai : « j'aime bien cette présentation ». Reprise pour le hangar, qui est la même fenêtre en ville et dans l'inventaire (`SIkkiShipBrowser`, commun aux deux). Un clic pilote toujours le vaisseau en ville ; pour comparer sans changer, il suffit de passer la souris dessus.

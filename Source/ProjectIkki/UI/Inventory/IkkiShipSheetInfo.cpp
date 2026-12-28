@@ -1,18 +1,11 @@
-#include "UI/Inventory/SIkkiShipSheetView.h"
+#include "UI/Inventory/IkkiShipSheetInfo.h"
 
 #include "Core/IkkiNumberText.h"
 #include "Engine/GameInstance.h"
 #include "Inventory/IkkiShipSheets.h"
 #include "Progression/IkkiProgressionRules.h"
-#include "UI/Kit/SIkkiInfoCard.h"
-#include "Widgets/SBoxPanel.h"
 
-namespace
-{
-	constexpr float SheetCoefficientWidth = 90.f;
-}
-
-TArray<FIkkiInfoLine> SIkkiShipSheetView::MakeLines(const UGameInstance* GameInstance, FName ShipId)
+TArray<FIkkiInfoLine> IkkiShipSheetInfo::MakeLines(const UGameInstance* GameInstance, FName ShipId)
 {
 	TArray<FIkkiInfoLine> Lines;
 	const UIkkiShipSheets* Sheets = GameInstance ? GameInstance->GetSubsystem<UIkkiShipSheets>() : nullptr;
@@ -39,14 +32,4 @@ TArray<FIkkiInfoLine> SIkkiShipSheetView::MakeLines(const UGameInstance* GameIns
 		Lines.Add({ TEXT("Soins"), IkkiNumberText::MakeSigned(Sheet.Healing) + TEXT(" %") });
 	}
 	return Lines;
-}
-
-void SIkkiShipSheetView::Construct(const FArguments& InArgs)
-{
-	const TSharedRef<SVerticalBox> Rows = SNew(SVerticalBox);
-	for (const FIkkiInfoLine& Line : MakeLines(InArgs._GameInstance, InArgs._ShipId))
-	{
-		Rows->AddSlot().AutoHeight().Padding(0.f, 1.f)[ SIkkiInfoCard::MakeLine(Line, IkkiUiStyle::BodyFont(), SheetCoefficientWidth) ];
-	}
-	ChildSlot[ Rows ];
 }
