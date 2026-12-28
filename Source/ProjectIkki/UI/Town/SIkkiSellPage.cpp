@@ -1,6 +1,7 @@
 #include "UI/Town/SIkkiSellPage.h"
 
 #include "Inventory/IkkiInventory.h"
+#include "Inventory/IkkiItemBonusMath.h"
 #include "Inventory/IkkiItemCatalog.h"
 #include "UI/Inventory/SIkkiInventoryWindow.h"
 #include "UI/Kit/IkkiUiStyle.h"
@@ -90,8 +91,9 @@ FText SIkkiSellPage::GetSoldText(int32 SoldIndex) const
 		return FText::GetEmpty();
 	}
 	const UIkkiInventory::FSoldItem& Sold = Inventory->GetSoldItems()[SoldIndex];
-	const FIkkiItemDefinition* Item = Catalog.IsValid() ? Catalog->Find(Sold.Id) : nullptr;
-	return FText::FromString(FString::Printf(TEXT("%s - %d cr\u00E9dits"), Item ? *Item->Name : *Sold.Id.ToString(), Sold.Price));
+	const FIkkiItemDefinition* Item = Catalog.IsValid() ? Catalog->Find(Sold.Item.Id) : nullptr;
+	const FString Name = Item ? IkkiItemBonusMath::MakeName(Inventory->GetGameInstance(), *Item, Sold.Item.Bonuses) : Sold.Item.Id.ToString();
+	return FText::FromString(FString::Printf(TEXT("%s - %d cr\u00E9dits"), *Name, Sold.Price));
 }
 
 void SIkkiSellPage::BuyBack(int32 SoldIndex)

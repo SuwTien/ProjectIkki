@@ -12,6 +12,7 @@
 #include "UI/Kit/SIkkiButton.h"
 #include "UI/SIkkiAircraftWindow.h"
 #include "UI/Town/SIkkiChestPage.h"
+#include "UI/Town/SIkkiEnchantPage.h"
 #include "UI/Town/SIkkiSellPage.h"
 #include "UI/Town/SIkkiShopFrame.h"
 #include "UI/Town/SIkkiShopPage.h"
@@ -77,6 +78,9 @@ TSharedRef<SWidget> SIkkiShopWindow::MakePage(const FArguments& InArgs)
 
 	case EIkkiShopKind::Workshop:
 		return SNew(SIkkiWorkshopPage).Shop(&Shop).Inventory(Inventory).Catalog(Catalog).Recipes(GameInstance->GetSubsystem<UIkkiRecipeCatalog>()).OnClose(InArgs._OnClose);
+
+	case EIkkiShopKind::Enchant:
+		return SNew(SIkkiEnchantPage).Shop(&Shop).Inventory(Inventory).OnClose(InArgs._OnClose);
 
 	case EIkkiShopKind::Hangar:
 		return SNew(SVerticalBox)

@@ -2,9 +2,8 @@
 
 #include "CoreMinimal.h"
 #include "Data/IkkiItemDefinition.h"
+#include "Inventory/IkkiInventory.h"
 #include "Widgets/SCompoundWidget.h"
-
-class UIkkiInventory;
 
 /** Un emplacement de l'avion : la case de la pièce (on y dépose un objet), son type, son nom et ce qu'elle apporte. */
 class PROJECTIKKI_API SIkkiPartCard : public SCompoundWidget
@@ -25,7 +24,10 @@ public:
 	static constexpr float Height = 192.f;
 
 private:
+	FIkkiSlotRef GetSlotRef() const { return { EIkkiSlotPlace::Equipment, static_cast<int32>(Type) }; }
 	const FIkkiItemDefinition* GetPart() const;
+	/** Nom complet, préfixe, suffixe et niveau d'enchantement compris. */
+	FText GetPartName() const;
 
 	TWeakObjectPtr<UIkkiInventory> Inventory;
 	EIkkiItemType Type = EIkkiItemType::Cannon;

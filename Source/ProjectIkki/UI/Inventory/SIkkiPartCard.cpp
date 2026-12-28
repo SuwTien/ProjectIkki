@@ -1,6 +1,7 @@
 #include "UI/Inventory/SIkkiPartCard.h"
 
-#include "Inventory/IkkiInventory.h"
+#include "Engine/GameInstance.h"
+#include "Inventory/IkkiItemBonusMath.h"
 #include "Inventory/IkkiItemCatalog.h"
 #include "Inventory/IkkiItemEffects.h"
 #include "UI/Inventory/SIkkiItemSlot.h"
@@ -36,7 +37,7 @@ void SIkkiPartCard::Construct(const FArguments& InArgs)
 						SNew(SHorizontalBox)
 						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Top)
 						[
-							SNew(SIkkiItemSlot).Inventory(InArgs._Inventory).SlotRef(FIkkiSlotRef{ EIkkiSlotPlace::Equipment, static_cast<int32>(Type) }).CanEquip(InArgs._CanEquip)
+							SNew(SIkkiItemSlot).Inventory(InArgs._Inventory).SlotRef(GetSlotRef()).CanEquip(InArgs._CanEquip)
 						]
 						+ SHorizontalBox::Slot().FillWidth(1.f).Padding(IkkiUiStyle::Spacing, 0.f, 0.f, 0.f)
 						[
@@ -48,7 +49,7 @@ void SIkkiPartCard::Construct(const FArguments& InArgs)
 							+ SVerticalBox::Slot().AutoHeight()
 							[
 								SNew(STextBlock).Font(IkkiUiStyle::BodyFont()).ColorAndOpacity(IkkiUiStyle::Text()).AutoWrapText(true)
-								.Text_Lambda([this]() { const FIkkiItemDefinition* Part = GetPart(); return FText::FromString(Part ? Part->Name : FString(TEXT("Vide"))); })
+								.Text(this, &SIkkiPartCard::GetPartName)
 							]
 						]
 					]
@@ -72,5 +73,11 @@ void SIkkiPartCard::Construct(const FArguments& InArgs)
 
 const FIkkiItemDefinition* SIkkiPartCard::GetPart() const
 {
-	return Inventory.IsValid() ? Inventory->GetItem({ EIkkiSlotPlace::Equipment, static_cast<int32>(Type) }) : nullptr;
+	return Inventory.IsValid() ? Inventory->GetItem(GetSlotRef()) : nullptr;
+}
+
+FText SIkkiPartCard::GetPartName() const
+{
+	const FIkkiItemDefinition* Part = GetPart();
+	return FText::FromString(Part ? IkkiItemBonusMath::MakeName(Inventory->GetGameInstance(), *Part, Inventory->GetInstance(GetSlotRef()).Bonuses) : FString(TEXT("Vide")));
 }

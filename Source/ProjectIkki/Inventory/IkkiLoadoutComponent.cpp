@@ -129,7 +129,7 @@ void UIkkiLoadoutComponent::SendLocalLoadout()
 		return;
 	}
 	FIkkiLoadout Requested; // La classe sera déduite du vaisseau par le serveur.
-	Requested.Equipped = Inventory->GetEquippedIds();
+	Requested.Equipped = Inventory->GetEquippedItems();
 	// Progression (gardée sur le PC) : niveau et points du pilote.
 	if (const UIkkiProgression* Progression = GetLoadoutSubsystem<UIkkiProgression>(*this))
 	{
@@ -183,9 +183,10 @@ void UIkkiLoadoutComponent::ApplyLoadout()
 	FIkkiMissileSettings MissileSettings = BaseMissile;
 	if (const UIkkiItemCatalog* Catalog = GetLoadoutSubsystem<UIkkiItemCatalog>(*this))
 	{
-		for (const FName& Id : Loadout.Equipped)
+		Bonuses = IkkiItemBonusMath::SumEquipment(*Catalog->GetGameInstance(), Loadout.Equipped);
+		for (const FIkkiItemInstance& Part : Loadout.Equipped)
 		{
-			if (const FIkkiItemDefinition* Item = Catalog->Find(Id))
+			if (const FIkkiItemDefinition* Item = Catalog->Find(Part.Id))
 			{
 				IkkiItemEffects::Apply(*Item, Stats);
 				if (Item->Type == EIkkiItemType::Cannon)
@@ -213,18 +214,16 @@ void UIkkiLoadoutComponent::ApplyLoadout()
 	const UIkkiSupplyRules* Supplies = GetLoadoutSubsystem<UIkkiSupplyRules>(*this);
 	auto GetSupplyMax = [this, Supplies](EIkkiSupply Supply) { return Supplies ? Supplies->Get(Supply, GetAircraftClasses()).Maximum : 0; };
 
-	// Fiche de l'avion : elle multiplie les vitesses et les maniabilités du moteur.
+	// Fiche de l'avion et bonus des pièces : ils multiplient les vitesses et les maniabilités du moteur.
 	const FIkkiShipSheet& Sheet = GetShipSheet();
-	const float SpeedFactor = Sheet.Speed / 100.f;
-	const float HandlingFactor = Sheet.Handling / 100.f;
-	const float RateFactor = FMath::Max(0.2f, 1.f + GetStatValue(EIkkiStat::FireRate) / 100.f);
+	const float SpeedFactor = (Sheet.Speed + Bonuses.Aircraft.Get(EIkkiBonusStat::Speed)) / 100.f;
+	const float HandlingFactor = (Sheet.Handling + Bonuses.Aircraft.Get(EIkkiBonusStat::Handling)) / 100.f;
 
 	// Cadence et précision de l'avion et du pilote s'ajoutent à celles de l'arme.
-	CannonSettings.FireInterval /= RateFactor;
-	MissileSettings.Cooldown /= RateFactor;
+	const float FireRate = GetStatValue(EIkkiStat::FireRate);
 	const float Precision = GetStatValue(EIkkiStat::Precision);
-	CannonSettings.HitChance += Precision;
-	MissileSettings.HitChance += Precision;
+	IkkiItemEffects::AddWeaponBonuses(FireRate, Precision, Bonuses.Cannon, CannonSettings);
+	IkkiItemEffects::AddWeaponBonuses(FireRate, Precision, Bonuses.Missile, MissileSettings);
 
 	AActor* OwningActor = GetOwner();
 	if (UIkkiFlightComponent* Flight = OwningActor->FindComponentByClass<UIkkiFlightComponent>())
@@ -265,7 +264,7 @@ void UIkkiLoadoutComponent::ApplyLoadout()
 	}
 	if (UIkkiAimComponent* Aim = OwningActor->FindComponentByClass<UIkkiAimComponent>())
 	{
-		Aim->Settings.Range = BaseRange * Stats.RangeFactor;
+		Aim->Settings.Range = BaseRange * (Stats.RangeFactor + Bonuses.Aircraft.Get(EIkkiBonusStat::Range) / 100.f);
 		Aim->Settings.AimHalfAngle = CannonSettings.AimHalfAngle; // Le cercle à l'écran est celui du canon.
 	}
 	if (UIkkiNameTagComponent* NameTag = OwningActor->FindComponentByClass<UIkkiNameTagComponent>())
@@ -286,7 +285,7 @@ float UIkkiLoadoutComponent::GetStatValue(EIkkiStat Stat) const
 	const UIkkiShipSheets* Sheets = GetLoadoutSubsystem<UIkkiShipSheets>(*this);
 	const int32 Index = static_cast<int32>(Stat);
 	const int32 Points = Loadout.StatPoints.IsValidIndex(Index) ? Loadout.StatPoints[Index] : 0;
-	return Sheets ? Sheets->GetStatValue(Loadout.GetShipId(), Stat, Points) : 0.f;
+	return (Sheets ? Sheets->GetStatValue(Loadout.GetShipId(), Stat, Points) : 0.f) + Bonuses.Aircraft.Get(Stat);
 }
 
 int32 UIkkiLoadoutComponent::GetSkillRank(FName SkillId) const

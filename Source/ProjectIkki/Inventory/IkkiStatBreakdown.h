@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 
 class UGameInstance;
+struct FIkkiItemInstance;
 
 /** Une stat et d'où elle vient : les trois parts s'additionnent. */
 struct FIkkiStatLine
@@ -14,7 +15,7 @@ struct FIkkiStatLine
 	float Ship = 0.f;
 	/** Les points du pilote, dans cet avion. */
 	float Pilot = 0.f;
-	/** Les pièces montées. */
+	/** Les pièces montées, avec leurs préfixes, suffixes et enchantements. */
 	float Parts = 0.f;
 
 	float GetTotal() const { return Ship + Pilot + Parts; }
@@ -24,8 +25,8 @@ struct FIkkiStatLine
 namespace IkkiStatBreakdown
 {
 	/**
-	 * Equipped : une case par type, vaisseau compris (UIkkiInventory::GetEquippedIds). Toujours les mêmes lignes, dans le même
+	 * Equipped : une case par type, vaisseau compris (UIkkiInventory::GetEquippedItems). Toujours les mêmes lignes, dans le même
 	 * ordre : deux équipements se comparent ligne à ligne.
 	 */
-	PROJECTIKKI_API TArray<FIkkiStatLine> Make(const UGameInstance& GameInstance, const TArray<FName>& Equipped);
+	PROJECTIKKI_API TArray<FIkkiStatLine> Make(const UGameInstance& GameInstance, const TArray<FIkkiItemInstance>& Equipped);
 }

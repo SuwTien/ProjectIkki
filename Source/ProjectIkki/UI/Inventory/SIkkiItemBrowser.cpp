@@ -29,6 +29,7 @@ namespace
 	/** Place de l'image, remplie par une photo d'avion ; une icône, plus petite et moins fine, y est centrée. */
 	constexpr float ItemBrowserPortraitSize = 380.f;
 	constexpr float ItemBrowserIconPortraitSize = 210.f;
+	constexpr float ItemBrowserSmallPortraitSize = 200.f;
 	constexpr float ItemBrowserRowIconSize = 60.f;
 	/** Deux filtres de front. */
 	constexpr float ItemBrowserFilterWidth = (ItemBrowserListWidth - IkkiUiStyle::Spacing) * 0.5f;
@@ -88,6 +89,7 @@ void SIkkiItemBrowser::Construct(const FArguments& InArgs)
 	OnClicked = InArgs._OnClicked;
 	MakeStats = InArgs._MakeStats;
 	bPreviewOnHover = InArgs._PreviewOnHover;
+	bSmallPortrait = InArgs._SmallPortrait;
 
 	ChildSlot
 	[
@@ -186,6 +188,7 @@ void SIkkiItemBrowser::FillList()
 TSharedRef<SWidget> SIkkiItemBrowser::MakeDetail(int32 Index)
 {
 	const FIkkiBrowserEntry& Entry = Entries[Index];
+	const float PlaceSize = bSmallPortrait ? ItemBrowserSmallPortraitSize : ItemBrowserPortraitSize;
 	const TSharedRef<SVerticalBox> Detail = SNew(SVerticalBox)
 		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
 		[
@@ -193,6 +196,7 @@ TSharedRef<SWidget> SIkkiItemBrowser::MakeDetail(int32 Index)
 			.Text(FText::FromString(Entry.Name + TEXT(" ") + Entry.Level))
 			.Font(IkkiUiStyle::HeadingFont())
 			.ColorAndOpacity(IkkiUiStyle::Accent())
+			.Justification(ETextJustify::Center).AutoWrapText(true)
 		]
 		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
 		[
@@ -200,10 +204,10 @@ TSharedRef<SWidget> SIkkiItemBrowser::MakeDetail(int32 Index)
 		]
 		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
 		[
-			SNew(SBox).HeightOverride(ItemBrowserPortraitSize).VAlign(VAlign_Center)
+			SNew(SBox).HeightOverride(PlaceSize).VAlign(VAlign_Center)
 			[
 				SNew(SIkkiItemPortrait)
-				.Size(IkkiIconLibrary::IsColored(Entry.Icon) ? ItemBrowserPortraitSize : ItemBrowserIconPortraitSize)
+				.Size(IkkiIconLibrary::IsColored(Entry.Icon) ? PlaceSize : FMath::Min(PlaceSize, ItemBrowserIconPortraitSize))
 				.IconName(Entry.Icon)
 				.Color(Entry.Color)
 				.PhotoTint(Entry.Tint)

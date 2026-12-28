@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Data/IkkiItemInstance.h"
 #include "IkkiLoadout.generated.h"
 
 class UGameInstance;
@@ -15,9 +16,9 @@ struct FIkkiLoadout
 	UPROPERTY()
 	FString AircraftClasses;
 
-	/** Un identifiant par type d'objet (None = case vide). */
+	/** Un exemplaire par type d'objet, avec ses bonus (None = case vide). */
 	UPROPERTY()
-	TArray<FName> Equipped;
+	TArray<FIkkiItemInstance> Equipped;
 
 	/** Niveau du pilote. */
 	UPROPERTY()

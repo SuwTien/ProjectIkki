@@ -81,7 +81,7 @@ void UIkkiCannonComponent::FireOnce()
 	{
 		if (UIkkiHealthComponent* Health = HitActor->FindComponentByClass<UIkkiHealthComponent>())
 		{
-			Health->ApplyDamage(Settings.Damage * UIkkiSkillComponent::GetBuffStats(GetOwner()).DamageFactor, GetOwner());
+			Health->ApplyDamage(UIkkiSkillComponent::GetBuffStats(GetOwner()).GetDamage(Settings.Damage, Settings.AttackBonus), GetOwner());
 		}
 	}
 
@@ -132,7 +132,7 @@ void UIkkiCannonComponent::ServerFire_Implementation(AActor* HitActor, FVector_N
 	{
 		if (UIkkiHealthComponent* Health = HitActor->FindComponentByClass<UIkkiHealthComponent>())
 		{
-			Health->ApplyDamage(Settings.Damage * UIkkiSkillComponent::GetBuffStats(GetOwner()).DamageFactor, GetOwner());
+			Health->ApplyDamage(UIkkiSkillComponent::GetBuffStats(GetOwner()).GetDamage(Settings.Damage, Settings.AttackBonus), GetOwner());
 		}
 	}
 	MulticastShot(HitActor, MissEnd);

@@ -3,6 +3,7 @@
 #include "Data/IkkiItemDefinition.h"
 #include "Data/IkkiStatDefinition.h"
 #include "Engine/GameInstance.h"
+#include "Inventory/IkkiItemBonusMath.h"
 #include "Inventory/IkkiItemCatalog.h"
 #include "Progression/IkkiProgressionRules.h"
 #include "Skills/IkkiSkillCatalog.h"
@@ -10,7 +11,7 @@
 FName FIkkiLoadout::GetShipId() const
 {
 	constexpr int32 ShipIndex = static_cast<int32>(EIkkiItemType::Ship);
-	return Equipped.IsValidIndex(ShipIndex) ? Equipped[ShipIndex] : NAME_None;
+	return Equipped.IsValidIndex(ShipIndex) ? Equipped[ShipIndex].Id : FName();
 }
 
 FIkkiLoadout IkkiLoadoutCheck::Validate(const FIkkiLoadout& Requested, const UGameInstance& GameInstance)
@@ -19,7 +20,7 @@ FIkkiLoadout IkkiLoadoutCheck::Validate(const FIkkiLoadout& Requested, const UGa
 	constexpr int32 SlotCount = IkkiEquipmentSlotCount;
 	auto FindInSlot = [Catalog, &Requested](int32 Type) -> const FIkkiItemDefinition*
 	{
-		const FIkkiItemDefinition* Item = Catalog && Requested.Equipped.IsValidIndex(Type) ? Catalog->Find(Requested.Equipped[Type]) : nullptr;
+		const FIkkiItemDefinition* Item = Catalog && Requested.Equipped.IsValidIndex(Type) ? Catalog->Find(Requested.Equipped[Type].Id) : nullptr;
 		return Item && static_cast<int32>(Item->Type) == Type ? Item : nullptr;
 	};
 
@@ -29,13 +30,13 @@ FIkkiLoadout IkkiLoadoutCheck::Validate(const FIkkiLoadout& Requested, const UGa
 
 	FIkkiLoadout Checked;
 	Checked.AircraftClasses = Classes;
-	Checked.Equipped.Init(NAME_None, SlotCount);
+	Checked.Equipped.Init(FIkkiItemInstance(), SlotCount);
 	for (int32 Type = 0; Type < SlotCount; ++Type)
 	{
 		const FIkkiItemDefinition* Item = FindInSlot(Type);
 		if (Item && (Item == Ship || Item->FitsClass(Classes)))
 		{
-			Checked.Equipped[Type] = Item->Id;
+			Checked.Equipped[Type] = FIkkiItemInstance(Item->Id, IkkiItemBonusMath::Validate(GameInstance, *Item, Requested.Equipped[Type].Bonuses));
 		}
 	}
 	// Progression : dans les limites des règles (niveau maximum, points gagnés à ce niveau).

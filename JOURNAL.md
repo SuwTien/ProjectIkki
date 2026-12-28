@@ -609,3 +609,11 @@
 - Ced (14h08), après essai : l'inclinaison gauche-droite et le comportement en strafe sont bons, mais ça bouge un peu trop vite ; en haut-bas l'avion paraît figé ; le cercle de la souris peut être plus grand.
 - Réglé, chiffres de Claude, à tester : l'avion se penche un quart moins vite, en virage comme en strafe (la vitesse de glissade ne change pas : Ced précise que c'est l'effet visuel, 14h09) ; le nez du modèle se lève ou plonge jusqu'à 20° (`MaxVisualPitch`, visuel seulement, vu aussi par les autres joueurs) ; cercle à 80 % de la hauteur de l'écran au lieu de 66. Le curseur garde la même vitesse à l'écran, il faut donc aller un peu plus loin pour virer à fond.
 - Ced (14h13), après essai : « j'aime beaucoup », ralentir encore un tout petit peu la vitesse du « barrel ». Compris comme le tonneau : un tour en 0,6 s au lieu de 0,5, écart sur le côté inchangé (5,4 m, donc 14,2 m/s au lieu de 17). L'esquive dure donc 0,1 s de plus. À tester.
+
+## Étape 37 : préfixes, suffixes et enchantements (28/12/2026, à tester par Ced)
+- Demandé par Ced (14h05) : coder d'abord les tables et la mécanique, équilibrer quand les compétences et le reste seront là. Tout se règle dans Excel : `Affixes.csv`, `ChancesAffixes.csv`, `Enchantements.csv`, `NiveauxEnchantement.csv`.
+- Chaque pièce, vaisseau compris, garde ses propres bonus. Un préfixe et un suffixe se tirent au butin et à l'atelier ; on enchante à la nouvelle boutique Enchanteur, en choisissant la stat. Tout s'additionne, défense et évasion plafonnées comme avant.
+- Déjà décidé par Ced (27/12) : on choisit la stat, un raté ne fait rien perdre à la pièce (colonne Perte à 0).
+- Choix de Claude, provisoires : +5 au maximum, réussite 100/100/80/65/50 %, matériaux et crédits dépensés même si c'est raté ; 30 % de chances d'un préfixe et autant d'un suffixe au butin, 60 % à l'atelier, jamais sur un objet acheté ; une boutique à part plutôt que dans l'Atelier ; l'attaque, la cadence, la précision et l'angle d'une arme ne servent qu'à cette arme.
+- Les anciennes sauvegardes se relisent : leurs objets n'ont simplement aucun bonus.
+- Rien n'a été vu à l'écran ni essayé à deux.

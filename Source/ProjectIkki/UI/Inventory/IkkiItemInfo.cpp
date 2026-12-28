@@ -4,6 +4,7 @@
 #include "Core/IkkiNumberText.h"
 #include "Engine/GameInstance.h"
 #include "Inventory/IkkiInventory.h"
+#include "Inventory/IkkiItemBonusMath.h"
 #include "Inventory/IkkiItemCatalog.h"
 #include "Inventory/IkkiItemEffects.h"
 #include "UI/Inventory/IkkiShipSheetInfo.h"
@@ -44,16 +45,19 @@ namespace
 	}
 }
 
-FIkkiInfoCard IkkiItemInfo::Make(const FIkkiItemDefinition& Item, const UIkkiInventory* Inventory)
+FIkkiInfoCard IkkiItemInfo::Make(const FIkkiItemDefinition& Item, const UIkkiInventory* Inventory, const FIkkiItemBonuses* Bonuses)
 {
 	const bool bPart = Item.Type < EIkkiItemType::Material && Item.Type != EIkkiItemType::Ship;
 	const FIkkiItemDefinition* Mounted = bPart && Inventory ? Inventory->GetItem({ EIkkiSlotPlace::Equipment, static_cast<int32>(Item.Type) }) : nullptr;
 	const bool bFits = !bPart || !Inventory || Inventory->FitsAircraft(Item);
 	const bool bCompare = Mounted && Mounted->Id != Item.Id && bFits;
 
+	const UGameInstance* GameInstance = Inventory ? Inventory->GetGameInstance() : nullptr;
+	const FString Name = Bonuses ? IkkiItemBonusMath::MakeName(GameInstance, Item, *Bonuses) : Item.Name;
+
 	FIkkiInfoCard Info;
-	Info.Key = Item.Id.ToString() + TEXT("|") + (Mounted ? Mounted->Id.ToString() : FString());
-	Info.Title = Item.Type == EIkkiItemType::Material ? Item.Name : Item.Name + TEXT(" ") + IkkiLevelText::Make(Item.Level);
+	Info.Key = Item.Id.ToString() + TEXT("|") + Name + TEXT("|") + (Mounted ? Mounted->Id.ToString() : FString());
+	Info.Title = Item.Type == EIkkiItemType::Material ? Name : Name + TEXT(" ") + IkkiLevelText::Make(Item.Level);
 	Info.IconName = Item.Icon;
 	Info.IconColor = Item.Color;
 	Info.IconPhotoTint = Item.Tint;
@@ -63,11 +67,18 @@ FIkkiInfoCard IkkiItemInfo::Make(const FIkkiItemDefinition& Item, const UIkkiInv
 
 	if (Item.Type == EIkkiItemType::Ship)
 	{
-		Info.Lines = IkkiShipSheetInfo::MakeLines(Inventory ? Inventory->GetGameInstance() : nullptr, Item.Id);
+		Info.Lines = IkkiShipSheetInfo::MakeLines(GameInstance, Item.Id);
 	}
 	else
 	{
 		AddItemEffectLines(Info, Item, bCompare ? Mounted : nullptr);
+	}
+	if (GameInstance && Bonuses)
+	{
+		for (const FIkkiBonusLine& Bonus : IkkiItemBonusMath::MakeLines(*GameInstance, Item, *Bonuses))
+		{
+			Info.Lines.Add({ Bonus.Name, FString(), Bonus.Value, IkkiUiStyle::Gain() });
+		}
 	}
 	Info.Lines.Add({ TEXT("Prix"), FString::Printf(TEXT("%d cr\u00E9dits"), Item.Price) });
 

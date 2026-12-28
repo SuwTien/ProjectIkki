@@ -69,6 +69,8 @@ private:
 	FSlateColor GetIconColor() const;
 	FText GetShortName() const;
 	FText GetBottomText() const;
+	/** En haut de l'icône : une étoile par préfixe ou suffixe, puis « +2 » pour deux enchantements. */
+	FText GetBonusText() const;
 	/** Fiche au survol, avec les gestes possibles dans cette case ; rien si elle est vide. */
 	TOptional<FIkkiInfoCard> MakeInfo() const;
 	bool FitsAircraft(const FIkkiItemDefinition& Item) const;

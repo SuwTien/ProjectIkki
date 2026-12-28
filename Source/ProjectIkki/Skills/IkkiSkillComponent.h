@@ -16,6 +16,9 @@ struct FIkkiBuffStats
 	float EvasionChance = 0.f;
 	/** Salves de missiles par tir (Frénésie : 2 = tac, tac). */
 	int32 MissilesPerShot = 1;
+
+	/** Dégâts d'une munition : l'attaque de l'arme (en %) s'ajoute à celle de l'avion. */
+	float GetDamage(float WeaponDamage, float WeaponAttackBonus) const { return WeaponDamage * (DamageFactor + WeaponAttackBonus / 100.f); }
 };
 
 /** Un buff en cours, recopié à tous (effets et HUD). */

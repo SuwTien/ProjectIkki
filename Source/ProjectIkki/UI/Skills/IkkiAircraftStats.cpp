@@ -45,11 +45,11 @@ FString IkkiAircraftStats::Describe(const APawn* Pawn, const FString& Classes)
 	}
 	if (const UIkkiCannonComponent* Cannon = Pawn->FindComponentByClass<UIkkiCannonComponent>())
 	{
-		Lines.Add(FString::Printf(TEXT("D\u00E9g\u00E2ts canon : %d par balle"), FMath::RoundToInt(Cannon->Settings.Damage * Buffs.DamageFactor)));
+		Lines.Add(FString::Printf(TEXT("D\u00E9g\u00E2ts canon : %d par balle"), FMath::RoundToInt(Buffs.GetDamage(Cannon->Settings.Damage, Cannon->Settings.AttackBonus))));
 	}
 	if (const UIkkiMissileLauncherComponent* Launcher = Pawn->FindComponentByClass<UIkkiMissileLauncherComponent>())
 	{
-		Lines.Add(FString::Printf(TEXT("D\u00E9g\u00E2ts missile : %d (%d salve(s) par tir)"), FMath::RoundToInt(Launcher->Settings.Damage * Buffs.DamageFactor), Buffs.MissilesPerShot));
+		Lines.Add(FString::Printf(TEXT("D\u00E9g\u00E2ts missile : %d (%d salve(s) par tir)"), FMath::RoundToInt(Buffs.GetDamage(Launcher->Settings.Damage, Launcher->Settings.AttackBonus)), Buffs.MissilesPerShot));
 	}
 	if (const UIkkiLoadoutComponent* Loadout = Pawn->FindComponentByClass<UIkkiLoadoutComponent>())
 	{

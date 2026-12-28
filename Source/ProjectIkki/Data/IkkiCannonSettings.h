@@ -39,4 +39,8 @@ struct PROJECTIKKI_API FIkkiCannonSettings
 	/** Demi-angle du cercle de visée : la cible doit y être pour être touchée, en degrés. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Canon")
 	float AimHalfAngle = 4.f;
+
+	/** Attaque de l'arme elle-même (préfixe, suffixe, enchantements), en %. S'ajoute à celle de l'avion, du pilote et des buffs. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Canon")
+	float AttackBonus = 0.f;
 };

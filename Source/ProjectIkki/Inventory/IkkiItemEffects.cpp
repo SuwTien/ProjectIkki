@@ -5,6 +5,7 @@
 #include "Data/IkkiCannonSettings.h"
 #include "Data/IkkiFlightSettings.h"
 #include "Data/IkkiMissileSettings.h"
+#include "Progression/IkkiBonusStats.h"
 
 namespace
 {
@@ -37,6 +38,17 @@ namespace
 		Settings.HitChance = Item.Weapon.HitChance;
 		Settings.Range = Item.Weapon.Range * ItemEffectMToCm;
 		Settings.AimHalfAngle = Item.Weapon.Angle;
+	}
+
+	/** Bonus communs au canon et au missile ; Interval = temps entre deux tirs. */
+	template <typename TSettings>
+	void AddCommonBonuses(float FireRate, float Precision, const FIkkiBonusTotals& Weapon, TSettings& Settings, float& Interval)
+	{
+		Interval /= FMath::Max(0.2f, 1.f + (FireRate + Weapon.Get(EIkkiBonusStat::FireRate)) / 100.f);
+		Settings.HitChance += Precision + Weapon.Get(EIkkiBonusStat::Precision);
+		Settings.AimHalfAngle *= 1.f + Weapon.Get(EIkkiBonusStat::Angle) / 100.f;
+		Settings.Range *= 1.f + Weapon.Get(EIkkiBonusStat::Range) / 100.f;
+		Settings.AttackBonus = Weapon.Get(EIkkiBonusStat::Attack);
 	}
 
 	/** Électronique qui allonge la portée de verrouillage : le radar du chasseur. */
@@ -79,6 +91,16 @@ void IkkiItemEffects::SetWeapon(const FIkkiItemDefinition& Item, FIkkiMissileSet
 	Settings.Cooldown = Item.Weapon.Reload;
 	Settings.Speed = Item.Weapon.Speed * ItemEffectKmhToCmPerSecond;
 	Settings.TurnRate = Item.Weapon.TurnRate;
+}
+
+void IkkiItemEffects::AddWeaponBonuses(float FireRate, float Precision, const FIkkiBonusTotals& Weapon, FIkkiCannonSettings& Settings)
+{
+	AddCommonBonuses(FireRate, Precision, Weapon, Settings, Settings.FireInterval);
+}
+
+void IkkiItemEffects::AddWeaponBonuses(float FireRate, float Precision, const FIkkiBonusTotals& Weapon, FIkkiMissileSettings& Settings)
+{
+	AddCommonBonuses(FireRate, Precision, Weapon, Settings, Settings.Cooldown);
 }
 
 void IkkiItemEffects::SetEngine(const FIkkiItemDefinition& Item, FIkkiFlightSettings& Flight, FIkkiBoostSettings& Boost)

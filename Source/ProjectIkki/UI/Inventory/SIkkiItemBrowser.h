@@ -42,7 +42,7 @@ struct FIkkiBrowserEntry
 class PROJECTIKKI_API SIkkiItemBrowser : public SCompoundWidget
 {
 public:
-	SLATE_BEGIN_ARGS(SIkkiItemBrowser) : _GameInstance(nullptr), _PreviewOnHover(false) {}
+	SLATE_BEGIN_ARGS(SIkkiItemBrowser) : _GameInstance(nullptr), _PreviewOnHover(false), _SmallPortrait(false) {}
 		SLATE_ARGUMENT(UGameInstance*, GameInstance)
 		SLATE_ARGUMENT(TArray<FIkkiBrowserEntry>, Entries)
 		/** Stats d'une ligne ; par défaut, celles d'un objet (IkkiStatComparison). */
@@ -59,6 +59,8 @@ public:
 		SLATE_ARGUMENT(TFunction<void(int32)>, OnClicked)
 		/** Montre l'objet sous la souris, puis revient à celui qu'on a choisi : comparer sans cliquer. */
 		SLATE_ARGUMENT(bool, PreviewOnHover)
+		/** Image plus petite, pour une page qui a beaucoup à mettre dessous. */
+		SLATE_ARGUMENT(bool, SmallPortrait)
 	SLATE_END_ARGS()
 
 	void Construct(const FArguments& InArgs);
@@ -99,4 +101,5 @@ private:
 	FString Filter = TEXT("*");
 	int32 SelectedIndex = INDEX_NONE;
 	bool bPreviewOnHover = false;
+	bool bSmallPortrait = false;
 };

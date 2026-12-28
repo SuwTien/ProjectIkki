@@ -75,7 +75,7 @@ void SIkkiItemSlot::Construct(const FArguments& InArgs)
 			// Nombre d'une pile de matériaux en bas de l'icône.
 			MakeIcon(TAttribute<FSlateColor>(this, &SIkkiItemSlot::GetIconColor), TAttribute<FText>(this, &SIkkiItemSlot::GetShortName),
 				TAttribute<FName>::CreateLambda([this]() { const FIkkiItemDefinition* Item = GetItem(); return Item ? Item->Icon : FName(); }),
-				TAttribute<FText>(this, &SIkkiItemSlot::GetBottomText))
+				TAttribute<FText>(this, &SIkkiItemSlot::GetBottomText), TAttribute<FText>(this, &SIkkiItemSlot::GetBonusText))
 		]
 	];
 }
@@ -91,6 +91,17 @@ FText SIkkiItemSlot::GetBottomText() const
 	const UIkkiInventory* Owner = Inventory.Get();
 	const int32 Count = Owner ? Owner->GetCount(SlotRef) : 0;
 	return Count > 1 ? FText::AsNumber(Count) : FText::GetEmpty();
+}
+
+FText SIkkiItemSlot::GetBonusText() const
+{
+	const FIkkiItemBonuses Bonuses = Inventory.IsValid() ? Inventory->GetInstance(SlotRef).Bonuses : FIkkiItemBonuses();
+	FString Text = FString(Bonuses.Prefix.IsNone() ? TEXT("") : TEXT("*")) + (Bonuses.Suffix.IsNone() ? TEXT("") : TEXT("*"));
+	if (!Bonuses.Enchants.IsEmpty())
+	{
+		Text += FString::Printf(TEXT("+%d"), Bonuses.Enchants.Num());
+	}
+	return FText::FromString(Text);
 }
 
 FText SIkkiItemSlot::MakeShortName(const FString& Name, const FString& Letters)
@@ -148,7 +159,8 @@ TOptional<FIkkiInfoCard> SIkkiItemSlot::MakeInfo() const
 	{
 		return TOptional<FIkkiInfoCard>();
 	}
-	FIkkiInfoCard Info = IkkiItemInfo::Make(*Item, Inventory.Get());
+	const FIkkiItemBonuses Bonuses = Inventory->GetInstance(SlotRef).Bonuses;
+	FIkkiInfoCard Info = IkkiItemInfo::Make(*Item, Inventory.Get(), &Bonuses);
 	// Ce qu'on peut faire de l'objet dans cette case.
 	const bool bPart = Item->Type < EIkkiItemType::Material && Item->Type != EIkkiItemType::Ship;
 	if (SlotRef.IsEquipment())

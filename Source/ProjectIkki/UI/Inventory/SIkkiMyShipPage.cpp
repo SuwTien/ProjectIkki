@@ -1,6 +1,7 @@
 #include "UI/Inventory/SIkkiMyShipPage.h"
 
 #include "Engine/GameInstance.h"
+#include "Inventory/IkkiItemBonusMath.h"
 #include "Inventory/IkkiStatBreakdown.h"
 #include "Progression/IkkiProgression.h"
 #include "UI/Inventory/SIkkiPartCard.h"
@@ -157,20 +158,22 @@ void SIkkiMyShipPage::RefreshStats()
 	}
 	FString Caption = bCanEquip ? TEXT("Tout s'additionne : l'avion, tes points et tes pi\u00E8ces")
 		: TEXT("En vol, on ne change pas ses pi\u00E8ces : reviens en ville");
-	TArray<FName> Equipped = Inventory->GetEquippedIds();
+	TArray<FIkkiItemInstance> Equipped = Inventory->GetEquippedItems();
 	const TArray<FIkkiStatLine> Current = IkkiStatBreakdown::Make(*GameInstance, Equipped);
 	TArray<FIkkiStatLine> Preview;
 	if (const FIkkiItemDefinition* Part = GetHoveredPart())
 	{
+		const FIkkiItemInstance Hovered = Inventory->GetInstance(HoveredSlot.GetValue());
+		const FString Name = IkkiItemBonusMath::MakeName(GameInstance.Get(), *Part, Hovered.Bonuses);
 		if (Inventory->FitsAircraft(*Part))
 		{
-			Caption = FString::Printf(TEXT("Si tu montes : %s (%s)"), *Part->Name, bCanEquip ? TEXT("double-clic") : TEXT("en ville seulement"));
-			Equipped[static_cast<int32>(Part->Type)] = Part->Id;
+			Caption = FString::Printf(TEXT("Si tu montes : %s (%s)"), *Name, bCanEquip ? TEXT("double-clic") : TEXT("en ville seulement"));
+			Equipped[static_cast<int32>(Part->Type)] = Hovered;
 			Preview = IkkiStatBreakdown::Make(*GameInstance, Equipped);
 		}
 		else
 		{
-			Caption = FString::Printf(TEXT("%s : pas pour ton avion"), *Part->Name);
+			Caption = FString::Printf(TEXT("%s : pas pour ton avion"), *Name);
 		}
 	}
 	StatsView->Show(Caption, Current, Preview);

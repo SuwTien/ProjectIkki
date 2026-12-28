@@ -34,7 +34,7 @@ void SIkkiShopPage::Construct(const FArguments& InArgs)
 			}
 			const bool bDimmed = DoesNotFit(*InArgs._Inventory, Item);
 			if (First == INDEX_NONE && !bDimmed && IkkiShopPurchase::IsForSale(InArgs._Inventory, Item)
-				&& !InArgs._Inventory->GetEquippedIds().Contains(Item.Id))
+				&& !InArgs._Inventory->IsEquipped(Item.Id))
 			{
 				First = Entries.Num();
 			}

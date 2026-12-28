@@ -3,6 +3,7 @@
 #include "Core/IkkiLevelText.h"
 #include "Engine/GameInstance.h"
 #include "Inventory/IkkiInventory.h"
+#include "Inventory/IkkiItemBonusMath.h"
 #include "Inventory/IkkiItemCatalog.h"
 #include "Progression/IkkiProgression.h"
 #include "UI/Inventory/SIkkiItemBrowser.h"
@@ -75,12 +76,12 @@ void SIkkiShipsPage::PilotShip(int32 ShipIndex)
 TSharedRef<SWidget> SIkkiShipsPage::MakeFooter(int32 ShipIndex) const
 {
 	TArray<FString> Parts;
-	for (const FName PartId : Inventory->GetShipParts(ShipIndex))
+	for (const FIkkiItemInstance& Mounted : Inventory->GetShipParts(ShipIndex))
 	{
-		const FIkkiItemDefinition* Part = Catalog->Find(PartId);
+		const FIkkiItemDefinition* Part = Catalog->Find(Mounted.Id);
 		if (Part && Part->Type != EIkkiItemType::Ship)
 		{
-			Parts.Add(Part->Name);
+			Parts.Add(IkkiItemBonusMath::MakeName(Inventory->GetGameInstance(), *Part, Mounted.Bonuses));
 		}
 	}
 	const FString PartsText = Parts.IsEmpty() ? FString(TEXT("aucune pi\u00E8ce")) : FString::Join(Parts, TEXT(", "));

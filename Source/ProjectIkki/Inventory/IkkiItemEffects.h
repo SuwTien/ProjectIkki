@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "Data/IkkiItemDefinition.h"
 
+struct FIkkiBonusTotals;
 struct FIkkiBoostSettings;
 struct FIkkiCannonSettings;
 struct FIkkiFlightSettings;
@@ -53,6 +54,13 @@ namespace IkkiItemEffects
 	/** Donne au canon ou au lance-missiles de l'avion toutes les stats de l'arme montée, dans les unités du moteur. */
 	PROJECTIKKI_API void SetWeapon(const FIkkiItemDefinition& Item, FIkkiCannonSettings& Settings);
 	PROJECTIKKI_API void SetWeapon(const FIkkiItemDefinition& Item, FIkkiMissileSettings& Settings);
+
+	/**
+	 * Après SetWeapon : ajoute à l'arme la cadence et la précision (en %) de l'avion et du pilote, et ses propres bonus
+	 * (préfixe, suffixe, enchantements). Tout s'additionne.
+	 */
+	PROJECTIKKI_API void AddWeaponBonuses(float FireRate, float Precision, const FIkkiBonusTotals& Weapon, FIkkiCannonSettings& Settings);
+	PROJECTIKKI_API void AddWeaponBonuses(float FireRate, float Precision, const FIkkiBonusTotals& Weapon, FIkkiMissileSettings& Settings);
 
 	/** Donne à l'avion les quatre vitesses, les quatre maniabilités et la durée du boost du moteur monté. */
 	PROJECTIKKI_API void SetEngine(const FIkkiItemDefinition& Item, FIkkiFlightSettings& Flight, FIkkiBoostSettings& Boost);

@@ -58,4 +58,8 @@ struct PROJECTIKKI_API FIkkiMissileSettings
 	/** Demi-angle d'acquisition : la cible verrouillée doit y être au moment du tir, en degrés. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Missile")
 	float AimHalfAngle = 4.f;
+
+	/** Attaque de l'arme elle-même (préfixe, suffixe, enchantements), en %. S'ajoute à celle de l'avion, du pilote et des buffs. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Missile")
+	float AttackBonus = 0.f;
 };

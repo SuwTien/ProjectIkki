@@ -70,9 +70,9 @@ void UIkkiMissileLauncherComponent::LaunchMissile(float SideOffset)
 	const FVector Start = OwningActor->GetActorLocation() + Forward * 350.f - OwningActor->GetActorUpVector() * 80.f
 		+ OwningActor->GetActorRightVector() * SideOffset;
 
-	// Buff d'attaque : dégâts en plus.
+	// Attaque de l'arme, de l'avion et des buffs : dégâts en plus.
 	FIkkiMissileSettings ShotSettings = Settings;
-	ShotSettings.Damage *= UIkkiSkillComponent::GetBuffStats(OwningActor).DamageFactor;
+	ShotSettings.Damage = UIkkiSkillComponent::GetBuffStats(OwningActor).GetDamage(Settings.Damage, Settings.AttackBonus);
 
 	FActorSpawnParameters Params;
 	Params.Owner = GetOwner();

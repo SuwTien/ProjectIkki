@@ -8,6 +8,7 @@
 #include "Data/IkkiMissileSettings.h"
 #include "Data/IkkiShipSheet.h"
 #include "Data/IkkiStatDefinition.h"
+#include "Inventory/IkkiItemBonusMath.h"
 #include "Inventory/IkkiLoadout.h"
 #include "IkkiLoadoutComponent.generated.h"
 
@@ -37,7 +38,7 @@ public:
 	/** Fiche du vaisseau piloté. */
 	const FIkkiShipSheet& GetShipSheet() const;
 
-	/** Valeur d'une stat : avion + points du pilote (en %, sauf vie, bouclier et Flux). */
+	/** Valeur d'une stat : avion + points du pilote + bonus des pièces (en %, sauf vie, bouclier et Flux). */
 	float GetStatValue(EIkkiStat Stat) const;
 
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
@@ -62,6 +63,9 @@ private:
 
 	UPROPERTY(ReplicatedUsing = OnRep_Loadout)
 	FIkkiLoadout Loadout;
+
+	/** Préfixes, suffixes et enchantements des pièces montées, recalculés à chaque équipement reçu. */
+	FIkkiEquipmentBonuses Bonuses;
 
 	// Valeurs de base, relevées au démarrage avant tout objet.
 	FIkkiFlightSettings BaseFlight;

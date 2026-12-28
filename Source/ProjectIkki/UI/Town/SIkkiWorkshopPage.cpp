@@ -2,14 +2,13 @@
 
 #include "Inventory/IkkiCrafting.h"
 #include "Inventory/IkkiInventory.h"
+#include "Inventory/IkkiItemBonusMath.h"
 #include "Inventory/IkkiItemCatalog.h"
 #include "Inventory/IkkiRecipeCatalog.h"
-#include "UI/Inventory/IkkiItemInfo.h"
 #include "UI/Inventory/SIkkiItemBrowser.h"
 #include "UI/Kit/IkkiUiStyle.h"
 #include "UI/Town/IkkiShopWidgets.h"
 #include "UI/Town/SIkkiShopFrame.h"
-#include "Widgets/Layout/SBox.h"
 #include "Widgets/SBoxPanel.h"
 
 namespace
@@ -91,23 +90,8 @@ const TCHAR* SIkkiWorkshopPage::GetProblem(int32 RecipeIndex) const
 TSharedRef<SWidget> SIkkiWorkshopPage::MakeFooter(int32 RecipeIndex)
 {
 	const FIkkiRecipe& Recipe = *GetRecipe(RecipeIndex);
-	// « Ferraille 3 / 5 » : ce qu'on a sur ce qu'il faut.
-	const TSharedRef<SVerticalBox> Lines = SNew(SVerticalBox);
-	for (const TPair<FName, int32>& Ingredient : Recipe.Ingredients)
-	{
-		const FIkkiItemDefinition* Item = Catalog.IsValid() ? Catalog->Find(Ingredient.Key) : nullptr;
-		Lines->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 4.f)
-		[
-			SNew(SBox).ToolTip(IkkiItemInfo::MakeToolTip(Ingredient.Key, Inventory.Get()))
-			[
-				IkkiShopWidgets::MakeLine(FText::FromString(Item ? Item->Name : Ingredient.Key.ToString()),
-					TAttribute<FText>::CreateLambda([WeakInventory = Inventory, Id = Ingredient.Key, Needed = Ingredient.Value]()
-					{
-						return FText::FromString(FString::Printf(TEXT("%d / %d"), WeakInventory.IsValid() ? WeakInventory->CountOf(Id) : 0, Needed));
-					}))
-			]
-		];
-	}
+	const TSharedRef<SVerticalBox> Lines = SNew(SVerticalBox)
+		+ SVerticalBox::Slot().AutoHeight()[ IkkiShopWidgets::MakeIngredients(Recipe, Inventory.Get()) ];
 	Lines->AddSlot().AutoHeight().Padding(0.f, IkkiUiStyle::Spacing, 0.f, 0.f)
 	[
 		IkkiShopWidgets::MakeAction(IkkiShopWidgets::MakePrice(Recipe.Credits), TEXT("Fabriquer"),
@@ -123,6 +107,13 @@ void SIkkiWorkshopPage::CraftRecipe(int32 RecipeIndex)
 	{
 		return;
 	}
-	const TCHAR* Problem = DescribeCraftProblem(IkkiCrafting::Craft(*Inventory, *Recipe));
-	LastResult = Problem ? Problem : TEXT("Fabriqu\u00E9, rang\u00E9 dans le sac");
+	FIkkiItemInstance Made;
+	if (const TCHAR* Problem = DescribeCraftProblem(IkkiCrafting::Craft(*Inventory, *Recipe, Made)))
+	{
+		LastResult = Problem;
+		return;
+	}
+	const FIkkiItemDefinition* Item = GetResult(RecipeIndex);
+	const FString Name = Item ? IkkiItemBonusMath::MakeName(Inventory->GetGameInstance(), *Item, Made.Bonuses) : Made.Id.ToString();
+	LastResult = FString::Printf(TEXT("%s : fabriqu\u00E9, rang\u00E9 dans le sac"), *Name);
 }

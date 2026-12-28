@@ -1,9 +1,15 @@
 #include "UI/Town/IkkiShopWidgets.h"
 
 #include "Core/IkkiLevelText.h"
+#include "Engine/GameInstance.h"
+#include "Inventory/IkkiInventory.h"
+#include "Inventory/IkkiItemCatalog.h"
+#include "Inventory/IkkiRecipeCatalog.h"
+#include "UI/Inventory/IkkiItemInfo.h"
 #include "UI/Kit/IkkiUiStyle.h"
 #include "UI/Kit/SIkkiButton.h"
 #include "Widgets/Layout/SBorder.h"
+#include "Widgets/Layout/SBox.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/Text/STextBlock.h"
 
@@ -39,6 +45,28 @@ TSharedRef<SWidget> IkkiShopWidgets::MakeLine(const FText& Label, const TAttribu
 				SNew(STextBlock).Text(Value).Font(IkkiUiStyle::BodyFont()).ColorAndOpacity(IkkiUiStyle::Text())
 			]
 		];
+}
+
+TSharedRef<SWidget> IkkiShopWidgets::MakeIngredients(const FIkkiRecipe& Cost, UIkkiInventory* Inventory)
+{
+	const TSharedRef<SVerticalBox> Lines = SNew(SVerticalBox);
+	const UIkkiItemCatalog* Catalog = Inventory ? Inventory->GetGameInstance()->GetSubsystem<UIkkiItemCatalog>() : nullptr;
+	for (const TPair<FName, int32>& Ingredient : Cost.Ingredients)
+	{
+		const FIkkiItemDefinition* Item = Catalog ? Catalog->Find(Ingredient.Key) : nullptr;
+		Lines->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 4.f)
+		[
+			SNew(SBox).ToolTip(IkkiItemInfo::MakeToolTip(Ingredient.Key, Inventory))
+			[
+				MakeLine(FText::FromString(Item ? Item->Name : Ingredient.Key.ToString()),
+					TAttribute<FText>::CreateLambda([WeakInventory = TWeakObjectPtr<UIkkiInventory>(Inventory), Id = Ingredient.Key, Needed = Ingredient.Value]()
+					{
+						return FText::FromString(FString::Printf(TEXT("%d / %d"), WeakInventory.IsValid() ? WeakInventory->CountOf(Id) : 0, Needed));
+					}))
+			]
+		];
+	}
+	return Lines;
 }
 
 TSharedRef<SWidget> IkkiShopWidgets::MakeAction(const TAttribute<FText>& Price, const TCHAR* ActionLabel, const FSimpleDelegate& OnAction,
