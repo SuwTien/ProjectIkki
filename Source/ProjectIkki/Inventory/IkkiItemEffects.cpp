@@ -1,7 +1,9 @@
 #include "Inventory/IkkiItemEffects.h"
 
 #include "Core/IkkiNumberText.h"
+#include "Data/IkkiBoostSettings.h"
 #include "Data/IkkiCannonSettings.h"
+#include "Data/IkkiFlightSettings.h"
 #include "Data/IkkiMissileSettings.h"
 
 namespace
@@ -9,13 +11,20 @@ namespace
 	constexpr float ItemEffectMToCm = 100.f;
 	constexpr float ItemEffectKmhToCmPerSecond = 100000.f / 3600.f;
 
+	FIkkiItemEffect MakeMainEffect(const TCHAR* Name, float Value, const FString& Unit)
+	{
+		FIkkiItemEffect Effect{ Name, Value, Unit };
+		Effect.bMain = true;
+		return Effect;
+	}
+
 	/** Début de la fiche d'une arme, le même pour un canon et un missile. */
 	TArray<FIkkiItemEffect> MakeWeaponEffects(const TCHAR* DamageName, const FIkkiItemDefinition& Item)
 	{
 		FIkkiItemEffect Shots;
 		Shots.Name = TEXT("Tirs");
 		Shots.Text = FString::Printf(TEXT("%d x %d"), Item.Weapon.Shots, Item.Weapon.Rounds);
-		return { Shots, { DamageName, Item.Value }, { TEXT("Probabilit\u00E9 de toucher"), Item.Weapon.HitChance, TEXT("%") } };
+		return { Shots, MakeMainEffect(DamageName, Item.Value, FString()), { TEXT("Probabilit\u00E9 de toucher"), Item.Weapon.HitChance, TEXT("%") } };
 	}
 
 	/** Réglages communs au canon et au missile. */
@@ -47,9 +56,6 @@ void IkkiItemEffects::Apply(const FIkkiItemDefinition& Item, FIkkiLoadoutStats& 
 	case EIkkiItemType::Missile:
 		Stats.MissileDamage = Item.Value;
 		break;
-	case EIkkiItemType::Engine:
-		Stats.SpeedFactor = FMath::Max(0.2f, Item.Value / 100.f);
-		break;
 	case EIkkiItemType::Electronics:
 		if (IsRadar(Item))
 		{
@@ -73,6 +79,21 @@ void IkkiItemEffects::SetWeapon(const FIkkiItemDefinition& Item, FIkkiMissileSet
 	Settings.Cooldown = Item.Weapon.Reload;
 	Settings.Speed = Item.Weapon.Speed * ItemEffectKmhToCmPerSecond;
 	Settings.TurnRate = Item.Weapon.TurnRate;
+}
+
+void IkkiItemEffects::SetEngine(const FIkkiItemDefinition& Item, FIkkiFlightSettings& Flight, FIkkiBoostSettings& Boost)
+{
+	const FIkkiEngineStats& Engine = Item.Engine;
+	Flight.SlowSpeed = Engine.SlowSpeed * ItemEffectKmhToCmPerSecond;
+	Flight.NormalSpeed = Item.Value * ItemEffectKmhToCmPerSecond;
+	Flight.FastSpeed = Engine.FastSpeed * ItemEffectKmhToCmPerSecond;
+	Boost.BoostSpeed = Engine.BoostSpeed * ItemEffectKmhToCmPerSecond;
+	Flight.SlowTurnRate = Engine.SlowTurn;
+	Flight.NormalTurnRate = Engine.NormalTurn;
+	Flight.FastTurnRate = Engine.FastTurn;
+	Flight.BoostTurnRate = Engine.BoostTurn;
+	Boost.MaxReserve = Engine.BoostTime;
+	Boost.RechargeRate = Engine.BoostTime / Engine.BoostReload;
 }
 
 FString FIkkiItemEffect::GetValueText() const
@@ -107,7 +128,22 @@ TArray<FIkkiItemEffect> IkkiItemEffects::GetEffects(const FIkkiItemDefinition& I
 		Effects.Add({ TEXT("Angle d'acquisition"), Item.Weapon.Angle, TEXT("\u00B0") });
 		return Effects;
 	}
-	case EIkkiItemType::Engine: return { { TEXT("Vitesse"), Item.Value, TEXT("%") } };
+	case EIkkiItemType::Engine:
+	{
+		const TCHAR* const Kmh = TEXT("km/h");
+		const TCHAR* const Turn = TEXT("\u00B0/s");
+		return {
+			{ TEXT("Vitesse basse"), Item.Engine.SlowSpeed, Kmh },
+			MakeMainEffect(TEXT("Vitesse normale"), Item.Value, Kmh),
+			{ TEXT("Vitesse haute"), Item.Engine.FastSpeed, Kmh },
+			{ TEXT("Vitesse en boost"), Item.Engine.BoostSpeed, Kmh },
+			{ TEXT("Maniabilit\u00E9 basse"), Item.Engine.SlowTurn, Turn },
+			{ TEXT("Maniabilit\u00E9 normale"), Item.Engine.NormalTurn, Turn },
+			{ TEXT("Maniabilit\u00E9 haute"), Item.Engine.FastTurn, Turn },
+			{ TEXT("Maniabilit\u00E9 en boost"), Item.Engine.BoostTurn, Turn },
+			{ TEXT("Dur\u00E9e du boost"), Item.Engine.BoostTime, TEXT("s") },
+			{ TEXT("Recharge du boost"), Item.Engine.BoostReload, TEXT("s"), false, true } };
+	}
 	case EIkkiItemType::Electronics:
 		return IsRadar(Item) ? TArray<FIkkiItemEffect>{ { TEXT("Port\u00E9e de verrouillage"), Item.Value, TEXT("%"), true } } : TArray<FIkkiItemEffect>();
 	default: return {};
@@ -123,6 +159,7 @@ FString IkkiItemEffects::GetEffectText(const FIkkiItemDefinition& Item)
 	default: break;
 	}
 	const TArray<FIkkiItemEffect> Effects = GetEffects(Item);
-	const FIkkiItemEffect* Main = Effects.FindByPredicate([](const FIkkiItemEffect& Effect) { return Effect.Text.IsEmpty(); });
+	const FIkkiItemEffect* Main = Effects.FindByPredicate([](const FIkkiItemEffect& Effect) { return Effect.bMain; });
+	Main = Main || Effects.IsEmpty() ? Main : &Effects[0];
 	return Main ? Main->Name + TEXT(" ") + Main->GetValueText() : FString(TEXT("Effet \u00E0 venir"));
 }

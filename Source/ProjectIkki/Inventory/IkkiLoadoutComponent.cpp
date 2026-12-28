@@ -7,6 +7,7 @@
 #include "Core/IkkiNetLibrary.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
+#include "Flight/IkkiBoostComponent.h"
 #include "Flight/IkkiFlightComponent.h"
 #include "Flight/IkkiHullComponent.h"
 #include "Inventory/IkkiInventory.h"
@@ -51,6 +52,10 @@ void UIkkiLoadoutComponent::BeginPlay()
 	if (const UIkkiFlightComponent* Flight = OwningActor->FindComponentByClass<UIkkiFlightComponent>())
 	{
 		BaseFlight = Flight->Settings;
+	}
+	if (const UIkkiBoostComponent* Boost = OwningActor->FindComponentByClass<UIkkiBoostComponent>())
+	{
+		BaseBoost = Boost->Settings;
 	}
 	if (const UIkkiCannonComponent* Cannon = OwningActor->FindComponentByClass<UIkkiCannonComponent>())
 	{
@@ -171,7 +176,9 @@ void UIkkiLoadoutComponent::ApplyLoadout()
 	FIkkiLoadoutStats Stats;
 	FName HullId; // Avion nommé par le vaisseau, et sa teinte.
 	FLinearColor HullTint = FLinearColor::White;
-	// Armes montées ; sans arme, les réglages de base restent.
+	// Moteur et armes montés ; sans pièce, les réglages de base restent.
+	FIkkiFlightSettings FlightSettings = BaseFlight;
+	FIkkiBoostSettings BoostSettings = BaseBoost;
 	FIkkiCannonSettings CannonSettings = BaseCannon;
 	FIkkiMissileSettings MissileSettings = BaseMissile;
 	if (const UIkkiItemCatalog* Catalog = GetLoadoutSubsystem<UIkkiItemCatalog>(*this))
@@ -189,6 +196,10 @@ void UIkkiLoadoutComponent::ApplyLoadout()
 				{
 					IkkiItemEffects::SetWeapon(*Item, MissileSettings);
 				}
+				else if (Item->Type == EIkkiItemType::Engine)
+				{
+					IkkiItemEffects::SetEngine(*Item, FlightSettings, BoostSettings);
+				}
 				else if (Item->Type == EIkkiItemType::Ship)
 				{
 					HullId = Item->Hull;
@@ -202,9 +213,9 @@ void UIkkiLoadoutComponent::ApplyLoadout()
 	const UIkkiSupplyRules* Supplies = GetLoadoutSubsystem<UIkkiSupplyRules>(*this);
 	auto GetSupplyMax = [this, Supplies](EIkkiSupply Supply) { return Supplies ? Supplies->Get(Supply, GetAircraftClasses()).Maximum : 0; };
 
-	// Fiche de l'avion ; les bonus de vitesse de l'avion et du moteur s'additionnent.
+	// Fiche de l'avion : elle multiplie les vitesses et les maniabilités du moteur.
 	const FIkkiShipSheet& Sheet = GetShipSheet();
-	const float SpeedFactor = FMath::Max(0.2f, Stats.SpeedFactor + (Sheet.Speed - 100.f) / 100.f);
+	const float SpeedFactor = Sheet.Speed / 100.f;
 	const float HandlingFactor = Sheet.Handling / 100.f;
 	const float RateFactor = FMath::Max(0.2f, 1.f + GetStatValue(EIkkiStat::FireRate) / 100.f);
 
@@ -218,12 +229,20 @@ void UIkkiLoadoutComponent::ApplyLoadout()
 	AActor* OwningActor = GetOwner();
 	if (UIkkiFlightComponent* Flight = OwningActor->FindComponentByClass<UIkkiFlightComponent>())
 	{
-		Flight->Settings.SlowSpeed = BaseFlight.SlowSpeed * SpeedFactor;
-		Flight->Settings.NormalSpeed = BaseFlight.NormalSpeed * SpeedFactor;
-		Flight->Settings.FastSpeed = BaseFlight.FastSpeed * SpeedFactor;
+		// Seulement ce que l'équipement change : les réglages du joueur (souris) restent.
+		Flight->Settings.SlowSpeed = FlightSettings.SlowSpeed * SpeedFactor;
+		Flight->Settings.NormalSpeed = FlightSettings.NormalSpeed * SpeedFactor;
+		Flight->Settings.FastSpeed = FlightSettings.FastSpeed * SpeedFactor;
 		Flight->Settings.Acceleration = BaseFlight.Acceleration * 100.f / Sheet.Weight;
-		Flight->Settings.MaxYawRate = BaseFlight.MaxYawRate * HandlingFactor;
-		Flight->Settings.MaxPitchRate = BaseFlight.MaxPitchRate * HandlingFactor;
+		Flight->Settings.SlowTurnRate = FlightSettings.SlowTurnRate * HandlingFactor;
+		Flight->Settings.NormalTurnRate = FlightSettings.NormalTurnRate * HandlingFactor;
+		Flight->Settings.FastTurnRate = FlightSettings.FastTurnRate * HandlingFactor;
+		Flight->Settings.BoostTurnRate = FlightSettings.BoostTurnRate * HandlingFactor;
+	}
+	if (UIkkiBoostComponent* Boost = OwningActor->FindComponentByClass<UIkkiBoostComponent>())
+	{
+		BoostSettings.BoostSpeed *= SpeedFactor;
+		Boost->SetSettings(BoostSettings);
 	}
 	if (UIkkiHullComponent* Hull = OwningActor->FindComponentByClass<UIkkiHullComponent>())
 	{

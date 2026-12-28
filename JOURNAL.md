@@ -544,3 +544,10 @@
 - Ced (0h12) : le tonneau n'esquive que les missiles. Il ne sert donc plus contre les boules des mobs ; il marche encore contre leurs missiles et les kamikazes.
 - Le cercle à l'écran est celui du canon ; il passe à l'orange dès que la cible verrouillée est dans l'angle d'acquisition du missile, même hors du cercle.
 - Pas encore fait : armes propres au Tank, missiles propres au Bombardier.
+
+## Étape 31 : de vraies stats pour chaque moteur (28/12/2026, à tester par Ced)
+- Armes et fiche au survol (étapes 29e et 30) essayées par Ced : « j'aime beaucoup » (0h24).
+- Demandé par Ced (0h24) : quatre vitesses (basse, normale, haute avec Z, boost), une maniabilité à chacune, la durée du boost ; dans Excel et sur la fiche. `Moteurs.csv` : Valeur = vitesse normale en km/h, puis VitBasse, VitHaute, VitBoost, ManBasse, ManNormale, ManHaute, ManBoost (degrés par seconde), DureeBoost et RechargeBoost (s).
+- On tourne le mieux à vitesse normale. La maniabilité suit la vitesse réelle, donc elle change en douceur en accélérant ou en freinant.
+- Vitesses : celles du jeu d'avant, pour ne pas changer le vol d'un coup. L'exemple de Ced (250 / 400 / 600 / 900) est environ deux fois plus rapide. Maniabilité et boost du niveau 10 Chasseur et Support : ceux de son exemple (100 = 70 degrés par seconde). Niveau 1, Bombardier et Tank : provisoires, choisis par Claude.
+- La fiche de l'avion multiplie maintenant aussi la vitesse de boost.

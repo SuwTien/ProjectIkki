@@ -1,9 +1,9 @@
-﻿Id;Nom;Classe;Niveau;Valeur;Prix;Couleur;Description;Icone;Lettres
-MOTEUR_C1;Réacteur nerveux;C;1;110;450;E0A030;Accélère vite;turbine;C
-MOTEUR_B1;Moteur de croisière;B;1;85;400;C08040;Endurant, peu rapide;turbine;B
-MOTEUR_S1;Moteur équilibré;S;1;95;400;D0A050;Ni rapide ni lent;turbine;S
-MOTEUR_T1;Moteur de poussée;T;1;75;400;A07030;Lent mais solide;turbine;T
-MOTEUR_C10;Réacteur nerveux;C;10;115;2200;6A8FC0;Accélère vite;turbine;C
-MOTEUR_B10;Moteur de croisière;B;10;90;2000;6A8FC0;Endurant, peu rapide;turbine;B
-MOTEUR_S10;Moteur équilibré;S;10;100;2000;6A8FC0;Ni rapide ni lent;turbine;S
-MOTEUR_T10;Moteur de poussée;T;10;80;2000;6A8FC0;Lent mais solide;turbine;T
+﻿Id;Nom;Classe;Niveau;Valeur;Prix;Couleur;Description;Icone;Lettres;VitBasse;VitHaute;VitBoost;ManBasse;ManNormale;ManHaute;ManBoost;DureeBoost;RechargeBoost
+MOTEUR_C1;Réacteur nerveux;C;1;200;450;E0A030;Accélère vite;turbine;C;100;355;540;57;67;43;23;4;10
+MOTEUR_B1;Moteur de croisière;B;1;155;400;C08040;Endurant, peu rapide;turbine;B;75;275;470;53;60;36;19;4;10
+MOTEUR_S1;Moteur équilibré;S;1;170;400;D0A050;Ni rapide ni lent;turbine;S;85;310;500;53;60;36;19;3,5;10
+MOTEUR_T1;Moteur de poussée;T;1;135;400;A07030;Lent mais solide;turbine;T;65;245;440;50;57;36;18;3;10
+MOTEUR_C10;Réacteur nerveux;C;10;210;2200;6A8FC0;Accélère vite;turbine;C;105;375;560;60;70;45;25;5;10
+MOTEUR_B10;Moteur de croisière;B;10;165;2000;6A8FC0;Endurant, peu rapide;turbine;B;80;290;490;56;63;38;21;5;10
+MOTEUR_S10;Moteur équilibré;S;10;180;2000;6A8FC0;Ni rapide ni lent;turbine;S;90;325;520;56;63;38;21;4;10
+MOTEUR_T10;Moteur de poussée;T;10;145;2000;6A8FC0;Lent mais solide;turbine;T;70;260;460;53;60;38;20;3,5;10

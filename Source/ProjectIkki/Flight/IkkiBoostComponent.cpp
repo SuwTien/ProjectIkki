@@ -21,6 +21,13 @@ float UIkkiBoostComponent::GetReserveRatio() const
 	return Settings.MaxReserve > 0.f ? Reserve / Settings.MaxReserve : 0.f;
 }
 
+void UIkkiBoostComponent::SetSettings(const FIkkiBoostSettings& NewSettings)
+{
+	const float Ratio = GetReserveRatio();
+	Settings = NewSettings;
+	Reserve = Ratio * Settings.MaxReserve;
+}
+
 void UIkkiBoostComponent::ResetBoost()
 {
 	Reserve = Settings.MaxReserve;

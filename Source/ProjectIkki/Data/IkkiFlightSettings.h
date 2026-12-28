@@ -5,7 +5,7 @@
 
 /**
  * Réglages du vol de base. Unités Unreal : centimètres, secondes, degrés.
- * Plus tard, chaque classe d'avion (C, B, S, T) aura ses propres valeurs dans un Data Asset.
+ * Le moteur monté (Moteurs.csv) remplace les vitesses et les maniabilités ; la fiche de l'avion les multiplie.
  */
 USTRUCT(BlueprintType)
 struct PROJECTIKKI_API FIkkiFlightSettings
@@ -28,13 +28,21 @@ struct PROJECTIKKI_API FIkkiFlightSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Vitesse")
 	float Acceleration = 4000.f;
 
-	/** Vitesse de virage maximale (lacet), en degrés/s. */
+	/** Maniabilité : virage maximal (lacet et tangage) à vitesse lente, en degrés/s. Entre deux vitesses, elle glisse de l'une à l'autre. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pilotage")
-	float MaxYawRate = 70.f;
+	float SlowTurnRate = 60.f;
 
-	/** Vitesse de montée/descente maximale (tangage), en degrés/s. */
+	/** La même à vitesse normale. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pilotage")
-	float MaxPitchRate = 70.f;
+	float NormalTurnRate = 70.f;
+
+	/** La même à vitesse rapide. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pilotage")
+	float FastTurnRate = 45.f;
+
+	/** La même à pleine vitesse de boost. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pilotage")
+	float BoostTurnRate = 25.f;
 
 	/** Inclinaison maximale dans les virages, en degrés. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pilotage")

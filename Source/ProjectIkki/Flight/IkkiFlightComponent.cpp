@@ -144,6 +144,20 @@ float UIkkiFlightComponent::GetAcceleration() const
 	return (Boost.IsValid() && Boost->IsBoosting()) ? Boost->Settings.BoostAcceleration : Settings.Acceleration;
 }
 
+float UIkkiFlightComponent::GetTurnRate() const
+{
+	// Selon la vitesse réelle, pas la touche : la maniabilité change en douceur pendant qu'on accélère ou qu'on freine.
+	if (Speed <= Settings.NormalSpeed)
+	{
+		return FMath::GetMappedRangeValueClamped(FVector2D(Settings.SlowSpeed, Settings.NormalSpeed), FVector2D(Settings.SlowTurnRate, Settings.NormalTurnRate), Speed);
+	}
+	if (Speed <= Settings.FastSpeed || !Boost.IsValid())
+	{
+		return FMath::GetMappedRangeValueClamped(FVector2D(Settings.NormalSpeed, Settings.FastSpeed), FVector2D(Settings.NormalTurnRate, Settings.FastTurnRate), Speed);
+	}
+	return FMath::GetMappedRangeValueClamped(FVector2D(Settings.FastSpeed, Boost->Settings.BoostSpeed), FVector2D(Settings.FastTurnRate, Settings.BoostTurnRate), Speed);
+}
+
 FVector2D UIkkiFlightComponent::GetEffectiveSteer() const
 {
 	if (bSteerSuspended)
@@ -170,8 +184,9 @@ void UIkkiFlightComponent::UpdateRotation(float DeltaTime)
 	const FVector2D Steer = GetEffectiveSteer();
 	const float PitchSign = Settings.bInvertPitch ? -1.f : 1.f;
 
+	const float TurnRate = GetTurnRate();
 	// Tangage et lacet autour des axes de l'avion : le nez ne s'arrête jamais en haut.
-	const FRotator LocalTurn(PitchSign * Steer.Y * Settings.MaxPitchRate * DeltaTime, Steer.X * Settings.MaxYawRate * DeltaTime, 0.f);
+	const FRotator LocalTurn(PitchSign * Steer.Y * TurnRate * DeltaTime, Steer.X * TurnRate * DeltaTime, 0.f);
 	Orientation = Orientation * LocalTurn.Quaternion();
 
 	if (UIkkiHorizonComponent* HorizonComponent = Horizon.Get())

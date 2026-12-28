@@ -31,6 +31,9 @@ public:
 	/** Vrai pendant la recharge forcée qui suit une réserve vidée (jauge en rouge). */
 	bool IsExhausted() const { return bExhausted; }
 
+	/** Remplace les réglages (moteur monté) ; la réserve garde sa part. */
+	void SetSettings(const FIkkiBoostSettings& NewSettings);
+
 	/** Réserve pleine (réapparition). */
 	void ResetBoost();
 

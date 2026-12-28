@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
+#include "Data/IkkiBoostSettings.h"
 #include "Data/IkkiCannonSettings.h"
 #include "Data/IkkiFlightSettings.h"
 #include "Data/IkkiMissileSettings.h"
@@ -64,6 +65,7 @@ private:
 
 	// Valeurs de base, relevées au démarrage avant tout objet.
 	FIkkiFlightSettings BaseFlight;
+	FIkkiBoostSettings BaseBoost;
 	FIkkiCannonSettings BaseCannon;
 	FIkkiMissileSettings BaseMissile;
 	float BaseRange = 0.f;

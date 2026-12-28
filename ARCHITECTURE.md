@@ -64,7 +64,7 @@
 ### Data/
 | Type | Rôle |
 |---|---|
-| `FIkkiFlightSettings` | Réglages du vol (vitesses, virages, souris, chocs). Futur contenu des Data Assets par classe d'avion. |
+| `FIkkiFlightSettings` | Réglages du vol (quatre maniabilités, vitesses, souris, chocs). Vitesses et maniabilités viennent du moteur monté. |
 | `FIkkiCrashSettings` | Choc contre le décor : part de vie perdue, angle minimal, délai entre deux chocs. |
 | `FIkkiHorizonSettings` | Force et vitesse de remise à plat, angle par pression sur R. |
 | `FIkkiStrafeSettings` | Réglages du strafe (vitesse, accélération, inclinaison). |
@@ -73,6 +73,7 @@
 | `FIkkiGroundSkimSettings` | Rase-mottes : bonus maximal, hauteurs du bonus complet et nul. |
 | `FIkkiMissileSettings` | Missiles : recharge, vitesse, virage, dégâts, rayon d'impact, distance d'esquive, durée de vie. |
 | `FIkkiCannonSettings` | Canon : cadence, dégâts, portée, angle, chance de toucher, durée des traînées. Remplacé par l'arme montée. |
+| `FIkkiEngineStats` | Les stats d'un moteur telles qu'écrites dans `Moteurs.csv` (km/h, degrés par seconde, s). |
 | `FIkkiWeaponStats` | Les stats d'une arme telles qu'écrites dans `Canons.csv` et `Missiles.csv` (m, km/h, s, degrés). |
 | `FIkkiAimSettings` | Visée d'une arme : demi-angle du cercle central, portée. |
 | `FIkkiNetSettings` | Réseau : envois par seconde, retard d'affichage des autres, prolongation max, distance de téléportation. |
@@ -178,7 +179,7 @@
 | `IkkiCrafting` | Fabrication : `Check` (ce qui manque), `Craft` (retire ingrédients et crédits, range le résultat). |
 | `UIkkiLootCatalog` | Sous-système : tables de butin lues dans `Data/Butin.csv` (Source;Objet;Chance;Min;Max ; Objet = CREDITS ou un id d'objet). `Roll(Source)` tire le contenu d'une caisse. |
 | `UIkkiLootReceiverComponent` | Sur l'avion : `ClientReceiveLoot` range crédits et objets dans l'inventaire du joueur ; dernier message pour le HUD. |
-| `IkkiItemEffects` | **Seul endroit** qui dit ce que fait la Valeur d'un objet : canon/missile = dégâts, moteur = vitesse en %, vaisseau = vie en plus, radar du chasseur = portée de verrouillage en plus en %. `SetWeapon` donne toutes les stats d'une arme au canon ou au lance-missiles, `GetEffects` donne les lignes chiffrées de la fiche au survol, `GetEffectText` l'effet principal en une ligne. |
+| `IkkiItemEffects` | **Seul endroit** qui dit ce que fait la Valeur d'un objet : canon/missile = dégâts, moteur = vitesse normale en km/h, vaisseau = vie en plus, radar du chasseur = portée de verrouillage en plus en %. `SetEngine` donne à l'avion les vitesses, maniabilités et boost du moteur monté. `SetWeapon` donne toutes les stats d'une arme au canon ou au lance-missiles, `GetEffects` donne les lignes chiffrées de la fiche au survol, `GetEffectText` l'effet principal en une ligne. |
 | `UIkkiLoadoutComponent` | Sur l'avion : le pilote envoie son équipement, son niveau et ses points au serveur (au départ et à chaque changement) ; le serveur garde ce qui est permis (`IkkiLoadoutCheck::Validate`) et recopie à tous ; chaque machine applique la fiche de l'avion, les points et les pièces aux composants (vol, vie, bouclier, canon, missiles, visée). `GetStatValue(Stat)` = avion + points. |
 | `FIkkiLoadout`, `IkkiLoadoutCheck` (`IkkiLoadout.h`) | Ce qui est envoyé (classe, pièces, niveau du pilote, points, compétences) et sa vérification par le serveur. |
 | `SIkkiTestButtons` | Onglet Niveau et stats : boutons d'essai (niveaux, crédits), absents des releases. |

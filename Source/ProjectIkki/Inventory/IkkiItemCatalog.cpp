@@ -15,6 +15,9 @@ namespace
 	/** Suite pour une arme : Tirs;Munitions;Toucher;Portee;Angle, puis Cadence (canon) ou Recharge;Vitesse;Braquage (missile). */
 	enum EWeaponColumn : int32 { ShotsColumn = FirstTypeColumn, RoundsColumn, HitChanceColumn, RangeColumn, AngleColumn, FireRateColumn, ReloadColumn = FireRateColumn, SpeedColumn, TurnRateColumn };
 
+	/** Suite pour un moteur : VitBasse;VitHaute;VitBoost;ManBasse;ManNormale;ManHaute;ManBoost;DureeBoost;RechargeBoost (la vitesse normale est la Valeur). */
+	enum EEngineColumn : int32 { SlowSpeedColumn = FirstTypeColumn, FastSpeedColumn, BoostSpeedColumn, SlowTurnColumn, NormalTurnColumn, FastTurnColumn, BoostTurnColumn, BoostTimeColumn, BoostReloadColumn };
+
 	/** Fichier de chaque type, dans l'ordre de EIkkiItemType. */
 	const TCHAR* const TypeFiles[] = { TEXT("Canons.csv"), TEXT("Missiles.csv"), TEXT("Moteurs.csv"), TEXT("Vaisseaux.csv"), TEXT("Electronique.csv"), TEXT("Materiaux.csv") };
 	static_assert(UE_ARRAY_COUNT(TypeFiles) == static_cast<int32>(EIkkiItemType::Count), "Un fichier par type d'objet");
@@ -65,6 +68,21 @@ namespace
 			ReadItemNumber(Fields, TurnRateColumn, 0.f, Weapon.TurnRate);
 		}
 		return Weapon;
+	}
+
+	FIkkiEngineStats ReadEngine(const TArray<FString>& Fields)
+	{
+		FIkkiEngineStats Engine;
+		ReadItemNumber(Fields, SlowSpeedColumn, 0.f, Engine.SlowSpeed);
+		ReadItemNumber(Fields, FastSpeedColumn, 1.f, Engine.FastSpeed);
+		ReadItemNumber(Fields, BoostSpeedColumn, 1.f, Engine.BoostSpeed);
+		ReadItemNumber(Fields, SlowTurnColumn, 1.f, Engine.SlowTurn);
+		ReadItemNumber(Fields, NormalTurnColumn, 1.f, Engine.NormalTurn);
+		ReadItemNumber(Fields, FastTurnColumn, 1.f, Engine.FastTurn);
+		ReadItemNumber(Fields, BoostTurnColumn, 1.f, Engine.BoostTurn);
+		ReadItemNumber(Fields, BoostTimeColumn, 0.1f, Engine.BoostTime);
+		ReadItemNumber(Fields, BoostReloadColumn, 0.1f, Engine.BoostReload);
+		return Engine;
 	}
 }
 
@@ -129,6 +147,10 @@ void UIkkiItemCatalog::LoadFromFile(const FString& Path, EIkkiItemType Type)
 		else if (Type == EIkkiItemType::Cannon || Type == EIkkiItemType::Missile)
 		{
 			Item.Weapon = ReadWeapon(Fields, Type);
+		}
+		else if (Type == EIkkiItemType::Engine)
+		{
+			Item.Engine = ReadEngine(Fields);
 		}
 
 		if (IndexById.Contains(Item.Id))

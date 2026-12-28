@@ -1,6 +1,8 @@
 #include "Inventory/IkkiStatBreakdown.h"
 
+#include "Data/IkkiBoostSettings.h"
 #include "Data/IkkiCannonSettings.h"
+#include "Data/IkkiFlightSettings.h"
 #include "Data/IkkiMissileSettings.h"
 #include "Engine/GameInstance.h"
 #include "Inventory/IkkiItemCatalog.h"
@@ -12,6 +14,13 @@
 namespace
 {
 	const TCHAR* const BreakdownPercent = TEXT("%");
+	constexpr float BreakdownCmPerSecondToKmh = 0.036f;
+
+	/** Vitesse ou maniabilité : celle du moteur, plus ou moins ce que la fiche de l'avion (en %) y change. */
+	FIkkiStatLine MakeEngineLine(const TCHAR* Name, const TCHAR* Unit, float EngineValue, float ShipPercent)
+	{
+		return { Name, Unit, EngineValue * (ShipPercent - 100.f) / 100.f, 0.f, EngineValue };
+	}
 
 	/** Dégâts d'une arme : ceux de la pièce (ou de l'avion sans pièce), plus ce que l'attaque de l'avion et du pilote y ajoute. */
 	FIkkiStatLine MakeDamageLine(const TCHAR* Name, float PartDamage, float DefaultDamage, const FIkkiStatLine& Attack)
@@ -60,9 +69,18 @@ TArray<FIkkiStatLine> IkkiStatBreakdown::Make(const UGameInstance& GameInstance,
 	}
 	const FIkkiStatLine Attack = Lines[static_cast<int32>(EIkkiStat::Attack)];
 
-	// Même addition que dans UIkkiLoadoutComponent::ApplyLoadout.
-	Lines.Add({ TEXT("Vitesse"), BreakdownPercent, Sheet.Speed, 0.f, (PartStats.SpeedFactor - 1.f) * 100.f });
-	Lines.Add({ TEXT("Maniabilit\u00E9"), BreakdownPercent, Sheet.Handling, 0.f, 0.f });
+	// Même calcul que dans UIkkiLoadoutComponent::ApplyLoadout.
+	constexpr int32 EngineSlot = static_cast<int32>(EIkkiItemType::Engine);
+	const FIkkiItemDefinition* Engine = Equipped.IsValidIndex(EngineSlot) ? Catalog->Find(Equipped[EngineSlot]) : nullptr;
+	FIkkiFlightSettings Flight;
+	FIkkiBoostSettings Boost;
+	if (Engine)
+	{
+		IkkiItemEffects::SetEngine(*Engine, Flight, Boost);
+	}
+	Lines.Add(MakeEngineLine(TEXT("Vitesse normale"), TEXT("km/h"), Flight.NormalSpeed * BreakdownCmPerSecondToKmh, Sheet.Speed));
+	Lines.Add(MakeEngineLine(TEXT("Vitesse haute"), TEXT("km/h"), Flight.FastSpeed * BreakdownCmPerSecondToKmh, Sheet.Speed));
+	Lines.Add(MakeEngineLine(TEXT("Maniabilit\u00E9"), TEXT("\u00B0/s"), Flight.NormalTurnRate, Sheet.Handling));
 	Lines.Add(MakeDamageLine(TEXT("D\u00E9g\u00E2ts canon"), PartStats.CannonDamage, FIkkiCannonSettings().Damage, Attack));
 	Lines.Add(MakeDamageLine(TEXT("D\u00E9g\u00E2ts missile"), PartStats.MissileDamage, FIkkiMissileSettings().Damage, Attack));
 	Lines.Add({ TEXT("Port\u00E9e de vis\u00E9e"), BreakdownPercent, 100.f, 0.f, (PartStats.RangeFactor - 1.f) * 100.f });

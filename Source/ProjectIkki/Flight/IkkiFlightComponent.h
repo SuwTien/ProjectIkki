@@ -75,6 +75,8 @@ protected:
 private:
 	float GetTargetSpeed() const;
 	float GetAcceleration() const;
+	/** Virage maximal à la vitesse du moment, en degrés/s. */
+	float GetTurnRate() const;
 	FVector2D GetEffectiveSteer() const;
 
 	void UpdateSpeed(float DeltaTime);

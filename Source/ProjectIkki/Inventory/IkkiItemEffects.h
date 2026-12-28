@@ -3,14 +3,14 @@
 #include "CoreMinimal.h"
 #include "Data/IkkiItemDefinition.h"
 
+struct FIkkiBoostSettings;
 struct FIkkiCannonSettings;
+struct FIkkiFlightSettings;
 struct FIkkiMissileSettings;
 
 /** Ce que l'équipement monté change sur l'avion. Sans objet dans une case, la valeur de base reste. */
 struct FIkkiLoadoutStats
 {
-	/** Multiplie les trois vitesses (moteur). */
-	float SpeedFactor = 1.f;
 	/** Dégâts d'une balle, si un canon est monté (sinon < 0). */
 	float CannonDamage = -1.f;
 	/** Dégâts d'un missile, si un missile est monté (sinon < 0). */
@@ -30,6 +30,8 @@ struct FIkkiItemEffect
 	bool bBonus = false;
 	/** Vrai si un nombre plus petit est mieux (temps de recharge). */
 	bool bLowerIsBetter = false;
+	/** L'effet montré quand il n'y a la place que d'un (GetEffectText) ; sinon le premier. */
+	bool bMain = false;
 	/** Écrit tel quel à la place de Value, pour ce qui n'est pas un simple nombre (« 1 x 1 »). */
 	FString Text;
 
@@ -38,7 +40,7 @@ struct FIkkiItemEffect
 
 /**
  * Seul endroit qui dit ce que fait la « Valeur » d'un objet, selon son type :
- * canon et missile = dégâts par munition (leurs autres stats : FIkkiWeaponStats), moteur = vitesse en % de la normale, électronique du chasseur (radar) = portée de verrouillage en plus, en %. Les autres électroniques
+ * canon et missile = dégâts par munition (leurs autres stats : FIkkiWeaponStats), moteur = vitesse normale en km/h (ses autres stats : FIkkiEngineStats), électronique du chasseur (radar) = portée de verrouillage en plus, en %. Les autres électroniques
  * (viseur, soins, bouclier) n'ont pas encore d'effet. Un vaisseau n'a pas de Valeur : tout est dans sa fiche (UIkkiShipSheets).
  */
 namespace IkkiItemEffects
@@ -49,6 +51,9 @@ namespace IkkiItemEffects
 	/** Donne au canon ou au lance-missiles de l'avion toutes les stats de l'arme montée, dans les unités du moteur. */
 	PROJECTIKKI_API void SetWeapon(const FIkkiItemDefinition& Item, FIkkiCannonSettings& Settings);
 	PROJECTIKKI_API void SetWeapon(const FIkkiItemDefinition& Item, FIkkiMissileSettings& Settings);
+
+	/** Donne à l'avion les quatre vitesses, les quatre maniabilités et la durée du boost du moteur monté. */
+	PROJECTIKKI_API void SetEngine(const FIkkiItemDefinition& Item, FIkkiFlightSettings& Flight, FIkkiBoostSettings& Boost);
 
 	/**
 	 * Effets chiffrés d'une pièce, dans l'ordre de la fiche ; vide pour un matériau, un vaisseau ou une pièce sans effet encore.
