@@ -11,6 +11,8 @@ namespace
 {
 	/** Nombre d'états gardés pour glisser entre eux (une demi-seconde à 30 envois par seconde). */
 	constexpr int32 MaxSnapshots = 16;
+	/** Virage plus grand entre deux états (1/30 s) : une volte-face, montrée d'un coup. En radians. */
+	constexpr float NetFlipAngle = UE_HALF_PI;
 }
 
 UIkkiNetSyncComponent::UIkkiNetSyncComponent()
@@ -180,7 +182,9 @@ void UIkkiNetSyncComponent::ApplyInterpolated()
 		const float Alpha = bTeleport ? 1.f : (RenderTime - A.Time) / FMath::Max(B.Time - A.Time, KINDA_SMALL_NUMBER);
 
 		Location = FMath::Lerp(FVector(A.Location), FVector(B.Location), Alpha);
-		Rotation = FQuat::Slerp(A.Rotation.Quaternion(), B.Rotation.Quaternion(), Alpha);
+		const FQuat From = A.Rotation.Quaternion();
+		const FQuat To = B.Rotation.Quaternion();
+		Rotation = From.AngularDistance(To) > NetFlipAngle ? To : FQuat::Slerp(From, To, Alpha);
 		VisualRoll = A.VisualRoll + FMath::FindDeltaAngleDegrees(A.VisualRoll, B.VisualRoll) * Alpha; // tonneau : passe par 180
 	}
 

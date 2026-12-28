@@ -8,7 +8,8 @@
 
 namespace
 {
-	constexpr float ManeuverHalfTurnDegrees = 180.f;
+	/** Un rien de moins que 180 : la caméra, en retard, contourne alors toujours l'avion du même côté. */
+	constexpr float ManeuverHalfTurnDegrees = 179.9f;
 	constexpr float ManeuverCmPerMeter = 100.f;
 
 	/** Part du recul déjà faite (0 à 1) : départ et arrêt en douceur. */

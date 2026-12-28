@@ -596,10 +596,11 @@
 
 ## Étape 36 : saut arrière et volte-face (28/12/2026, à tester par Ced)
 - Demandé par Ced (11h15) pour commencer le gameplay des compétences. Pour le Chasseur, le Bombardier et leurs hybrides ; en vente à la boutique des compétences.
-- Volte-face : demi-tour en 0,15 s, le nez pointe exactement à l'opposé et le curseur revient au centre.
-- Saut arrière : l'avion recule de 150 m en 1 s sans changer de cap, puis repart à sa vitesse. Distance = colonne Puissance de `Competences.csv`, durée = colonne Duree. La souris dirige toujours, et un choc arrête le recul (il coûte de la vie, comme les autres chocs).
-- Choix de Claude, provisoires : 150 m à tous les niveaux ; les niveaux ne raccourcissent que la recharge (20 à 12 s). Flux 25.
+- Volte-face : demi-tour, le nez pointe exactement à l'opposé et le curseur revient au centre.
+- Saut arrière : l'avion recule de 180 m en 1 s sans changer de cap, puis repart à sa vitesse. Distance = colonne Puissance de `Competences.csv`, durée = colonne Duree. La souris dirige toujours, et un choc arrête le recul (il coûte de la vie, comme les autres chocs).
+- Choix de Claude, provisoires : 180 m à tous les niveaux ; les niveaux ne raccourcissent que la recharge (20 à 12 s). Flux 25.
 - La manœuvre part tout de suite chez le pilote, sans attendre le serveur. Elle décroche du chef de formation ; si c'est le chef qui fait une volte-face, les autres rejoignent leur nouvelle place en douceur.
+- Ced (14h04), après essai : « j'aime beaucoup », caméra très bien. Reculer un peu plus : 180 m au lieu de 150. On ne doit pas voir l'avion tourner d'un côté pendant la volte-face : elle se fait maintenant en une image (avant 0,15 s), la caméra le contourne comme avant ; les autres joueurs la voient aussi d'un coup. Autre idée de Ced, gardée si ça ne plaît pas : une sorte de flip.
 - Rien n'a été essayé à deux.
 
 ## Inclinaison de l'avion (28/12/2026, à tester par Ced)

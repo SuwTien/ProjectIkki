@@ -39,11 +39,11 @@ VOLTE_FACE;10;Volte-face;CB;VOLTE_FACE;0;;18;60D0FF;Demi-tour instantané, pour 
 VOLTE_FACE;20;Volte-face;CB;VOLTE_FACE;0;;16;60D0FF;Demi-tour instantané, pour faire face à un poursuivant.;25;;8000;;return-arrow;;;;;
 VOLTE_FACE;30;Volte-face;CB;VOLTE_FACE;0;;14;60D0FF;Demi-tour instantané, pour faire face à un poursuivant.;25;;15000;;return-arrow;;;;;
 VOLTE_FACE;40;Volte-face;CB;VOLTE_FACE;0;;12;60D0FF;Demi-tour instantané, pour faire face à un poursuivant.;25;;25000;;return-arrow;;;;;
-SAUT_ARRIERE;1;Saut arrière;CB;SAUT_ARRIERE;150;1;20;80A0FF;Grand recul, puis l'avion repart en avant.;25;;400;;fast-backward-button;;;;;
-SAUT_ARRIERE;10;Saut arrière;CB;SAUT_ARRIERE;150;1;18;80A0FF;Grand recul, puis l'avion repart en avant.;25;;3000;;fast-backward-button;;;;;
-SAUT_ARRIERE;20;Saut arrière;CB;SAUT_ARRIERE;150;1;16;80A0FF;Grand recul, puis l'avion repart en avant.;25;;8000;;fast-backward-button;;;;;
-SAUT_ARRIERE;30;Saut arrière;CB;SAUT_ARRIERE;150;1;14;80A0FF;Grand recul, puis l'avion repart en avant.;25;;15000;;fast-backward-button;;;;;
-SAUT_ARRIERE;40;Saut arrière;CB;SAUT_ARRIERE;150;1;12;80A0FF;Grand recul, puis l'avion repart en avant.;25;;25000;;fast-backward-button;;;;;
+SAUT_ARRIERE;1;Saut arrière;CB;SAUT_ARRIERE;180;1;20;80A0FF;Grand recul, puis l'avion repart en avant.;25;;400;;fast-backward-button;;;;;
+SAUT_ARRIERE;10;Saut arrière;CB;SAUT_ARRIERE;180;1;18;80A0FF;Grand recul, puis l'avion repart en avant.;25;;3000;;fast-backward-button;;;;;
+SAUT_ARRIERE;20;Saut arrière;CB;SAUT_ARRIERE;180;1;16;80A0FF;Grand recul, puis l'avion repart en avant.;25;;8000;;fast-backward-button;;;;;
+SAUT_ARRIERE;30;Saut arrière;CB;SAUT_ARRIERE;180;1;14;80A0FF;Grand recul, puis l'avion repart en avant.;25;;15000;;fast-backward-button;;;;;
+SAUT_ARRIERE;40;Saut arrière;CB;SAUT_ARRIERE;180;1;12;80A0FF;Grand recul, puis l'avion repart en avant.;25;;25000;;fast-backward-button;;;;;
 BOMBES_SOL;1;Bombardement au sol;B;BOMBES_SOL;100;;15;D07040;Les bombes tombent et touchent tout ce qui est dessous.;35;;400;;falling-bomb;;;3;;OUI
 BOMBES_SOL;10;Bombardement au sol;B;BOMBES_SOL;115;;15;D07040;Les bombes tombent et touchent tout ce qui est dessous.;35;;3000;;falling-bomb;;;4;;OUI
 BOMBES_SOL;20;Bombardement au sol;B;BOMBES_SOL;130;;15;D07040;Les bombes tombent et touchent tout ce qui est dessous.;35;;8000;;falling-bomb;;;5;;OUI
