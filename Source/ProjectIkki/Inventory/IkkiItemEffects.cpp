@@ -134,9 +134,9 @@ TArray<FIkkiItemEffect> IkkiItemEffects::GetEffects(const FIkkiItemDefinition& I
 		TArray<FIkkiItemEffect> Effects;
 		auto AddRow = [&Effects](const TCHAR* Name, float Speed, float Turn)
 		{
-			FIkkiItemEffect& SpeedCell = Effects.Add_GetRef({ Name, Speed, TEXT("km/h") });
+			FIkkiItemEffect& SpeedCell = Effects.Add_GetRef(FIkkiItemEffect{ Name, Speed, TEXT("km/h") });
 			SpeedCell.Column = TEXT("Vitesse");
-			FIkkiItemEffect& TurnCell = Effects.Add_GetRef({ Name, Turn, TEXT("\u00B0/s") });
+			FIkkiItemEffect& TurnCell = Effects.Add_GetRef(FIkkiItemEffect{ Name, Turn, TEXT("\u00B0/s") });
 			TurnCell.Column = TEXT("Angle");
 		};
 		AddRow(TEXT("Bas"), Item.Engine.SlowSpeed, Item.Engine.SlowTurn);

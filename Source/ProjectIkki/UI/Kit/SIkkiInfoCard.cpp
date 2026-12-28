@@ -16,8 +16,8 @@ namespace
 	constexpr float InfoCardPadding = 16.f;
 	constexpr float InfoCardExtraWidth = 52.f;
 	/** Tableau : largeur du chiffre et de son écart, dans chaque colonne. */
-	constexpr float InfoTableValueWidth = 66.f;
-	constexpr float InfoTableExtraWidth = 40.f;
+	constexpr float InfoTableValueWidth = 80.f;
+	constexpr float InfoTableExtraWidth = 42.f;
 
 	TSharedRef<SWidget> MakeInfoTableCell(const FString& Text, const FLinearColor& Color, float Width)
 	{

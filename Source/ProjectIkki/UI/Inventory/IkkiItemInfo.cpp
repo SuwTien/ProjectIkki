@@ -37,7 +37,7 @@ namespace
 			Info.TableColumns.AddUnique(Effect.Column);
 			if (Info.TableRows.IsEmpty() || Info.TableRows.Last().Name != Effect.Name)
 			{
-				Info.TableRows.Add({ Effect.Name });
+				Info.TableRows.Add(FIkkiInfoRow{ Effect.Name });
 			}
 			Info.TableRows.Last().Cells.Add(Line);
 		}
