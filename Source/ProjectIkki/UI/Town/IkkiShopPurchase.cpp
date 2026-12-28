@@ -1,6 +1,5 @@
 #include "UI/Town/IkkiShopPurchase.h"
 
-#include "Core/IkkiLevelText.h"
 #include "Inventory/IkkiInventory.h"
 #include "UI/Town/IkkiShopWidgets.h"
 
@@ -25,7 +24,7 @@ FText IkkiShopPurchase::GetPriceText(const UIkkiInventory* Inventory, const FIkk
 	}
 	if (Inventory && !Inventory->HasLevelFor(Item))
 	{
-		return FText::FromString(FString::Printf(TEXT("Pilote %s requis"), *IkkiLevelText::Make(Item.Level)));
+		return IkkiShopWidgets::MakeRequiredLevel(Item.Level);
 	}
 	return IkkiShopWidgets::MakePrice(Item.Price);
 }

@@ -44,7 +44,7 @@ void SIkkiSkillsPage::Construct(const FArguments& InArgs)
 			SNew(STextBlock)
 			.Text(FText::FromString(bAtHangar
 				? TEXT("Glisser une comp\u00E9tence achet\u00E9e sur la barre - clic droit pour la retirer")
-				: TEXT("Glisser une comp\u00E9tence achet\u00E9e sur la barre - on les ach\u00E8te au hangar")))
+				: TEXT("Glisser une comp\u00E9tence achet\u00E9e sur la barre - on les ach\u00E8te en ville")))
 			.Font(IkkiUiStyle::BodyFont())
 			.ColorAndOpacity(IkkiUiStyle::TextDim())
 		]
@@ -62,6 +62,10 @@ TSharedRef<SWidget> SIkkiSkillsPage::MakeSkillList(UGameInstance* GameInstance, 
 	TSharedRef<SVerticalBox> List = SNew(SVerticalBox);
 	for (const FIkkiSkillDefinition* Skill : Skills)
 	{
+		if (Skill->bSoon)
+		{
+			continue; // Pas encore codée en vol : visible seulement à la boutique.
+		}
 		List->AddSlot().AutoHeight().Padding(0.f, 2.f)
 		[
 			SNew(SIkkiSkillRow).GameInstance(GameInstance).Classes(Classes).SkillId(Skill->Id).AtHangar(bAtHangar)

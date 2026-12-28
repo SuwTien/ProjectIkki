@@ -7,36 +7,34 @@ DEFINE_LOG_CATEGORY_STATIC(LogIkkiSkills, Log, All);
 namespace
 {
 	/** Colonnes de Competences.csv, dans cet ordre. */
-	enum ESkillColumn : int32 { SkillColId, SkillColLevel, SkillColName, SkillColClass, SkillColEffect, SkillColPower, SkillColDuration, SkillColCooldown, SkillColColor, SkillColDescription, SkillColFlux, SkillColGroup, SkillColPrice, SkillColFree, SkillColIcon, SkillColLetters, SkillColTarget, SkillColumnCount };
+	enum ESkillColumn : int32 { SkillColId, SkillColLevel, SkillColName, SkillColClass, SkillColEffect, SkillColPower, SkillColDuration, SkillColCooldown, SkillColColor, SkillColDescription, SkillColFlux, SkillColGroup, SkillColPrice, SkillColFree, SkillColIcon, SkillColLetters, SkillColTarget, SkillColCount, SkillColPrecision, SkillColSoon, SkillColumnCount };
 
 	EIkkiSkillEffect ParseSkillEffect(const FString& Field)
 	{
-		const FString Upper = Field.ToUpper();
-		if (Upper == TEXT("REPARATION"))
-		{
-			return EIkkiSkillEffect::Repair;
-		}
-		if (Upper == TEXT("ATTAQUE"))
-		{
-			return EIkkiSkillEffect::AttackBuff;
-		}
-		if (Upper == TEXT("DEFENSE"))
-		{
-			return EIkkiSkillEffect::DefenseBuff;
-		}
-		if (Upper == TEXT("EVASION"))
-		{
-			return EIkkiSkillEffect::EvasionBuff;
-		}
-		if (Upper == TEXT("BOUCLIER"))
-		{
-			return EIkkiSkillEffect::Shield;
-		}
-		if (Upper == TEXT("GROUPE"))
-		{
-			return EIkkiSkillEffect::Group;
-		}
-		return Upper == TEXT("MISSILES") ? EIkkiSkillEffect::MultiMissile : EIkkiSkillEffect::None;
+		static const TMap<FString, EIkkiSkillEffect> Effects = {
+			{ TEXT("REPARATION"), EIkkiSkillEffect::Repair },
+			{ TEXT("ATTAQUE"), EIkkiSkillEffect::AttackBuff },
+			{ TEXT("DEFENSE"), EIkkiSkillEffect::DefenseBuff },
+			{ TEXT("EVASION"), EIkkiSkillEffect::EvasionBuff },
+			{ TEXT("BOUCLIER"), EIkkiSkillEffect::Shield },
+			{ TEXT("MISSILES"), EIkkiSkillEffect::MultiMissile },
+			{ TEXT("GROUPE"), EIkkiSkillEffect::Group },
+			{ TEXT("TONNEAUX"), EIkkiSkillEffect::FreeRolls },
+			{ TEXT("CADENCE"), EIkkiSkillEffect::FireRateBuff },
+			{ TEXT("VOLTE_FACE"), EIkkiSkillEffect::HalfTurn },
+			{ TEXT("SAUT_ARRIERE"), EIkkiSkillEffect::BackJump },
+			{ TEXT("BOMBES_SOL"), EIkkiSkillEffect::GroundBombs },
+			{ TEXT("BOMBES_AIR"), EIkkiSkillEffect::AirBombs },
+			{ TEXT("MINES"), EIkkiSkillEffect::Mines },
+			{ TEXT("TOURELLE"), EIkkiSkillEffect::Turret },
+			{ TEXT("DOME"), EIkkiSkillEffect::Dome },
+			{ TEXT("PROVOCATION"), EIkkiSkillEffect::Taunt },
+			{ TEXT("BOUCLIER_RENDU"), EIkkiSkillEffect::ShieldRepair },
+			{ TEXT("FLUX_RENDU"), EIkkiSkillEffect::FluxGift },
+			{ TEXT("MARCHE_ARRIERE"), EIkkiSkillEffect::Reverse },
+		};
+		const EIkkiSkillEffect* Effect = Effects.Find(Field.ToUpper());
+		return Effect ? *Effect : EIkkiSkillEffect::None;
 	}
 
 	EIkkiSkillTarget ParseSkillTarget(const FString& Field)
@@ -45,6 +43,10 @@ namespace
 		if (Upper == TEXT("MEMBRE"))
 		{
 			return EIkkiSkillTarget::Member;
+		}
+		if (Upper == TEXT("FORMATION"))
+		{
+			return EIkkiSkillTarget::Formation;
 		}
 		return Upper == TEXT("JOUEUR") ? EIkkiSkillTarget::Player : EIkkiSkillTarget::Self;
 	}
@@ -78,6 +80,9 @@ void UIkkiSkillCatalog::Initialize(FSubsystemCollectionBase& Collection)
 		Skill.Icon = Fields.IsValidIndex(SkillColIcon) && !Fields[SkillColIcon].IsEmpty() ? FName(*Fields[SkillColIcon]) : NAME_None;
 		Skill.Letters = Fields.IsValidIndex(SkillColLetters) ? Fields[SkillColLetters].TrimStartAndEnd() : FString();
 		Skill.Target = Fields.IsValidIndex(SkillColTarget) ? ParseSkillTarget(Fields[SkillColTarget]) : EIkkiSkillTarget::Self;
+		Skill.Count = Fields.IsValidIndex(SkillColCount) ? FMath::Max(0, FCString::Atoi(*Fields[SkillColCount])) : 0;
+		Skill.Precision = Fields.IsValidIndex(SkillColPrecision) ? FMath::Max(0.f, IkkiCsv::ParseFloat(Fields[SkillColPrecision])) : 0.f;
+		Skill.bSoon = Fields.IsValidIndex(SkillColSoon) && Fields[SkillColSoon].ToUpper() == TEXT("OUI");
 		if (Fields.IsValidIndex(SkillColGroup))
 		{
 			TArray<FString> Parts;

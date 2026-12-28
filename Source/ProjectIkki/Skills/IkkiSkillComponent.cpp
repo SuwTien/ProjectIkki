@@ -11,6 +11,7 @@
 #include "Inventory/IkkiLoadoutComponent.h"
 #include "Net/UnrealNetwork.h"
 #include "Network/IkkiWarpComponent.h"
+#include "Progression/IkkiProgressionRules.h"
 #include "Skills/IkkiFluxComponent.h"
 #include "Skills/IkkiSkillBar.h"
 #include "Skills/IkkiSkillCatalog.h"
@@ -19,9 +20,6 @@ namespace
 {
 	/** Le serveur range les buffs finis quelques fois par seconde. */
 	constexpr float SkillRefreshInterval = 0.2f;
-	/** Plafonds : jamais invincible ni intouchable. */
-	constexpr float SkillMaxDamageReduction = 0.85f;
-	constexpr float SkillMaxEvasion = 0.9f;
 	/** Portée sur un joueur hors de sa formation, en cm. */
 	constexpr float SkillPlayerTargetRange = 200000.f;
 	constexpr float SkillTargetMessageDuration = 3.f;
@@ -288,9 +286,16 @@ FIkkiBuffStats UIkkiSkillComponent::ComputeStats() const
 		default: break;
 		}
 	}
+	// Plafonds de Data/Stats.csv, sur le total : jamais invincible ni intouchable.
+	if (const UIkkiProgressionRules* Rules = GetWorld()->GetGameInstance()->GetSubsystem<UIkkiProgressionRules>())
+	{
+		Attack = Rules->GetStat(EIkkiStat::Attack).Limit(Attack);
+		Defense = Rules->GetStat(EIkkiStat::Defense).Limit(Defense);
+		Evasion = Rules->GetStat(EIkkiStat::Evasion).Limit(Evasion);
+	}
 	Stats.DamageFactor = 1.f + Attack / 100.f;
-	Stats.DamageTakenFactor = 1.f - FMath::Min(SkillMaxDamageReduction, Defense / 100.f);
-	Stats.EvasionChance = FMath::Min(SkillMaxEvasion, Evasion / 100.f);
+	Stats.DamageTakenFactor = FMath::Max(0.f, 1.f - Defense / 100.f);
+	Stats.EvasionChance = FMath::Min(1.f, Evasion / 100.f);
 	return Stats;
 }
 

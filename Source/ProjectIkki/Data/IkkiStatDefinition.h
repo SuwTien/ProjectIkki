@@ -35,6 +35,10 @@ struct FIkkiStatDefinition
 	FString Unit;
 	/** Remarque affichée à côté de la stat (« effet à venir »), souvent vide. */
 	FString Note;
+	/** Plafond du total en vol : avion, points, enchantements et compétences ensemble (0 = aucun). */
+	float Maximum = 0.f;
+
+	float Limit(float Total) const { return Maximum > 0.f ? FMath::Min(Total, Maximum) : Total; }
 };
 
 /** Prix pour reprendre un point placé (ligne de Data/Reprise.csv) : des crédits ou un objet du jeu. */

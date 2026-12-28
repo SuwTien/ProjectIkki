@@ -41,7 +41,7 @@ void SIkkiWorkshopPage::Construct(const FArguments& InArgs)
 	{
 		if (const FIkkiItemDefinition* Result = GetResult(Index))
 		{
-			Entries.Add({ Result->Id, Result->Name });
+			Entries.Add(FIkkiBrowserEntry::FromItem(*Result, Result->Name));
 			RecipeIndices.Add(Index);
 		}
 	}

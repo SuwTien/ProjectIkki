@@ -38,7 +38,7 @@ void SIkkiShopPage::Construct(const FArguments& InArgs)
 			{
 				First = Entries.Num();
 			}
-			Entries.Add({ Item.Id, Item.Name });
+			Entries.Add(FIkkiBrowserEntry::FromItem(Item, Item.Name));
 			Dimmed.Add(bDimmed);
 		}
 	}
@@ -58,13 +58,13 @@ void SIkkiShopPage::Construct(const FArguments& InArgs)
 			.Entries(Entries)
 			.Bottom([this, Entries](int32 Index)
 			{
-				const FIkkiItemDefinition* Item = Catalog.IsValid() ? Catalog->Find(Entries[Index].ItemId) : nullptr;
+				const FIkkiItemDefinition* Item = Catalog.IsValid() ? Catalog->Find(Entries[Index].Id) : nullptr;
 				return Item ? IkkiShopPurchase::GetPriceText(Inventory.Get(), *Item) : FText::GetEmpty();
 			})
 			.IsDimmed([Dimmed](int32 Index) { return Dimmed[Index]; })
 			.MakeFooter([this, Entries](int32 Index) -> TSharedRef<SWidget>
 			{
-				const FIkkiItemDefinition* Item = Catalog.IsValid() && Inventory.IsValid() ? Catalog->Find(Entries[Index].ItemId) : nullptr;
+				const FIkkiItemDefinition* Item = Catalog.IsValid() && Inventory.IsValid() ? Catalog->Find(Entries[Index].Id) : nullptr;
 				return Item ? MakeFooter(*Item) : SNullWidget::NullWidget;
 			})
 		]

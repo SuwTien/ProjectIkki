@@ -11,6 +11,9 @@ namespace IkkiShopWidgets
 	/** Un prix en toutes lettres : « 2000 crédits ». */
 	PROJECTIKKI_API FText MakePrice(int32 Price);
 
+	/** À la place du prix quand le pilote n'a pas le niveau : « Pilote Lv10 requis ». */
+	PROJECTIKKI_API FText MakeRequiredLevel(int32 Level);
+
 	/** Une ligne d'information : texte à gauche, valeur à droite. */
 	PROJECTIKKI_API TSharedRef<SWidget> MakeLine(const FText& Label, const TAttribute<FText>& Value);
 

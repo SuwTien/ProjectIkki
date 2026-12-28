@@ -1,5 +1,6 @@
 #include "UI/Town/IkkiShopWidgets.h"
 
+#include "Core/IkkiLevelText.h"
 #include "UI/Kit/IkkiUiStyle.h"
 #include "UI/Kit/SIkkiButton.h"
 #include "Widgets/Layout/SBorder.h"
@@ -14,6 +15,11 @@ namespace
 FText IkkiShopWidgets::MakePrice(int32 Price)
 {
 	return FText::FromString(FString::Printf(TEXT("%d cr\u00E9dits"), Price));
+}
+
+FText IkkiShopWidgets::MakeRequiredLevel(int32 Level)
+{
+	return FText::FromString(FString::Printf(TEXT("Pilote %s requis"), *IkkiLevelText::Make(Level)));
 }
 
 TSharedRef<SWidget> IkkiShopWidgets::MakeLine(const FText& Label, const TAttribute<FText>& Value)
