@@ -36,6 +36,10 @@ struct PROJECTIKKI_API FIkkiFormationFlightSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ikki")
 	float LeaderJumpDistance = 10000.f;
 
+	/** Rotation du chef, en degrés/s, au-delà de laquelle c'est une volte-face : on rejoint sa nouvelle place en douceur. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ikki")
+	float LeaderFlipRate = 500.f;
+
 	/** Visée pendant le vol en formation : angle maximal de la vue par rapport au nez. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ikki")
 	float MaxAimYaw = 40.f;

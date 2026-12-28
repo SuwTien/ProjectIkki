@@ -7,6 +7,7 @@
 #include "Flight/IkkiBoostComponent.h"
 #include "Flight/IkkiGroundSkimComponent.h"
 #include "Flight/IkkiHorizonComponent.h"
+#include "Flight/IkkiManeuverComponent.h"
 #include "Flight/IkkiRollComponent.h"
 #include "Flight/IkkiStrafeComponent.h"
 #include "Formation/IkkiFormationFlightComponent.h"
@@ -55,6 +56,10 @@ void UIkkiFlightComponent::ResetState(const FVector& Location, float NewYaw)
 	{
 		RollComponent->ResetRoll();
 	}
+	if (UIkkiManeuverComponent* ManeuverComponent = Maneuver.Get())
+	{
+		ManeuverComponent->StopManeuver();
+	}
 	if (UIkkiBoostComponent* BoostComponent = Boost.Get())
 	{
 		BoostComponent->ResetBoost();
@@ -83,11 +88,12 @@ void UIkkiFlightComponent::BeginPlay()
 	Roll = GetOwner()->FindComponentByClass<UIkkiRollComponent>();
 	Boost = GetOwner()->FindComponentByClass<UIkkiBoostComponent>();
 	GroundSkim = GetOwner()->FindComponentByClass<UIkkiGroundSkimComponent>();
+	Maneuver = GetOwner()->FindComponentByClass<UIkkiManeuverComponent>();
 	FormationFlight = GetOwner()->FindComponentByClass<UIkkiFormationFlightComponent>();
 	CameraControl = GetOwner()->FindComponentByClass<UIkkiCameraComponent>();
 
 	// Ces composants se mettent à jour avant que le vol ne déplace l'avion.
-	for (UActorComponent* Helper : TArray<UActorComponent*>{ Strafe.Get(), Roll.Get(), Boost.Get(), GroundSkim.Get() })
+	for (UActorComponent* Helper : TArray<UActorComponent*>{ Strafe.Get(), Roll.Get(), Boost.Get(), GroundSkim.Get(), Maneuver.Get() })
 	{
 		if (Helper)
 		{
@@ -181,12 +187,19 @@ void UIkkiFlightComponent::UpdateSpeed(float DeltaTime)
 
 void UIkkiFlightComponent::UpdateRotation(float DeltaTime)
 {
+	const float ManeuverTurn = Maneuver.IsValid() ? Maneuver->GetTurnStep() : 0.f;
+	if (ManeuverTurn != 0.f)
+	{
+		// Volte-face : curseur au centre, pour garder le nez sur le poursuivant à la sortie.
+		SteerCursor = FVector2D::ZeroVector;
+	}
+
 	const FVector2D Steer = GetEffectiveSteer();
 	const float PitchSign = Settings.bInvertPitch ? -1.f : 1.f;
 
 	const float TurnRate = GetTurnRate();
 	// Tangage et lacet autour des axes de l'avion : le nez ne s'arrête jamais en haut.
-	const FRotator LocalTurn(PitchSign * Steer.Y * TurnRate * DeltaTime, Steer.X * TurnRate * DeltaTime, 0.f);
+	const FRotator LocalTurn(PitchSign * Steer.Y * TurnRate * DeltaTime, Steer.X * TurnRate * DeltaTime + ManeuverTurn, 0.f);
 	Orientation = Orientation * LocalTurn.Quaternion();
 
 	if (UIkkiHorizonComponent* HorizonComponent = Horizon.Get())
@@ -259,7 +272,9 @@ void UIkkiFlightComponent::Move(float DeltaTime)
 	AActor* OwningActor = GetOwner();
 	const float LateralSpeed = (Strafe.IsValid() ? Strafe->GetLateralSpeed() : 0.f)
 		+ (Roll.IsValid() ? Roll->GetLateralSpeed() : 0.f);
-	const FVector Velocity = OwningActor->GetActorForwardVector() * Speed + OwningActor->GetActorRightVector() * LateralSpeed;
+	// Saut arrière : l'avion recule ; Speed reste celle avec laquelle il repart.
+	const float ForwardSpeed = Maneuver.IsValid() && Maneuver->IsJumpingBack() ? -Maneuver->GetBackSpeed() : Speed;
+	const FVector Velocity = OwningActor->GetActorForwardVector() * ForwardSpeed + OwningActor->GetActorRightVector() * LateralSpeed;
 
 	FHitResult Hit;
 	SweepMove(Velocity * DeltaTime, Hit);
@@ -298,6 +313,13 @@ void UIkkiFlightComponent::HandleImpact(const FHitResult& Hit)
 	Speed *= FMath::Lerp(1.f, Settings.ImpactSpeedFactor, Frontal);
 	OnImpact.Broadcast(Hit, Frontal);
 
+	// Un choc arrête le saut arrière.
+	const bool bBackward = Maneuver.IsValid() && Maneuver->IsJumpingBack();
+	if (bBackward)
+	{
+		Maneuver->StopManeuver();
+	}
+
 	if (UIkkiStrafeComponent* StrafeComponent = Strafe.Get())
 	{
 		StrafeComponent->ResetStrafe();
@@ -324,7 +346,8 @@ void UIkkiFlightComponent::HandleImpact(const FHitResult& Hit)
 	}
 
 	// Contre un mur ou une colonne, pas trop en rasant : l'avion rebondit, son cap est réfléchi.
-	if (Frontal > Settings.WallBounceMinFrontal)
+	// Touché en reculant : le nez s'éloigne déjà du mur, il repart simplement.
+	if (!bBackward && Frontal > Settings.WallBounceMinFrontal)
 	{
 		FVector WallNormal = Hit.Normal;
 		WallNormal.Z = 0.f;

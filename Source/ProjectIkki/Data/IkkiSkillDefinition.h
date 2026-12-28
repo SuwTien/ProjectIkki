@@ -23,15 +23,16 @@ enum class EIkkiSkillEffect : uint8
 	 *  Durée, si elle est remplie, remplace la leur. Un seul coût en Flux et une seule recharge, ceux du groupe. */
 	Group,
 
+	/** VOLTE_FACE : demi-tour instantané. */
+	HalfTurn,
+	/** SAUT_ARRIERE : recule de Puissance mètres pendant Durée, puis repart en avant. */
+	BackJump,
+
 	// Briques du tableau qui ne font encore rien en vol : leurs lignes sont marquées Bientot, donc pas en vente.
 	/** TONNEAUX : tonneaux sans recharge tant qu'elle est active ; la colonne Flux est alors un coût par seconde. */
 	FreeRolls,
 	/** CADENCE : le canon tire Puissance % plus vite pendant Durée. */
 	FireRateBuff,
-	/** VOLTE_FACE : demi-tour instantané. */
-	HalfTurn,
-	/** SAUT_ARRIERE : recule pendant Durée, puis repart en avant. */
-	BackJump,
 	/** BOMBES_SOL : Nombre bombes tombent, Puissance dégâts chacune. */
 	GroundBombs,
 	/** BOMBES_AIR : Nombre missiles tout droit, qui traversent ce qu'ils touchent, Puissance dégâts chacun. */
@@ -108,6 +109,8 @@ struct FIkkiSkillDefinition
 	FString Letters;
 
 	bool FitsClass(const FString& ShipClasses) const { return IkkiClassListFits(AircraftClasses, ShipClasses); }
-	/** Vrai si l'effet dure (buff) ; faux s'il est immédiat (réparation). */
-	bool IsBuff() const { return Effect != EIkkiSkillEffect::Repair && Effect != EIkkiSkillEffect::None; }
+	/** Vrai si l'effet est un mouvement de l'avion, fait par la machine du pilote (UIkkiManeuverComponent). */
+	bool IsManeuver() const { return Effect == EIkkiSkillEffect::HalfTurn || Effect == EIkkiSkillEffect::BackJump; }
+	/** Vrai si l'effet dure (buff) ; faux s'il est immédiat (réparation) ou un mouvement. */
+	bool IsBuff() const { return !IsManeuver() && Effect != EIkkiSkillEffect::Repair && Effect != EIkkiSkillEffect::None; }
 };

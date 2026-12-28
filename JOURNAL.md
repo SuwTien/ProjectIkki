@@ -588,3 +588,11 @@
 - Ced (11h03) : défense du vaisseau, du pilote, des compétences et plus tard des enchantements s'additionnent, 80 au maximum. Plafond dans `Stats.csv` (colonne Maximum), le même pour l'évasion (avant : 85 et 90, dans le code).
 - Pour rester dans cette norme, Défense et Évasion donnent 10 à 20 % au lieu de 20 à 30, et leurs versions d'équipe 5 à 10 %. Le Tank le plus solide d'aujourd'hui arrive juste à 80 : 20 du vaisseau, 30 des 100 points du pilote, 20 de Défense, 10 de Défense d'équipe.
 - Pas modifiées en vol : Attaque ne donne pas encore de précision, Surcharge reste un bonus de dégâts pendant 40 s.
+
+## Étape 36 : saut arrière et volte-face (28/12/2026, à tester par Ced)
+- Demandé par Ced (11h15) pour commencer le gameplay des compétences. Pour le Chasseur, le Bombardier et leurs hybrides ; en vente à la boutique des compétences.
+- Volte-face : demi-tour en 0,15 s, le nez pointe exactement à l'opposé et le curseur revient au centre.
+- Saut arrière : l'avion recule de 150 m en 1 s sans changer de cap, puis repart à sa vitesse. Distance = colonne Puissance de `Competences.csv`, durée = colonne Duree. La souris dirige toujours, et un choc arrête le recul (il coûte de la vie, comme les autres chocs).
+- Choix de Claude, provisoires : 150 m à tous les niveaux ; les niveaux ne raccourcissent que la recharge (20 à 12 s). Flux 25.
+- La manœuvre part tout de suite chez le pilote, sans attendre le serveur. Elle décroche du chef de formation ; si c'est le chef qui fait une volte-face, les autres rejoignent leur nouvelle place en douceur.
+- Rien n'a été essayé à deux.

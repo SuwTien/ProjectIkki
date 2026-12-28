@@ -113,8 +113,8 @@ private:
 	UFUNCTION(Server, Reliable)
 	void ServerUseSkill(FName SkillId, AActor* Target);
 
-	/** Serveur : vérifie puis lance. */
-	void TryUseSkill(FName SkillId, AActor* Target);
+	/** Serveur : vérifie puis lance. Faux si la compétence est refusée. */
+	bool TryUseSkill(FName SkillId, AActor* Target);
 	/** Effet sur cet avion. Caster = qui lance : les rangs d'un groupe sont les siens. */
 	void Apply(const FIkkiSkillDefinition& Skill, FName SourceId, const AActor& Caster, bool bFromGroup = false);
 	void ClearBuffs();

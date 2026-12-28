@@ -29,6 +29,7 @@ namespace
 		case EIkkiSkillEffect::AirBombs: OutName = TEXT("D\u00E9g\u00E2ts par missile"); break;
 		case EIkkiSkillEffect::Mines: OutName = TEXT("D\u00E9g\u00E2ts par mine"); break;
 		case EIkkiSkillEffect::Turret: OutName = TEXT("D\u00E9g\u00E2ts par tir"); break;
+		case EIkkiSkillEffect::BackJump: OutName = TEXT("Recul"); OutUnit = TEXT("m"); break;
 		case EIkkiSkillEffect::Taunt: OutName = TEXT("Rayon"); OutUnit = TEXT("m"); break;
 		default: break;
 		}

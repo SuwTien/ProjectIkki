@@ -79,6 +79,7 @@ void UIkkiFormationFlightComponent::Toggle()
 	Alignment = 0.f;
 	Leader = Pawn;
 	LastLeaderLocation = Pawn->GetActorLocation();
+	LastLeaderRotation = Pawn->GetActorQuat();
 	LastTarget = LastLeaderLocation + Pawn->GetActorQuat().RotateVector(GetSlotOffset());
 	SetLeaderSync(Pawn->FindComponentByClass<UIkkiNetSyncComponent>());
 	Tell(TEXT("Accroch\u00E9 au chef."));
@@ -113,6 +114,14 @@ bool UIkkiFormationFlightComponent::ComputeStep(float DeltaTime, FIkkiFormationS
 	const FQuat LeaderRotation = Pawn->GetActorQuat();
 	const FVector Target = Pawn->GetActorLocation() + LeaderRotation.RotateVector(GetSlotOffset());
 
+	// Volte-face du chef : sa place passe d'un coup de l'autre côté. On ne suit pas ce saut, on la rejoint.
+	const float LeaderTurn = FMath::RadiansToDegrees(LeaderRotation.AngularDistance(LastLeaderRotation));
+	if (LeaderTurn > Settings.LeaderFlipRate * DeltaTime)
+	{
+		LastTarget = Target;
+		Alignment = 0.f;
+	}
+
 	// L'écart avec sa place se referme en douceur ; une fois refermé, on bouge exactement comme le chef.
 	const FVector Gap = GetOwner()->GetActorLocation() - LastTarget;
 	const FVector Closing = (FMath::VInterpTo(Gap, FVector::ZeroVector, DeltaTime, Settings.JoinInterpSpeed) - Gap)
@@ -125,6 +134,7 @@ bool UIkkiFormationFlightComponent::ComputeStep(float DeltaTime, FIkkiFormationS
 
 	LastTarget = Target;
 	LastLeaderLocation = Pawn->GetActorLocation();
+	LastLeaderRotation = LeaderRotation;
 	return true;
 }
 

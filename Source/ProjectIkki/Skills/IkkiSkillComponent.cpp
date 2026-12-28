@@ -4,6 +4,7 @@
 #include "Core/IkkiPlayerState.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
+#include "Flight/IkkiManeuverComponent.h"
 #include "Formation/IkkiFormations.h"
 #include "GameFramework/Controller.h"
 #include "GameFramework/GameStateBase.h"
@@ -116,13 +117,28 @@ bool UIkkiSkillComponent::CanTarget(const AActor& Caster, const AActor& Target, 
 
 void UIkkiSkillComponent::UseSkill(FName SkillId, AActor* Target)
 {
+	// Une manœuvre se fait ici, chez le pilote, sans attendre la réponse du serveur : elle sert à esquiver.
+	const FIkkiSkillDefinition* Skill = FindOwnedSkill(SkillId);
+	UIkkiManeuverComponent* Maneuver = Skill && Skill->IsManeuver() ? GetOwner()->FindComponentByClass<UIkkiManeuverComponent>() : nullptr;
+	const UIkkiHealthComponent* Health = GetOwner()->FindComponentByClass<UIkkiHealthComponent>();
+	if (Maneuver && (!Maneuver->CanStart() || (Health && Health->IsDead())))
+	{
+		return;
+	}
 	if (GetOwner()->HasAuthority())
 	{
-		TryUseSkill(SkillId, Target);
+		if (!TryUseSkill(SkillId, Target))
+		{
+			return;
+		}
 	}
 	else
 	{
 		ServerUseSkill(SkillId, Target);
+	}
+	if (Maneuver)
+	{
+		Maneuver->Start(*Skill);
 	}
 }
 
@@ -131,7 +147,7 @@ void UIkkiSkillComponent::ServerUseSkill_Implementation(FName SkillId, AActor* T
 	TryUseSkill(SkillId, Target);
 }
 
-void UIkkiSkillComponent::TryUseSkill(FName SkillId, AActor* Target)
+bool UIkkiSkillComponent::TryUseSkill(FName SkillId, AActor* Target)
 {
 	// La compétence au rang acheté (pas achetée : rien).
 	const FIkkiSkillDefinition* Skill = FindOwnedSkill(SkillId);
@@ -139,18 +155,18 @@ void UIkkiSkillComponent::TryUseSkill(FName SkillId, AActor* Target)
 	float Unused;
 	if (!Skill || (Health && Health->IsDead()) || GetCooldownLeft(SkillId, Unused) > 0.f)
 	{
-		return;
+		return false;
 	}
 	// Cible partie, abattue ou trop loin entre-temps : rien n'est dépensé.
 	if (!Target || !CanTarget(*GetOwner(), *Target, Skill->Target))
 	{
-		return;
+		return false;
 	}
 	// Chaque lancement coûte du Flux.
 	UIkkiFluxComponent* FluxGauge = GetOwner()->FindComponentByClass<UIkkiFluxComponent>();
 	if (FluxGauge && !FluxGauge->TryConsume(Skill->FluxCost))
 	{
-		return;
+		return false;
 	}
 	Target->FindComponentByClass<UIkkiSkillComponent>()->Apply(*Skill, Skill->Id, *GetOwner());
 	if (Target != GetOwner())
@@ -166,6 +182,7 @@ void UIkkiSkillComponent::TryUseSkill(FName SkillId, AActor* Target)
 	Cooldown.ReadyTime = Now + Skill->Cooldown;
 	Cooldown.Duration = Skill->Cooldown;
 	GetOwner()->ForceNetUpdate();
+	return true;
 }
 
 void UIkkiSkillComponent::Apply(const FIkkiSkillDefinition& Skill, FName SourceId, const AActor& Caster, bool bFromGroup)
@@ -188,6 +205,10 @@ void UIkkiSkillComponent::Apply(const FIkkiSkillDefinition& Skill, FName SourceI
 			}
 		}
 		return;
+	}
+	if (Skill.IsManeuver())
+	{
+		return; // Le mouvement est fait par la machine du pilote (UseSkill).
 	}
 	if (Skill.Effect == EIkkiSkillEffect::Repair)
 	{

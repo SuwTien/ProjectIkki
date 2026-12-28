@@ -11,6 +11,7 @@ class UIkkiCameraComponent;
 class UIkkiFormationFlightComponent;
 class UIkkiGroundSkimComponent;
 class UIkkiHorizonComponent;
+class UIkkiManeuverComponent;
 class UIkkiRollComponent;
 class UIkkiStrafeComponent;
 struct FIkkiFormationStep;
@@ -23,7 +24,7 @@ DECLARE_MULTICAST_DELEGATE_TwoParams(FIkkiOnImpact, const FHitResult& /*Hit*/, f
  * La souris déplace un curseur virtuel dans un cercle (-1 à 1 sur chaque axe).
  * Plus le curseur est loin du centre, plus l'avion tourne vite ; il reste là où on le laisse.
  * C'est le seul composant qui déplace l'avion : il ajoute la glissade du strafe et du tonneau,
- * le boost et le bonus du rase-mottes, et gère les chocs.
+ * le boost, le bonus du rase-mottes et les manœuvres (volte-face, saut arrière), et gère les chocs.
  * L'orientation est un quaternion libre : boucles complètes et vol sur le dos possibles.
  * Tangage et lacet tournent autour des axes de l'avion ; l'horizon (s'il existe) corrige le roulis.
  * En formation (UIkkiFormationFlightComponent), il va à la place donnée et la souris ne fait que viser.
@@ -102,6 +103,9 @@ private:
 	TWeakObjectPtr<UIkkiRollComponent> Roll;
 	TWeakObjectPtr<UIkkiBoostComponent> Boost;
 	TWeakObjectPtr<UIkkiGroundSkimComponent> GroundSkim;
+
+	/** Volte-face et saut arrière facultatifs. */
+	TWeakObjectPtr<UIkkiManeuverComponent> Maneuver;
 
 	/** Vol en formation facultatif, et la caméra qu'il laisse viser. */
 	TWeakObjectPtr<UIkkiFormationFlightComponent> FormationFlight;

@@ -20,6 +20,7 @@ class UIkkiHorizonComponent;
 class UIkkiHullComponent;
 class UIkkiRecoveryComponent;
 class UIkkiRollComponent;
+class UIkkiManeuverComponent;
 class UIkkiStrafeComponent;
 class UIkkiNetSyncComponent;
 class UIkkiHealthComponent;
@@ -90,6 +91,10 @@ private:
 
 	UPROPERTY(VisibleAnywhere, Category = "Ikki")
 	TObjectPtr<UIkkiRollComponent> Roll;
+
+	/** Volte-face et saut arrière (compétences). */
+	UPROPERTY(VisibleAnywhere, Category = "Ikki")
+	TObjectPtr<UIkkiManeuverComponent> Maneuver;
 
 	UPROPERTY(VisibleAnywhere, Category = "Ikki")
 	TObjectPtr<UIkkiBoostComponent> Boost;

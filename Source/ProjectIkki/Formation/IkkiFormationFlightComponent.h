@@ -54,6 +54,7 @@ private:
 	float Alignment = 0.f;
 	FVector LastTarget = FVector::ZeroVector;
 	FVector LastLeaderLocation = FVector::ZeroVector;
+	FQuat LastLeaderRotation = FQuat::Identity;
 	TWeakObjectPtr<APawn> Leader;
 	TWeakObjectPtr<UIkkiNetSyncComponent> LeaderSync;
 };

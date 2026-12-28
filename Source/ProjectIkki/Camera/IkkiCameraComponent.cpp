@@ -91,9 +91,9 @@ void UIkkiCameraComponent::TickComponent(float DeltaTime, ELevelTick TickType, F
 	const float TargetLength = bLookBackHeld ? LookBackDistance : NormalArmLength;
 	SpringArm->TargetArmLength = FMath::FInterpTo(SpringArm->TargetArmLength, TargetLength, DeltaTime, Speed);
 
-	// Retard de suivi : presque nul en vue arrière (la caméra tourne autour de l'avion),
+	// Retard de suivi : presque nul en vue arrière (la caméra tourne autour de l'avion) et en saut arrière,
 	// normal en vue normale, avec un passage en douceur pour que la caméra ne recule pas d'un coup.
-	const float TargetLagInverse = 1.f / (bLookBackHeld ? FMath::Max(Settings.LookBackLocationLagSpeed, 0.1f) : NormalLocationLagSpeed);
+	const float TargetLagInverse = 1.f / (bLookBackHeld || bTightFollow ? FMath::Max(Settings.LookBackLocationLagSpeed, 0.1f) : NormalLocationLagSpeed);
 	CurrentLagInverse = FMath::FInterpTo(CurrentLagInverse, TargetLagInverse, DeltaTime, Speed);
 	SpringArm->CameraLagSpeed = 1.f / FMath::Max(CurrentLagInverse, KINDA_SMALL_NUMBER);
 

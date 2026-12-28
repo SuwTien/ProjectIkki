@@ -18,6 +18,7 @@
 #include "Flight/IkkiGroundSkimComponent.h"
 #include "Flight/IkkiHorizonComponent.h"
 #include "Flight/IkkiHullComponent.h"
+#include "Flight/IkkiManeuverComponent.h"
 #include "Flight/IkkiRecoveryComponent.h"
 #include "Flight/IkkiRollComponent.h"
 #include "Flight/IkkiStrafeComponent.h"
@@ -78,6 +79,7 @@ AIkkiAircraftPawn::AIkkiAircraftPawn()
 	Horizon = CreateDefaultSubobject<UIkkiHorizonComponent>(TEXT("Horizon"));
 	Recovery = CreateDefaultSubobject<UIkkiRecoveryComponent>(TEXT("Recovery"));
 	Roll = CreateDefaultSubobject<UIkkiRollComponent>(TEXT("Roll"));
+	Maneuver = CreateDefaultSubobject<UIkkiManeuverComponent>(TEXT("Maneuver"));
 	Boost = CreateDefaultSubobject<UIkkiBoostComponent>(TEXT("Boost"));
 	GroundSkim = CreateDefaultSubobject<UIkkiGroundSkimComponent>(TEXT("GroundSkim"));
 	Aim = CreateDefaultSubobject<UIkkiAimComponent>(TEXT("Aim"));
