@@ -27,7 +27,7 @@
 |---|---|
 | `AIkkiAircraftPawn` | Assemble : sphère de collision (racine), `VisualRoot` (blocs, reçoit l'inclinaison), bras + caméra, `UIkkiFlightComponent`. |
 | `UIkkiFlightComponent` | Vitesse (3 régimes), curseur virtuel de pilotage, orientation libre en quaternion (tangage/lacet autour des axes de l'avion, boucles possibles) + correction de l'horizon, inclinaison sur le visuel, déplacement avec glissement sur obstacle, **seul composant qui déplace l'avion** (avant + glissade du strafe), rebond au sol (nez relevé) et sur les murs/colonnes (cap réfléchi), perte de vitesse selon l'angle du choc, `ResetState` pour replacer l'avion. |
-| `UIkkiStrafeComponent` | Strafe Q/D : vitesse latérale et inclinaison ajoutée, lues par le vol. Ne déplace rien lui-même. |
+| `UIkkiStrafeComponent` | Strafe Q/D : vitesse latérale et inclinaison (qui l'emporte sur celle du virage), lues par le vol. Ne déplace rien lui-même. |
 | `UIkkiRollComponent` | Tonneau d'esquive : double appui Q/D, un tour avec écart sur le côté, temps de recharge. `IsRolling()` fait perdre les missiles tout proches ; rien contre les balles et les boules. |
 | `UIkkiManeuverComponent` | Manœuvres lancées par une compétence : volte-face (demi-tour en 0,15 s) et saut arrière (recule de Puissance mètres pendant Durée, puis repart). Lues par le vol, chez le pilote seulement ; lancées sans attendre le serveur (`UIkkiSkillComponent::UseSkill`), qui compte Flux et recharge. Réglages : `FIkkiManeuverSettings`. |
 | `UIkkiBoostComponent` | Boost (Espace maintenu) avec réserve qui se recharge après un délai. |

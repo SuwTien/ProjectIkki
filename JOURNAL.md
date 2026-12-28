@@ -601,3 +601,7 @@
 - Choix de Claude, provisoires : 150 m à tous les niveaux ; les niveaux ne raccourcissent que la recharge (20 à 12 s). Flux 25.
 - La manœuvre part tout de suite chez le pilote, sans attendre le serveur. Elle décroche du chef de formation ; si c'est le chef qui fait une volte-face, les autres rejoignent leur nouvelle place en douceur.
 - Rien n'a été essayé à deux.
+
+## Inclinaison de l'avion (28/12/2026, à tester par Ced)
+- Demandé par Ced (11h16) : en strafe, l'avion reste penché du côté du strafe même si la souris tire de l'autre côté ; il penche plus, près de 90° sans les atteindre, et plus tôt. Visuel seulement, le pilotage ne change pas.
+- Chiffres choisis par Claude : 70° en strafe (avant 35), 80° au plus en virage (avant 60), deux fois plus rapide, et penché fort dès un petit mouvement de souris (`BankCurve`).

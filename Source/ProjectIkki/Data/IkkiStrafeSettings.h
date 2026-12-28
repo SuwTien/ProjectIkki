@@ -17,7 +17,7 @@ struct PROJECTIKKI_API FIkkiStrafeSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Strafe")
 	float StrafeAcceleration = 9000.f;
 
-	/** Inclinaison ajoutée pendant le strafe, en degrés (du côté de la glissade). */
+	/** Inclinaison gardée tant que le strafe est tenu, en degrés (du côté de la glissade), même si la souris tire de l'autre côté. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Strafe")
-	float StrafeBankAngle = 35.f;
+	float StrafeBankAngle = 70.f;
 };

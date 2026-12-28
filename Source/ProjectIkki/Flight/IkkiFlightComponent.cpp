@@ -208,11 +208,22 @@ void UIkkiFlightComponent::UpdateRotation(float DeltaTime)
 	}
 	Orientation.Normalize();
 
-	const float StrafeBank = Strafe.IsValid() ? Strafe->GetBankOffset() : 0.f;
-	const float TargetBank = FMath::Clamp(Steer.X * Settings.MaxBankAngle + StrafeBank, -Settings.MaxBankAngle, Settings.MaxBankAngle);
-	Bank = FMath::FInterpTo(Bank, TargetBank, DeltaTime, Settings.BankInterpSpeed);
+	Bank = FMath::FInterpTo(Bank, ComputeTargetBank(Steer.X), DeltaTime, Settings.BankInterpSpeed);
 
 	ApplyRotation();
+}
+
+float UIkkiFlightComponent::ComputeTargetBank(float SteerX) const
+{
+	const float TurnBank = FMath::Sign(SteerX) * FMath::Pow(FMath::Abs(SteerX), Settings.BankCurve) * Settings.MaxBankAngle;
+	const float StrafeBank = Strafe.IsValid() ? Strafe->GetBank() : 0.f;
+	if (StrafeBank == 0.f)
+	{
+		return TurnBank;
+	}
+
+	// Le côté du strafe l'emporte : la souris peut pencher davantage du même côté, jamais redresser l'avion.
+	return StrafeBank > 0.f ? FMath::Max(StrafeBank, TurnBank) : FMath::Min(StrafeBank, TurnBank);
 }
 
 void UIkkiFlightComponent::ApplyRotation()
