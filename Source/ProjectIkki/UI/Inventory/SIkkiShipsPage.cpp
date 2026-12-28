@@ -63,11 +63,6 @@ bool SIkkiShipsPage::IsCurrent(int32 ShipIndex) const
 	return Inventory.IsValid() && Inventory->GetCurrentShipIndex() == ShipIndex;
 }
 
-bool SIkkiShipsPage::IsCurrent(int32 ShipIndex) const
-{
-	return Inventory.IsValid() && Inventory->GetCurrentShipIndex() == ShipIndex;
-}
-
 void SIkkiShipsPage::PilotShip(int32 ShipIndex)
 {
 	// En ville, le vaisseau cliqué est celui qu'on garde ; en vol, on regarde seulement sa fiche.
