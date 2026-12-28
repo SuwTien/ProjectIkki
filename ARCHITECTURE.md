@@ -131,7 +131,8 @@
 |---|---|
 | `IkkiUiStyle` | **Seul endroit** des couleurs, polices et tailles des menus, style « Hologramme » (verre sombre, traits turquoise, coins coupés). Formes blanches étirables et police Chakra Petch dans `Data/Interface/`. |
 | `SIkkiButton` | Bouton à la charte (Slate) ; `Primary` = action principale de la page, en couleur vive. |
-| `SIkkiCard` | Carte à choisir dans une liste : icône, coin, nom, ligne du bas ; choisie = trait lumineux, éteinte = ne convient pas. |
+| `SIkkiCard` | Ligne à choisir dans une liste : icône, nom, ligne du bas, petit texte à droite ; choisie = trait lumineux, éteinte = ne convient pas. |
+| `SIkkiStatBars` | Panneau de stats en barres, par groupes, avec l'écart en vert ou en rouge. Ne connaît pas les objets : `IkkiStatComparison` lui donne ses lignes. |
 | `SIkkiPanel` | Panneau centré avec titre ; chaque page de menu en est un. `MakeGlass` = le verre et son trait autour d'un contenu. |
 | `SIkkiInfoToolTip`, `SIkkiInfoCard`, `FIkkiInfoCard` | **La fiche au survol, une seule pour tout le jeu** : icône, titre, tableau facultatif, lignes chiffrées (avec écart vert ou rouge), description, notes. Largeur fixe, hauteur selon le contenu ; une partie vide disparaît. Fabriquée à l'ouverture seulement. Nouvel usage : remplir un `FIkkiInfoCard` et poser `.ToolTip(SIkkiInfoToolTip::Make(...))`. |
 | `IkkiItemInfo` (`UI/Inventory/`) | Ce que la fiche dit d'un objet, partout pareil (sac, coffre, boutiques, atelier, hangar). Préfixe, suffixe et enchantements iront ici. |
@@ -148,11 +149,10 @@
 | `SIkkiHomePage` (`Home/`) | Accueil : personnages à gauche, celui qu'on a choisi au milieu, Solo / Héberger / Rejoindre à droite ; en bas Nouveau, Réinitialiser, Effacer, Réglages, Quitter. Sans personnage, ouvre la création. |
 | `SIkkiCharacterForm` (`Home/`) | Pop-up de création : nom et apparence (liste de `Personnages.csv`), choix définitif. |
 | `SIkkiShopFrame` (`UI/Town/`) | Cadre commun des boutiques, à droite de l'écran (au milieu avec `Centered`), rétréci sur un écran étroit : nom, phrase du marchand (colonne Phrase de `Boutiques.csv`), crédits, contenu, message, Fermer. |
-| `SIkkiShopBrowser` (`UI/Town/`) | Contenu commun des boutiques à liste : cartes à gauche, détail et bouton d'action à droite. |
-| `SIkkiWorkshopPage` (`UI/Town/`) | Atelier : une carte par recette, le détail montre ce qu'on a / ce qu'il faut, bouton Fabriquer. |
+| `IkkiShopWidgets` (`UI/Town/`) | Morceaux communs du bas des pages de boutique : ligne d'information, prix, bouton d'action. |
+| `SIkkiWorkshopPage` (`UI/Town/`) | Atelier : une ligne par recette dans un `SIkkiItemBrowser` ; sous l'objet, ce qu'on a / ce qu'il faut et le bouton Fabriquer. |
 | `SIkkiSellPage` (`UI/Town/`) | Boutique Vendre : inventaire (clic droit sur le sac = vendre) et liste des objets vendus avec Récupérer. |
-| `SIkkiShopPage` (`UI/Town/`) | Boutique d'un ou plusieurs types d'objets : une carte par objet, éteinte s'il ne va pas à la classe ; le détail compare avec l'objet monté, bouton Acheter. |
-| `SIkkiShipShopPage` (`UI/Town/`) | Boutique de vaisseaux, grande fenêtre au milieu : `SIkkiShipBrowser` avec tous les vaisseaux du jeu, prix et Acheter. Ouverte pour toute boutique qui vend des VAISSEAU. |
+| `SIkkiShopPage` (`UI/Town/`) | Boutique d'un ou plusieurs types d'objets, vaisseaux compris : `SIkkiItemBrowser` avec tout ce qui se vend ; éteint s'il manque le niveau ou si la pièce ne va pas à l'avion ; prix et Acheter sous l'image. |
 | `IkkiShopPurchase` (`UI/Town/`) | Prix ou niveau manquant, achat et phrase de résultat, communs aux boutiques à liste. |
 | `SIkkiJoinPage` | Amis Steam connectés (Rejoindre si l'ami joue), Actualiser, Rejoindre par IP (tests). |
 | `SIkkiSettingsPage` (`Settings/`) | Onglets Graphismes (`SIkkiGraphicsTab` : qualité Bas à Épique, plein écran ou fenêtre), Gameplay (`SIkkiGameplayTab` : sensibilité de la souris), Touches (`SIkkiKeysTab` : liste lue dans `UIkkiInputSetup::GetKeyHelp`). |
@@ -186,7 +186,7 @@
 | `FIkkiLoadout`, `IkkiLoadoutCheck` (`IkkiLoadout.h`) | Ce qui est envoyé (classe, pièces, niveau du pilote, points, compétences) et sa vérification par le serveur. |
 | `SIkkiTestButtons` | Onglet Niveau et stats : boutons d'essai (niveaux, crédits), absents des releases. |
 | `UIkkiShipSheets` (+ `FIkkiShipSheet`) | Sous-système : `Data/Fiches.csv`, une ligne par vaisseau (même Id que `Vaisseaux.csv`) : les huit stats sans point, recharge du Flux, poids, vitesse, maniabilité, soin, puis les huit coefficients (colonnes x...). **Seul endroit** qui calcule une stat : avion + points x valeur d'un point x coefficient. |
-| `IkkiShipSheetInfo` (`UI/Inventory/`) | La fiche en lignes de texte, pour la fiche au survol. En grand : `SIkkiShipCompareView`. |
+| `IkkiShipSheetInfo` (`UI/Inventory/`) | La fiche en lignes de texte, pour la fiche au survol. En grand : `IkkiStatComparison`. |
 
 ### Supply/ (étape 30 : usure et ravitaillement)
 | Classe | Rôle |
@@ -206,13 +206,13 @@
 | `SIkkiAircraftWindow` (`UI/`) | Fenêtre de l'avion, la même en vol (contrôleur) et au hangar de la ville (`SIkkiShopWindow`) : onglets Vaisseaux, Mon avion (I), Compétences (K), Niveau et stats. La touche de l'onglet ouvert ferme, une autre change d'onglet. Se rétrécit sur un écran étroit. |
 | `SIkkiMyShipPage` | Onglet Mon avion : `SIkkiShipStage` au centre, quatre `SIkkiPartCard` autour, le sac (`SIkkiSlotGrid`, filtres Tout / Pièces / Matériaux) et `SIkkiStatBreakdownView` à droite. Souris sur une pièce du sac = stats si on la montait. |
 | `SIkkiShipStage` | L'avion en grand (`IkkiIconLibrary::FindLargeBrush`, `Data/Icones/grands`), son nom, le niveau du pilote, et les traits vers les pièces (dessinés dans `OnPaint`). |
-| `SIkkiShipPortrait` | Un avion en grand sur son socle lumineux ; sert à `SIkkiShipStage` et à la boutique de vaisseaux. |
-| `SIkkiShipCompareView` | Stats d'un vaisseau en trois groupes et en barres, écart avec l'avion piloté en vert ou rouge, et ce que rapportent 10 points du pilote. |
+| `SIkkiItemPortrait` | Un avion ou un objet en grand sur son socle lumineux ; sert à `SIkkiShipStage` et à `SIkkiItemBrowser`. |
+| `IkkiStatComparison` | Prépare les stats d'un objet pour `SIkkiStatBars` : un vaisseau face à l'avion piloté, une pièce face à celle qui est montée. Barre pleine = le meilleur du jeu. |
 | `SIkkiPartCard` | Un emplacement : case où déposer la pièce, type, nom, effet. |
 | `SIkkiStatBreakdownView` | Les stats en total + parts (avion, pilote, pièces), en chiffres et en barre, et l'écart avec un essai. |
 | `IkkiStatBreakdown` (`Inventory/`) | Calcule ces lignes pour un équipement donné. **C'est ici** qu'on ajoutera la part des enchantements. |
-| `SIkkiShipBrowser` | Présentation commune de la boutique de vaisseaux et du hangar : filtre par classe (un hybride sort pour ses deux classes) et liste sur une colonne, vaisseau en grand, `SIkkiShipCompareView` à droite. La page fournit la liste, le bas de chaque ligne et ce qui va sous l'image. |
-| `SIkkiShipsPage` | Onglet Vaisseaux, le même en vol et au hangar de la ville : `SIkkiShipBrowser` avec les vaisseaux achetés et leurs pièces. Souris dessus = comparer ; un clic pilote le vaisseau (en ville seulement). |
+| `SIkkiItemBrowser` | Présentation commune des boutiques, de l'atelier et du hangar : filtre par classe (un hybride sort pour ses deux classes, un matériau toujours) et liste sur une colonne, objet en grand, stats comparées à droite. La page fournit la liste, le bas de chaque ligne et ce qui va sous l'image. |
+| `SIkkiShipsPage` | Onglet Vaisseaux, le même en vol et au hangar de la ville : `SIkkiItemBrowser` avec les vaisseaux achetés et leurs pièces. Souris dessus = comparer ; un clic pilote le vaisseau (en ville seulement). |
 | `SIkkiInventoryWindow` | Boutique Vendre : pièces du vaisseau piloté (4 cases) + sac (6 x 5), clic droit sur le sac = vendre. |
 | `SIkkiSlotGrid` | Grille de `SIkkiItemSlot` : le sac ou le coffre. |
 | `SIkkiItemSlot` | Une case : icône provisoire (`MakeIcon`, couleur + initiales, partagée avec les compétences), fiche au survol (`IkkiItemInfo` + gestes possibles), glisser-déposer (`FIkkiItemDragOp`). |

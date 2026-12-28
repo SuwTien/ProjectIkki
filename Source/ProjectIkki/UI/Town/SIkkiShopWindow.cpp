@@ -14,7 +14,6 @@
 #include "UI/Skills/SIkkiSkillsPage.h"
 #include "UI/Town/SIkkiChestPage.h"
 #include "UI/Town/SIkkiSellPage.h"
-#include "UI/Town/SIkkiShipShopPage.h"
 #include "UI/Town/SIkkiShopFrame.h"
 #include "UI/Town/SIkkiShopPage.h"
 #include "UI/Town/SIkkiSupplyPage.h"
@@ -98,10 +97,6 @@ TSharedRef<SWidget> SIkkiShopWindow::MakePage(const FArguments& InArgs)
 		return MakeFramed(SNew(SIkkiSupplyPage).GameInstance(GameInstance));
 
 	default:
-		if (Shop.ItemTypes.Contains(EIkkiItemType::Ship))
-		{
-			return SNew(SIkkiShipShopPage).Shop(&Shop).Catalog(Catalog).Inventory(Inventory).OnClose(InArgs._OnClose);
-		}
 		return SNew(SIkkiShopPage).Shop(&Shop).Catalog(Catalog).Inventory(Inventory).OnClose(InArgs._OnClose);
 	}
 }

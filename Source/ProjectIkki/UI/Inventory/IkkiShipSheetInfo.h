@@ -5,7 +5,7 @@
 
 class UGameInstance;
 
-/** Fiche d'un vaisseau (Data/Fiches.csv) en lignes de texte, pour la fiche au survol (IkkiItemInfo). En grand, c'est SIkkiShipCompareView. */
+/** Fiche d'un vaisseau (Data/Fiches.csv) en lignes de texte, pour la fiche au survol (IkkiItemInfo). En grand, c'est IkkiStatComparison. */
 namespace IkkiShipSheetInfo
 {
 	/** En-tête comprise : pour chaque stat, sa valeur sans aucun point et son coefficient ; puis le vol, le Flux et les soins. */

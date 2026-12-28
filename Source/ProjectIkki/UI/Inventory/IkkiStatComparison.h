@@ -1,0 +1,15 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "UI/Kit/SIkkiStatBars.h"
+
+class UGameInstance;
+
+/**
+ * Stats d'un objet pour SIkkiStatBars : un vaisseau (Data/Fiches.csv) comparé à celui qu'on pilote, une pièce
+ * (IkkiItemEffects) comparée à celle qui est montée. Une barre pleine = le meilleur du jeu dans cette stat.
+ */
+namespace IkkiStatComparison
+{
+	PROJECTIKKI_API FIkkiStatBarSheet Make(const UGameInstance* GameInstance, FName ItemId);
+}

@@ -9,7 +9,7 @@ class UIkkiItemCatalog;
 class UIkkiProgression;
 struct FIkkiItemDefinition;
 
-/** Onglet Vaisseaux : les vaisseaux achetés, présentés comme à la boutique (SIkkiShipBrowser), avec leurs pièces. En ville, cliquer sur un vaisseau le pilote ; passer la souris dessus le compare. */
+/** Onglet Vaisseaux : les vaisseaux achetés, présentés comme à la boutique (SIkkiItemBrowser), avec leurs pièces. En ville, cliquer sur un vaisseau le pilote ; passer la souris dessus le compare. */
 class PROJECTIKKI_API SIkkiShipsPage : public SCompoundWidget
 {
 public:

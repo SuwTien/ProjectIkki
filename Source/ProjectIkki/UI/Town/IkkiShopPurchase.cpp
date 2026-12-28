@@ -2,7 +2,7 @@
 
 #include "Core/IkkiLevelText.h"
 #include "Inventory/IkkiInventory.h"
-#include "UI/Town/SIkkiShopBrowser.h"
+#include "UI/Town/IkkiShopWidgets.h"
 
 FText IkkiShopPurchase::GetPriceText(const UIkkiInventory* Inventory, const FIkkiItemDefinition& Item)
 {
@@ -10,7 +10,7 @@ FText IkkiShopPurchase::GetPriceText(const UIkkiInventory* Inventory, const FIkk
 	{
 		return FText::FromString(FString::Printf(TEXT("Pilote %s requis"), *IkkiLevelText::Make(Item.Level)));
 	}
-	return SIkkiShopBrowser::MakePrice(Item.Price);
+	return IkkiShopWidgets::MakePrice(Item.Price);
 }
 
 FString IkkiShopPurchase::Buy(UIkkiInventory& Inventory, const FIkkiItemDefinition& Item)

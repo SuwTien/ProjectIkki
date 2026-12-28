@@ -1,13 +1,13 @@
 #include "UI/Town/SIkkiWorkshopPage.h"
 
-#include "Core/IkkiLevelText.h"
 #include "Inventory/IkkiCrafting.h"
 #include "Inventory/IkkiInventory.h"
 #include "Inventory/IkkiItemCatalog.h"
 #include "Inventory/IkkiRecipeCatalog.h"
 #include "UI/Inventory/IkkiItemInfo.h"
-#include "UI/Kit/SIkkiCard.h"
-#include "UI/Town/SIkkiShopBrowser.h"
+#include "UI/Inventory/SIkkiItemBrowser.h"
+#include "UI/Kit/IkkiUiStyle.h"
+#include "UI/Town/IkkiShopWidgets.h"
 #include "UI/Town/SIkkiShopFrame.h"
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/SBoxPanel.h"
@@ -33,30 +33,42 @@ void SIkkiWorkshopPage::Construct(const FArguments& InArgs)
 	Catalog = InArgs._Catalog;
 	Recipes = InArgs._Recipes;
 
+	// Les recettes dont l'objet existe, dans l'ordre du tableau.
+	TArray<FIkkiBrowserEntry> Entries;
+	TArray<int32> RecipeIndices;
+	const int32 RecipeCount = Recipes.IsValid() ? Recipes->GetAll().Num() : 0;
+	for (int32 Index = 0; Index < RecipeCount; ++Index)
+	{
+		if (const FIkkiItemDefinition* Result = GetResult(Index))
+		{
+			Entries.Add({ Result->Id, Result->Name });
+			RecipeIndices.Add(Index);
+		}
+	}
+
+	TSharedPtr<SIkkiItemBrowser> Browser;
 	ChildSlot
 	[
 		SNew(SIkkiShopFrame)
 		.Shop(InArgs._Shop)
 		.Inventory(InArgs._Inventory)
+		.Centered(true)
 		.Status_Lambda([this]() { return FText::FromString(LastResult); })
 		.OnClose(InArgs._OnClose)
 		[
-			SAssignNew(Browser, SIkkiShopBrowser)
+			SAssignNew(Browser, SIkkiItemBrowser)
+			.GameInstance(InArgs._Inventory ? InArgs._Inventory->GetGameInstance() : nullptr)
+			.Entries(Entries)
+			.Bottom([this, RecipeIndices](int32 Index)
+			{
+				const TCHAR* Problem = GetProblem(RecipeIndices[Index]);
+				return FText::FromString(Problem ? Problem : TEXT("Pr\u00EAt"));
+			})
+			.IsDimmed([this, RecipeIndices](int32 Index) { return GetProblem(RecipeIndices[Index]) != nullptr; })
+			.MakeFooter([this, RecipeIndices](int32 Index) { return MakeFooter(RecipeIndices[Index]); })
 		]
 	];
-
-	const int32 RecipeCount = Recipes.IsValid() ? Recipes->GetAll().Num() : 0;
-	for (int32 Index = 0; Index < RecipeCount; ++Index)
-	{
-		if (GetResult(Index))
-		{
-			AddRecipeCard(Index);
-			if (SelectedIndex == INDEX_NONE)
-			{
-				SelectRecipe(Index);
-			}
-		}
-	}
+	Browser->Select(0);
 }
 
 const FIkkiRecipe* SIkkiWorkshopPage::GetRecipe(int32 RecipeIndex) const
@@ -76,40 +88,9 @@ const TCHAR* SIkkiWorkshopPage::GetProblem(int32 RecipeIndex) const
 	return Recipe && Inventory.IsValid() ? DescribeCraftProblem(IkkiCrafting::Check(*Inventory, *Recipe)) : nullptr;
 }
 
-void SIkkiWorkshopPage::AddRecipeCard(int32 RecipeIndex)
+TSharedRef<SWidget> SIkkiWorkshopPage::MakeFooter(int32 RecipeIndex)
 {
-	const FIkkiItemDefinition& Result = *GetResult(RecipeIndex);
-	Browser->AddCard(
-		SNew(SIkkiCard)
-		.ToolTip(IkkiItemInfo::MakeToolTip(Result.Id, Inventory.Get()))
-		.Icon(SIkkiShopBrowser::MakeItemIcon(Result, SIkkiShopBrowser::CardIconSize))
-		.Name(FText::FromString(Result.Name))
-		.Corner(FText::FromString(IkkiLevelText::Make(Result.Level)))
-		.Bottom_Lambda([this, RecipeIndex]()
-		{
-			const TCHAR* Problem = GetProblem(RecipeIndex);
-			return FText::FromString(Problem ? Problem : TEXT("Pr\u00EAt"));
-		})
-		.IsSelected_Lambda([this, RecipeIndex]() { return SelectedIndex == RecipeIndex; })
-		.IsDimmed_Lambda([this, RecipeIndex]() { return GetProblem(RecipeIndex) != nullptr; })
-		.OnClicked(FSimpleDelegate::CreateSP(this, &SIkkiWorkshopPage::SelectRecipe, RecipeIndex)));
-}
-
-void SIkkiWorkshopPage::SelectRecipe(int32 RecipeIndex)
-{
-	const FIkkiRecipe* Recipe = GetRecipe(RecipeIndex);
-	const FIkkiItemDefinition* Result = GetResult(RecipeIndex);
-	if (!Recipe || !Result)
-	{
-		return;
-	}
-	SelectedIndex = RecipeIndex;
-	Browser->SetDetail(SIkkiShopBrowser::MakeDetail(*Result, MakeIngredients(*Recipe), SIkkiShopBrowser::MakePrice(Recipe->Credits), TEXT("Fabriquer"),
-		FSimpleDelegate::CreateSP(this, &SIkkiWorkshopPage::CraftRecipe, RecipeIndex)));
-}
-
-TSharedRef<SWidget> SIkkiWorkshopPage::MakeIngredients(const FIkkiRecipe& Recipe) const
-{
+	const FIkkiRecipe& Recipe = *GetRecipe(RecipeIndex);
 	// « Ferraille 3 / 5 » : ce qu'on a sur ce qu'il faut.
 	const TSharedRef<SVerticalBox> Lines = SNew(SVerticalBox);
 	for (const TPair<FName, int32>& Ingredient : Recipe.Ingredients)
@@ -119,7 +100,7 @@ TSharedRef<SWidget> SIkkiWorkshopPage::MakeIngredients(const FIkkiRecipe& Recipe
 		[
 			SNew(SBox).ToolTip(IkkiItemInfo::MakeToolTip(Ingredient.Key, Inventory.Get()))
 			[
-				SIkkiShopBrowser::MakeLine(FText::FromString(Item ? Item->Name : Ingredient.Key.ToString()),
+				IkkiShopWidgets::MakeLine(FText::FromString(Item ? Item->Name : Ingredient.Key.ToString()),
 					TAttribute<FText>::CreateLambda([WeakInventory = Inventory, Id = Ingredient.Key, Needed = Ingredient.Value]()
 					{
 						return FText::FromString(FString::Printf(TEXT("%d / %d"), WeakInventory.IsValid() ? WeakInventory->CountOf(Id) : 0, Needed));
@@ -127,6 +108,11 @@ TSharedRef<SWidget> SIkkiWorkshopPage::MakeIngredients(const FIkkiRecipe& Recipe
 			]
 		];
 	}
+	Lines->AddSlot().AutoHeight().Padding(0.f, IkkiUiStyle::Spacing, 0.f, 0.f)
+	[
+		IkkiShopWidgets::MakeAction(IkkiShopWidgets::MakePrice(Recipe.Credits), TEXT("Fabriquer"),
+			FSimpleDelegate::CreateSP(this, &SIkkiWorkshopPage::CraftRecipe, RecipeIndex))
+	];
 	return Lines;
 }
 

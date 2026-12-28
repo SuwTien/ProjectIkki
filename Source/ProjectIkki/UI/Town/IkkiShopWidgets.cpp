@@ -1,0 +1,52 @@
+#include "UI/Town/IkkiShopWidgets.h"
+
+#include "UI/Kit/IkkiUiStyle.h"
+#include "UI/Kit/SIkkiButton.h"
+#include "Widgets/Layout/SBorder.h"
+#include "Widgets/SBoxPanel.h"
+#include "Widgets/SNullWidget.h"
+#include "Widgets/Text/STextBlock.h"
+
+namespace
+{
+	constexpr float ShopActionWidth = 180.f;
+}
+
+FText IkkiShopWidgets::MakePrice(int32 Price)
+{
+	return FText::FromString(FString::Printf(TEXT("%d cr\u00E9dits"), Price));
+}
+
+TSharedRef<SWidget> IkkiShopWidgets::MakeLine(const FText& Label, const TAttribute<FText>& Value)
+{
+	return SNew(SBorder)
+		.BorderImage(IkkiUiStyle::SolidBrush())
+		.BorderBackgroundColor(IkkiUiStyle::Card())
+		.Padding(FMargin(IkkiUiStyle::Spacing, 6.f))
+		[
+			SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)
+			[
+				SNew(STextBlock).Text(Label).Font(IkkiUiStyle::BodyFont()).ColorAndOpacity(IkkiUiStyle::TextDim())
+			]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+			[
+				SNew(STextBlock).Text(Value).Font(IkkiUiStyle::BodyFont()).ColorAndOpacity(IkkiUiStyle::Text())
+			]
+		];
+}
+
+TSharedRef<SWidget> IkkiShopWidgets::MakeAction(const FText& Price, const TCHAR* ActionLabel, const FSimpleDelegate& OnAction)
+{
+	TSharedRef<SWidget> Button = SNullWidget::NullWidget;
+	if (ActionLabel)
+	{
+		Button = SNew(SIkkiButton).Text(FText::FromString(ActionLabel)).Primary(true).Width(ShopActionWidth).OnClicked(OnAction);
+	}
+	return SNew(SHorizontalBox)
+		+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)
+		[
+			SNew(STextBlock).Text(Price).Font(IkkiUiStyle::HeadingFont()).ColorAndOpacity(IkkiUiStyle::Accent())
+		]
+		+ SHorizontalBox::Slot().AutoWidth()[ Button ];
+}

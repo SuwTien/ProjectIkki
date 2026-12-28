@@ -6,7 +6,7 @@
 #include "Inventory/IkkiItemCatalog.h"
 #include "Progression/IkkiProgression.h"
 #include "Rendering/DrawElements.h"
-#include "UI/Inventory/SIkkiShipPortrait.h"
+#include "UI/Inventory/SIkkiItemPortrait.h"
 #include "UI/Inventory/SIkkiShipsPage.h"
 #include "UI/Kit/IkkiUiStyle.h"
 #include "Widgets/Layout/SBox.h"
@@ -48,7 +48,7 @@ void SIkkiShipStage::Construct(const FArguments& InArgs)
 			SNew(SOverlay)
 			+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Bottom)
 			[
-				SNew(SIkkiShipPortrait).Size(StageShipSize).Ship_Lambda([this]() { return GetShip(); })
+				SNew(SIkkiItemPortrait).Size(StageShipSize).Item_Lambda([this]() { return GetShip(); })
 			]
 			+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Top)
 			[
@@ -85,7 +85,7 @@ int32 SIkkiShipStage::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedG
 		const FVector2f Bend(Line.bRight ? Start.X - StageLineStart : StageLineStart, Start.Y);
 		const FVector2f End = ShipCorner + Line.Target * StageShipSize;
 		DrawLine(ShipLayer + 1, { Start, Bend, End }, 0.6f, 2.f);
-		DrawLine(ShipLayer + 1, SIkkiShipPortrait::MakeEllipse(End, FVector2f(StageDotRadius, StageDotRadius), 12), 1.f, 2.f);
+		DrawLine(ShipLayer + 1, SIkkiItemPortrait::MakeEllipse(End, FVector2f(StageDotRadius, StageDotRadius), 12), 1.f, 2.f);
 	}
 	return ShipLayer + 1;
 }

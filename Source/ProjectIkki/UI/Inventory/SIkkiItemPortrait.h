@@ -5,12 +5,12 @@
 
 struct FIkkiItemDefinition;
 
-/** Un avion en grand sur son socle lumineux : fenêtre Mon avion et boutique de vaisseaux. */
-class PROJECTIKKI_API SIkkiShipPortrait : public SCompoundWidget
+/** Un avion ou un objet en grand sur son socle lumineux : fenêtre Mon avion, boutiques et hangar. */
+class PROJECTIKKI_API SIkkiItemPortrait : public SCompoundWidget
 {
 public:
-	SLATE_BEGIN_ARGS(SIkkiShipPortrait) : _Size(330.f) {}
-		SLATE_ATTRIBUTE(const FIkkiItemDefinition*, Ship)
+	SLATE_BEGIN_ARGS(SIkkiItemPortrait) : _Size(330.f) {}
+		SLATE_ATTRIBUTE(const FIkkiItemDefinition*, Item)
 		/** Côté de l'image ; le socle dépasse un peu sur les côtés. */
 		SLATE_ARGUMENT(float, Size)
 	SLATE_END_ARGS()
@@ -24,5 +24,5 @@ public:
 	static TArray<FVector2f> MakeEllipse(const FVector2f& Center, const FVector2f& Radius, int32 Steps);
 
 private:
-	TAttribute<const FIkkiItemDefinition*> Ship;
+	TAttribute<const FIkkiItemDefinition*> Item;
 };

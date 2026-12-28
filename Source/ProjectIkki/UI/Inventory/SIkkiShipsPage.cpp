@@ -5,9 +5,9 @@
 #include "Inventory/IkkiInventory.h"
 #include "Inventory/IkkiItemCatalog.h"
 #include "Progression/IkkiProgression.h"
-#include "UI/Inventory/SIkkiShipBrowser.h"
+#include "UI/Inventory/SIkkiItemBrowser.h"
 #include "UI/Kit/IkkiUiStyle.h"
-#include "UI/Town/SIkkiShopBrowser.h"
+#include "UI/Town/IkkiShopWidgets.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/Text/STextBlock.h"
 
@@ -23,19 +23,19 @@ void SIkkiShipsPage::Construct(const FArguments& InArgs)
 	Progression = InArgs._GameInstance->GetSubsystem<UIkkiProgression>();
 
 	// Une ligne par exemplaire, dans l'ordre de GetShips : même place dans les deux listes.
-	TArray<FIkkiShipEntry> Entries;
+	TArray<FIkkiBrowserEntry> Entries;
 	for (const FIkkiOwnedShip& Owned : Inventory->GetShips())
 	{
 		const FIkkiItemDefinition* Ship = Catalog->Find(Owned.Id);
 		Entries.Add({ Owned.Id, Ship ? MakeShipName(*Inventory, Entries.Num(), *Ship) : FString() });
 	}
 
-	TSharedPtr<SIkkiShipBrowser> Browser;
+	TSharedPtr<SIkkiItemBrowser> Browser;
 	ChildSlot
 	[
-		SAssignNew(Browser, SIkkiShipBrowser)
+		SAssignNew(Browser, SIkkiItemBrowser)
 		.GameInstance(InArgs._GameInstance)
-		.Ships(Entries)
+		.Entries(Entries)
 		.PreviewOnHover(true)
 		.Bottom([this](int32 ShipIndex) { return FText::FromString(IsCurrent(ShipIndex) ? TEXT("En service") : TEXT("Au hangar")); })
 		.MakeFooter([this](int32 ShipIndex) { return MakeFooter(ShipIndex); })
@@ -98,7 +98,7 @@ TSharedRef<SWidget> SIkkiShipsPage::MakeFooter(int32 ShipIndex) const
 		]
 		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, IkkiUiStyle::Spacing, 0.f, 0.f)
 		[
-			SIkkiShopBrowser::MakeLine(FText::FromString(TEXT("Ton niveau de pilote")),
+			IkkiShopWidgets::MakeLine(FText::FromString(TEXT("Ton niveau de pilote")),
 				FText::FromString(IkkiLevelText::Make(Progression.IsValid() ? Progression->GetLevel() : 1)))
 		]
 		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, IkkiUiStyle::Spacing, 0.f, 0.f)

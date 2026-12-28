@@ -566,3 +566,10 @@
 - Fait : lignes `T` et `B` dans `Canons.csv` et `Missiles.csv`, nouvelle colonne Explosion (rayon en m), Braquage 0 = tout droit. Chiffres choisis par Claude, provisoires. Les Tanks et Bombardiers déjà achetés reçoivent l'arme de base de leur classe, l'ancienne va dans le sac.
 - Règles de vol données par Ced (10h33), pour l'autre fil : un missile guidé doit être verrouillé, et un tonneau le perd pour de bon, il ne touchera jamais un autre avion. Un missile qui va tout droit n'a pas besoin de verrouillage ; le tonneau l'esquive, mais il continue et explose s'il rencontre une autre cible derrière.
 - Pas encore fait : l'explosion à proximité. D'ici là, ces missiles partent droit devant et ne touchent que la cible verrouillée, à moins de 5 m. À décider : dégâts à tous ceux du rayon ou à un seul, et si la probabilité de toucher (100 % dans la table) compte. Pas de recette d'atelier pour ces armes.
+
+## Étape 34 : toutes les boutiques d'objets comme celle des vaisseaux (28/12/2026, à tester par Ced)
+- Demandé par Ced (10h40) : canons, missiles, moteurs et les autres prennent la présentation de la boutique de vaisseaux et du hangar : filtre par type d'avion en haut, liste sur une colonne, objet au milieu, stats à droite.
+- Fait pour Canons, Missiles, Moteurs, Bric-à-brac et l'Atelier, avec une seule présentation commune (`SIkkiItemBrowser`). Les stats sont comparées à la pièce montée ; une pièce d'une autre classe est éteinte et ne se compare pas. Les matériaux sortent avec tous les filtres.
+- Le moteur garde ses quatre lignes Bas, Normal, Haut, Boost, en barres : d'abord les vitesses, puis les angles, puis la réserve de boost.
+- Pas touchés, sur demande de Ced (10h40) : rachat d'objets (peut-être plus tard) et ravitaillement.
+- Plus tard (Ced, 10h41) : la boutique de compétences, rangée de la même façon par type d'avion, avec celles pour tous (attaque, défense, évasion) dans chaque filtre. D'abord, il faut écrire les compétences.
