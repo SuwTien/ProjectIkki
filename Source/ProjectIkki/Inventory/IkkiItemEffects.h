@@ -8,6 +8,7 @@ struct FIkkiBoostSettings;
 struct FIkkiCannonSettings;
 struct FIkkiFlightSettings;
 struct FIkkiMissileSettings;
+struct FIkkiStatDefinition;
 
 /** Ce que l'équipement monté change sur l'avion. Sans objet dans une case, la valeur de base reste. */
 struct FIkkiLoadoutStats
@@ -57,10 +58,11 @@ namespace IkkiItemEffects
 
 	/**
 	 * Après SetWeapon : ajoute à l'arme la cadence et la précision (en %) de l'avion et du pilote, et ses propres bonus
-	 * (préfixe, suffixe, enchantements). Tout s'additionne.
+	 * (préfixe, suffixe, enchantements). Tout s'additionne. La réact (FireRate) enlève sa part du temps entre deux tirs : +50 = divisé par 2 ;
+	 * FireRateStat donne son maximum (Stats.csv).
 	 */
-	PROJECTIKKI_API void AddWeaponBonuses(float FireRate, float Precision, const FIkkiBonusTotals& Weapon, FIkkiCannonSettings& Settings);
-	PROJECTIKKI_API void AddWeaponBonuses(float FireRate, float Precision, const FIkkiBonusTotals& Weapon, FIkkiMissileSettings& Settings);
+	PROJECTIKKI_API void AddWeaponBonuses(float FireRate, const FIkkiStatDefinition& FireRateStat, float Precision, const FIkkiBonusTotals& Weapon, FIkkiCannonSettings& Settings);
+	PROJECTIKKI_API void AddWeaponBonuses(float FireRate, const FIkkiStatDefinition& FireRateStat, float Precision, const FIkkiBonusTotals& Weapon, FIkkiMissileSettings& Settings);
 
 	/** Donne à l'avion les quatre vitesses, les quatre maniabilités et la durée du boost du moteur monté. */
 	PROJECTIKKI_API void SetEngine(const FIkkiItemDefinition& Item, FIkkiFlightSettings& Flight, FIkkiBoostSettings& Boost);

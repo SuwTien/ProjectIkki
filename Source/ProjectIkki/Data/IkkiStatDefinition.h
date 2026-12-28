@@ -9,7 +9,7 @@ enum class EIkkiStat : uint8
 	Attack,
 	/** +% de chances de toucher (étape combat ; sans effet pour l'instant). */
 	Precision,
-	/** +% de cadence : canon plus rapide, missiles rechargés plus vite. */
+	/** Réact, en % de temps en moins entre deux tirs : +50 = divisé par 2 (canon et missiles). */
 	FireRate,
 	/** % de chances qu'un tir ennemi rate. */
 	Evasion,

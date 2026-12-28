@@ -16,6 +16,7 @@
 #include "Inventory/IkkiShipSheets.h"
 #include "Net/UnrealNetwork.h"
 #include "Progression/IkkiProgression.h"
+#include "Progression/IkkiProgressionRules.h"
 #include "Skills/IkkiSkillOwnership.h"
 #include "Supply/IkkiSupplyRules.h"
 #include "UI/NameTags/IkkiNameTagComponent.h"
@@ -219,11 +220,13 @@ void UIkkiLoadoutComponent::ApplyLoadout()
 	const float SpeedFactor = (Sheet.Speed + Bonuses.Aircraft.Get(EIkkiBonusStat::Speed)) / 100.f;
 	const float HandlingFactor = (Sheet.Handling + Bonuses.Aircraft.Get(EIkkiBonusStat::Handling)) / 100.f;
 
-	// Cadence et précision de l'avion et du pilote s'ajoutent à celles de l'arme.
+	// Réact et précision de l'avion et du pilote s'ajoutent à celles de l'arme.
+	const UIkkiProgressionRules* Rules = GetLoadoutSubsystem<UIkkiProgressionRules>(*this);
+	const FIkkiStatDefinition FireRateStat = Rules ? Rules->GetStat(EIkkiStat::FireRate) : FIkkiStatDefinition();
 	const float FireRate = GetStatValue(EIkkiStat::FireRate);
 	const float Precision = GetStatValue(EIkkiStat::Precision);
-	IkkiItemEffects::AddWeaponBonuses(FireRate, Precision, Bonuses.Cannon, CannonSettings);
-	IkkiItemEffects::AddWeaponBonuses(FireRate, Precision, Bonuses.Missile, MissileSettings);
+	IkkiItemEffects::AddWeaponBonuses(FireRate, FireRateStat, Precision, Bonuses.Cannon, CannonSettings);
+	IkkiItemEffects::AddWeaponBonuses(FireRate, FireRateStat, Precision, Bonuses.Missile, MissileSettings);
 
 	AActor* OwningActor = GetOwner();
 	if (UIkkiFlightComponent* Flight = OwningActor->FindComponentByClass<UIkkiFlightComponent>())

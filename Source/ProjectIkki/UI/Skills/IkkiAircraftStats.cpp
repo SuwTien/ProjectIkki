@@ -53,7 +53,7 @@ FString IkkiAircraftStats::Describe(const APawn* Pawn, const FString& Classes)
 	}
 	if (const UIkkiLoadoutComponent* Loadout = Pawn->FindComponentByClass<UIkkiLoadoutComponent>())
 	{
-		Lines.Add(FString::Printf(TEXT("Cadence : %s %%"), *IkkiNumberText::MakeSigned(Loadout->GetStatValue(EIkkiStat::FireRate))));
+		Lines.Add(FString::Printf(TEXT("R\u00E9act : %s %%"), *IkkiNumberText::MakeSigned(Loadout->GetStatValue(EIkkiStat::FireRate))));
 	}
 	if (const UIkkiAimComponent* Aim = Pawn->FindComponentByClass<UIkkiAimComponent>())
 	{

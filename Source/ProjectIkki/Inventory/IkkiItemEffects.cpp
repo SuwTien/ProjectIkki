@@ -10,6 +10,8 @@
 namespace
 {
 	constexpr float ItemEffectMToCm = 100.f;
+	/** Part du temps entre deux tirs qui reste toujours, même si Stats.csv n'a pas de maximum. */
+	constexpr float ItemEffectMinInterval = 0.1f;
 	constexpr float ItemEffectKmhToCmPerSecond = 100000.f / 3600.f;
 
 	FIkkiItemEffect MakeMainEffect(const TCHAR* Name, float Value, const FString& Unit)
@@ -42,9 +44,9 @@ namespace
 
 	/** Bonus communs au canon et au missile ; Interval = temps entre deux tirs. */
 	template <typename TSettings>
-	void AddCommonBonuses(float FireRate, float Precision, const FIkkiBonusTotals& Weapon, TSettings& Settings, float& Interval)
+	void AddCommonBonuses(float FireRate, const FIkkiStatDefinition& FireRateStat, float Precision, const FIkkiBonusTotals& Weapon, TSettings& Settings, float& Interval)
 	{
-		Interval /= FMath::Max(0.2f, 1.f + (FireRate + Weapon.Get(EIkkiBonusStat::FireRate)) / 100.f);
+		Interval *= FMath::Max(ItemEffectMinInterval, 1.f - FireRateStat.Limit(FireRate + Weapon.Get(EIkkiBonusStat::FireRate)) / 100.f);
 		Settings.HitChance += Precision + Weapon.Get(EIkkiBonusStat::Precision);
 		Settings.AimHalfAngle *= 1.f + Weapon.Get(EIkkiBonusStat::Angle) / 100.f;
 		Settings.Range *= 1.f + Weapon.Get(EIkkiBonusStat::Range) / 100.f;
@@ -93,14 +95,14 @@ void IkkiItemEffects::SetWeapon(const FIkkiItemDefinition& Item, FIkkiMissileSet
 	Settings.TurnRate = Item.Weapon.TurnRate;
 }
 
-void IkkiItemEffects::AddWeaponBonuses(float FireRate, float Precision, const FIkkiBonusTotals& Weapon, FIkkiCannonSettings& Settings)
+void IkkiItemEffects::AddWeaponBonuses(float FireRate, const FIkkiStatDefinition& FireRateStat, float Precision, const FIkkiBonusTotals& Weapon, FIkkiCannonSettings& Settings)
 {
-	AddCommonBonuses(FireRate, Precision, Weapon, Settings, Settings.FireInterval);
+	AddCommonBonuses(FireRate, FireRateStat, Precision, Weapon, Settings, Settings.FireInterval);
 }
 
-void IkkiItemEffects::AddWeaponBonuses(float FireRate, float Precision, const FIkkiBonusTotals& Weapon, FIkkiMissileSettings& Settings)
+void IkkiItemEffects::AddWeaponBonuses(float FireRate, const FIkkiStatDefinition& FireRateStat, float Precision, const FIkkiBonusTotals& Weapon, FIkkiMissileSettings& Settings)
 {
-	AddCommonBonuses(FireRate, Precision, Weapon, Settings, Settings.Cooldown);
+	AddCommonBonuses(FireRate, FireRateStat, Precision, Weapon, Settings, Settings.Cooldown);
 }
 
 void IkkiItemEffects::SetEngine(const FIkkiItemDefinition& Item, FIkkiFlightSettings& Flight, FIkkiBoostSettings& Boost)
