@@ -168,6 +168,7 @@ void UIkkiInventory::LoadShips(const UIkkiInventorySave* Saved)
 		}
 	}
 	StoreCurrentShip();
+	const bool bReplaced = ReplaceMisfitParts();
 	const bool bConverted = ConvertShipsInBag();
 
 	if (CurrentId.IsNone())
@@ -175,10 +176,41 @@ void UIkkiInventory::LoadShips(const UIkkiInventorySave* Saved)
 		const TCHAR WantedClass = Saved && !Saved->AircraftClass.IsEmpty() ? Saved->AircraftClass[0] : IkkiAircraftClass::Default;
 		MountFirstShip(WantedClass);
 	}
-	if (bConverted || CurrentId.IsNone())
+	if (bReplaced || bConverted || CurrentId.IsNone())
 	{
 		Save();
 	}
+}
+
+bool UIkkiInventory::ReplaceMisfitParts()
+{
+	const UIkkiItemCatalog* Catalog = GetGameInstance()->GetSubsystem<UIkkiItemCatalog>();
+	bool bReplaced = false;
+	for (FIkkiOwnedShip& Ship : Ships)
+	{
+		const FIkkiItemDefinition& Definition = *Catalog->Find(Ship.Id);
+		const FString Classes = IkkiAircraftClass::FromShip(Definition);
+		bool bMissing = false;
+		for (FName& PartId : Ship.Equipped)
+		{
+			const FIkkiItemDefinition* Part = Catalog->Find(PartId);
+			if (Part && !Part->FitsClass(Classes) && Bag.Add(PartId, 1) == 0)
+			{
+				PartId = NAME_None;
+				bMissing = true;
+			}
+		}
+		if (bMissing)
+		{
+			FitStandardParts(Ship, Definition);
+			bReplaced = true;
+		}
+	}
+	if (Ships.IsValidIndex(CurrentShip))
+	{
+		Equipped = Ships[CurrentShip].Equipped;
+	}
+	return bReplaced;
 }
 
 bool UIkkiInventory::ConvertShipsInBag()

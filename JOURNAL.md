@@ -559,3 +559,9 @@
 - Chaque stat a une barre, qui va jusqu'au meilleur vaisseau du jeu, et l'écart avec l'avion piloté en vert ou en rouge. Pour le poids, moins est mieux.
 - Les « x1,3 » deviennent ce que rapportent vraiment 10 points du pilote dans ce vaisseau.
 - Ced (10h23), après essai : « j'aime bien cette présentation ». Reprise pour le hangar, qui est la même fenêtre en ville et dans l'inventaire (`SIkkiShipBrowser`, commun aux deux). Un clic pilote toujours le vaisseau en ville ; pour comparer sans changer, il suffit de passer la souris dessus.
+
+## Étape 33 : table des armes du Tank et du Bombardier (28/12/2026, à tester par Ced)
+- Ced (10h30) : le Bombardier garde le canon du Chasseur et du Support. Le Tank a ses canons, avec plus de portée et un peu plus de dégâts. Le Bombardier et le Tank ont leurs propres missiles, non guidés : ils filent tout droit, explosent près de ce qu'ils rencontrent (un rayon) et s'esquivent au tonneau comme les autres.
+- Ced (10h31) : pour l'instant, seulement la table ; le comportement en vol se fera dans un autre fil.
+- Fait : lignes `T` et `B` dans `Canons.csv` et `Missiles.csv`, nouvelle colonne Explosion (rayon en m), Braquage 0 = tout droit. Chiffres choisis par Claude, provisoires. Les Tanks et Bombardiers déjà achetés reçoivent l'arme de base de leur classe, l'ancienne va dans le sac.
+- Pas encore fait : l'explosion à proximité. D'ici là, ces missiles partent droit devant et ne touchent que la cible verrouillée, à moins de 5 m. À décider : dégâts à tous ceux du rayon ou à un seul, et si la probabilité de toucher (100 % dans la table) compte. Pas de recette d'atelier pour ces armes.

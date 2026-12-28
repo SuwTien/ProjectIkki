@@ -101,7 +101,7 @@ Clavier **AZERTY, touches ZQSD** (pas les flèches). Confirmé par Ced : Q/D = s
 
 Quatre classes comme esprit de départ : **chasseur**, **bombardier**, **support** et **tank**. Lettres provisoires : **C** chasseur, **B** bombardier, **S** support, **T** tank (pas prioritaire).
 
-**L'armure (la coque) donne la classe** (Ced, 21/12) : armure de tank = avion tank, avec les skills de tank ; armure de bombardier = skills de bombardier, etc. Le moteur et l'électronique doivent être de la même classe. Canon et missile sont les mêmes pour tous ; le tank se distingue par ses skills. On ne change de coque ni de pièces qu'en ville, avec la touche I ou au hangar (pas en vol ; pièces : Ced, 27/12), et une armure est toujours montée (accord de Ced, 21/12). **Depuis le 27/12, les armures sont devenues des vaisseaux** qu'on achète et qu'on garde au hangar (étape 31).
+**L'armure (la coque) donne la classe** (Ced, 21/12) : armure de tank = avion tank, avec les skills de tank ; armure de bombardier = skills de bombardier, etc. Le moteur et l'électronique doivent être de la même classe. Canon standard pour chasseur, bombardier et support, canon à part pour le tank ; missiles guidés pour chasseur et support, missiles non guidés à part pour le bombardier et pour le tank (Ced, 28/12). On ne change de coque ni de pièces qu'en ville, avec la touche I ou au hangar (pas en vol ; pièces : Ced, 27/12), et une armure est toujours montée (accord de Ced, 21/12). **Depuis le 27/12, les armures sont devenues des vaisseaux** qu'on achète et qu'on garde au hangar (étape 31).
 
 **Classes non figées** : on n'est pas enfermé dans le type choisi au départ. En **changeant de coque**, le joueur peut changer le type de son avion et **redistribuer ses points** dans ce nouveau type.
 
@@ -109,8 +109,9 @@ Quatre classes comme esprit de départ : **chasseur**, **bombardier**, **support
 
 | Classe | Canon | Missiles | Particularités |
 |---|---|---|---|
-| Classes « classiques » | Tir droit, visée manuelle | Autoguidés (verrouillage dans le cercle) | |
-| **Tank** | **Autoguidé** | **Tir droit**, sans verrouillage | Reste un avion, mais ses compétences deviennent beaucoup plus fortes quand il est **posé au sol** |
+| Chasseur, support | Standard | Autoguidés (verrouillage dans le cercle) | |
+| **Bombardier** | Standard | **Tir droit**, explosent à proximité | |
+| **Tank** | À part : plus de portée, un peu plus de dégâts | **Tir droit**, explosent à proximité | Reste un avion, mais ses compétences deviennent beaucoup plus fortes quand il est **posé au sol** |
 
 **Tank posé au sol** : il peut toujours se déplacer, mais certaines compétences le rendent **immobile**, comme une **tourelle**, soit d'attaque, soit de défense. Exemple : déployer un **bouclier**.
 

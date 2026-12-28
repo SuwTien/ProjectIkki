@@ -123,9 +123,15 @@ TArray<FIkkiItemEffect> IkkiItemEffects::GetEffects(const FIkkiItemDefinition& I
 		TArray<FIkkiItemEffect> Effects = MakeWeaponEffects(TEXT("D\u00E9g\u00E2ts par munition"), Item);
 		Effects.Add({ TEXT("Temps de recharge"), Item.Weapon.Reload, TEXT("s"), false, true });
 		Effects.Add({ TEXT("Vitesse du missile"), Item.Weapon.Speed, TEXT("km/h") });
-		Effects.Add({ TEXT("Angle de braquage max"), Item.Weapon.TurnRate, TEXT("\u00B0/s") });
-		Effects.Add({ TEXT("Port\u00E9e de poursuite"), Item.Weapon.Range, TEXT("m") });
+		const bool bGuided = Item.Weapon.TurnRate > 0.f;
+		FIkkiItemEffect& Turn = Effects.Add_GetRef(FIkkiItemEffect{ TEXT("Angle de braquage max"), Item.Weapon.TurnRate, TEXT("\u00B0/s") });
+		Turn.Text = bGuided ? FString() : FString(TEXT("tout droit"));
+		Effects.Add({ bGuided ? TEXT("Port\u00E9e de poursuite") : TEXT("Port\u00E9e"), Item.Weapon.Range, TEXT("m") });
 		Effects.Add({ TEXT("Angle d'acquisition"), Item.Weapon.Angle, TEXT("\u00B0") });
+		if (Item.Weapon.BlastRadius > 0.f)
+		{
+			Effects.Add({ TEXT("Rayon d'explosion"), Item.Weapon.BlastRadius, TEXT("m") });
+		}
 		return Effects;
 	}
 	case EIkkiItemType::Engine:

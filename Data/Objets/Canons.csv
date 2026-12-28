@@ -1,3 +1,5 @@
 ﻿Id;Nom;Classe;Niveau;Valeur;Prix;Couleur;Description;Icone;Lettres;Tirs;Munitions;Toucher;Portee;Angle;Cadence
-CANON_1;Canon standard;*;1;10;400;D94A2B;Canon de base;cannon;-;1;1;85;350;5;8
-CANON_10;Canon standard;*;10;12;2000;6A8FC0;Canon de base;cannon;-;1;1;90;400;5;8
+CANON_1;Canon standard;CBS;1;10;400;D94A2B;Canon de base;cannon;-;1;1;85;350;5;8
+CANON_10;Canon standard;CBS;10;12;2000;6A8FC0;Canon de base;cannon;-;1;1;90;400;5;8
+CANON_T1;Canon lourd;T;1;12;400;D94A2B;Porte plus loin et cogne plus fort;cannon;T;1;1;83;480;5;7
+CANON_T10;Canon lourd;T;10;15;2000;6A8FC0;Porte plus loin et cogne plus fort;cannon;T;1;1;88;550;5;7

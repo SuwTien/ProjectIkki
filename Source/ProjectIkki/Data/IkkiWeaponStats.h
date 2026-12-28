@@ -21,8 +21,10 @@ struct FIkkiWeaponStats
 	/** Canon : tirs par seconde. */
 	float FireRate = 10.f;
 
-	/** Missile : temps de recharge en s, vitesse en km/h, braquage maximal en degrés par seconde. */
+	/** Missile : temps de recharge en s, vitesse en km/h, braquage maximal en degrés par seconde (0 = non guidé). */
 	float Reload = 1.5f;
 	float Speed = 576.f;
 	float TurnRate = 180.f;
+	/** Missile : rayon d'explosion en m (0 = aucun). Seulement affiché pour l'instant, le jeu ne s'en sert pas encore. */
+	float BlastRadius = 0.f;
 };

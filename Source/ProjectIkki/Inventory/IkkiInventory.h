@@ -165,6 +165,8 @@ private:
 	void StoreCurrentShip();
 	/** Après le sac et l'équipement : relit les vaisseaux, et convertit ceux des anciennes sauvegardes. */
 	void LoadShips(const UIkkiInventorySave* Saved);
+	/** Une pièce montée qui ne va plus à la classe de son vaisseau (liste d'objets changée) va dans le sac, et celle de base la remplace. Vrai s'il y en avait. */
+	bool ReplaceMisfitParts();
 	/** Les armures du sac des anciennes sauvegardes deviennent des vaisseaux. Vrai s'il y en avait. */
 	bool ConvertShipsInBag();
 	/** Aucun vaisseau piloté : en prend un (offert s'il n'y en a pas), de préférence de cette classe. */

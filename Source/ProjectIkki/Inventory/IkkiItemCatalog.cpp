@@ -12,8 +12,8 @@ namespace
 	/** Suite des colonnes pour un vaisseau : Avion;Teinte. */
 	enum EShipColumn : int32 { HullColumn = FirstTypeColumn, TintColumn };
 
-	/** Suite pour une arme : Tirs;Munitions;Toucher;Portee;Angle, puis Cadence (canon) ou Recharge;Vitesse;Braquage (missile). */
-	enum EWeaponColumn : int32 { ShotsColumn = FirstTypeColumn, RoundsColumn, HitChanceColumn, RangeColumn, AngleColumn, FireRateColumn, ReloadColumn = FireRateColumn, SpeedColumn, TurnRateColumn };
+	/** Suite pour une arme : Tirs;Munitions;Toucher;Portee;Angle, puis Cadence (canon) ou Recharge;Vitesse;Braquage;Explosion (missile). */
+	enum EWeaponColumn : int32 { ShotsColumn = FirstTypeColumn, RoundsColumn, HitChanceColumn, RangeColumn, AngleColumn, FireRateColumn, ReloadColumn = FireRateColumn, SpeedColumn, TurnRateColumn, BlastRadiusColumn };
 
 	/** Suite pour un moteur : VitBasse;VitHaute;VitBoost;ManBasse;ManNormale;ManHaute;ManBoost;DureeBoost;RechargeBoost (la vitesse normale est la Valeur). */
 	enum EEngineColumn : int32 { SlowSpeedColumn = FirstTypeColumn, FastSpeedColumn, BoostSpeedColumn, SlowTurnColumn, NormalTurnColumn, FastTurnColumn, BoostTurnColumn, BoostTimeColumn, BoostReloadColumn };
@@ -66,6 +66,7 @@ namespace
 			ReadItemNumber(Fields, ReloadColumn, 0.1f, Weapon.Reload);
 			ReadItemNumber(Fields, SpeedColumn, 1.f, Weapon.Speed);
 			ReadItemNumber(Fields, TurnRateColumn, 0.f, Weapon.TurnRate);
+			ReadItemNumber(Fields, BlastRadiusColumn, 0.f, Weapon.BlastRadius);
 		}
 		return Weapon;
 	}
