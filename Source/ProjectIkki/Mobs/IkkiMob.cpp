@@ -55,6 +55,7 @@ UStaticMeshComponent* AIkkiMob::CreateBlock(const TCHAR* Name, const FVector& Lo
 	// Comme les cibles : pas de collision avec les avions (voir AIkkiAircraftPawn).
 	Block->SetCollisionProfileName(UCollisionProfile::Pawn_ProfileName);
 	Block->SetGenerateOverlapEvents(false); // Rien dans le jeu ne s'en sert, et c'est recalculé à chaque déplacement.
+	Block->SetCanEverAffectNavigation(false); // Pareil : les mobs volent sans la navigation d'Unreal.
 	Blocks.Add(Block);
 	return Block;
 }

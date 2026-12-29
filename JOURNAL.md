@@ -845,6 +845,14 @@
 ## Étape 44e : flammes des réacteurs (29/12/2026, à tester par Ced)
 - Demandé par Ced (23h08) : des réacteurs aussi aux vaisseaux des joueurs.
 - Fait : une seule flamme pour les avions et les mobs (`UIkkiEngineFlameComponent`). Chez les joueurs elle s'allonge avec la vitesse, et bien plus avec le boost ; on la voit aussi sur les avions des autres, sans rien envoyer sur le réseau. Couleurs et places : `Data/Reacteurs.csv`.
+- Place des réacteurs : calculée depuis les pièces « Thruster » du kit, sans Blender (pas installé sur ce PC), avec le code de `reacteurs.py` et `hybrides.py` ; l'assemblage recalculé tombe exactement sur les avions déjà montés. tank_1, d'un seul morceau : trois sorties repérées sur le modèle, lignes écrites à la main. Les trois mobs ont perdu leurs flammes moulées ; les anciens fichiers sont dans `import/montes_avant_44e/` (hors dépôt).
+- Réglé après les images : flamme moins blanche, bords fondus, disque de la sortie atténué. Avant, vue de derrière, elle faisait un phare blanc.
+- Vérifié en jeu : dix avions de joueur, de derrière et de trois quarts, en vitesse normale, rapide et boost ; la flamme part de la tuyère, suit l'inclinaison en virage, s'allonge (chasseur : 1 m, 1,5 m, puis 3,6 m au boost), reste courte posé sur un pad (36 cm), disparaît quand l'avion est abattu. Les trois mobs aussi. 60 s sans erreur. Éditeur et version finale compilés.
+- Pas essayé : la flamme sur l'avion d'un autre joueur (à deux), une release. L'avion « tank » (ancien, plus piloté) a ses réacteurs mais n'a pas été photographié.
 
-## Étape 44f : mobs plus légers pour le processeur (29/12/2026, à mesurer)
+## Étape 44f : mobs plus légers pour le processeur (29/12/2026, à tester par Ced)
 - Avant d'ajouter des mobs par zones : un mob se déplace et tourne en une seule fois par image au lieu de deux, et ses blocs ne cherchent plus ce qu'ils touchent (rien dans le jeu ne s'en servait). Même comportement en jeu. Gain à mesurer sur l'archipel (6,1 ms) et Vallée verte (15,6 ms).
+- Le profil a montré un autre gaspillage : à chaque image, chaque bloc de mob prévenait la navigation d'Unreal qu'il avait bougé. Le jeu ne s'en sert pas : coupé aussi.
+- Mesuré comme à l'étape 44d (éditeur en mode jeu, 1920x1080, hors écran, sans limite d'images), processeur (Game) : archipel 6,1 → 4,3 ms (2,1 sans mobs), Vallée verte 15,6 → 7,5 ms. Carte graphique inchangée sur l'archipel, flammes comprises (4,5 ms). Une image de l'archipel prend maintenant le même temps avec ou sans les 80 mobs (5,2 à 5,4 ms) : c'est l'affichage qui limite, plus les mobs.
+- Ce qui reste, d'après le profil de Vallée verte : surtout le déplacement des corps physiques des blocs (trois par mob, environ 1,6 ms pour 247 mobs). Piste si on veut beaucoup plus de mobs : une seule forme de collision par mob volant.
+- Pas essayé : tirer sur les mobs après ces changements, à deux, version finale (compilée, pas mesurée).
