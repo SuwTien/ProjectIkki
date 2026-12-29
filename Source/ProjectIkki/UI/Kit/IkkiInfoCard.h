@@ -10,6 +10,8 @@ struct FIkkiInfoLine
 	FString Value;
 	FString Extra;
 	FLinearColor ExtraColor = IkkiUiStyle::TextDim();
+	/** Bonus de l'exemplaire, en vert juste après la valeur (« 150 +2 % »). Pas dans un tableau. */
+	FString Bonus;
 };
 
 /** Une phrase en bas de la fiche (avertissement, geste possible). */

@@ -15,6 +15,7 @@ namespace
 	constexpr float InfoCardIconSize = 56.f;
 	constexpr float InfoCardPadding = 16.f;
 	constexpr float InfoCardExtraWidth = 52.f;
+	constexpr float InfoCardBonusWidth = 54.f;
 	/** Tableau : largeur du chiffre et de son écart, dans chaque colonne. */
 	constexpr float InfoTableValueWidth = 80.f;
 	constexpr float InfoTableExtraWidth = 42.f;
@@ -61,9 +62,10 @@ void SIkkiInfoCard::Construct(const FArguments& InArgs)
 	{
 		AddInfoSeparator(*Box);
 		const bool bHasExtra = Algo::AnyOf(Info.Lines, [](const FIkkiInfoLine& Line) { return !Line.Extra.IsEmpty(); });
+		const bool bHasBonus = Algo::AnyOf(Info.Lines, [](const FIkkiInfoLine& Line) { return !Line.Bonus.IsEmpty(); });
 		for (const FIkkiInfoLine& Line : Info.Lines)
 		{
-			Box->AddSlot().AutoHeight().Padding(0.f, 1.f)[ MakeLine(Line, Small, bHasExtra ? InfoCardExtraWidth : 0.f) ];
+			Box->AddSlot().AutoHeight().Padding(0.f, 1.f)[ MakeLine(Line, Small, bHasExtra ? InfoCardExtraWidth : 0.f, bHasBonus ? InfoCardBonusWidth : 0.f) ];
 		}
 	}
 	if (!Info.Description.IsEmpty())
@@ -152,7 +154,7 @@ TSharedRef<SWidget> SIkkiInfoCard::MakeHeader(const FIkkiInfoCard& Info)
 		];
 }
 
-TSharedRef<SWidget> SIkkiInfoCard::MakeLine(const FIkkiInfoLine& Line, const FSlateFontInfo& Font, float ExtraWidth)
+TSharedRef<SWidget> SIkkiInfoCard::MakeLine(const FIkkiInfoLine& Line, const FSlateFontInfo& Font, float ExtraWidth, float BonusWidth)
 {
 	const TSharedRef<SHorizontalBox> Row = SNew(SHorizontalBox)
 		+ SHorizontalBox::Slot().FillWidth(1.f)
@@ -163,15 +165,20 @@ TSharedRef<SWidget> SIkkiInfoCard::MakeLine(const FIkkiInfoLine& Line, const FSl
 		[
 			SNew(STextBlock).Text(FText::FromString(Line.Value)).Font(Font).ColorAndOpacity(IkkiUiStyle::Text())
 		];
-	if (ExtraWidth > 0.f)
+	auto AddColumn = [&Row, &Font](const FString& Text, const FLinearColor& Color, float Width)
 	{
-		Row->AddSlot().AutoWidth()
-		[
-			SNew(SBox).WidthOverride(ExtraWidth).HAlign(HAlign_Right)
+		if (Width > 0.f)
+		{
+			Row->AddSlot().AutoWidth()
 			[
-				SNew(STextBlock).Text(FText::FromString(Line.Extra)).Font(Font).ColorAndOpacity(Line.ExtraColor)
-			]
-		];
-	}
+				SNew(SBox).WidthOverride(Width).HAlign(HAlign_Right)
+				[
+					SNew(STextBlock).Text(FText::FromString(Text)).Font(Font).ColorAndOpacity(Color)
+				]
+			];
+		}
+	};
+	AddColumn(Line.Bonus, IkkiUiStyle::Gain(), BonusWidth);
+	AddColumn(Line.Extra, Line.ExtraColor, ExtraWidth);
 	return Row;
 }

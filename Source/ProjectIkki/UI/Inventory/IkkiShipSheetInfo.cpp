@@ -3,9 +3,10 @@
 #include "Core/IkkiNumberText.h"
 #include "Engine/GameInstance.h"
 #include "Inventory/IkkiShipSheets.h"
+#include "Progression/IkkiBonusStats.h"
 #include "Progression/IkkiProgressionRules.h"
 
-TArray<FIkkiInfoLine> IkkiShipSheetInfo::MakeLines(const UGameInstance* GameInstance, FName ShipId)
+TArray<FIkkiInfoLine> IkkiShipSheetInfo::MakeLines(const UGameInstance* GameInstance, FName ShipId, const FIkkiBonusTotals& Bonuses)
 {
 	TArray<FIkkiInfoLine> Lines;
 	const UIkkiShipSheets* Sheets = GameInstance ? GameInstance->GetSubsystem<UIkkiShipSheets>() : nullptr;
@@ -22,10 +23,13 @@ TArray<FIkkiInfoLine> IkkiShipSheetInfo::MakeLines(const UGameInstance* GameInst
 		const FIkkiStatDefinition& Definition = Rules->GetStat(Stat);
 		Lines.Add({ Definition.Name, IkkiNumberText::WithUnit(IkkiNumberText::Make(Sheet.GetBase(Stat) * Definition.ShownSign), Definition.Unit),
 			TEXT("x") + IkkiNumberText::Make(Sheet.GetCoefficient(Stat)) });
+		Lines.Last().Bonus = IkkiBonusStats::MakeBonusText(static_cast<EIkkiBonusStat>(Index), Bonuses, *Rules);
 	}
 	Lines.Add({ TEXT("Recharge du Flux"), IkkiNumberText::Make(Sheet.FluxRecharge) + TEXT(" /s") });
 	Lines.Add({ TEXT("Vitesse"), IkkiNumberText::Make(Sheet.Speed) + TEXT(" %") });
+	Lines.Last().Bonus = IkkiBonusStats::MakeBonusText(EIkkiBonusStat::Speed, Bonuses, *Rules);
 	Lines.Add({ TEXT("Maniabilit\u00E9"), IkkiNumberText::Make(Sheet.Handling) + TEXT(" %") });
+	Lines.Last().Bonus = IkkiBonusStats::MakeBonusText(EIkkiBonusStat::Handling, Bonuses, *Rules);
 	Lines.Add({ TEXT("Poids"), IkkiNumberText::Make(Sheet.Weight) });
 	if (Sheet.Healing != 0.f)
 	{

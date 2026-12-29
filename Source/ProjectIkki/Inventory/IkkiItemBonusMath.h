@@ -7,13 +7,6 @@
 class UGameInstance;
 struct FIkkiItemDefinition;
 
-/** Une ligne de fiche : « Attaque (redoutable) », « +4 % ». */
-struct FIkkiBonusLine
-{
-	FString Name;
-	FString Value;
-};
-
 /** Bonus de toutes les pièces montées. L'attaque, la précision, la cadence, l'angle et la portée d'une arme ne servent qu'à elle ; tout le reste va à l'avion. */
 struct FIkkiEquipmentBonuses
 {
@@ -22,7 +15,7 @@ struct FIkkiEquipmentBonuses
 	FIkkiBonusTotals Missile;
 };
 
-/** Seul endroit qui calcule et écrit ce que valent les préfixes, suffixes et enchantements d'un exemplaire (UIkkiAffixCatalog, UIkkiEnchantRules). Tout s'additionne. */
+/** Seul endroit qui calcule ce que valent les préfixes, suffixes et enchantements d'un exemplaire (UIkkiAffixCatalog, UIkkiEnchantRules). Tout s'additionne. */
 namespace IkkiItemBonusMath
 {
 	PROJECTIKKI_API FIkkiBonusTotals Sum(const UGameInstance& GameInstance, const FIkkiItemDefinition& Item, const FIkkiItemBonuses& Bonuses);
@@ -32,9 +25,6 @@ namespace IkkiItemBonusMath
 
 	/** Nom complet : « Canon standard redoutable du Faucon +2 ». */
 	PROJECTIKKI_API FString MakeName(const UGameInstance* GameInstance, const FIkkiItemDefinition& Item, const FIkkiItemBonuses& Bonuses);
-
-	/** Préfixe, suffixe, puis une ligne par stat enchantée. */
-	PROJECTIKKI_API TArray<FIkkiBonusLine> MakeLines(const UGameInstance& GameInstance, const FIkkiItemDefinition& Item, const FIkkiItemBonuses& Bonuses);
 
 	/** Serveur : ne garde que ce que les tableaux permettent sur cet objet. */
 	PROJECTIKKI_API FIkkiItemBonuses Validate(const UGameInstance& GameInstance, const FIkkiItemDefinition& Item, const FIkkiItemBonuses& Requested);

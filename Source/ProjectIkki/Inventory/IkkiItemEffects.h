@@ -2,8 +2,8 @@
 
 #include "CoreMinimal.h"
 #include "Data/IkkiItemDefinition.h"
+#include "Progression/IkkiBonusStats.h"
 
-struct FIkkiBonusTotals;
 struct FIkkiBoostSettings;
 struct FIkkiCannonSettings;
 struct FIkkiFlightSettings;
@@ -38,6 +38,8 @@ struct FIkkiItemEffect
 	FString Column;
 	/** Écrit tel quel à la place de Value, pour ce qui n'est pas un simple nombre (« 1 x 1 »). */
 	FString Text;
+	/** Le bonus (préfixe, suffixe, enchantement) qui s'écrit à côté de cette ligne ; absent = aucun. */
+	TOptional<EIkkiBonusStat> BonusStat;
 
 	PROJECTIKKI_API FString GetValueText() const;
 };
@@ -71,6 +73,9 @@ namespace IkkiItemEffects
 	 * Effets chiffrés d'une pièce, dans l'ordre de la fiche ; vide pour un matériau, un vaisseau ou une pièce sans effet encore.
 	 */
 	PROJECTIKKI_API TArray<FIkkiItemEffect> GetEffects(const FIkkiItemDefinition& Item);
+
+	/** L'effet que ce bonus améliore, parmi ceux d'une fiche ; nullptr si aucun. */
+	PROJECTIKKI_API const FIkkiItemEffect* FindImproved(const TArray<FIkkiItemEffect>& Effects, EIkkiBonusStat Stat);
 
 	/** Effet principal en une ligne (« Vitesse 110 % »), ou une phrase s'il n'y a rien à chiffrer. */
 	PROJECTIKKI_API FString GetEffectText(const FIkkiItemDefinition& Item);

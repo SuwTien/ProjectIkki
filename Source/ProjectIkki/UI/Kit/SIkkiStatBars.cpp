@@ -28,12 +28,12 @@ namespace
 
 	/** Une ligne : nom, écart, valeur, dernière colonne. Sert aussi à l'en-tête. */
 	TSharedRef<SWidget> MakeStatBarLine(const FString& Name, const FString& Gap, const FLinearColor& GapColor, const FString& Value,
-		const FString& Extra, const FSlateFontInfo& Font, const FLinearColor& ValueColor = IkkiUiStyle::Text())
+		const FString& Extra, const FSlateFontInfo& Font)
 	{
 		return SNew(SHorizontalBox)
 			+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[ MakeStatBarText(Name, Font, IkkiUiStyle::TextDim()) ]
 			+ SHorizontalBox::Slot().AutoWidth()[ MakeStatBarCell(Gap, IkkiUiStyle::SmallFont(), GapColor, StatBarSmallWidth) ]
-			+ SHorizontalBox::Slot().AutoWidth()[ MakeStatBarCell(Value, Font, ValueColor, StatBarValueWidth) ]
+			+ SHorizontalBox::Slot().AutoWidth()[ MakeStatBarCell(Value, Font, IkkiUiStyle::Text(), StatBarValueWidth) ]
 			+ SHorizontalBox::Slot().AutoWidth()[ MakeStatBarCell(Extra, IkkiUiStyle::SmallFont(), IkkiUiStyle::Pilot(), StatBarSmallWidth) ];
 	}
 
@@ -85,9 +85,10 @@ void SIkkiStatBars::Show(const FIkkiStatBarSheet& Sheet)
 		return;
 	}
 	const bool bCompared = Sheet.Bars.ContainsByPredicate([](const FIkkiStatBar& Bar) { return Bar.Own.IsSet(); });
+	const bool bHasBonus = Sheet.Bars.ContainsByPredicate([](const FIkkiStatBar& Bar) { return !Bar.Bonus.IsEmpty(); });
 	RowsBox->AddSlot().AutoHeight()
 	[
-		MakeStatBarLine(FString(), bCompared ? TEXT("\u00C9cart") : TEXT(""), IkkiUiStyle::TextDim(), Sheet.ValueTitle, Sheet.ExtraTitle, IkkiUiStyle::SmallFont())
+		MakeStatBarLine(FString(), bCompared ? TEXT("\u00C9cart") : bHasBonus ? TEXT("Bonus") : TEXT(""), IkkiUiStyle::TextDim(), Sheet.ValueTitle, Sheet.ExtraTitle, IkkiUiStyle::SmallFont())
 	];
 	for (const FIkkiStatBar& Bar : Sheet.Bars)
 	{
@@ -105,11 +106,13 @@ void SIkkiStatBars::AddBar(SVerticalBox& Rows, const FIkkiStatBar& Bar)
 	const float Own = Bar.Own.Get(Bar.Value);
 	const float Gap = bHasText ? 0.f : Bar.Value - Own;
 	const FLinearColor GapColor = (Gap > 0.f) != Bar.bLowerIsBetter ? IkkiUiStyle::Gain() : IkkiUiStyle::Loss();
+	const bool bHasBonus = !Bar.Bonus.IsEmpty();
+	const FString GapText = bHasBonus ? Bar.Bonus
+		: FMath::Abs(Gap) < StatBarMinGap ? FString() : IkkiNumberText::WithPercent(IkkiNumberText::MakeSigned(Gap * Bar.ShownSign), Bar.Unit);
 	Rows.AddSlot().AutoHeight().Padding(0.f, 4.f, 0.f, 0.f)
 	[
-		MakeStatBarLine(Bar.Name, FMath::Abs(Gap) < StatBarMinGap ? FString() : IkkiNumberText::WithPercent(IkkiNumberText::MakeSigned(Gap * Bar.ShownSign), Bar.Unit), GapColor,
-			bHasText ? Bar.Text : IkkiNumberText::WithUnit(IkkiNumberText::Make(Bar.Value * Bar.ShownSign), Bar.Unit), Bar.Extra, IkkiUiStyle::BodyFont(),
-			Bar.bIsBonus ? IkkiUiStyle::Gain() : IkkiUiStyle::Text())
+		MakeStatBarLine(Bar.Name, GapText, bHasBonus ? IkkiUiStyle::Gain() : GapColor,
+			bHasText ? Bar.Text : IkkiNumberText::WithUnit(IkkiNumberText::Make(Bar.Value * Bar.ShownSign), Bar.Unit), Bar.Extra, IkkiUiStyle::BodyFont())
 	];
 	if (bHasText)
 	{

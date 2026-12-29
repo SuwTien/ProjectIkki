@@ -28,7 +28,7 @@ public:
 private:
 	/** Relit l'avion et le sac : une ligne par exemplaire qu'on peut enchanter, et sa case dans Slots. */
 	TArray<FIkkiBrowserEntry> ReadEntries();
-	/** Panneau de droite : ce que l'exemplaire a en plus, stat par stat, et d'où ça vient. */
+	/** Panneau de droite : les stats de l'exemplaire et leurs bonus (IkkiEnchantStats). */
 	FIkkiStatBarSheet MakeStats(int32 Index) const;
 	/** Sous l'image : stats au choix, chances, matériaux, prix et bouton. */
 	TSharedRef<SWidget> MakeFooter(int32 Index);

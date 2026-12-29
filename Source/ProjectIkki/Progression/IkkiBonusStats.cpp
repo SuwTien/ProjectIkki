@@ -50,3 +50,9 @@ FString IkkiBonusStats::MakeValueText(EIkkiBonusStat Stat, float Value, const UI
 	const float Sign = Index < IkkiStatCount ? Rules.GetStat(static_cast<EIkkiStat>(Index)).ShownSign : 1.f;
 	return IkkiNumberText::WithUnit(IkkiNumberText::MakeSigned(Value * Sign), GetUnit(Stat, Rules));
 }
+
+FString IkkiBonusStats::MakeBonusText(EIkkiBonusStat Stat, const FIkkiBonusTotals& Totals, const UIkkiProgressionRules& Rules)
+{
+	const float Total = Totals.Get(Stat);
+	return FMath::IsNearlyZero(Total) ? FString() : MakeValueText(Stat, Total, Rules);
+}

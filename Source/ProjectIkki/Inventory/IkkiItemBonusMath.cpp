@@ -4,7 +4,6 @@
 #include "Inventory/IkkiAffixCatalog.h"
 #include "Inventory/IkkiEnchantRules.h"
 #include "Inventory/IkkiItemCatalog.h"
-#include "Progression/IkkiProgressionRules.h"
 
 namespace
 {
@@ -92,36 +91,6 @@ FString IkkiItemBonusMath::MakeName(const UGameInstance* GameInstance, const FIk
 		ForEachAffix(*GameInstance, Item, Bonuses, [&Name](const FIkkiAffix& Affix, uint8) { Name += TEXT(" ") + Affix.Name; });
 	}
 	return Bonuses.Enchants.IsEmpty() ? Name : FString::Printf(TEXT("%s +%d"), *Name, Bonuses.Enchants.Num());
-}
-
-TArray<FIkkiBonusLine> IkkiItemBonusMath::MakeLines(const UGameInstance& GameInstance, const FIkkiItemDefinition& Item, const FIkkiItemBonuses& Bonuses)
-{
-	TArray<FIkkiBonusLine> Lines;
-	const UIkkiProgressionRules* Rules = GameInstance.GetSubsystem<UIkkiProgressionRules>();
-	if (!Rules)
-	{
-		return Lines;
-	}
-	auto AddLine = [&Lines, Rules](EIkkiBonusStat Stat, const FString& Source, float Value)
-	{
-		Lines.Add({ FString::Printf(TEXT("%s (%s)"), *IkkiBonusStats::GetName(Stat, *Rules), *Source), IkkiBonusStats::MakeValueText(Stat, Value, *Rules) });
-	};
-	ForEachAffix(GameInstance, Item, Bonuses, [&AddLine, &Item](const FIkkiAffix& Affix, uint8 Roll)
-	{
-		for (const FIkkiAffixGain& Gain : Affix.Gains)
-		{
-			AddLine(Gain.Stat, Affix.Name, Gain.GetValue(Item.Level, Roll));
-		}
-	});
-	const FIkkiBonusTotals Enchants = SumEnchants(GameInstance, Item, Bonuses);
-	for (int32 Index = 0; Index < IkkiBonusStatCount; ++Index)
-	{
-		if (Enchants.Values[Index] > 0.f)
-		{
-			AddLine(static_cast<EIkkiBonusStat>(Index), TEXT("enchantement"), Enchants.Values[Index]);
-		}
-	}
-	return Lines;
 }
 
 FIkkiItemBonuses IkkiItemBonusMath::Validate(const UGameInstance& GameInstance, const FIkkiItemDefinition& Item, const FIkkiItemBonuses& Requested)

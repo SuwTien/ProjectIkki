@@ -11,6 +11,7 @@
 #include "UI/Kit/IkkiUiStyle.h"
 #include "UI/Kit/SIkkiButton.h"
 #include "UI/Kit/SIkkiConfirm.h"
+#include "UI/Town/IkkiEnchantStats.h"
 #include "UI/Town/IkkiShopWidgets.h"
 #include "UI/Town/SIkkiShopFrame.h"
 #include "Widgets/Layout/SBorder.h"
@@ -114,40 +115,7 @@ TArray<FIkkiBrowserEntry> SIkkiEnchantPage::ReadEntries()
 
 FIkkiStatBarSheet SIkkiEnchantPage::MakeStats(int32 Index) const
 {
-	FIkkiStatBarSheet Sheet;
-	const FIkkiItemDefinition* Item = Inventory.IsValid() && Slots.IsValidIndex(Index) ? Inventory->GetItem(Slots[Index]) : nullptr;
-	if (!Item)
-	{
-		return Sheet;
-	}
-	const UGameInstance& GameInstance = *Inventory->GetGameInstance();
-	const UIkkiProgressionRules& Names = *GameInstance.GetSubsystem<UIkkiProgressionRules>();
-	const FIkkiItemBonuses Bonuses = Inventory->GetInstance(Slots[Index]).Bonuses;
-	const FIkkiBonusTotals Totals = IkkiItemBonusMath::Sum(GameInstance, *Item, Bonuses);
-
-	Sheet.Title = TEXT("Bonus de cette pi\u00E8ce");
-	Sheet.Caption = TEXT("Tout s'additionne : pr\u00E9fixe, suffixe et enchantements");
-	Sheet.ValueTitle = TEXT("Total");
-	Sheet.ExtraTitle = TEXT("Par niveau");
-	for (const FIkkiEnchantChoice& Choice : GameInstance.GetSubsystem<UIkkiEnchantRules>()->GetChoices(Item->Type))
-	{
-		FIkkiStatBar& Bar = Sheet.Bars.AddDefaulted_GetRef();
-		Bar.Name = IkkiBonusStats::GetName(Choice.Stat, Names);
-		Bar.Text = IkkiBonusStats::MakeValueText(Choice.Stat, Totals.Get(Choice.Stat), Names);
-		Bar.bIsBonus = Totals.Get(Choice.Stat) > 0.f;
-		Bar.Extra = IkkiBonusStats::MakeValueText(Choice.Stat, Choice.GetGain(Item->Level), Names);
-	}
-	bool bFirst = true;
-	for (const FIkkiBonusLine& Line : IkkiItemBonusMath::MakeLines(GameInstance, *Item, Bonuses))
-	{
-		FIkkiStatBar& Bar = Sheet.Bars.AddDefaulted_GetRef();
-		Bar.Name = Line.Name;
-		Bar.Text = Line.Value;
-		Bar.bIsBonus = true;
-		Bar.Group = bFirst ? FString(TEXT("D'o\u00F9 ils viennent")) : FString();
-		bFirst = false;
-	}
-	return Sheet;
+	return Inventory.IsValid() && Slots.IsValidIndex(Index) ? IkkiEnchantStats::Make(*Inventory, Slots[Index]) : FIkkiStatBarSheet();
 }
 
 TSharedRef<SWidget> SIkkiEnchantPage::MakeStatButtons(EIkkiItemType Type)

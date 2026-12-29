@@ -7,6 +7,7 @@
 #include "Inventory/IkkiItemBonusMath.h"
 #include "Inventory/IkkiItemCatalog.h"
 #include "Inventory/IkkiItemEffects.h"
+#include "Progression/IkkiProgressionRules.h"
 #include "UI/Inventory/IkkiShipSheetInfo.h"
 #include "UI/Inventory/SIkkiItemSlot.h"
 #include "UI/Kit/SIkkiInfoToolTip.h"
@@ -43,6 +44,30 @@ namespace
 			Info.TableRows.Last().Cells.Add(Line);
 		}
 	}
+
+	/** Chaque bonus à côté de la stat qu'il améliore, préfixe, suffixe et enchantements additionnés ; une stat que la pièce n'a pas (évasion sur un moteur) prend sa ligne. */
+	void AddItemBonuses(FIkkiInfoCard& Info, const FIkkiItemDefinition& Item, const FIkkiBonusTotals& Totals, const UIkkiProgressionRules& Rules)
+	{
+		const TArray<FIkkiItemEffect> Effects = IkkiItemEffects::GetEffects(Item);
+		for (int32 Index = 0; Index < IkkiBonusStatCount; ++Index)
+		{
+			const EIkkiBonusStat Stat = static_cast<EIkkiBonusStat>(Index);
+			const FString Bonus = IkkiBonusStats::MakeBonusText(Stat, Totals, Rules);
+			if (Bonus.IsEmpty())
+			{
+				continue;
+			}
+			const FIkkiItemEffect* Improved = IkkiItemEffects::FindImproved(Effects, Stat);
+			FIkkiInfoLine* Line = Improved && Improved->Column.IsEmpty()
+				? Info.Lines.FindByPredicate([Improved](const FIkkiInfoLine& Candidate) { return Candidate.Name == Improved->Name; }) : nullptr;
+			if (!Line)
+			{
+				Line = &Info.Lines.AddDefaulted_GetRef();
+				Line->Name = IkkiBonusStats::GetName(Stat, Rules);
+			}
+			Line->Bonus = Bonus;
+		}
+	}
 }
 
 FIkkiInfoCard IkkiItemInfo::Make(const FIkkiItemDefinition& Item, const UIkkiInventory* Inventory, const FIkkiItemBonuses* Bonuses)
@@ -65,19 +90,17 @@ FIkkiInfoCard IkkiItemInfo::Make(const FIkkiItemDefinition& Item, const UIkkiInv
 	Info.Description = Item.Description;
 	Info.Subtitle = UIkkiItemCatalog::GetTypeName(Item.Type);
 
+	const FIkkiBonusTotals Totals = GameInstance && Bonuses ? IkkiItemBonusMath::Sum(*GameInstance, Item, *Bonuses) : FIkkiBonusTotals();
 	if (Item.Type == EIkkiItemType::Ship)
 	{
-		Info.Lines = IkkiShipSheetInfo::MakeLines(GameInstance, Item.Id);
+		Info.Lines = IkkiShipSheetInfo::MakeLines(GameInstance, Item.Id, Totals);
 	}
 	else
 	{
 		AddItemEffectLines(Info, Item, bCompare ? Mounted : nullptr);
-	}
-	if (GameInstance && Bonuses)
-	{
-		for (const FIkkiBonusLine& Bonus : IkkiItemBonusMath::MakeLines(*GameInstance, Item, *Bonuses))
+		if (const UIkkiProgressionRules* Rules = GameInstance ? GameInstance->GetSubsystem<UIkkiProgressionRules>() : nullptr)
 		{
-			Info.Lines.Add({ Bonus.Name, FString(), Bonus.Value, IkkiUiStyle::Gain() });
+			AddItemBonuses(Info, Item, Totals, *Rules);
 		}
 	}
 	if (Item.Price > 0)

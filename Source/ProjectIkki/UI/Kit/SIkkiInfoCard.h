@@ -14,8 +14,8 @@ public:
 
 	void Construct(const FArguments& InArgs);
 
-	/** Une ligne chiffrée (nom, valeur, complément) ; ExtraWidth = 0 : pas de colonne de complément. */
-	static TSharedRef<SWidget> MakeLine(const FIkkiInfoLine& Line, const FSlateFontInfo& Font, float ExtraWidth);
+	/** Une ligne chiffrée (nom, valeur, complément) ; ExtraWidth ou BonusWidth = 0 : pas de colonne de complément ou de bonus. */
+	static TSharedRef<SWidget> MakeLine(const FIkkiInfoLine& Line, const FSlateFontInfo& Font, float ExtraWidth, float BonusWidth = 0.f);
 
 private:
 	static TSharedRef<SWidget> MakeTable(const FIkkiInfoCard& Info);

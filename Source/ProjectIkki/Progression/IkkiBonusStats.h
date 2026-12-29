@@ -53,6 +53,8 @@ namespace IkkiBonusStats
 
 	/** « +3 % », « +20 », et « -5 % » pour la réact, qui enlève du temps (FIkkiStatDefinition::ShownSign). */
 	PROJECTIKKI_API FString MakeValueText(EIkkiBonusStat Stat, float Value, const UIkkiProgressionRules& Rules);
+	/** Le même, vide si le total est nul : ce qui s'écrit en vert à côté d'une stat. */
+	PROJECTIKKI_API FString MakeBonusText(EIkkiBonusStat Stat, const FIkkiBonusTotals& Totals, const UIkkiProgressionRules& Rules);
 	PROJECTIKKI_API FString GetUnit(EIkkiBonusStat Stat, const UIkkiProgressionRules& Rules);
 
 	/** Valeur pour un objet de ce niveau, entre celle du niveau 1 et celle du niveau 100 des tableaux. */

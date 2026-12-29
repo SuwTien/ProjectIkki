@@ -5,7 +5,6 @@
 #include "Data/IkkiCannonSettings.h"
 #include "Data/IkkiFlightSettings.h"
 #include "Data/IkkiMissileSettings.h"
-#include "Progression/IkkiBonusStats.h"
 
 namespace
 {
@@ -21,13 +20,21 @@ namespace
 		return Effect;
 	}
 
+	/** Le même effet, avec le bonus qui s'écrit à côté. */
+	FIkkiItemEffect MakeImproved(FIkkiItemEffect Effect, EIkkiBonusStat Stat)
+	{
+		Effect.BonusStat = Stat;
+		return Effect;
+	}
+
 	/** Début de la fiche d'une arme, le même pour un canon et un missile. */
 	TArray<FIkkiItemEffect> MakeWeaponEffects(const TCHAR* DamageName, const FIkkiItemDefinition& Item)
 	{
 		FIkkiItemEffect Shots;
 		Shots.Name = TEXT("Tirs");
 		Shots.Text = FString::Printf(TEXT("%d x %d"), Item.Weapon.Shots, Item.Weapon.Rounds);
-		return { Shots, MakeMainEffect(DamageName, Item.Value, FString()), { TEXT("Probabilit\u00E9 de toucher"), Item.Weapon.HitChance, TEXT("%") } };
+		return { Shots, MakeImproved(MakeMainEffect(DamageName, Item.Value, FString()), EIkkiBonusStat::Attack),
+			MakeImproved({ TEXT("Probabilit\u00E9 de toucher"), Item.Weapon.HitChance, TEXT("%") }, EIkkiBonusStat::Precision) };
 	}
 
 	/** Réglages communs au canon et au missile. */
@@ -137,21 +144,22 @@ TArray<FIkkiItemEffect> IkkiItemEffects::GetEffects(const FIkkiItemDefinition& I
 	case EIkkiItemType::Cannon:
 	{
 		TArray<FIkkiItemEffect> Effects = MakeWeaponEffects(TEXT("D\u00E9g\u00E2ts"), Item);
-		Effects.Add({ TEXT("Cadence de tir"), Item.Weapon.FireRate, TEXT("/s") });
-		Effects.Add({ TEXT("Port\u00E9e"), Item.Weapon.Range, TEXT("m") });
-		Effects.Add({ TEXT("Angle de vis\u00E9e"), Item.Weapon.Angle, TEXT("\u00B0") });
+		// Un temps, comme la recharge des missiles : la réact le réduit.
+		Effects.Add(MakeImproved({ TEXT("Temps entre deux tirs"), 1000.f / Item.Weapon.FireRate, TEXT("ms"), false, true }, EIkkiBonusStat::FireRate));
+		Effects.Add(MakeImproved({ TEXT("Port\u00E9e"), Item.Weapon.Range, TEXT("m") }, EIkkiBonusStat::Range));
+		Effects.Add(MakeImproved({ TEXT("Angle de vis\u00E9e"), Item.Weapon.Angle, TEXT("\u00B0") }, EIkkiBonusStat::Angle));
 		return Effects;
 	}
 	case EIkkiItemType::Missile:
 	{
 		TArray<FIkkiItemEffect> Effects = MakeWeaponEffects(TEXT("D\u00E9g\u00E2ts par munition"), Item);
-		Effects.Add({ TEXT("Temps de recharge"), Item.Weapon.Reload, TEXT("s"), false, true });
+		Effects.Add(MakeImproved({ TEXT("Temps de recharge"), Item.Weapon.Reload, TEXT("s"), false, true }, EIkkiBonusStat::FireRate));
 		Effects.Add({ TEXT("Vitesse du missile"), Item.Weapon.Speed, TEXT("km/h") });
 		const bool bGuided = Item.Weapon.TurnRate > 0.f;
 		FIkkiItemEffect& Turn = Effects.Add_GetRef(FIkkiItemEffect{ TEXT("Angle de braquage max"), Item.Weapon.TurnRate, TEXT("\u00B0/s") });
 		Turn.Text = bGuided ? FString() : FString(TEXT("tout droit"));
-		Effects.Add({ bGuided ? TEXT("Port\u00E9e de poursuite") : TEXT("Port\u00E9e"), Item.Weapon.Range, TEXT("m") });
-		Effects.Add({ TEXT("Angle d'acquisition"), Item.Weapon.Angle, TEXT("\u00B0") });
+		Effects.Add(MakeImproved({ bGuided ? TEXT("Port\u00E9e de poursuite") : TEXT("Port\u00E9e"), Item.Weapon.Range, TEXT("m") }, EIkkiBonusStat::Range));
+		Effects.Add(MakeImproved({ TEXT("Angle d'acquisition"), Item.Weapon.Angle, TEXT("\u00B0") }, EIkkiBonusStat::Angle));
 		if (Item.Weapon.BlastRadius > 0.f)
 		{
 			Effects.Add({ TEXT("Rayon d'explosion"), Item.Weapon.BlastRadius, TEXT("m") });
@@ -172,6 +180,8 @@ TArray<FIkkiItemEffect> IkkiItemEffects::GetEffects(const FIkkiItemDefinition& I
 		AddRow(TEXT("Bas"), Item.Engine.SlowSpeed, Item.Engine.SlowTurn);
 		AddRow(TEXT("Normal"), Item.Value, Item.Engine.NormalTurn);
 		Effects[Effects.Num() - 2].bMain = true; // La vitesse normale.
+		Effects[Effects.Num() - 2].BonusStat = EIkkiBonusStat::Speed;
+		Effects[Effects.Num() - 1].BonusStat = EIkkiBonusStat::Handling;
 		AddRow(TEXT("Haut"), Item.Engine.FastSpeed, Item.Engine.FastTurn);
 		AddRow(TEXT("Boost"), Item.Engine.BoostSpeed, Item.Engine.BoostTurn);
 		Effects.Add({ TEXT("Dur\u00E9e du boost"), Item.Engine.BoostTime, TEXT("s") });
@@ -179,9 +189,14 @@ TArray<FIkkiItemEffect> IkkiItemEffects::GetEffects(const FIkkiItemDefinition& I
 		return Effects;
 	}
 	case EIkkiItemType::Electronics:
-		return IsRadar(Item) ? TArray<FIkkiItemEffect>{ { TEXT("Port\u00E9e de verrouillage"), Item.Value, TEXT("%"), true } } : TArray<FIkkiItemEffect>();
+		return IsRadar(Item) ? TArray<FIkkiItemEffect>{ MakeImproved({ TEXT("Port\u00E9e de verrouillage"), Item.Value, TEXT("%"), true }, EIkkiBonusStat::Range) } : TArray<FIkkiItemEffect>();
 	default: return {};
 	}
+}
+
+const FIkkiItemEffect* IkkiItemEffects::FindImproved(const TArray<FIkkiItemEffect>& Effects, EIkkiBonusStat Stat)
+{
+	return Effects.FindByPredicate([Stat](const FIkkiItemEffect& Effect) { return Effect.BonusStat.IsSet() && Effect.BonusStat.GetValue() == Stat; });
 }
 
 FString IkkiItemEffects::GetEffectText(const FIkkiItemDefinition& Item)

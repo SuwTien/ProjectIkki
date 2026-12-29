@@ -20,8 +20,8 @@ struct FIkkiStatBar
 	bool bLowerIsBetter = false;
 	/** Signe à l'écran (FIkkiStatDefinition::ShownSign) ; Value et Own restent positives. */
 	float ShownSign = 1.f;
-	/** Un bonus : sa valeur s'écrit en vert. */
-	bool bIsBonus = false;
+	/** Bonus écrit en vert à côté de la valeur, à la place de l'écart. */
+	FString Bonus;
 	/** Dernière colonne, souvent vide. */
 	FString Extra;
 	/** Titre écrit au-dessus de la ligne, si elle ouvre un groupe. */
