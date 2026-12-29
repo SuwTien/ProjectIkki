@@ -776,3 +776,4 @@
 - Souris (Ced, 19h58) : trop sensible au centre ; une belle zone morte, puis de la marge avant de s'incliner davantage. Proposé, puis accepté par Ced (20h00) : `DeadZone` 15 % au lieu de 8 %, puis une réponse plus douce près du centre (`SteerCurve` 1,6 ; 1 = comme avant). Virage maximal inchangé au bord du cercle. Vaut aussi pour la visée en formation (à tester). Plus tard : un curseur ou une courbe dans les options des joueurs.
 - Sensibilité de la souris dans les options (Ced, 20h01) : jusqu'à x10 au lieu de x3. Le curseur est progressif, pour rester précis autour de x1 (à tester).
 - Ced (20h04), après essai : la sensibilité lui plaît, mais la zone morte est beaucoup trop grande ; quatre fois plus petite. Fait : `DeadZone` 3,75 % au lieu de 15 % ; `SteerCurve` inchangé (à tester).
+- Ced (20h07), après essai : « c'est pas mal, j'aime bien ». Zone morte et réponse de la souris validées.
