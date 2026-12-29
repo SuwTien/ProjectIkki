@@ -47,7 +47,7 @@ public:
 	/** Saut arrière : la caméra colle à l'avion, sans retard de position. */
 	void SetTightFollow(bool bTight) { bTightFollow = bTight; }
 
-	/** Avion posé ou qui se pose : la caméra se rapproche au lieu de passer sous le sol. */
+	/** Avion posé ou qui se pose : la caméra reste au-dessus de lui, et se rapproche au lieu de passer sous le sol. */
 	void SetGroundView(bool bActive);
 
 	/** Molette, utilisée seulement pendant la vue arrière : positif = rapprocher. */
@@ -62,6 +62,8 @@ protected:
 
 private:
 	void UpdateTurnLook(float DeltaTime);
+	/** Au sol : monte le point que la caméra regarde, assez pour qu'elle reste plus haute que l'avion même quand elle regarde le ciel. */
+	void UpdateGroundLift(float DeltaTime);
 
 	TWeakObjectPtr<USpringArmComponent> Arm;
 	TWeakObjectPtr<UCameraComponent> View;
@@ -74,6 +76,10 @@ private:
 	bool bLookBackHeld = false;
 	bool bAimOffset = false;
 	bool bTightFollow = false;
+
+	/** Avion posé, et avancement de ce passage (0 à 1). */
+	bool bGroundView = false;
+	float GroundBlend = 0.f;
 
 	/** Vue libre (tourelle) : direction voulue, d'où on est parti, et avancement du passage (0 à 1). */
 	bool bFreeView = false;

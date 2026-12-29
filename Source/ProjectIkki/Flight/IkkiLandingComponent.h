@@ -89,6 +89,8 @@ private:
 	FIkkiLandingStep DriveOnPad(float DeltaTime);
 	/** Vitesse demandée par Z et S, en cm/s (négative : recule). */
 	float GetDriveSpeed(float Forward, float Backward) const;
+	/** Donne View à la caméra : par rapport au nez, ou fixe dans le monde sur un pad (sauf Tank). */
+	void UpdateCamera();
 	/** Q et D, de -1 à 1. */
 	float GetSideInput() const;
 	void LeaveGround();
@@ -106,9 +108,11 @@ private:
 	FVector LastVelocity = FVector::ZeroVector;
 
 	FIkkiGroundDrive Drive;
-	/** Vue par rapport au nez (droite, haut), et rotation au sol pas encore faite, en degrés. */
+	/** Vue (droite, haut) par rapport au nez, ou dans le monde pour un avion posé sur son pad ; et rotation au sol pas encore faite, en degrés. */
 	FVector2D View = FVector2D::ZeroVector;
 	float PendingTurn = 0.f;
+	/** La caméra regarde en ce moment une direction fixe du monde. */
+	bool bWorldView = false;
 
 	TWeakObjectPtr<UIkkiFlightComponent> Flight;
 	TWeakObjectPtr<UIkkiCameraComponent> Camera;

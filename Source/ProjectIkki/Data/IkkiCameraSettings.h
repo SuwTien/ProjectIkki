@@ -70,4 +70,12 @@ struct PROJECTIKKI_API FIkkiCameraSettings
 	/** Durée du passage à la vue de la tourelle (l'horizon se redresse), en s. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Camera")
 	float FreeViewBlendTime = 0.35f;
+
+	/** Avion posé : hauteur de la caméra en plus, en cm, pour que l'avion ne gêne pas la vue. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Camera")
+	float GroundExtraHeight = 150.f;
+
+	/** Durée du passage à cette hauteur en se posant, et du retour en décollant, en s. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Camera")
+	float GroundBlendTime = 0.6f;
 };

@@ -93,6 +93,7 @@ void UIkkiCameraComponent::SetFreeView(bool bActive, const FRotator& WorldRotati
 
 void UIkkiCameraComponent::SetGroundView(bool bActive)
 {
+	bGroundView = bActive;
 	if (USpringArmComponent* SpringArm = Arm.Get())
 	{
 		SpringArm->bDoCollisionTest = bActive;
@@ -106,7 +107,7 @@ FRotator UIkkiCameraComponent::GetViewRotation() const
 
 float UIkkiCameraComponent::GetViewHeight() const
 {
-	return Arm.IsValid() ? Arm->SocketOffset.Z : 0.f;
+	return Arm.IsValid() ? Arm->SocketOffset.Z + FVector::DotProduct(Arm->TargetOffset, GetViewRotation().Quaternion().GetUpVector()) : 0.f;
 }
 
 void UIkkiCameraComponent::AddZoomInput(float WheelDelta)
@@ -140,10 +141,27 @@ void UIkkiCameraComponent::UpdateTurnLook(float DeltaTime)
 	}
 }
 
+void UIkkiCameraComponent::UpdateGroundLift(float DeltaTime)
+{
+	USpringArmComponent* SpringArm = Arm.Get();
+	if (!SpringArm)
+	{
+		return;
+	}
+	GroundBlend = FMath::FInterpConstantTo(GroundBlend, bGroundView ? 1.f : 0.f, DeltaTime, 1.f / FMath::Max(Settings.GroundBlendTime, KINDA_SMALL_NUMBER));
+	// Regarder vers le haut descend la caméra au bout du bras : on rend cette hauteur, mesurée dans l'axe de l'avion (il peut être en pente).
+	const FVector Up = GetOwner()->GetActorUpVector();
+	const float SinPitch = FMath::Clamp(static_cast<float>(FVector::DotProduct(GetViewRotation().Vector(), Up)), 0.f, 1.f);
+	const float CosPitch = FMath::Sqrt(1.f - SinPitch * SinPitch);
+	const float Lost = SpringArm->TargetArmLength * SinPitch + SpringArm->SocketOffset.Z * (1.f - CosPitch);
+	SpringArm->TargetOffset = Up * FMath::SmoothStep(0.f, 1.f, GroundBlend) * (Settings.GroundExtraHeight + Lost);
+}
+
 void UIkkiCameraComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
 {
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
 	UpdateTurnLook(DeltaTime);
+	UpdateGroundLift(DeltaTime);
 
 	USpringArmComponent* SpringArm = Arm.Get();
 	if (!SpringArm)

@@ -190,6 +190,12 @@ void UIkkiLandingComponent::Touchdown()
 {
 	Phase = EPhase::Landed;
 	Drive.Enter(GetHeading());
+	if (Camera.IsValid() && !IsTank())
+	{
+		// À partir d'ici la vue ne suit plus le nez : elle garde la direction affichée.
+		const FRotator Shown = Camera->GetViewRotation();
+		View = FVector2D(Shown.Yaw, FMath::Clamp(FRotator::NormalizeAxis(Shown.Pitch), Settings.MinViewPitch, Settings.MaxViewPitch));
+	}
 	if (AIkkiLandingPad::IsParkedOnPad(*GetOwner()))
 	{
 		OnLandedOnPad.ExecuteIfBound();
@@ -204,6 +210,11 @@ void UIkkiLandingComponent::LeaveGround()
 	if (Camera.IsValid())
 	{
 		Camera->SetGroundView(false);
+		if (bWorldView)
+		{
+			Camera->SetFreeView(false, FRotator::ZeroRotator);
+			bWorldView = false;
+		}
 		Camera->SetAimOffset(false, FVector2D::ZeroVector);
 	}
 }
@@ -218,10 +229,7 @@ void UIkkiLandingComponent::Cancel()
 
 FIkkiLandingStep UIkkiLandingComponent::Advance(float DeltaTime)
 {
-	if (Camera.IsValid())
-	{
-		Camera->SetAimOffset(true, View);
-	}
+	UpdateCamera();
 	return IsLanded() ? DriveOnGround(DeltaTime) : FollowPath(DeltaTime);
 }
 

@@ -1,6 +1,7 @@
 // Suite de UIkkiLandingComponent : les commandes au sol, celles du Tank et celles des autres avions sur leur pad.
 #include "Flight/IkkiLandingComponent.h"
 
+#include "Camera/IkkiCameraComponent.h"
 #include "Combat/IkkiTurretComponent.h"
 #include "Flight/IkkiFlightComponent.h"
 #include "Flight/IkkiStrafeComponent.h"
@@ -29,6 +30,25 @@ void UIkkiLandingComponent::AddLookInput(const FVector2D& MouseDelta)
 	else
 	{
 		View.X = FRotator::NormalizeAxis(View.X + Degrees.X); // Tout autour de l'avion, sans butée.
+	}
+}
+
+void UIkkiLandingComponent::UpdateCamera()
+{
+	if (!Camera.IsValid())
+	{
+		return;
+	}
+	// Sur son pad, l'avion tourne (Q, D) sans emmener la vue. R maintenu : la caméra tourne déjà librement.
+	const bool bWorld = IsLanded() && !IsTank() && !Camera->IsLookBackHeld();
+	if (bWorld || bWorldView) // Sinon on ne touche pas à la vue libre : la tourelle d'un Tank s'en sert.
+	{
+		Camera->SetFreeView(bWorld, FRotator(View.Y, View.X, 0.f));
+	}
+	bWorldView = bWorld;
+	if (!bWorld)
+	{
+		Camera->SetAimOffset(true, IsLanded() && !IsTank() ? FVector2D::ZeroVector : View);
 	}
 }
 
