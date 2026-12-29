@@ -10,8 +10,8 @@
 
 namespace
 {
-	/** Temps entre deux tirs d'un même appui (arme à plusieurs tirs, Frénésie), en s. */
-	constexpr float MissileVolleyInterval = 0.5f;
+	/** Temps entre deux tirs d'un même appui (arme à plusieurs tirs, Frénésie), en s. Plus court s'il le faut pour finir avant la recharge. */
+	constexpr float MaxMissileVolleyInterval = 0.5f;
 	/** Écart entre les missiles d'un même tir, en cm. */
 	constexpr float MissileSpacing = 200.f;
 }
@@ -38,7 +38,7 @@ void UIkkiMissileLauncherComponent::TickComponent(float DeltaTime, ELevelTick Ti
 		{
 			FireVolley();
 			--VolleysLeft;
-			VolleyDelayLeft = MissileVolleyInterval;
+			VolleyDelayLeft = VolleyInterval;
 		}
 	}
 }
@@ -49,22 +49,17 @@ void UIkkiMissileLauncherComponent::Fire()
 	{
 		return;
 	}
-	if (!FireVolley())
-	{
-		return; // Pas de cible à viser : ni munition ni recharge perdues.
-	}
+	FireVolley();
 	// Les autres tirs suivent, à intervalle régulier (tac, tac) ; la Frénésie les multiplie.
-	VolleysLeft = Settings.Shots * FMath::Max(1, UIkkiSkillComponent::GetBuffStats(GetOwner()).MissilesPerShot) - 1;
-	VolleyDelayLeft = MissileVolleyInterval;
+	const int32 Volleys = Settings.Shots * FMath::Max(1, UIkkiSkillComponent::GetBuffStats(GetOwner()).MissilesPerShot);
+	VolleysLeft = Volleys - 1;
+	VolleyInterval = FMath::Min(MaxMissileVolleyInterval, Settings.Cooldown / (Volleys + 1));
+	VolleyDelayLeft = VolleyInterval;
 	CooldownLeft = Settings.Cooldown;
 }
 
-bool UIkkiMissileLauncherComponent::FireVolley()
+void UIkkiMissileLauncherComponent::FireVolley()
 {
-	if (IsMissingTarget())
-	{
-		return false;
-	}
 	// Bombardement actif : seules les munitions de l'arme sortent de la réserve, celles de la compétence sont en plus.
 	UIkkiBombingComponent* Bombing = GetOwner()->FindComponentByClass<UIkkiBombingComponent>();
 	if (Bombing && !Ammo.IsEmpty() && Bombing->TryFire())
@@ -72,14 +67,13 @@ bool UIkkiMissileLauncherComponent::FireVolley()
 		for (int32 Round = 0; Round < Settings.Rounds && Ammo.TryUse(); ++Round)
 		{
 		}
-		return true;
+		return;
 	}
 	for (int32 Round = 0; Round < Settings.Rounds && Ammo.TryUse(); ++Round)
 	{
 		// Côte à côte, centrés sous l'avion.
 		LaunchMissile((Round - (Settings.Rounds - 1) * 0.5f) * MissileSpacing);
 	}
-	return true;
 }
 
 FVector UIkkiMissileLauncherComponent::GetLaunchPoint(const FTransform& Pose, float SideOffset)
@@ -109,7 +103,7 @@ void UIkkiMissileLauncherComponent::LaunchMissile(float SideOffset)
 	FVector Direction = OwningActor->GetActorForwardVector();
 	if (Target && ShotSettings.TurnRate <= 0.f)
 	{
-		// Non guidé : droit vers l'endroit où est la cible, sans anticiper (Ced). Même direction pour tous les missiles du tir, côte à côte.
+		// Non guidé : droit vers l'endroit où est la cible, sans anticiper ; sans cible, droit devant (Ced).
 		Direction = Target->GetTargetLocation() - GetLaunchPoint(OwningActor->GetActorTransform(), 0.f);
 	}
 	AIkkiMissile::Spawn(*OwningActor, Start, Direction, ShotSettings, Target);
@@ -118,14 +112,4 @@ void UIkkiMissileLauncherComponent::LaunchMissile(float SideOffset)
 bool UIkkiMissileLauncherComponent::CanGuideToLockedTarget() const
 {
 	return Aim.IsValid() && Aim->IsLockedTargetInAimWithin(FMath::Min(Settings.Range, Aim->Settings.MissileRange), Settings.AimHalfAngle);
-}
-
-bool UIkkiMissileLauncherComponent::IsMissingTarget() const
-{
-	if (Settings.TurnRate > 0.f || CanGuideToLockedTarget())
-	{
-		return false;
-	}
-	const UIkkiBombingComponent* Bombing = GetOwner()->FindComponentByClass<UIkkiBombingComponent>();
-	return !Bombing || !Bombing->IsActive();
 }

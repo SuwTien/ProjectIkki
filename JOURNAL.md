@@ -677,3 +677,5 @@
 - Cercle de visée : rouge à portée du canon, orange à portée des missiles, et maintenant jaune quand seul le canon peut toucher, de loin (choix de Claude).
 - Les tirs des mobs ne changent pas. Rien n'a été essayé à deux.
 - Ced (01h57) : 60 missiles, ça part trop vite, il en veut environ 1000. La réserve de tous les avions passe à 1000 (`Ravitaillement.csv`). Le prix ne change pas : 15 crédits pour refaire le plein complet.
+- Ced (02h01), après essai du Tank : malentendu, « 1 x 6 » voulait dire 6 fois un missile, à la suite (tac, tac, tac), depuis le centre de l'avion comme un canon. Cible verrouillée dans l'angle : chacun part droit vers elle ; sinon, droit devant par rapport à l'avion. On peut donc toujours tirer.
+- Fait : 6 x 1 dans `Missiles.csv`, « sans cible » retiré. Un missile toutes les 0,29 s environ avec 2 s de recharge : l'écart entre les tirs se raccourcit pour que la série finisse avant la recharge (0,5 s au plus, comme le Bombardier). Chaque missile vise la cible au moment où il part.

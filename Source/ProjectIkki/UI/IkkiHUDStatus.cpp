@@ -116,7 +116,7 @@ void AIkkiHUD::DrawSpeedPanel(const APawn& ViewedPawn, const UIkkiFlightComponen
 	}
 	if (const UIkkiMissileLauncherComponent* Launcher = ViewedPawn.FindComponentByClass<UIkkiMissileLauncherComponent>())
 	{
-		DrawFlightCooldown(Paint, FVector2D(Left, Corner.Y + 106.f), CooldownWidth, TEXT("MISSILE"), Launcher->IsMissingTarget() ? TEXT("sans cible") : TEXT("clic droit"), Launcher->GetCooldownLeft(), Launcher->Settings.Cooldown);
+		DrawFlightCooldown(Paint, FVector2D(Left, Corner.Y + 106.f), CooldownWidth, TEXT("MISSILE"), TEXT("clic droit"), Launcher->GetCooldownLeft(), Launcher->Settings.Cooldown);
 		DrawFlightAmmo(Paint, FVector2D(Right - CooldownWidth, AmmoTop), CooldownWidth, TEXT("MISSILES"), Launcher->Ammo);
 	}
 	if (const UIkkiRollComponent* Roll = ViewedPawn.FindComponentByClass<UIkkiRollComponent>())
