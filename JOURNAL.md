@@ -731,3 +731,5 @@
 - Choix de Claude, provisoires (`FIkkiCameraSettings`) : 6° au plus à gauche et à droite, 4° en haut et en bas, selon la position du curseur. L'avion se décale donc un peu de l'autre côté de l'écran. Rien en vue arrière, en tourelle, au sol ni en formation.
 - Le viseur reste au centre de l'écran, donc il regarde lui aussi un peu plus vers l'intérieur du virage.
 - Ced (13h22), après essai : pas mal, mais vraiment trop faible ; essayer un angle trois fois plus grand. Fait : 18° à gauche et à droite, 12° en haut et en bas, même durée (à tester).
+- Ced (13h25), après essai : pas mal du tout, mais un décalage encore plus grand, et une caméra un peu plus proche à vitesse lente et normale. Fait : 30° à gauche et à droite, 18° en haut et en bas ; caméra rapprochée de 4,5 m jusqu'à la vitesse normale, inchangée à vitesse rapide, au sol et en tourelle (à tester).
+- Choix de Claude : en montant, la caméra descend de 2 m au plus, sinon l'avion sortirait par le bas de l'écran ; en piquant, elle monte d'autant.

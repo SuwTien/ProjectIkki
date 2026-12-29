@@ -18,6 +18,7 @@ void UIkkiCameraComponent::BeginPlay()
 	if (Arm.IsValid())
 	{
 		NormalArmLength = Arm->TargetArmLength;
+		NormalHeight = Arm->SocketOffset.Z;
 		NormalLocationLagSpeed = FMath::Max(Arm->CameraLagSpeed, 0.1f);
 		CurrentLagInverse = 1.f / NormalLocationLagSpeed;
 	}
@@ -139,6 +140,15 @@ void UIkkiCameraComponent::UpdateTurnLook(float DeltaTime)
 		// La caméra elle-même, pas le bras : le bras tournerait autour de l'avion, qui resterait figé au centre.
 		Camera->SetRelativeRotation(FRotator(TurnLook.Y * Settings.TurnLookPitch, TurnLook.X * Settings.TurnLookYaw, 0.f));
 	}
+	if (USpringArmComponent* SpringArm = Arm.Get())
+	{
+		SpringArm->SocketOffset.Z = NormalHeight - TurnLook.Y * Settings.TurnLookHeight;
+	}
+}
+
+float UIkkiCameraComponent::GetFollowLength() const
+{
+	return NormalArmLength - CloseFollow * Settings.CloseFollowDistance;
 }
 
 void UIkkiCameraComponent::UpdateGroundLift(float DeltaTime)
@@ -160,6 +170,7 @@ void UIkkiCameraComponent::UpdateGroundLift(float DeltaTime)
 void UIkkiCameraComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
 {
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
+	CloseFollow = FMath::FInterpTo(CloseFollow, CloseFollowTarget, DeltaTime, Settings.CloseFollowSpeed);
 	UpdateTurnLook(DeltaTime);
 	UpdateGroundLift(DeltaTime);
 
@@ -174,7 +185,7 @@ void UIkkiCameraComponent::TickComponent(float DeltaTime, ELevelTick TickType, F
 		FreeViewBlend = FMath::Min(1.f, FreeViewBlend + DeltaTime / FMath::Max(Settings.FreeViewBlendTime, KINDA_SMALL_NUMBER));
 		SpringArm->bEnableCameraRotationLag = false;
 		SpringArm->SetWorldRotation(FQuat::Slerp(FreeViewStart, FreeView.Quaternion(), FMath::SmoothStep(0.f, 1.f, FreeViewBlend)));
-		SpringArm->TargetArmLength = FMath::FInterpTo(SpringArm->TargetArmLength, NormalArmLength, DeltaTime, Settings.TransitionSpeed);
+		SpringArm->TargetArmLength = FMath::FInterpTo(SpringArm->TargetArmLength, GetFollowLength(), DeltaTime, Settings.TransitionSpeed);
 		return;
 	}
 
@@ -183,7 +194,7 @@ void UIkkiCameraComponent::TickComponent(float DeltaTime, ELevelTick TickType, F
 	CurrentPitch = FMath::FInterpTo(CurrentPitch, TargetPitch, DeltaTime, Speed);
 	SpringArm->SetRelativeRotation(FRotator(CurrentPitch, CurrentYaw, 0.f));
 
-	const float TargetLength = bLookBackHeld ? LookBackDistance : NormalArmLength;
+	const float TargetLength = bLookBackHeld ? LookBackDistance : GetFollowLength();
 	SpringArm->TargetArmLength = FMath::FInterpTo(SpringArm->TargetArmLength, TargetLength, DeltaTime, Speed);
 
 	// Retard de suivi : presque nul en vue arrière (la caméra tourne autour de l'avion) et en saut arrière,

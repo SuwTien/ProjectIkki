@@ -121,10 +121,11 @@ void UIkkiFlightComponent::TickComponent(float DeltaTime, ELevelTick TickType, F
 		return;
 	}
 
-	// Seul le vol libre fait tourner un peu la vue (UpdateRotation) ; ailleurs elle revient.
+	// Seul le vol libre fait tourner un peu la vue (UpdateRotation), et seul le vol la rapproche ; ailleurs elle revient.
 	if (UIkkiCameraComponent* Camera = CameraControl.Get())
 	{
 		Camera->SetTurnLook(FVector2D::ZeroVector);
+		Camera->SetCloseFollow(0.f);
 	}
 
 	// Avant la tourelle : posé, le mode tourelle garde l'avion au sol.
@@ -140,6 +141,11 @@ void UIkkiFlightComponent::TickComponent(float DeltaTime, ELevelTick TickType, F
 		SetFollowing(false);
 		Hover(DeltaTime);
 		return;
+	}
+
+	if (UIkkiCameraComponent* Camera = CameraControl.Get())
+	{
+		Camera->SetCloseFollow(FMath::GetMappedRangeValueClamped(FVector2D(Settings.NormalSpeed, Settings.FastSpeed), FVector2D(1.f, 0.f), Speed));
 	}
 
 	FIkkiFormationStep Step;

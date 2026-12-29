@@ -35,6 +35,9 @@ public:
 	/** Virage en cours, de -1 à 1 (droite, haut) : la vue tourne un peu de ce côté, en douceur. Zéro : elle revient. */
 	void SetTurnLook(const FVector2D& Turn) { TurnLookTarget = Turn; }
 
+	/** En vol : 1 = caméra rapprochée (vitesse lente et normale), 0 = distance habituelle (vitesse rapide et plus). */
+	void SetCloseFollow(float Amount) { CloseFollowTarget = Amount; }
+
 	/** Mode tourelle : la caméra regarde dans cette direction du monde, sans suivre le nez de l'avion. Inactif : retour en vue normale. */
 	void SetFreeView(bool bActive, const FRotator& WorldRotation);
 
@@ -62,6 +65,8 @@ protected:
 
 private:
 	void UpdateTurnLook(float DeltaTime);
+	/** Longueur du bras hors vue arrière, rapprochement compris. */
+	float GetFollowLength() const;
 	/** Au sol : monte le point que la caméra regarde, assez pour qu'elle reste plus haute que l'avion même quand elle regarde le ciel. */
 	void UpdateGroundLift(float DeltaTime);
 
@@ -72,6 +77,10 @@ private:
 	FVector2D TurnLookTarget = FVector2D::ZeroVector;
 	FVector2D TurnLookEased = FVector2D::ZeroVector;
 	FVector2D TurnLook = FVector2D::ZeroVector;
+
+	/** Rapprochement voulu et actuel (0 à 1). */
+	float CloseFollowTarget = 0.f;
+	float CloseFollow = 0.f;
 
 	bool bLookBackHeld = false;
 	bool bAimOffset = false;
@@ -89,6 +98,9 @@ private:
 
 	/** Longueur du bras en vue normale, lue sur l'avion au démarrage. */
 	float NormalArmLength = 0.f;
+
+	/** Hauteur de la caméra hors virage, lue sur l'avion au démarrage. */
+	float NormalHeight = 0.f;
 
 	/** Distance de la caméra en vue arrière ; la molette la change, elle est gardée d'une fois sur l'autre. */
 	float LookBackDistance = 0.f;
