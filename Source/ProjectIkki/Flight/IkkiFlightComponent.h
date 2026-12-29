@@ -152,7 +152,7 @@ private:
 	float Speed = 0.f;
 	FQuat Orientation = FQuat::Identity;
 	float Bank = 0.f;
-	/** Inclinaison voulue par la souris (X = roulis, Y = nez levé, Z = nez tourné), en retard si le vaisseau est lourd. */
+	/** Inclinaison voulue par la souris (X = roulis, Y = nez levé, Z = nez tourné), en retard, surtout si le vaisseau est lourd. */
 	FVector TurnLean = FVector::ZeroVector;
 	/** Nez du modèle levé (positif) ou baissé par rapport à la trajectoire, en degrés. */
 	float VisualPitch = 0.f;

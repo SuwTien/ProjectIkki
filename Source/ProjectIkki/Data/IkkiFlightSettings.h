@@ -76,6 +76,10 @@ struct PROJECTIKKI_API FIkkiFlightSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pilotage")
 	float TurnHeaviness = 1.f;
 
+	/** Petit retard, en s, avant que l'avion se penche et lève le nez à la souris : le départ est doux au lieu d'être instantané. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pilotage")
+	float LeanDelay = 0.12f;
+
 	/** Vaisseau lourd : retard en plus, en s, avant que l'avion se penche et lève le nez, pour chaque tranche de 100 % de lourdeur au-dessus de la normale. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pilotage")
 	float HeavyLeanDelay = 0.5f;

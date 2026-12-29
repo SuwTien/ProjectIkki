@@ -289,8 +289,8 @@ void UIkkiFlightComponent::UpdateRotation(float DeltaTime)
 		ShapeTilt(Steer.X, Settings.MaxBankAngle, Settings.TurnBankCurve),
 		ShapeTilt(PitchSign * Steer.Y, Settings.MaxVisualPitch, Settings.BankCurve),
 		ShapeTilt(Steer.X, Settings.MaxVisualYaw, Settings.VisualYawCurve));
-	// Vaisseau lourd : l'inclinaison elle-même arrive en retard, sinon elle suivrait encore la souris. Vitesse 0 = tout de suite.
-	const float LeanDelay = Settings.HeavyLeanDelay * (Settings.TurnHeaviness - 1.f);
+	// L'inclinaison elle-même arrive en retard, surtout sur un vaisseau lourd, sinon elle suivrait la souris. Vitesse 0 = tout de suite.
+	const float LeanDelay = Settings.LeanDelay + Settings.HeavyLeanDelay * (Settings.TurnHeaviness - 1.f);
 	TurnLean = FMath::VInterpTo(TurnLean, WantedLean, DeltaTime, LeanDelay > KINDA_SMALL_NUMBER ? 1.f / LeanDelay : 0.f);
 	Bank = FMath::FInterpTo(Bank, ComputeTargetBank(static_cast<float>(TurnLean.X)), DeltaTime, BankSpeed);
 	VisualPitch = FMath::FInterpTo(VisualPitch, static_cast<float>(TurnLean.Y), DeltaTime, NoseSpeed);
