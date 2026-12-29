@@ -23,7 +23,7 @@ namespace
 	constexpr float LandingClearRadius = 250.f;
 	/** Pendant la descente, une petite sphère cherche le premier contact, en cm. */
 	constexpr float LandingContactRadius = 40.f;
-	/** Rotation du Tank gardée en réserve quand la souris va plus vite que lui, en degrés. */
+	/** Rotation au sol gardée en réserve quand la souris va plus vite que lui, en degrés. */
 	constexpr float LandingMaxPendingTurn = 45.f;
 }
 
@@ -224,7 +224,7 @@ void UIkkiLandingComponent::AddLookInput(const FVector2D& MouseDelta)
 {
 	const FVector2D Degrees = MouseDelta * Settings.MouseSensitivity;
 	View.Y = FMath::Clamp(View.Y + Degrees.Y, static_cast<double>(Settings.MinViewPitch), static_cast<double>(Settings.MaxViewPitch));
-	if (IsLanded() && IsTank())
+	if (IsLanded())
 	{
 		PendingTurn = FMath::Clamp(PendingTurn + static_cast<float>(Degrees.X), -LandingMaxPendingTurn, LandingMaxPendingTurn);
 	}
@@ -245,24 +245,24 @@ FIkkiLandingStep UIkkiLandingComponent::Advance(float DeltaTime)
 
 FIkkiLandingStep UIkkiLandingComponent::DriveOnGround(float DeltaTime)
 {
+	const float Turn = FMath::Clamp(PendingTurn, -Settings.TurnRate * DeltaTime, Settings.TurnRate * DeltaTime);
+	PendingTurn -= Turn;
+	// La vue prise pendant la descente revient derrière l'avion : ensuite, la souris le tourne lui.
+	View.X = FMath::FInterpTo(View.X, 0.0, DeltaTime, Settings.SlopeInterpSpeed);
+
+	// En mode tourelle, il ne bouge pas : la souris tourne le canon.
 	FVector2D Input = FVector2D::ZeroVector;
-	if (IsTank())
+	if (!UIkkiTurretComponent::IsTurretOn(GetOwner()))
 	{
-		const float Turn = FMath::Clamp(PendingTurn, -Settings.TurnRate * DeltaTime, Settings.TurnRate * DeltaTime);
-		PendingTurn -= Turn;
-		// La vue prise pendant la descente revient derrière le Tank : ensuite, la souris le tourne lui.
-		View.X = FMath::FInterpTo(View.X, 0.0, DeltaTime, Settings.SlopeInterpSpeed);
-		// En mode tourelle, il ne bouge pas : la souris tourne le canon.
-		if (!UIkkiTurretComponent::IsTurretOn(GetOwner()))
-		{
-			Drive.Turn(Turn);
-			const EIkkiThrottle Throttle = Flight->GetThrottle();
-			Input.X = Throttle == EIkkiThrottle::Fast ? 1.0 : (Throttle == EIkkiThrottle::Slow ? -1.0 : 0.0);
-			const UIkkiStrafeComponent* Strafe = GetOwner()->FindComponentByClass<UIkkiStrafeComponent>();
-			Input.Y = Strafe ? Strafe->GetInput() : 0.0;
-		}
+		Drive.Turn(Turn);
+		const EIkkiThrottle Throttle = Flight->GetThrottle();
+		Input.X = Throttle == EIkkiThrottle::Fast ? 1.0 : (Throttle == EIkkiThrottle::Slow ? -1.0 : 0.0);
+		const UIkkiStrafeComponent* Strafe = GetOwner()->FindComponentByClass<UIkkiStrafeComponent>();
+		Input.Y = Strafe ? Strafe->GetInput() : 0.0;
 	}
-	return Drive.Advance(*GetOwner(), Settings, Input, GetBelly(), DeltaTime);
+	// Seul le Tank peut quitter le pad.
+	const AIkkiLandingPad* Bounds = IsTank() ? nullptr : AIkkiLandingPad::FindUnder(GetWorld(), GetOwner()->GetActorLocation(), Settings.MaxHeight);
+	return Drive.Advance(*GetOwner(), Settings, Input, GetBelly(), Bounds, DeltaTime);
 }
 
 FIkkiLandingStep UIkkiLandingComponent::FollowPath(float DeltaTime)
@@ -322,11 +322,7 @@ FString UIkkiLandingComponent::GetHint() const
 {
 	if (IsLanded())
 	{
-		FString Hint = TEXT("C : d\u00E9coller");
-		if (IsTank())
-		{
-			Hint += TEXT("   Z S Q D : rouler");
-		}
+		FString Hint = TEXT("C : d\u00E9coller   Z S Q D : rouler");
 		if (IsLandedOnPad())
 		{
 			Hint += TEXT("   E : ravitailler   I : changer ses pi\u00E8ces");
