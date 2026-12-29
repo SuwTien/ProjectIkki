@@ -735,3 +735,4 @@
 - Choix de Claude : en montant, la caméra descend de 2 m au plus, sinon l'avion sortirait par le bas de l'écran ; en piquant, elle monte d'autant.
 - Ced (13h29), après essai : « j'aime bien », mais encore un peu plus près à basse vitesse. Fait : 7 m plus proche à vitesse lente au lieu de 4,5 m ; vitesse normale inchangée (à tester).
 - Ced (13h30), pas sûr de lui : le délai entre la souris et la caméra est bien, mais un petit peu plus court, plus nerveux. Fait : environ 0,36 s au lieu de 0,5 s (`TurnLookSpeed` 5,5 au lieu de 4 ; à tester, remettre 4 si c'était mieux avant).
+- Ced (13h33), après essai : « vraiment excellent », la distance à vitesse lente lui plaît ; rapprocher un petit peu les autres. Fait : 6 m plus proche à vitesse normale au lieu de 4,5, et 2,5 m plus proche à vitesse rapide et en boost ; vitesse lente inchangée (à tester).

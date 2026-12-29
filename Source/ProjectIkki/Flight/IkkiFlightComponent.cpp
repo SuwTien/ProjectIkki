@@ -146,8 +146,8 @@ void UIkkiFlightComponent::TickComponent(float DeltaTime, ELevelTick TickType, F
 	if (UIkkiCameraComponent* Camera = CameraControl.Get())
 	{
 		Camera->SetCloseFollow(Speed < Settings.NormalSpeed
-			? FMath::GetMappedRangeValueClamped(FVector2D(Settings.SlowSpeed, Settings.NormalSpeed), FVector2D(2.f, 1.f), Speed)
-			: FMath::GetMappedRangeValueClamped(FVector2D(Settings.NormalSpeed, Settings.FastSpeed), FVector2D(1.f, 0.f), Speed));
+			? FMath::GetMappedRangeValueClamped(FVector2D(Settings.SlowSpeed, Settings.NormalSpeed), FVector2D(3.f, 2.f), Speed)
+			: FMath::GetMappedRangeValueClamped(FVector2D(Settings.NormalSpeed, Settings.FastSpeed), FVector2D(2.f, 1.f), Speed));
 	}
 
 	FIkkiFormationStep Step;
