@@ -121,6 +121,12 @@ void UIkkiFlightComponent::TickComponent(float DeltaTime, ELevelTick TickType, F
 		return;
 	}
 
+	// Seul le vol libre fait tourner un peu la vue (UpdateRotation) ; ailleurs elle revient.
+	if (UIkkiCameraComponent* Camera = CameraControl.Get())
+	{
+		Camera->SetTurnLook(FVector2D::ZeroVector);
+	}
+
 	// Avant la tourelle : posé, le mode tourelle garde l'avion au sol.
 	if (Landing.IsValid() && Landing->IsActive())
 	{
@@ -220,6 +226,11 @@ void UIkkiFlightComponent::UpdateRotation(float DeltaTime)
 
 	const FVector2D Steer = GetEffectiveSteer();
 	const float PitchSign = Settings.bInvertPitch ? -1.f : 1.f;
+
+	if (UIkkiCameraComponent* Camera = CameraControl.Get())
+	{
+		Camera->SetTurnLook(FVector2D(Steer.X, PitchSign * Steer.Y));
+	}
 
 	const float TurnRate = GetTurnRate();
 	// Tangage et lacet autour des axes de l'avion : le nez ne s'arrête jamais en haut.
