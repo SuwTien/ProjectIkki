@@ -57,11 +57,11 @@ struct PROJECTIKKI_API FIkkiCameraSettings
 
 	/** La caméra tourne un peu vers le côté où l'avion tourne : angle à fond de virage, en degrés (0 = jamais). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Camera")
-	float TurnLookYaw = 6.f;
+	float TurnLookYaw = 18.f;
 
 	/** La même chose vers le haut et le bas, quand l'avion monte ou descend. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Camera")
-	float TurnLookPitch = 4.f;
+	float TurnLookPitch = 12.f;
 
 	/** Rapidité de cette rotation (plus petit = plus progressif). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Camera")

@@ -729,3 +729,4 @@
 - Demandé par Ced (12h59) : la caméra reste fixe vers l'avion ; une petite rotation du côté où on tourne, haut, bas, gauche, droite, progressive et pas violente.
 - Choix de Claude, provisoires (`FIkkiCameraSettings`) : 6° au plus à gauche et à droite, 4° en haut et en bas, selon la position du curseur. L'avion se décale donc un peu de l'autre côté de l'écran. Rien en vue arrière, en tourelle, au sol ni en formation.
 - Le viseur reste au centre de l'écran, donc il regarde lui aussi un peu plus vers l'intérieur du virage.
+- Ced (13h22), après essai : pas mal, mais vraiment trop faible ; essayer un angle trois fois plus grand. Fait : 18° à gauche et à droite, 12° en haut et en bas, même durée (à tester).
