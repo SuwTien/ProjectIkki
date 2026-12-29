@@ -69,7 +69,7 @@ struct PROJECTIKKI_API FIkkiCameraSettings
 
 	/** Rapidité de cette rotation (plus petit = plus progressif). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Camera")
-	float TurnLookSpeed = 4.f;
+	float TurnLookSpeed = 5.5f;
 
 	/** En vol à vitesse normale, la caméra est plus proche de l'avion, en cm. L'écart s'annule peu à peu jusqu'à la vitesse rapide. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Camera")
