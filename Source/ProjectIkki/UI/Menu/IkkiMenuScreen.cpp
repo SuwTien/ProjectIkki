@@ -17,6 +17,7 @@
 #include "UI/Menu/Settings/SIkkiSettingsPage.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SWidgetSwitcher.h"
+#include "World/IkkiZoneCatalog.h"
 
 namespace
 {
@@ -118,7 +119,7 @@ void UIkkiMenuScreen::Solo()
 	{
 		// Là où ce personnage a quitté, ou la ville la première fois.
 		const int32 Zone = Controller->GetGameInstance()->GetSubsystem<UIkkiPlaceMemory>()->PrepareResume();
-		UGameplayStatics::OpenLevel(Controller, FName(TEXT("/Engine/Maps/Entry")), true, FString::Printf(TEXT("solo?zone=%d"), Zone));
+		UGameplayStatics::OpenLevel(Controller, FName(*IkkiZones::GetLevelPath(Zone)), true, FString::Printf(TEXT("solo?zone=%d"), Zone));
 	}
 }
 

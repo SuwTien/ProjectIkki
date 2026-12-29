@@ -110,16 +110,17 @@
 ### World/
 | Classe | Rôle |
 |---|---|
-| `AIkkiTestArena` | Terrain d'essai : sol de 20 km avec relief (`UIkkiTerrainComponent`), bords (`UIkkiZoneBoundsComponent`), piliers (instances) posés sur le relief, lumière + ciel si absents ; le serveur y fait apparaître les mobs volants. `GetHalfSize` donne la limite de la zone. Place aussi la course. |
+| `AIkkiTestArena` | Une zone. Avec un niveau Unreal (colonne Niveau de `Zones.csv`), le sol, le décor et la lumière viennent du niveau ; l'arène n'ajoute que portails, pads, bords et mobs. Sinon elle fabrique tout : sol de 20 km avec relief (`UIkkiTerrainComponent`), bords (`UIkkiZoneBoundsComponent`), piliers (instances) posés sur le relief, lumière + ciel si absents ; le serveur y fait apparaître les mobs volants. `GetHalfSize` donne la limite de la zone. Place aussi la course. |
 | `AIkkiWarpPortal` | Portail (anneau, réduit en ville par son échelle ; violet vers une zone, doré vers la ville, bleu vers l'accueil, pour changer de personnage). L'avion ou le personnage local qui le traverse appelle `UIkkiWarpComponent::RequestWarp`. |
 | `AIkkiLandingPad` | Pad d'atterrissage : bloc de 120 x 80 m, près des portails (`Data/Pads.csv` : Zone;X;Y;Cap, en mètres et degrés). `IsParkedOnPad` (serveur compris) autorise le rachat et le changement de pièces, jamais du vaisseau. Créé par l'arène sur chaque machine, sans réseau. |
-| `IkkiZones` (`IkkiZoneCatalog`) | Zones lues dans `Data/Zones.csv` (une ligne par zone, dans l'ordre ; `FIkkiZoneSettings` : nom, graine, hauteur, taille des collines, plaines, plateaux et falaises, trois couleurs du sol par hauteur, soleil, brume, Ville = proposée par le warp shop, Ouverte = accessible dès le départ) et leurs portails dans `Data/Portails.csv` (Zone;Vers;X;Y en mètres ; Zone = numéro ou VILLE, Vers = numéro, VILLE ou ACCUEIL). `IkkiZones::Town` = la ville, `IkkiZones::Menu` = l'accueil. `GetDestinationName`. |
+| `IkkiZones` (`IkkiZoneCatalog`) | Zones lues dans `Data/Zones.csv` (une ligne par zone, dans l'ordre ; `FIkkiZoneSettings` : nom, graine, hauteur, taille des collines, plaines, plateaux et falaises, trois couleurs du sol par hauteur, soleil, brume, Ville = proposée par le warp shop, Ouverte = accessible dès le départ, Taille = côté en mètres, Niveau = niveau Unreal `/Game/Maps/...` ou vide, Ordre = place dans le warp shop) et leurs portails dans `Data/Portails.csv` (Zone;Vers;X;Y en mètres ; Zone = numéro ou VILLE, Vers = numéro, VILLE ou ACCUEIL). `IkkiZones::Town` = la ville, `IkkiZones::Menu` = l'accueil. `GetDestinationName`. |
 | `UIkkiZoneUnlocks` (+ `UIkkiZoneUnlockSave`) | Sous-système : maps ouvertes au personnage choisi (colonne Ouverte, plus celles débloquées, une sauvegarde par personnage). `IsUnlocked`, `Unlock` (à appeler par les futures missions). Seul le warp shop le consulte ; les portails, non. |
 | `IkkiZoneLighting` | Soleil (hauteur, direction, couleur, force), ciel et brume de la zone ; crée ce qui manque, propre à chaque machine. |
 | `AIkkiCharacterPreview` | Personnage de l'accueil : `AIkkiTownCharacter` sur un socle éclairé, qui tourne lentement. |
 | `AIkkiLootCrate` | Caisse de butin qui tourne là où un mob est tombé (créée par le serveur) ; le premier avion à moins de 30 m la ramasse ; disparaît après 60 s. `Drop(World, Lieu, Source)`. |
 | `UIkkiZoneBoundsComponent` | Bords de la zone : quatre murs invisibles et un plafond (4,5 km), bloquants comme le décor ; l'avion rebondit dessus (le plafond fait redescendre le nez). Construits sur chaque machine. |
-| `UIkkiTerrainComponent` | Sol avec relief généré par le code (bruit de Perlin sur 3 tailles, plaines plates, départ plat). Même réglages = même terrain sur toutes les machines. `GetHeightAt(X, Y)`. Collision BlockAll. Réglages : `FIkkiTerrainSettings`. |
+| `AIkkiSea` | Mer d'un niveau : un grand plan au matériau animé et un bloc solide dessous. L'avion rebondit dessus ; on ne s'y pose pas (`IkkiGroundQuery::IsSea`). Posée dans le niveau. |
+| `UIkkiTerrainComponent` | Hauteur du sol, pour tout le jeu : dans une zone à niveau, lit le paysage et la mer (`UseLevelGround`). Sinon, sol avec relief généré par le code (bruit de Perlin sur 3 tailles, plaines plates, départ plat). Même réglages = même terrain sur toutes les machines. `GetHeightAt(X, Y)`. Collision BlockAll. Réglages : `FIkkiTerrainSettings`. |
 
 ### Mobs/
 | Classe | Rôle |
@@ -296,3 +297,9 @@ Souris / Z / S / Q / D / X / R → `UIkkiInputSetup` (actions) → `AIkkiPlayerC
 - **Canon en ligne (9b)** : les avions ont `Health` et `Targetable`. Avion abattu : le serveur remet la vie et demande au pilote de réapparaître (`UIkkiRecoveryComponent::ClientRespawn`).
 - **Pas encore en ligne** : missiles (un missile local ne blesse pas un autre joueur). Pas encore de vérification anti-triche des positions reçues.
 - Tester dans l'éditeur : menu à côté de Play, « Number of Players » = 2, « Net Mode » = « Play As Listen Server ».
+
+## Niveaux Unreal (`Content/Maps/`)
+- `Archipel` : première map, modifiable à la main dans l'éditeur (sculpter, poser du décor). Play depuis ce niveau : on y vole tout de suite. Un niveau est binaire : une seule personne le modifie à la fois.
+- `Outils/Maps/creer_archipel.py` en a fait la première version, à partir du relief `archipel.r16` (calculé par `archipel_relief.mjs`). Il refuse de tourner si le niveau existe.
+- Module `IkkiEditor` (éditeur seulement) : `UIkkiMapBuilder::CreateLandscape`, pour ce script.
+- Les décors d'autres auteurs vont dans `CREDITS.md` ; leurs fichiers restent hors du dépôt public.

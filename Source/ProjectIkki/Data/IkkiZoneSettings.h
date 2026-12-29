@@ -12,6 +12,20 @@ struct PROJECTIKKI_API FIkkiZoneSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Zone")
 	FString Name;
 
+	/** Côté de la zone, en cm. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Zone")
+	float Size = 2000000.f;
+
+	/** Niveau Unreal de la zone (« /Game/Maps/... »), modifiable dans l'éditeur ; vide = relief fabriqué par le code. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Zone")
+	FString LevelPath;
+
+	/** Place dans la liste du warp shop (petit = en haut). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Zone")
+	int32 Order = 0;
+
+	bool HasLevel() const { return !LevelPath.IsEmpty(); }
+
 	/** Graine du relief : un autre nombre donne d'autres montagnes. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Zone")
 	int32 Seed = 7;

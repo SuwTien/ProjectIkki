@@ -47,15 +47,25 @@ void AIkkiTestArena::BeginPlay()
 	// Le relief de la zone d'abord : piliers, anneaux et portails se posent dessus.
 	const FIkkiZoneSettings& Zone = IkkiZones::Get(ZoneIndex);
 	Terrain->Settings.ApplyZone(Zone);
-	Terrain->BuildTerrain();
-	UIkkiVisualLibrary::ApplyColor(Pillars, FLinearColor(0.55f, 0.55f, 0.6f));
-
 	Bounds->Build(Terrain->GetHalfSize());
-	BuildPillars();
-	IkkiZoneLighting::Apply(GetWorld(), Zone);
+	if (Zone.HasLevel())
+	{
+		// Niveau Unreal : son sol, son décor et sa lumière sont déjà là, tels que réglés dans l'éditeur.
+		Terrain->UseLevelGround();
+	}
+	else
+	{
+		Terrain->BuildTerrain();
+		UIkkiVisualLibrary::ApplyColor(Pillars, FLinearColor(0.55f, 0.55f, 0.6f));
+		BuildPillars();
+		IkkiZoneLighting::Apply(GetWorld(), Zone);
+	}
 	SpawnPortals();
 	SpawnPads();
-	GetWorld()->SpawnActor<AIkkiRaceCourse>();
+	if (!Zone.HasLevel())
+	{
+		GetWorld()->SpawnActor<AIkkiRaceCourse>();
+	}
 	if (HasAuthority())
 	{
 		SpawnMobs();
@@ -169,7 +179,10 @@ bool AIkkiTestArena::GetArrivalTransform(int32 FromZone, FTransform& OutTransfor
 		if (Spot.Destination == FromZone)
 		{
 			const FRotator Rotation = Spot.GetFacing();
-			OutTransform = FTransform(Rotation, GetPortalLocation(Spot) + Rotation.Vector() * PortalArrivalDistance);
+			FVector Location = GetPortalLocation(Spot) + Rotation.Vector() * PortalArrivalDistance;
+			// Une montagne juste devant le portail : on arrive au-dessus.
+			Location.Z = FMath::Max<double>(Location.Z, Terrain->GetMaxHeightAround(Location.X, Location.Y, AIkkiWarpPortal::Radius) + PortalClearance);
+			OutTransform = FTransform(Rotation, Location);
 			return true;
 		}
 	}

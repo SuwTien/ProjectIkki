@@ -18,6 +18,7 @@ public class ProjectIkki : ModuleRules
 			"InputCore",
 			"EnhancedInput",
 			"ProceduralMeshComponent",
+			"Landscape",
 			"Slate",
 			"SlateCore",
 			"OnlineSubsystem",

@@ -2,7 +2,11 @@
 
 #include "Core/IkkiVisualLibrary.h"
 #include "Data/IkkiZoneSettings.h"
+#include "Engine/World.h"
+#include "EngineUtils.h"
 #include "Hash/CityHash.h"
+#include "LandscapeProxy.h"
+#include "World/IkkiSea.h"
 
 namespace
 {
@@ -12,6 +16,7 @@ namespace
 
 void FIkkiTerrainSettings::ApplyZone(const FIkkiZoneSettings& Zone)
 {
+	Size = Zone.Size;
 	Seed = Zone.Seed;
 	MaxHeight = Zone.MaxHeight;
 	// Mêmes proportions qu'avant entre grandes collines, moyennes et petites bosses.
@@ -36,8 +41,43 @@ UIkkiTerrainComponent::UIkkiTerrainComponent(const FObjectInitializer& ObjectIni
 	bUseAsyncCooking = false; // La collision doit exister tout de suite (piliers, anneaux).
 }
 
+void UIkkiTerrainComponent::UseLevelGround()
+{
+	bUseLevelGround = true;
+	LevelGround.Reset();
+	for (TActorIterator<ALandscapeProxy> It(GetWorld()); It; ++It)
+	{
+		LevelGround.Add(*It);
+	}
+	if (TActorIterator<AIkkiSea> Sea(GetWorld()); Sea)
+	{
+		LevelSeaHeight = Sea->GetActorLocation().Z;
+	}
+}
+
+float UIkkiTerrainComponent::GetLevelHeightAt(float X, float Y) const
+{
+	float Height = LevelSeaHeight;
+	for (const TWeakObjectPtr<ALandscapeProxy>& Ground : LevelGround)
+	{
+		if (Ground.IsValid())
+		{
+			if (const TOptional<float> Found = Ground->GetHeightAtLocation(FVector(X, Y, 0.f)))
+			{
+				Height = FMath::Max(Height, Found.GetValue());
+			}
+		}
+	}
+	return Height > -BIG_NUMBER ? Height : 0.f; // Ni sol ni mer ici.
+}
+
 float UIkkiTerrainComponent::GetHeightAt(float X, float Y) const
 {
+	if (bUseLevelGround)
+	{
+		return GetLevelHeightAt(X, Y);
+	}
+
 	// Décalage propre à la graine : le bruit vaut 0 sur les nœuds entiers, on évite de tomber pile dessus.
 	const FVector2D Offset(Settings.Seed * 17.31f + 0.37f, Settings.Seed * 29.17f + 0.71f);
 	const FVector2D Point(X, Y);

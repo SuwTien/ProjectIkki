@@ -12,7 +12,8 @@ struct FIkkiPortalSpot;
 class UIkkiZoneBoundsComponent;
 
 /**
- * Terrain d'essai provisoire : un grand sol avec relief, une forêt de piliers pour sentir la vitesse,
+ * Une zone : pose les portails, pads, bords et mobs. Si la zone a un niveau Unreal (Niveau de Zones.csv), le sol, le décor
+ * et la lumière viennent de lui ; sinon l'arène les fabrique : un grand sol avec relief, une forêt de piliers pour sentir la vitesse,
  * et un éclairage de base si le niveau n'en a pas. Créé automatiquement par le Game Mode.
  */
 UCLASS()

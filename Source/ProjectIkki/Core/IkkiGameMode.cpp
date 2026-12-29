@@ -37,6 +37,13 @@ void AIkkiGameMode::InitGame(const FString& MapName, const FString& Options, FSt
 	// Venu par un portail : zone de départ, pour arriver devant le portail du retour.
 	FromZone = UGameplayStatics::GetIntOption(Options, TEXT("from"), IkkiZones::NoZone);
 	bMenuRequested = !UGameplayStatics::HasOption(Options, TEXT("solo")) && !UGameplayStatics::HasOption(Options, TEXT("listen"));
+
+	// Play lancé dans l'éditeur depuis le niveau d'une zone : on y vole tout de suite, sans passer par l'accueil.
+	if (const int32 LevelZone = IkkiZones::FindByLevel(GetWorld()); LevelZone != IkkiZones::NoZone && !UGameplayStatics::HasOption(Options, TEXT("zone")))
+	{
+		ZoneIndex = LevelZone;
+		bMenuRequested = false;
+	}
 }
 
 bool AIkkiGameMode::IsMenuMode() const

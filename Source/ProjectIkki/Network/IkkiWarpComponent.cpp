@@ -17,8 +17,6 @@
 
 namespace
 {
-	const TCHAR* const WarpGameMap = TEXT("/Engine/Maps/Entry");
-
 	/** Petit délai pour que l'écran de chargement s'affiche avant que le jeu ne se fige pendant le chargement. */
 	constexpr float LoadingScreenDelay = 0.1f;
 
@@ -52,7 +50,7 @@ void UIkkiWarpComponent::RequestWarp(int32 Destination)
 	if (Destination == IkkiZones::Menu)
 	{
 		// Page d'accueil, pour changer de personnage. En ligne, on quitte la partie.
-		PendingUrl = WarpGameMap;
+		PendingUrl = IkkiZones::GetLevelPath(IkkiZones::Menu);
 	}
 	else if (GetNetMode() == NM_Standalone)
 	{
@@ -147,7 +145,7 @@ void UIkkiWarpComponent::NotifyGroupTravel(const FString& Url)
 
 FString UIkkiWarpComponent::MakeZoneUrl(const UWorld* World, const TCHAR* Mode, int32 Destination)
 {
-	return FString::Printf(TEXT("%s?%s?zone=%d?from=%d"), WarpGameMap, Mode, Destination, GetCurrentZone(World));
+	return FString::Printf(TEXT("%s?%s?zone=%d?from=%d"), *IkkiZones::GetLevelPath(Destination), Mode, Destination, GetCurrentZone(World));
 }
 
 int32 UIkkiWarpComponent::GetCurrentZone(const UWorld* World)

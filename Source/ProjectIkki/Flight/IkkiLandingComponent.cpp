@@ -114,8 +114,13 @@ void UIkkiLandingComponent::TryLand()
 			Target = Wall.bStartPenetrating ? Location : Wall.Location; // Juste devant l'obstacle.
 		}
 	}
-	if (!IkkiGroundQuery::FindSurface(Plane, FVector(Target.X, Target.Y, Location.Z + 1.0), Settings.MaxHeight * 2.f, Ground)
-		|| !IkkiGroundQuery::IsWalkable(Ground.ImpactNormal, Settings.MaxSlope))
+	const bool bSurface = IkkiGroundQuery::FindSurface(Plane, FVector(Target.X, Target.Y, Location.Z + 1.0), Settings.MaxHeight * 2.f, Ground);
+	if (bSurface && IkkiGroundQuery::IsSea(Ground))
+	{
+		Tell(TEXT("Impossible de se poser sur l'eau."));
+		return;
+	}
+	if (!bSurface || !IkkiGroundQuery::IsWalkable(Ground.ImpactNormal, Settings.MaxSlope))
 	{
 		Tell(TEXT("Trop en pente pour se poser ici."));
 		return;
@@ -253,7 +258,7 @@ FIkkiLandingStep UIkkiLandingComponent::FollowPath(float DeltaTime)
 		&& !Contact.bStartPenetrating)
 	{
 		// Quelque chose avant la fin : une bosse où l'on peut se poser, sinon on remonte.
-		if (IkkiGroundQuery::IsWalkable(Contact.ImpactNormal, Settings.MaxSlope) && (IsTank() || Cast<AIkkiLandingPad>(Contact.GetActor())))
+		if (!IkkiGroundQuery::IsSea(Contact) && IkkiGroundQuery::IsWalkable(Contact.ImpactNormal, Settings.MaxSlope) && (IsTank() || Cast<AIkkiLandingPad>(Contact.GetActor())))
 		{
 			Touchdown();
 		}

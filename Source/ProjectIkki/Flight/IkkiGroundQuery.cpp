@@ -5,6 +5,7 @@
 #include "Engine/HitResult.h"
 #include "Engine/World.h"
 #include "GameFramework/Actor.h"
+#include "World/IkkiSea.h"
 
 bool IkkiGroundQuery::FindSurface(const AActor& Actor, const FVector& From, float Depth, FHitResult& OutHit)
 {
@@ -16,6 +17,11 @@ bool IkkiGroundQuery::Sweep(const AActor& Actor, const FVector& From, const FVec
 {
 	const FCollisionQueryParams Params(FName(TEXT("IkkiGroundSweep")), false, &Actor);
 	return Actor.GetWorld()->SweepSingleByChannel(OutHit, From, To, FQuat::Identity, ECC_Pawn, FCollisionShape::MakeSphere(Radius), Params);
+}
+
+bool IkkiGroundQuery::IsSea(const FHitResult& Surface)
+{
+	return Cast<AIkkiSea>(Surface.GetActor()) != nullptr;
 }
 
 bool IkkiGroundQuery::IsWalkable(const FVector& Normal, float MaxSlope)

@@ -782,3 +782,9 @@
 - Accord de Ced (20h07). Faite depuis 0e75e5c, 297 Mo : la 0.25, plus les retours du test à deux (Frelons verrouillables et destructibles en pleine charge, avions immobiles retirés, trois boutons d'essai dans la release) et la souris (réponse douce au centre, sensibilité jusqu'à x10).
 - Lancée 40 s sur l'accueil, sans affichage, Steam ni son : pas de plantage, mémoire stable, sauvegardes inchangées (copiées avant). Fichiers du paquet contrôlés, crédits compris. Rien n'a été vu à l'écran ni en vol dans la release, ni essayé à deux. Ced l'envoie lui-même sur itch.io.
 - À deux, il faut la 0.26 des deux côtés.
+
+## Étape 44a : l'archipel, première map en vrai niveau Unreal (29/12/2026, à tester par Ced)
+- Demandé par Ced (20h13) : une troisième map, faite de zéro, placée en premier : ville, archipel, Vallée verte, Canyon rouge. Dessus : un pad, un portail vers la ville, un portail vers la Vallée verte. Surtout du PVE, dans le ton de l'existant, avec de la mer, de la terre et des îles. Il veut pouvoir y poser du décor lui-même.
+- Plan validé par Ced (20h17) : « franchement, le plan me plaît beaucoup ».
+- Fait : le niveau `/Game/Maps/Archipel` (relief, couleurs selon la hauteur et la pente, mer animée, lumière), et le code pour qu'une zone soit un niveau. Les deux autres maps restent fabriquées par le code.
+- Choix de Claude, provisoires : nom « Archipel du Levant », 10 km de côté ; l'avion rebondit sur la mer et personne ne s'y pose ; le portail de la Vallée verte qui menait à la ville mène à l'archipel ; pas de course ni de mobs sur cette map pour l'instant (étapes suivantes).

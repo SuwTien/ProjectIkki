@@ -1,19 +1,22 @@
 #include "World/IkkiZoneCatalog.h"
 
 #include "Core/IkkiCsv.h"
+#include "Engine/World.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogIkkiZones, Log, All);
 
 namespace
 {
 	/** Zones.csv : Zone;Nom;Graine;Hauteur;Collines;Plaines;Plateaux;Falaise;CouleurBas;CouleurPente;CouleurHaut;
-	 *  LimitePente;LimiteHaut;SoleilHauteur;SoleilDirection;CouleurSoleil;Lumiere;Brume;CouleurBrume;Ville;Ouverte
-	 *  (Hauteur et Collines en mètres). */
+	 *  LimitePente;LimiteHaut;SoleilHauteur;SoleilDirection;CouleurSoleil;Lumiere;Brume;CouleurBrume;Ville;Ouverte;Taille;Niveau;Ordre
+	 *  (Hauteur, Collines et Taille en mètres). Avec un Niveau (niveau Unreal), le relief, les couleurs et la lumière
+	 *  viennent de lui, pas du tableau. */
 	enum EZoneColumn : int32
 	{
 		ZoneColNumber, ZoneColName, ZoneColSeed, ZoneColHeight, ZoneColHills, ZoneColFlat, ZoneColTerraces, ZoneColCliff,
 		ZoneColLow, ZoneColSlope, ZoneColHigh, ZoneColSlopeLevel, ZoneColHighLevel, ZoneColSunHeight, ZoneColSunDirection,
-		ZoneColSunColor, ZoneColSunIntensity, ZoneColFog, ZoneColFogColor, ZoneColTown, ZoneColOpen, ZoneColumnCount
+		ZoneColSunColor, ZoneColSunIntensity, ZoneColFog, ZoneColFogColor, ZoneColTown, ZoneColOpen,
+		ZoneColSize, ZoneColLevel, ZoneColOrder, ZoneColumnCount
 	};
 
 	/** Portails.csv : Zone;Vers;X;Y (Zone et Vers = numéro de zone ou VILLE, Vers = aussi ACCUEIL ; X et Y en mètres depuis le centre). */
@@ -23,6 +26,9 @@ namespace
 	enum EPadColumn : int32 { PadColZone, PadColX, PadColY, PadColYaw, PadColumnCount };
 
 	constexpr float ZoneMetersToCm = 100.f;
+
+	/** Niveau vide du moteur : la zone, la ville ou l'accueil y sont construits par le code. */
+	const TCHAR* const ZoneEmptyLevel = TEXT("/Engine/Maps/Entry");
 
 	FLinearColor ParseZoneColor(const FString& Hex)
 	{
@@ -89,6 +95,12 @@ namespace
 			Zone.FogColor = ParseZoneColor(Fields[ZoneColFogColor]);
 			Zone.bReachableFromTown = ParseZoneFlag(Fields[ZoneColTown]);
 			Zone.bOpenFromStart = ParseZoneFlag(Fields[ZoneColOpen]);
+			if (const float Size = IkkiCsv::ParseFloat(Fields[ZoneColSize]); Size > 0.f)
+			{
+				Zone.Size = Size * ZoneMetersToCm;
+			}
+			Zone.LevelPath = Fields[ZoneColLevel];
+			Zone.Order = FCString::Atoi(*Fields[ZoneColOrder]);
 		}
 		if (Tables.Zones.IsEmpty())
 		{
@@ -165,6 +177,23 @@ const FIkkiZoneSettings& IkkiZones::Get(int32 Index)
 {
 	const TArray<FIkkiZoneSettings>& Zones = GetZoneTables().Zones;
 	return Zones.IsValidIndex(Index) ? Zones[Index] : Zones[0];
+}
+
+FString IkkiZones::GetLevelPath(int32 Destination)
+{
+	const TArray<FIkkiZoneSettings>& Zones = GetZoneTables().Zones;
+	return Zones.IsValidIndex(Destination) && Zones[Destination].HasLevel() ? Zones[Destination].LevelPath : FString(ZoneEmptyLevel);
+}
+
+int32 IkkiZones::FindByLevel(const UWorld* World)
+{
+	// Dans l'éditeur, le nom du niveau porte un préfixe (UEDPIE_0_) : on l'enlève.
+	const FString Current = World ? UWorld::RemovePIEPrefix(World->GetOutermost()->GetName()) : FString();
+	const int32 Found = GetZoneTables().Zones.IndexOfByPredicate([&Current](const FIkkiZoneSettings& Zone)
+	{
+		return Zone.HasLevel() && Zone.LevelPath == Current;
+	});
+	return Found == INDEX_NONE ? NoZone : Found;
 }
 
 FString IkkiZones::GetDestinationName(int32 Destination)

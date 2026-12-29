@@ -76,9 +76,9 @@ FIkkiLandingStep FIkkiGroundDrive::Advance(const AActor& Actor, const FIkkiLandi
 	bool bGround = FindGround(Delta, Ground);
 	const bool bTooSteep = bGround && !IkkiGroundQuery::IsWalkable(Ground.ImpactNormal, Settings.MaxSlope)
 		&& IkkiGroundQuery::GetRestHeight(Ground, Belly) > Current.Z + 1.0;
-	if (!Delta.IsNearlyZero() && (!bGround || bTooSteep))
+	if (!Delta.IsNearlyZero() && (!bGround || bTooSteep || IkkiGroundQuery::IsSea(Ground)))
 	{
-		// Falaise à monter, ou plus de sol : on ne bouge pas.
+		// Falaise à monter, bord de l'eau, ou plus de sol : on ne bouge pas.
 		Delta = FVector::ZeroVector;
 		bGround = FindGround(Delta, Ground);
 	}

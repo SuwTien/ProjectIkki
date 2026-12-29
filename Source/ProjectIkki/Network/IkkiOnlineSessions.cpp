@@ -9,13 +9,13 @@
 #include "Kismet/GameplayStatics.h"
 #include "OnlineSubsystem.h"
 #include "OnlineSubsystemUtils.h"
+#include "World/IkkiZoneCatalog.h"
 
 namespace
 {
 	/** Marque nos parties : l'appli Steam de test (480) est partagée avec d'autres jeux. */
 	const FName GameKey(TEXT("IKKI"));
 	const FString GameValue(TEXT("1"));
-	const TCHAR* const GameMap = TEXT("/Engine/Maps/Entry");
 	constexpr int32 MaxPlayers = 8;
 	constexpr int32 LocalUser = 0;
 }
@@ -129,7 +129,7 @@ void UIkkiOnlineSessions::OpenHostedGame()
 {
 	// L'hôte reprend là où son personnage a quitté ; ceux qui le rejoignent arrivent au départ de la même zone.
 	const int32 Zone = GetGameInstance()->GetSubsystem<UIkkiPlaceMemory>()->PrepareResume();
-	TravelTo(FString::Printf(TEXT("%s?listen?zone=%d"), GameMap, Zone));
+	TravelTo(FString::Printf(TEXT("%s?listen?zone=%d"), *IkkiZones::GetLevelPath(Zone), Zone));
 }
 
 void UIkkiOnlineSessions::RefreshFriends(FIkkiOnFriendsUpdated OnUpdated)
@@ -266,7 +266,7 @@ void UIkkiOnlineSessions::TravelTo(const FString& Url)
 	{
 		return;
 	}
-	if (Url.StartsWith(GameMap))
+	if (Url.StartsWith(TEXT("/"))) // Un niveau du jeu ; sinon, l'adresse d'un autre joueur.
 	{
 		UGameplayStatics::OpenLevel(World, FName(*Url.Left(Url.Find(TEXT("?")))), true, Url.Mid(Url.Find(TEXT("?")) + 1));
 		return;

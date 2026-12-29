@@ -32,7 +32,13 @@ void SIkkiWarpPage::Construct(const FArguments& InArgs)
 {
 	const UIkkiZoneUnlocks* Unlocks = InArgs._GameInstance->GetSubsystem<UIkkiZoneUnlocks>();
 	const TSharedRef<SScrollBox> List = SNew(SScrollBox);
+	TArray<int32> Zones;
 	for (int32 Zone = 0; Zone < IkkiZones::GetCount(); ++Zone)
+	{
+		Zones.Add(Zone);
+	}
+	Zones.StableSort([](int32 A, int32 B) { return IkkiZones::Get(A).Order < IkkiZones::Get(B).Order; });
+	for (const int32 Zone : Zones)
 	{
 		const FIkkiZoneSettings& Settings = IkkiZones::Get(Zone);
 		if (!Settings.bReachableFromTown)

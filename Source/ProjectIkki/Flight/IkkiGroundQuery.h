@@ -14,6 +14,9 @@ namespace IkkiGroundQuery
 	/** Vrai si une sphère qui va de From à To heurte le décor. */
 	PROJECTIKKI_API bool Sweep(const AActor& Actor, const FVector& From, const FVector& To, float Radius, FHitResult& OutHit);
 
+	/** Vrai si la surface est la mer (AIkkiSea) : elle fait rebondir, mais on ne s'y pose pas et on n'y roule pas. */
+	PROJECTIKKI_API bool IsSea(const FHitResult& Surface);
+
 	/** Vrai si la pente est au plus de MaxSlope degrés. */
 	PROJECTIKKI_API bool IsWalkable(const FVector& Normal, float MaxSlope);
 
