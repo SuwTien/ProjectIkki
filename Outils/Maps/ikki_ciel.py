@@ -27,7 +27,7 @@ def make_sky(to_sun):
     inputs = _inputs(m, to_sun)
     inputs["C"] = node(m, unreal.MaterialExpressionCameraPositionWS, -800, 650)
     inputs["Light"] = node(m, unreal.MaterialExpressionScalarParameter, -800, 750, parameter_name="Luminosite", default_value=2.4)
-    clouds = custom(m, "float2 Pixel = Parameters.SvPosition.xy;" + CLOUD_SKY, inputs, unreal.CustomMaterialOutputType.CMOT_FLOAT4)
+    clouds = custom(m, "float2 Pixel = Parameters.SvPosition.xy; float Frame = View.StateFrameIndexMod8;" + CLOUD_SKY, inputs, unreal.CustomMaterialOutputType.CMOT_FLOAT4)
     rgb = node(m, unreal.MaterialExpressionComponentMask, -150, 0, r=True, g=True, b=True, a=False)
     alpha = node(m, unreal.MaterialExpressionComponentMask, -150, 120, r=False, g=False, b=False, a=True)
     mel.connect_material_expressions(clouds, "", rgb, "")

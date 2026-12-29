@@ -823,3 +823,7 @@
 - Accord de Ced (22h10).
 - Sol et rochers : vraies textures d'herbe, de sable, de roche et de lave (CC0, voir `CREDITS.md`), avec leur relief. La teinte reste celle de la map. Deux tailles de motif, qui s'effacent au loin pour ne pas voir la répétition ; les falaises sont texturées de côté.
 - Nuages : dessinés dans le ciel par un seul matériau, à 5200 m, au-dessus du plafond de vol (4500 m) ; pas les nuages volumétriques d'Unreal, plus lourds. Ils avancent, et leur ombre passe sur le sol, les arbres, les avions et la mer. Chaque joueur calcule les siens : rien sur le réseau.
+- Posé dans le niveau, sans erreur de shader. Réglage des nuages après les images du jeu : 32 pas au lieu de 10 et décalage qui change à chaque image (les bords étaient hachurés), détail différent tous les 220 m de hauteur (il faisait des traînées), bases plus grises.
+- Carte graphique (2080 Ti, 1920x1080, sans limite d'images) avant puis après : départ 3,65 → 3,99 ms, face aux montagnes 3,71 → 4,03, plafond de vol 3,22 → 3,54, lagon 4,19 → 4,61. Processeur inchangé.
+- Vérifié : 60 s de jeu sans erreur, compilation en version finale (Shipping), Vallée verte s'ouvre comme avant.
+- Pas vérifié : l'ombre des nuages qui avance au sol, le jeu à deux, une release empaquetée.

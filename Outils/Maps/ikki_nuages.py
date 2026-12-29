@@ -15,7 +15,11 @@ struct FIkkiClouds {
   float shape = Texture2DSampleLevel(Noise, NoiseSampler, q / 21000.0, Lod).r;
   float d = shape - (1.0 - Cover * (0.55 + 0.9 * bank)) - 0.55 * h * h - 0.25 * (1.0 - smoothstep(0.0, 0.08, h));
   if (d < -0.02) { return 0.0; }
-  float fine = Texture2DSampleLevel(Noise, NoiseSampler, (q + p.z * 0.6) / 4300.0, Lod).g;
+  // Détail différent tous les 220 m de hauteur, fondu de l'un à l'autre : des boules, et pas des traînées verticales.
+  float level = p.z / 220.0, k = floor(level);
+  float2 uv = q / 4300.0;
+  float fine = lerp(Texture2DSampleLevel(Noise, NoiseSampler, uv + frac(k * float2(0.37, 0.61)), Lod).g,
+   Texture2DSampleLevel(Noise, NoiseSampler, uv + frac((k + 1.0) * float2(0.37, 0.61)), Lod).g, smoothstep(0.0, 1.0, level - k));
   return saturate((d - 0.17 * (1.0 - fine)) * 5.0);
  }
  // Lumière qui reste au point p sous les nuages (1 = plein soleil) ; l = vers le soleil. Une seule hauteur de la couche suffit.
@@ -33,10 +37,10 @@ if (v.z < 0.012) { return float4(0, 0, 0, 0); }
 float slope = v.z + 0.035;
 float first = (Clouds.Base() - cam.z) / slope, last = (Clouds.Top() - cam.z) / slope;
 float lod = clamp(log2(first / 14000.0), 0.0, 4.0);
-const int Steps = 10;
+const int Steps = 32;
 float len = min(last - first, 6000.0) / Steps;
-// Pas décalés d'un pixel à l'autre pour cacher les tranches ; au loin elles ne se voient plus, et le décalage ferait du grain.
-float jitter = lerp(frac(52.9829189 * frac(dot(Pixel, float2(0.06711056, 0.00583715)))), 0.5, smoothstep(14000.0, 34000.0, first));
+// Pas décalés d'un pixel et d'une image à l'autre : l'anticrénelage du jeu fait la moyenne, on ne voit ni tranches ni grain.
+float jitter = frac(52.9829189 * frac(dot(Pixel + 5.588238 * Frame, float2(0.06711056, 0.00583715))));
 float through = 1.0;
 float3 sum = float3(0, 0, 0);
 float glow = pow(saturate(dot(v, l)), 12.0);
@@ -48,7 +52,7 @@ float glow = pow(saturate(dot(v, l)), 12.0);
   float toSun = Clouds.Density(Noise, NoiseSampler, p + l * 260.0, Time, Cover, lod) + 0.6 * Clouds.Density(Noise, NoiseSampler, p + l * 620.0, Time, Cover, lod + 1.0);
   float light = exp(-1.5 * toSun) * (0.55 + 0.45 * (1.0 - exp(-4.0 * d)));
   float h = saturate((p.z - Clouds.Base()) / 1300.0);
-  float3 c = lerp(float3(0.44, 0.56, 0.72), float3(0.72, 0.82, 0.94), h) + float3(1.0, 0.90, 0.74) * light * (0.85 + 0.9 * glow);
+  float3 c = lerp(float3(0.27, 0.36, 0.49), float3(0.55, 0.65, 0.79), h) + float3(1.0, 0.90, 0.74) * light * (0.8 + 0.9 * glow);
   float a = 1.0 - exp(-d * len * 0.006);
   sum += c * a * through;
   through *= 1.0 - a;
