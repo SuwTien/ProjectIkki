@@ -737,7 +737,8 @@
 - Choix de Claude : en montant, la caméra descend de 2 m au plus, sinon l'avion sortirait par le bas de l'écran ; en piquant, elle monte d'autant.
 - Ced (13h29), après essai : « j'aime bien », mais encore un peu plus près à basse vitesse. Fait : 7 m plus proche à vitesse lente au lieu de 4,5 m ; vitesse normale inchangée (à tester).
 - Ced (13h30), pas sûr de lui : le délai entre la souris et la caméra est bien, mais un petit peu plus court, plus nerveux. Fait : environ 0,36 s au lieu de 0,5 s (`TurnLookSpeed` 5,5 au lieu de 4 ; à tester, remettre 4 si c'était mieux avant).
-- Ced (13h33), après essai : « vraiment excellent », la distance à vitesse lente lui plaît ; rapprocher un petit peu les autres. Fait : 6 m plus proche à vitesse normale au lieu de 4,5, et 2,5 m plus proche à vitesse rapide et en boost ; vitesse lente inchangée (à tester).
+- Ced (13h33), après essai : « vraiment excellent », la distance à vitesse lente lui plaît ; rapprocher un petit peu les autres. Fait : 6 m plus proche à vitesse normale au lieu de 4,5, et 2,5 m plus proche à vitesse rapide et en boost ; vitesse lente inchangée (à tester). Ced (13h35) : « c'est pas mal ».
+- Ced (13h54) : le mouvement gauche-droite lui plaît, mais il est très rapide ; un petit lissage, moins instantané. Compris comme la caméra, pas l'avion. Fait : un lissage de plus à gauche et à droite seulement (`TurnLookYawSmoothSpeed` 8, environ 0,12 s de plus) ; angles et haut-bas inchangés (à tester).
 
 ## Étape 42 : les quatre soins du Support (29/12/2026, à tester par Ced)
 - Demandé par Ced (13h45) : Réparation rend de la vie, Soin rend du bouclier (les noms étaient inversés dans la liste du 28/12), et chacun a une version pour toute la formation. Les soins individuels se lancent sur n'importe quel avion cliqué à l'écran, sur un nom de la formation à gauche, ou sur soi avec la touche à gauche du 1.

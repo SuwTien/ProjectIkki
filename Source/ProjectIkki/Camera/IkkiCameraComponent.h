@@ -80,6 +80,8 @@ private:
 	FVector2D TurnLookTarget = FVector2D::ZeroVector;
 	FVector2D TurnLookEased = FVector2D::ZeroVector;
 	FVector2D TurnLook = FVector2D::ZeroVector;
+	/** Gauche-droite affiché : lissé une fois de plus. */
+	float TurnLookYaw = 0.f;
 
 	/** Rapprochement voulu et actuel (0 à 3). */
 	float CloseFollowTarget = 0.f;
