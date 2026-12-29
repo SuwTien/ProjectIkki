@@ -71,6 +71,10 @@ struct PROJECTIKKI_API FIkkiCameraSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Camera")
 	float TurnLookSpeed = 5.5f;
 
+	/** Douceur en plus à gauche et à droite : le mouvement démarre et s'arrête moins sec (plus petit = plus doux). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Camera")
+	float TurnLookYawSmoothSpeed = 8.f;
+
 	/** En vol à vitesse normale, la caméra est plus proche de l'avion, en cm. Entre deux vitesses, l'écart glisse de l'un à l'autre. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Camera")
 	float CloseFollowDistance = 600.f;

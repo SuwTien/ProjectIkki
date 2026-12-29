@@ -135,10 +135,11 @@ void UIkkiCameraComponent::UpdateTurnLook(float DeltaTime)
 {
 	TurnLookEased = FMath::Vector2DInterpTo(TurnLookEased, TurnLookTarget, DeltaTime, Settings.TurnLookSpeed);
 	TurnLook = FMath::Vector2DInterpTo(TurnLook, TurnLookEased, DeltaTime, Settings.TurnLookSpeed);
+	TurnLookYaw = FMath::FInterpTo(TurnLookYaw, static_cast<float>(TurnLook.X), DeltaTime, Settings.TurnLookYawSmoothSpeed);
 	if (UCameraComponent* Camera = View.Get())
 	{
 		// La caméra elle-même, pas le bras : le bras tournerait autour de l'avion, qui resterait figé au centre.
-		Camera->SetRelativeRotation(FRotator(TurnLook.Y * Settings.TurnLookPitch, TurnLook.X * Settings.TurnLookYaw, 0.f));
+		Camera->SetRelativeRotation(FRotator(TurnLook.Y * Settings.TurnLookPitch, TurnLookYaw * Settings.TurnLookYaw, 0.f));
 	}
 	if (USpringArmComponent* SpringArm = Arm.Get())
 	{
