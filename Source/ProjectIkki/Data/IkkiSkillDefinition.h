@@ -41,7 +41,8 @@ enum class EIkkiSkillEffect : uint8
 	FireRateBuff,
 	/** MINES : Nombre mines lâchées derrière, Puissance dégâts chacune. */
 	Mines,
-	/** TOURELLE : immobile, une grosse arme à Puissance dégâts par tir pendant Durée. */
+	/** TOURELLE : tant qu'elle est active, l'avion se fige et son canon tourne à 360° en suivant la cible, dégâts du canon + Puissance %
+	 *  (UIkkiTurretComponent). La colonne Flux est un coût par seconde. */
 	Turret,
 	/** DOME : immobile, Puissance % de dégâts en moins pour lui et ses alliés proches pendant Durée. */
 	Dome,
@@ -116,7 +117,7 @@ struct FIkkiSkillDefinition
 	/** Vrai si elle change les tirs de missiles en salves (UIkkiBombingComponent). */
 	bool IsBombing() const { return Effect == EIkkiSkillEffect::GroundBombs || Effect == EIkkiSkillEffect::AirBombs; }
 	/** Vrai si on l'active et la désactive avec sa touche ; FluxCost est alors un coût par seconde. */
-	bool IsToggle() const { return IsBombing() || Effect == EIkkiSkillEffect::FreeRolls; }
+	bool IsToggle() const { return IsBombing() || Effect == EIkkiSkillEffect::Turret || Effect == EIkkiSkillEffect::FreeRolls; }
 	/** Vrai si l'effet dure (buff) ; faux s'il est immédiat (réparation), un mouvement, ou s'il s'active et se désactive. */
 	bool IsBuff() const { return !IsManeuver() && !IsToggle() && Effect != EIkkiSkillEffect::Repair && Effect != EIkkiSkillEffect::None; }
 };

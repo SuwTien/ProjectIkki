@@ -5,6 +5,7 @@
 #include "Combat/IkkiAimComponent.h"
 #include "Combat/IkkiCannonComponent.h"
 #include "Combat/IkkiMissileLauncherComponent.h"
+#include "Combat/IkkiTurretComponent.h"
 #include "Core/IkkiGameMode.h"
 #include "Core/IkkiInputSetup.h"
 #include "Core/IkkiUserSettings.h"
@@ -168,6 +169,17 @@ void AIkkiPlayerController::OnSteer(const FInputActionValue& Value)
 		if (!IsWindowOpen())
 		{
 			Walk->AddLookInput(Value.Get<FVector2D>() * MouseSensitivity);
+		}
+		return;
+	}
+
+	// Mode tourelle : la souris vise, R maintenu ou non.
+	UIkkiTurretComponent* Turret = GetPawnComponent<UIkkiTurretComponent>();
+	if (Turret && Turret->IsDeployed())
+	{
+		if (!IsWindowOpen() && !SkillTargeting->IsChoosing())
+		{
+			Turret->AddAimInput(Value.Get<FVector2D>() * MouseSensitivity);
 		}
 		return;
 	}

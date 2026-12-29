@@ -22,6 +22,8 @@ class UIkkiRecoveryComponent;
 class UIkkiRollComponent;
 class UIkkiBombingComponent;
 class UIkkiManeuverComponent;
+class UIkkiTurretComponent;
+class UIkkiTurretModelComponent;
 class UIkkiStrafeComponent;
 class UIkkiNetSyncComponent;
 class UIkkiHealthComponent;
@@ -115,6 +117,13 @@ private:
 
 	UPROPERTY(VisibleAnywhere, Category = "Ikki")
 	TObjectPtr<UIkkiMissileLauncherComponent> MissileLauncher;
+
+	/** Mode tourelle du Tank : visée du canon à 360°, et la tourelle visible. */
+	UPROPERTY(VisibleAnywhere, Category = "Ikki")
+	TObjectPtr<UIkkiTurretComponent> Turret;
+
+	UPROPERTY(VisibleAnywhere, Category = "Ikki")
+	TObjectPtr<UIkkiTurretModelComponent> TurretModel;
 
 	UPROPERTY(VisibleAnywhere, Category = "Ikki")
 	TObjectPtr<UIkkiNetSyncComponent> NetSync;

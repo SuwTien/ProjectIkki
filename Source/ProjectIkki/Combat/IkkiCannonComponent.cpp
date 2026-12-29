@@ -5,6 +5,7 @@
 #include "Combat/IkkiHealthComponent.h"
 #include "Combat/IkkiHitRoll.h"
 #include "Combat/IkkiTargetableComponent.h"
+#include "Combat/IkkiTurretComponent.h"
 #include "Core/IkkiNetLibrary.h"
 #include "GameFramework/Actor.h"
 
@@ -24,6 +25,7 @@ void UIkkiCannonComponent::BeginPlay()
 {
 	Super::BeginPlay();
 	Aim = GetOwner()->FindComponentByClass<UIkkiAimComponent>();
+	Turret = GetOwner()->FindComponentByClass<UIkkiTurretComponent>();
 }
 
 void UIkkiCannonComponent::SetTriggerHeld(bool bHeld)
@@ -68,6 +70,12 @@ void UIkkiCannonComponent::FireOnce()
 
 	FVector ViewLocation, ViewDirection;
 	AimComponent->GetView(ViewLocation, ViewDirection);
+	if (IsTurretOn())
+	{
+		// Tourelle : la balle part dans l'axe du canon, même s'il n'a pas fini de tourner vers le viseur.
+		ViewLocation = GetMuzzle();
+		ViewDirection = Turret->GetCannonRotation().Vector();
+	}
 
 	// Cible ciblée dans le cercle : tirage au sort (précision, réduite au-delà de la portée du canon, moins évasion). Sinon la balle se perd vers le centre de l'écran.
 	// Ce que le tireur voit sur son écran fait foi (le serveur vérifie seulement que c'est possible).
@@ -81,7 +89,7 @@ void UIkkiCannonComponent::FireOnce()
 	{
 		if (UIkkiHealthComponent* Health = HitActor->FindComponentByClass<UIkkiHealthComponent>())
 		{
-			Health->ApplyDamage(UIkkiSkillComponent::GetBuffStats(GetOwner()).GetDamage(Settings.Damage, Settings.AttackBonus), GetOwner());
+			Health->ApplyDamage(GetShotDamage(), GetOwner());
 		}
 	}
 
@@ -103,8 +111,25 @@ void UIkkiCannonComponent::FireOnce()
 	}
 }
 
+bool UIkkiCannonComponent::IsTurretOn() const
+{
+	return Turret.IsValid() && Turret->IsDeployed();
+}
+
+float UIkkiCannonComponent::GetShotDamage() const
+{
+	// Tout s'additionne : attaque de l'avion et des buffs, de l'arme, et du mode tourelle.
+	const UIkkiSkillComponent* Skills = GetOwner()->FindComponentByClass<UIkkiSkillComponent>();
+	const FIkkiSkillDefinition* TurretSkill = Skills ? Skills->FindActiveTurret() : nullptr;
+	return UIkkiSkillComponent::GetBuffStats(GetOwner()).GetDamage(Settings.Damage, Settings.AttackBonus + (TurretSkill ? TurretSkill->Power : 0.f));
+}
+
 FVector UIkkiCannonComponent::GetMuzzle() const
 {
+	if (IsTurretOn())
+	{
+		return Turret->GetMuzzle();
+	}
 	return GetOwner()->GetActorLocation() + GetOwner()->GetActorForwardVector() * 300.f;
 }
 
@@ -132,7 +157,7 @@ void UIkkiCannonComponent::ServerFire_Implementation(AActor* HitActor, FVector_N
 	{
 		if (UIkkiHealthComponent* Health = HitActor->FindComponentByClass<UIkkiHealthComponent>())
 		{
-			Health->ApplyDamage(UIkkiSkillComponent::GetBuffStats(GetOwner()).GetDamage(Settings.Damage, Settings.AttackBonus), GetOwner());
+			Health->ApplyDamage(GetShotDamage(), GetOwner());
 		}
 	}
 	MulticastShot(HitActor, MissEnd);
@@ -148,6 +173,10 @@ void UIkkiCannonComponent::MulticastShot_Implementation(AActor* HitActor, FVecto
 
 bool UIkkiCannonComponent::CanHitLockedTarget() const
 {
+	if (IsTurretOn() && !Turret->IsCannonOnView())
+	{
+		return false; // Le canon tourne encore.
+	}
 	return Aim.IsValid() && Aim->IsLockedTargetInAimWithin(Aim->Settings.CannonRange, Settings.AimHalfAngle) && GetHitChanceAtLockedTarget() > 0.f;
 }
 

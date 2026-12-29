@@ -19,10 +19,20 @@ bool UIkkiSkillComponent::IsToggledOn(FName SkillId) const
 
 const FIkkiSkillDefinition* UIkkiSkillComponent::FindActiveBombing() const
 {
+	return FindActive([](const FIkkiSkillDefinition& Skill) { return Skill.IsBombing(); });
+}
+
+const FIkkiSkillDefinition* UIkkiSkillComponent::FindActiveTurret() const
+{
+	return FindActive([](const FIkkiSkillDefinition& Skill) { return Skill.Effect == EIkkiSkillEffect::Turret; });
+}
+
+const FIkkiSkillDefinition* UIkkiSkillComponent::FindActive(TFunctionRef<bool(const FIkkiSkillDefinition&)> Fits) const
+{
 	for (const FIkkiActiveBuff& Buff : ActiveBuffs)
 	{
 		const FIkkiSkillDefinition* Skill = FindOwnedSkill(Buff.SkillId);
-		if (Skill && Skill->IsBombing())
+		if (Skill && Fits(*Skill))
 		{
 			return Skill;
 		}

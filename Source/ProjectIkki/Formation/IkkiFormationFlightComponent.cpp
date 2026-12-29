@@ -1,5 +1,6 @@
 #include "Formation/IkkiFormationFlightComponent.h"
 
+#include "Combat/IkkiTurretComponent.h"
 #include "Core/IkkiPlayerState.h"
 #include "Flight/IkkiFlightComponent.h"
 #include "Formation/IkkiFormations.h"
@@ -66,6 +67,11 @@ void UIkkiFormationFlightComponent::Toggle()
 	if (bFollowing)
 	{
 		Stop();
+		return;
+	}
+	if (UIkkiTurretComponent::IsTurretOn(GetOwner()))
+	{
+		Tell(TEXT("Quittez d'abord le mode tourelle."));
 		return;
 	}
 	FString Problem;

@@ -8,6 +8,7 @@
 #include "EngineUtils.h"
 #include "Flight/IkkiFlightComponent.h"
 #include "Flight/IkkiGroundSkimComponent.h"
+#include "Combat/IkkiTurretComponent.h"
 #include "Flight/IkkiHorizonComponent.h"
 #include "Flight/IkkiRollComponent.h"
 #include "Formation/IkkiFormationFlightComponent.h"
@@ -130,6 +131,12 @@ void AIkkiHUD::DrawFlightMode(const APawn& ViewedPawn)
 	const FIkkiHudPaint Paint(*Canvas);
 	const FVector2D Position(Paint.GetScreenWidth() - FIkkiHudPaint::ScreenMargin,
 		FIkkiHudPaint::ScreenHeight - FIkkiHudPaint::ScreenMargin - FlightPanelSize.Y - 10.f - FIkkiHudPaint::ChipHeight);
+	const UIkkiTurretComponent* Turret = ViewedPawn.FindComponentByClass<UIkkiTurretComponent>();
+	if (Turret && Turret->IsDeployed())
+	{
+		Paint.Chip(Turret->IsTracking() ? TEXT("Mode tourelle   cible accroch\u00E9e") : TEXT("Mode tourelle"), Position, Turret->IsTracking() ? IkkiHudColors::Red : IkkiHudColors::Orange, 1.f);
+		return;
+	}
 	const UIkkiFormationFlightComponent* FormationFlight = ViewedPawn.FindComponentByClass<UIkkiFormationFlightComponent>();
 	if (FormationFlight && FormationFlight->IsFollowing())
 	{

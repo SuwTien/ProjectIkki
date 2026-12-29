@@ -54,4 +54,8 @@ struct PROJECTIKKI_API FIkkiCameraSettings
 	/** Retard de rotation de la caméra en vue normale (comme avant l'étape 4). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Camera")
 	float FollowRotationLagSpeed = 6.f;
+
+	/** Durée du passage à la vue de la tourelle (l'horizon se redresse), en s. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Camera")
+	float FreeViewBlendTime = 0.35f;
 };

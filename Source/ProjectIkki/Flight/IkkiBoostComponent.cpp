@@ -1,5 +1,7 @@
 #include "Flight/IkkiBoostComponent.h"
 
+#include "Combat/IkkiTurretComponent.h"
+
 UIkkiBoostComponent::UIkkiBoostComponent()
 {
 	PrimaryComponentTick.bCanEverTick = true;
@@ -39,6 +41,7 @@ void UIkkiBoostComponent::TickComponent(float DeltaTime, ELevelTick TickType, FA
 {
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
 
+	bBlocked = UIkkiTurretComponent::IsTurretOn(GetOwner());
 	if (IsBoosting())
 	{
 		Reserve = FMath::Max(0.f, Reserve - DeltaTime);

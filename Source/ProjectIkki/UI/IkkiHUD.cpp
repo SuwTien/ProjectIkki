@@ -9,6 +9,7 @@
 #include "Combat/IkkiMissileLauncherComponent.h"
 #include "EngineUtils.h"
 #include "Combat/IkkiTargetableComponent.h"
+#include "Combat/IkkiTurretComponent.h"
 #include "Engine/Canvas.h"
 #include "Flight/IkkiBoostComponent.h"
 #include "Flight/IkkiFlightComponent.h"
@@ -54,6 +55,7 @@ void AIkkiHUD::DrawHUD()
 	DrawTracers(*ViewedPawn);
 	DrawMissileTrails();
 	DrawAimCircle(*ViewedPawn);
+	DrawTurretCannon(*ViewedPawn);
 	DrawTargetMarkers(*ViewedPawn);
 	DrawRaceMarker();
 	DrawHitFeedback(); // Sous les panneaux, qui restent lisibles.
@@ -70,6 +72,10 @@ void AIkkiHUD::DrawSteerCircle(const UIkkiFlightComponent& Flight)
 {
 	DrawCircle(ScreenCenter, SteerRadius, IkkiUiStyle::Line().CopyWithNewOpacity(0.35f));
 
+	if (UIkkiTurretComponent::IsTurretOn(Flight.GetOwner()))
+	{
+		return; // La souris tourne la vue : pas de curseur.
+	}
 	// Y du curseur positif vers le haut, Y de l'écran positif vers le bas.
 	const FVector2D Cursor = Flight.GetSteerCursor();
 	DrawCross(ScreenCenter + FVector2D(Cursor.X, -Cursor.Y) * SteerRadius, 10.f, IkkiHudColors::Yellow);
@@ -93,6 +99,22 @@ void AIkkiHUD::DrawAimCircle(const APawn& ViewedPawn)
 	const FLinearColor Color = bOnTarget ? IkkiHudColors::Red : (bMissileRange ? IkkiHudColors::Orange : (bFarShot ? IkkiHudColors::Yellow : FLinearColor(1.f, 1.f, 1.f, 0.8f)));
 	DrawCircle(ScreenCenter, Radius, Color, 32);
 	DrawCross(ScreenCenter, 4.f, bOnTarget ? IkkiHudColors::Red : IkkiHudColors::Light);
+}
+
+void AIkkiHUD::DrawTurretCannon(const APawn& ViewedPawn)
+{
+	const UIkkiTurretComponent* Turret = ViewedPawn.FindComponentByClass<UIkkiTurretComponent>();
+	if (!Turret || !Turret->IsDeployed() || Turret->IsCannonOnView())
+	{
+		return;
+	}
+	// Direction seule, depuis la caméra : la croix rejoint le centre de l'écran quand le canon est aligné.
+	const FVector Far = PlayerOwner->PlayerCameraManager->GetCameraLocation() + Turret->GetCannonRotation().Vector() * 100000.f;
+	FVector2D OnScreen;
+	if (ProjectIfInFront(Far, OnScreen))
+	{
+		DrawCross(OnScreen, 14.f, IkkiHudColors::Orange);
+	}
 }
 
 void AIkkiHUD::DrawTargetMarkers(const APawn& ViewedPawn)

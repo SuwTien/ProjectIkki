@@ -14,6 +14,7 @@ class UIkkiHorizonComponent;
 class UIkkiManeuverComponent;
 class UIkkiRollComponent;
 class UIkkiStrafeComponent;
+class UIkkiTurretComponent;
 struct FIkkiFormationStep;
 
 DECLARE_MULTICAST_DELEGATE_TwoParams(FIkkiOnImpact, const FHitResult& /*Hit*/, float /*Frontal : 0 = rasant, 1 = de face*/);
@@ -28,6 +29,7 @@ DECLARE_MULTICAST_DELEGATE_TwoParams(FIkkiOnImpact, const FHitResult& /*Hit*/, f
  * L'orientation est un quaternion libre : boucles complètes et vol sur le dos possibles.
  * Tangage et lacet tournent autour des axes de l'avion ; l'horizon (s'il existe) corrige le roulis.
  * En formation (UIkkiFormationFlightComponent), il va à la place donnée et la souris ne fait que viser.
+ * En mode tourelle (UIkkiTurretComponent), il se fige en l'air, à plat.
  * L'inclinaison des virages et du strafe n'est appliquée qu'au visuel.
  */
 UCLASS(ClassGroup = (Ikki), meta = (BlueprintSpawnableComponent))
@@ -95,6 +97,8 @@ private:
 	void SweepMove(const FVector& Delta, FHitResult& OutHit);
 	void SetFollowing(bool bNewFollowing);
 	void FollowFormation(const FIkkiFormationStep& Step, float DeltaTime);
+	/** Mode tourelle : freine vite, se remet à plat et reste en l'air. */
+	void Hover(float DeltaTime);
 	void HandleImpact(const FHitResult& Hit);
 
 	TWeakObjectPtr<USceneComponent> VisualRoot;
@@ -112,6 +116,9 @@ private:
 
 	/** Volte-face et saut arrière facultatifs. */
 	TWeakObjectPtr<UIkkiManeuverComponent> Maneuver;
+
+	/** Mode tourelle facultatif : l'avion se fige. */
+	TWeakObjectPtr<UIkkiTurretComponent> Turret;
 
 	/** Vol en formation facultatif, et la caméra qu'il laisse viser. */
 	TWeakObjectPtr<UIkkiFormationFlightComponent> FormationFlight;

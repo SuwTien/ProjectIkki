@@ -29,6 +29,12 @@ public:
 	/** Cible dans le cercle de visée (cône central de la vue) et à portée, ou nullptr. */
 	UIkkiTargetableComponent* FindAimedTarget() const;
 
+	/** Cible la plus proche du centre de la vue, à moins de HalfAngle degrés et de Range cm, parmi celles que CanPick accepte ; sinon nullptr. */
+	UIkkiTargetableComponent* FindClosestToCenter(float HalfAngle, float Range, TFunctionRef<bool(const AActor&)> CanPick) const;
+
+	/** Cible choisie sans passer par Maj (accrochage de la tourelle) ; nullptr = plus de cible. */
+	void SetLockedTarget(UIkkiTargetableComponent* Target) { LockedTarget = Target; }
+
 	/** Maj : cible l'ennemi du cercle, change de cible, ou annule si le cercle est vide. */
 	void ToggleLock();
 

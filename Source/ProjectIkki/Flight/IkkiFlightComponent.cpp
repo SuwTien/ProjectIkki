@@ -1,6 +1,7 @@
 #include "Flight/IkkiFlightComponent.h"
 
 #include "Camera/IkkiCameraComponent.h"
+#include "Combat/IkkiTurretComponent.h"
 #include "Components/SceneComponent.h"
 #include "Core/IkkiFlightMath.h"
 #include "Core/IkkiNetLibrary.h"
@@ -90,6 +91,7 @@ void UIkkiFlightComponent::BeginPlay()
 	Boost = GetOwner()->FindComponentByClass<UIkkiBoostComponent>();
 	GroundSkim = GetOwner()->FindComponentByClass<UIkkiGroundSkimComponent>();
 	Maneuver = GetOwner()->FindComponentByClass<UIkkiManeuverComponent>();
+	Turret = GetOwner()->FindComponentByClass<UIkkiTurretComponent>();
 	FormationFlight = GetOwner()->FindComponentByClass<UIkkiFormationFlightComponent>();
 	CameraControl = GetOwner()->FindComponentByClass<UIkkiCameraComponent>();
 
@@ -110,6 +112,13 @@ void UIkkiFlightComponent::TickComponent(float DeltaTime, ELevelTick TickType, F
 	// L'avion d'un autre joueur ne vole pas ici : il suit les positions reçues (UIkkiNetSyncComponent).
 	if (!IkkiNet::IsLocallySimulated(GetOwner()))
 	{
+		return;
+	}
+
+	if (Turret.IsValid() && Turret->IsDeployed())
+	{
+		SetFollowing(false);
+		Hover(DeltaTime);
 		return;
 	}
 
@@ -291,6 +300,27 @@ void UIkkiFlightComponent::FollowFormation(const FIkkiFormationStep& Step, float
 		const FVector2D Aim = GetEffectiveSteer();
 		const FIkkiFormationFlightSettings& Limits = FormationFlight->Settings;
 		Camera->SetAimOffset(true, FVector2D(Aim.X * Limits.MaxAimYaw, (Settings.bInvertPitch ? -Aim.Y : Aim.Y) * Limits.MaxAimPitch));
+	}
+}
+
+void UIkkiFlightComponent::Hover(float DeltaTime)
+{
+	const FIkkiTurretSettings& Limits = Turret->Settings;
+	SteerCursor = FVector2D::ZeroVector; // En repartant, l'avion va tout droit.
+	Speed = FMath::FInterpConstantTo(Speed, 0.f, DeltaTime, Limits.BrakeDeceleration);
+	Orientation = FMath::QInterpTo(Orientation, FRotator(0.f, Orientation.Rotator().Yaw, 0.f).Quaternion(), DeltaTime, Limits.LevelSpeed);
+	Bank = FMath::FInterpTo(Bank, 0.f, DeltaTime, Limits.LevelSpeed);
+	VisualPitch = FMath::FInterpTo(VisualPitch, 0.f, DeltaTime, Limits.LevelSpeed);
+	ApplyRotation();
+
+	if (Speed > 0.f)
+	{
+		FHitResult Hit;
+		SweepMove(GetOwner()->GetActorForwardVector() * Speed * DeltaTime, Hit);
+		if (Hit.bBlockingHit)
+		{
+			HandleImpact(Hit);
+		}
 	}
 }
 

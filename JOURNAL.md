@@ -695,3 +695,11 @@
 - Accord de Ced (02h21). Faite depuis 248c3d5, 297 Mo : la 0.22, plus les missiles du clic droit en ligne.
 - Lancée 40 s sur l'accueil, sans affichage, Steam ni son : pas de plantage, mémoire stable, sauvegardes inchangées (copiées avant). Fichiers du paquet contrôlés, crédits compris. Rien n'a été vu à l'écran ni en vol dans la release, ni essayé à deux. Ced l'envoie lui-même sur itch.io.
 - À deux, il faut la 0.23 des deux côtés.
+
+## Étape 40 : mode tourelle du Tank, en l'air (29/12/2026, à tester par Ced)
+- Demandé par Ced (02h29) : une touche active le mode, la même l'arrête, comme les bombardements. L'avion se fige en l'air. Le canon tourne à 360°, avec un angle maximum en haut et en bas. Une cible assez près du curseur est accrochée toute seule et le canon la suit, à une vitesse maximale : si elle passe trop près, il met une petite seconde à se retourner. Forcer à la souris décroche. Le même mode au sol viendra quand l'avion se posera.
+- Ced (02h30) : si la caméra est tournée avec R au moment d'activer, la caméra ne bouge pas, c'est le canon qui vient s'aligner sur elle.
+- C'est la compétence « Tourelle d'attaque » de la liste, renommée « Mode tourelle » et mise en vente ; les avions hybrides avec Tank peuvent l'acheter aussi. La tourelle de défense reste « bientôt ».
+- Choix de Claude, provisoires (`FIkkiTurretSettings`, `Competences.csv`) : canon à 150° par seconde (demi-tour en 1,2 s), de 65° vers le bas à 85° vers le haut ; accrochage à moins de 8° du viseur et à portée canon du radar ; 10° à forcer pour décrocher, puis 1 s avant que la même cible soit reprise ; jamais un membre de sa formation. 12 de Flux par seconde, sans recharge ; +20 % de dégâts au canon au premier rang, +60 % au dernier (avant : une arme à part). L'avion se remet à plat et repart dans le sens de son nez.
+- On tire toujours soi-même (clic gauche). Le canon ne touche que s'il a fini de tourner : une croix orange montre où il pointe en attendant. Les missiles partent aussi dans l'axe de la tourelle. Boost, tonneau, volte-face, saut arrière et vol en formation sont coupés pendant le mode.
+- La tourelle affichée est faite de formes simples, sans modèle 3D.

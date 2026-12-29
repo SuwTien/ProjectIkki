@@ -63,6 +63,34 @@ UIkkiTargetableComponent* UIkkiAimComponent::FindAimedTarget() const
 	return Best;
 }
 
+UIkkiTargetableComponent* UIkkiAimComponent::FindClosestToCenter(float HalfAngle, float Range, TFunctionRef<bool(const AActor&)> CanPick) const
+{
+	TArray<UIkkiTargetableComponent*> Targets;
+	UIkkiTargetableComponent::GetAllTargets(GetWorld(), Targets);
+
+	FVector ViewLocation, ViewDirection;
+	GetView(ViewLocation, ViewDirection);
+
+	UIkkiTargetableComponent* Best = nullptr;
+	float BestCos = -1.f;
+	for (UIkkiTargetableComponent* Target : Targets)
+	{
+		const FVector Location = Target->GetTargetLocation();
+		if (Target->GetOwner() == GetOwner() || !IsInAim(*Target, ViewLocation, ViewDirection, HalfAngle)
+			|| FVector::DistSquared(GetOwner()->GetActorLocation(), Location) > FMath::Square(Range) || !CanPick(*Target->GetOwner()))
+		{
+			continue;
+		}
+		const float Cos = FVector::DotProduct((Location - ViewLocation).GetSafeNormal(), ViewDirection);
+		if (Cos > BestCos)
+		{
+			Best = Target;
+			BestCos = Cos;
+		}
+	}
+	return Best;
+}
+
 void UIkkiAimComponent::ToggleLock()
 {
 	// Une cible dans le cercle : on la cible (ou on change de cible). Cercle vide : on annule.

@@ -23,7 +23,7 @@ public:
 
 	void SetBoostHeld(bool bHeld);
 
-	bool IsBoosting() const { return bHeld && !bExhausted && Reserve > 0.f; }
+	bool IsBoosting() const { return bHeld && !bBlocked && !bExhausted && Reserve > 0.f; }
 
 	/** Réserve restante, de 0 (vide) à 1 (pleine). */
 	float GetReserveRatio() const;
@@ -43,6 +43,9 @@ protected:
 
 private:
 	bool bHeld = false;
+
+	/** Mode tourelle : l'avion est figé, la réserve n'est pas dépensée. */
+	bool bBlocked = false;
 
 	/** Réserve vidée à zéro : plus de boost avant le seuil de reprise (Settings.RestartFraction). */
 	bool bExhausted = false;

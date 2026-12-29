@@ -109,6 +109,9 @@ public:
 	/** Bombardement en marche, au rang acheté, ou nullptr : les missiles partent alors normalement. */
 	const FIkkiSkillDefinition* FindActiveBombing() const;
 
+	/** Mode tourelle en marche, au rang acheté, ou nullptr. */
+	const FIkkiSkillDefinition* FindActiveTurret() const;
+
 	/** Heure du serveur, connue de tous. */
 	float GetNetTime() const;
 
@@ -124,6 +127,8 @@ private:
 
 	/** Serveur : vérifie puis lance. Faux si la compétence est refusée. */
 	bool TryUseSkill(FName SkillId, AActor* Target);
+	/** Première compétence en marche qui convient, au rang acheté, ou nullptr. */
+	const FIkkiSkillDefinition* FindActive(TFunctionRef<bool(const FIkkiSkillDefinition&)> Fits) const;
 	/** Vrai si on peut l'arrêter, ou s'il reste au moins une seconde de Flux pour la mettre en marche. */
 	bool CanToggle(const FIkkiSkillDefinition& Skill) const;
 	/** Serveur : met en marche ou arrête. */

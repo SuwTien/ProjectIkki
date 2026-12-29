@@ -31,6 +31,15 @@ public:
 	/** Vol en formation : la vue s'écarte du nez pour viser, en degrés (droite, haut). Inactif : vue normale. */
 	void SetAimOffset(bool bActive, const FVector2D& Degrees);
 
+	/** Mode tourelle : la caméra regarde dans cette direction du monde, sans suivre le nez de l'avion. Inactif : retour en vue normale. */
+	void SetFreeView(bool bActive, const FRotator& WorldRotation);
+
+	/** Direction affichée en ce moment, dans le monde. */
+	FRotator GetViewRotation() const;
+
+	/** Hauteur de la caméra au-dessus de la ligne de visée qui passe par l'avion, en cm. */
+	float GetViewHeight() const;
+
 	/** Saut arrière : la caméra colle à l'avion, sans retard de position. */
 	void SetTightFollow(bool bTight) { bTightFollow = bTight; }
 
@@ -50,6 +59,12 @@ private:
 	bool bLookBackHeld = false;
 	bool bAimOffset = false;
 	bool bTightFollow = false;
+
+	/** Vue libre (tourelle) : direction voulue, d'où on est parti, et avancement du passage (0 à 1). */
+	bool bFreeView = false;
+	FRotator FreeView = FRotator::ZeroRotator;
+	FQuat FreeViewStart = FQuat::Identity;
+	float FreeViewBlend = 0.f;
 
 	/** Longueur du bras en vue normale, lue sur l'avion au démarrage. */
 	float NormalArmLength = 0.f;

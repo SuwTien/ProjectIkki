@@ -53,6 +53,43 @@ void UIkkiCameraComponent::SetAimOffset(bool bActive, const FVector2D& Degrees)
 	}
 }
 
+void UIkkiCameraComponent::SetFreeView(bool bActive, const FRotator& WorldRotation)
+{
+	USpringArmComponent* SpringArm = Arm.Get();
+	if (!SpringArm)
+	{
+		return;
+	}
+	FreeView = WorldRotation;
+	if (bFreeView == bActive)
+	{
+		return;
+	}
+	bFreeView = bActive;
+	if (bActive)
+	{
+		FreeViewStart = SpringArm->GetSocketRotation(USpringArmComponent::SocketName).Quaternion();
+		FreeViewBlend = 0.f;
+		return;
+	}
+	// On repart de la direction affichée. R encore maintenu : la vue arrière continue de là.
+	const FRotator Relative = SpringArm->GetRelativeRotation().GetNormalized();
+	CurrentYaw = Relative.Yaw;
+	CurrentPitch = Relative.Pitch;
+	TargetYaw = bLookBackHeld ? CurrentYaw : 0.f;
+	TargetPitch = bLookBackHeld ? CurrentPitch : 0.f;
+}
+
+FRotator UIkkiCameraComponent::GetViewRotation() const
+{
+	return Arm.IsValid() ? Arm->GetSocketRotation(USpringArmComponent::SocketName) : GetOwner()->GetActorRotation();
+}
+
+float UIkkiCameraComponent::GetViewHeight() const
+{
+	return Arm.IsValid() ? Arm->SocketOffset.Z : 0.f;
+}
+
 void UIkkiCameraComponent::AddZoomInput(float WheelDelta)
 {
 	if (!bLookBackHeld)
@@ -80,6 +117,15 @@ void UIkkiCameraComponent::TickComponent(float DeltaTime, ELevelTick TickType, F
 	USpringArmComponent* SpringArm = Arm.Get();
 	if (!SpringArm)
 	{
+		return;
+	}
+
+	if (bFreeView)
+	{
+		FreeViewBlend = FMath::Min(1.f, FreeViewBlend + DeltaTime / FMath::Max(Settings.FreeViewBlendTime, KINDA_SMALL_NUMBER));
+		SpringArm->bEnableCameraRotationLag = false;
+		SpringArm->SetWorldRotation(FQuat::Slerp(FreeViewStart, FreeView.Quaternion(), FMath::SmoothStep(0.f, 1.f, FreeViewBlend)));
+		SpringArm->TargetArmLength = FMath::FInterpTo(SpringArm->TargetArmLength, NormalArmLength, DeltaTime, Settings.TransitionSpeed);
 		return;
 	}
 

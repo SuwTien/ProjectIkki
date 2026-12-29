@@ -1,6 +1,7 @@
 #include "Skills/IkkiSkillComponent.h"
 
 #include "Combat/IkkiHealthComponent.h"
+#include "Combat/IkkiTurretComponent.h"
 #include "Core/IkkiPlayerState.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
@@ -125,7 +126,7 @@ void UIkkiSkillComponent::UseSkill(FName SkillId, AActor* Target)
 	const FIkkiSkillDefinition* Skill = FindOwnedSkill(SkillId);
 	UIkkiManeuverComponent* Maneuver = Skill && Skill->IsManeuver() ? GetOwner()->FindComponentByClass<UIkkiManeuverComponent>() : nullptr;
 	const UIkkiHealthComponent* Health = GetOwner()->FindComponentByClass<UIkkiHealthComponent>();
-	if (Maneuver && (!Maneuver->CanStart() || (Health && Health->IsDead())))
+	if (Maneuver && (!Maneuver->CanStart() || UIkkiTurretComponent::IsTurretOn(GetOwner()) || (Health && Health->IsDead())))
 	{
 		return;
 	}
