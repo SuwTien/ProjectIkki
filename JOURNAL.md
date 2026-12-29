@@ -808,3 +808,4 @@
 - Appliqué au niveau : 4 439 palmiers, 11 189 arbres ronds, 3 152 sapins, aucun déplacé. Contrôlé après rechargement sur 150 arbres par espèce : le tronc arrête toujours une sphère de 2,5 m, les capsules suivent le tronc visible (palmier courbé compris) et le feuillage loin du tronc se traverse. Montagne, aiguilles et arches bloquent toujours.
 - En jeu, un palmier et un arbre rond percutés : 47 de dégâts et rebond ; les mêmes passages avec les arbres traversables ne font aucun dégât.
 - Vol de 60 s sans erreur, avant / après : processeur (Game) 2,0 / 2,1 ms, carte graphique 5,0 / 5,1 ms, mémoire 2 370 / 2 470 Mo, chargement de la carte 0,17 / 0,30 s (un seul essai de chaque). Pas essayé : missiles contre un tronc, à deux, release.
+- Ced (21h42), après essai : « j'aime bien ». Les troncs restent solides.
