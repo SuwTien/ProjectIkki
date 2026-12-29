@@ -73,7 +73,7 @@ struct PROJECTIKKI_API FIkkiCameraSettings
 
 	/** Avion posé : hauteur de la caméra en plus, en cm, pour que l'avion ne gêne pas la vue. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Camera")
-	float GroundExtraHeight = 150.f;
+	float GroundExtraHeight = 70.f;
 
 	/** Durée du passage à cette hauteur en se posant, et du retour en décollant, en s. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Camera")

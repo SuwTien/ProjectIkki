@@ -724,6 +724,7 @@
 - Ced (13h04) : sur le pad, les vaisseaux classiques avancent et reculent avec Z et S et tournent avec Q et D (pas de strafe) ; la souris bouge la caméra à 360° sans bouger l'avion. Le Tank garde ses commandes. Choix de Claude : 90°/s.
 - Ced (13h08), après essai : « c'est très bien, j'aime beaucoup, impeccable ». Demande : posés, seuls les Tanks peuvent tirer. Fait : canon, missiles et bombardements coupés pour les autres (`AreWeaponsOff`) ; leurs compétences de soin et de bonus marchent encore.
 - Ced (13h17), après essai : « ça marche très bien comme on voulait ». Deux retouches de caméra : posé, elle reste au-dessus de l'avion (Tank compris) même quand on regarde vers le ciel (`GroundExtraHeight`) ; sur un pad, elle garde sa direction quand l'avion tourne avec Q et D.
+- Ced (13h22) : « pas mal du tout », mais la caméra au sol un petit peu plus basse : 70 cm en plus au lieu de 150.
 
 ## Caméra qui accompagne les virages (29/12/2026, à tester par Ced)
 - Demandé par Ced (12h59) : la caméra reste fixe vers l'avion ; une petite rotation du côté où on tourne, haut, bas, gauche, droite, progressive et pas violente.
