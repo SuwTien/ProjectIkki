@@ -13,7 +13,7 @@ struct PROJECTIKKI_API FIkkiMissileSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Missile")
 	float Cooldown = 1.5f;
 
-	/** Portée de poursuite, en cm : cible plus loin au tir, le missile part tout droit ; plus loin en vol, il ne la suit plus. */
+	/** Portée de poursuite, en cm : cible plus loin au tir, le missile part tout droit ; plus loin en vol, il ne la suit plus. Missile explosif : il explose au bout de cette distance. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Missile")
 	float Range = 80000.f;
 

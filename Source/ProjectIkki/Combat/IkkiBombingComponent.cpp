@@ -99,7 +99,6 @@ void UIkkiBombingComponent::SpawnSalvo(const FIkkiSkillDefinition& Skill, const 
 	{
 		Shot.Speed = Settings.GroundSpeed;
 		Shot.BlastRadius = Settings.GroundBlastRadius;
-		Shot.Lifetime = Settings.GroundLifetime;
 	}
 	else if (Shot.BlastRadius <= 0.f)
 	{
@@ -107,7 +106,7 @@ void UIkkiBombingComponent::SpawnSalvo(const FIkkiSkillDefinition& Skill, const 
 	}
 
 	const FQuat Axes = bGround ? GetGroundAxes(Pose) : Pose.GetRotation();
-	const float ConeHalfAngle = bGround ? Settings.GroundConeHalfAngle : Settings.AirConeHalfAngle;
+	const float ConeHalfAngle = FMath::RadiansToDegrees(FMath::Atan2(Settings.SpreadAtRange, FMath::Max(1.f, Shot.Range)));
 	// Avion à l'envers au sol : le côté droit de la salve part du côté gauche de l'avion, pour ne pas se croiser.
 	const float PlaneSide = FVector::DotProduct(Axes.GetRightVector(), Pose.GetUnitAxis(EAxis::Y)) < 0.f ? -1.f : 1.f;
 	const int32 Count = FMath::Clamp(Launcher->Settings.Rounds + Skill.Count, 1, BombingMaxRounds);

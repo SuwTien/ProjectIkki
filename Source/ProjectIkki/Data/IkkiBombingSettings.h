@@ -13,12 +13,9 @@ struct PROJECTIKKI_API FIkkiBombingSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bombardement")
 	float GroundAngle = 60.f;
 
-	/** Demi-angle du cône dans lequel la salve s'ouvre, en degrés : pas très large (Ced). */
+	/** Rayon de la zone couverte au bout de la portée du missile monté, en cm : la salve s'ouvre en cône jusque-là. Petite, pas dispersée (Ced). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bombardement")
-	float AirConeHalfAngle = 4.f;
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bombardement")
-	float GroundConeHalfAngle = 6.f;
+	float SpreadAtRange = 4000.f;
 
 	/** Les deux points de départ des missiles, à cette distance de chaque côté de l'avion, en cm. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bombardement")
@@ -34,8 +31,4 @@ struct PROJECTIKKI_API FIkkiBombingSettings
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bombardement")
 	float GroundBlastRadius = 2500.f;
-
-	/** Durée de vie des bombes, en s : le temps d'arriver au sol même lâchées du plafond de la zone. */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bombardement")
-	float GroundLifetime = 30.f;
 };

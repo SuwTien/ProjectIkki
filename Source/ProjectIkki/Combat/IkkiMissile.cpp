@@ -37,6 +37,10 @@ void AIkkiMissile::Spawn(APawn& Shooter, const FVector& Start, const FVector& Di
 void AIkkiMissile::Launch(const FIkkiMissileSettings& InSettings, UIkkiTargetableComponent* InTarget, const FVector& Direction)
 {
 	Settings = InSettings;
+	if (Settings.BlastRadius > 0.f)
+	{
+		Settings.Lifetime = Settings.Range / FMath::Max(1.f, Settings.Speed); // Missile explosif : il s'arrête au bout de sa portée.
+	}
 	Target = InTarget;
 	Velocity = Direction.GetSafeNormal() * Settings.Speed;
 	SetActorRotation(Velocity.Rotation());
@@ -51,6 +55,10 @@ void AIkkiMissile::Tick(float DeltaTime)
 	Age += DeltaTime;
 	if (Age >= Settings.Lifetime)
 	{
+		if (Settings.BlastRadius > 0.f)
+		{
+			Explode(GetActorLocation());
+		}
 		Destroy();
 		return;
 	}
