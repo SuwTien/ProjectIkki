@@ -133,9 +133,10 @@ void UIkkiCameraComponent::AddOrbitInput(const FVector2D& MouseDelta)
 
 void UIkkiCameraComponent::UpdateTurnLook(float DeltaTime)
 {
-	TurnLookEased = FMath::Vector2DInterpTo(TurnLookEased, TurnLookTarget, DeltaTime, Settings.TurnLookSpeed);
-	TurnLook = FMath::Vector2DInterpTo(TurnLook, TurnLookEased, DeltaTime, Settings.TurnLookSpeed);
-	TurnLookYaw = FMath::FInterpTo(TurnLookYaw, static_cast<float>(TurnLook.X), DeltaTime, Settings.TurnLookYawSmoothSpeed);
+	const float LookSpeed = Settings.TurnLookSpeed / TurnHeaviness;
+	TurnLookEased = FMath::Vector2DInterpTo(TurnLookEased, TurnLookTarget, DeltaTime, LookSpeed);
+	TurnLook = FMath::Vector2DInterpTo(TurnLook, TurnLookEased, DeltaTime, LookSpeed);
+	TurnLookYaw = FMath::FInterpTo(TurnLookYaw, static_cast<float>(TurnLook.X), DeltaTime, Settings.TurnLookYawSmoothSpeed / TurnHeaviness);
 	if (UCameraComponent* Camera = View.Get())
 	{
 		// La caméra elle-même, pas le bras : le bras tournerait autour de l'avion, qui resterait figé au centre.

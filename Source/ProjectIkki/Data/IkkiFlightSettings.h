@@ -72,6 +72,10 @@ struct PROJECTIKKI_API FIkkiFlightSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pilotage")
 	float TurnBankInterpSpeed = 8.f;
 
+	/** Lourdeur du virage à l'écran, donnée par le vaisseau (Fiches.csv, 1 = normal) : divise la rapidité du roulis, du nez et de la caméra. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pilotage")
+	float TurnHeaviness = 1.f;
+
 	/** Précocité du nez qui se lève ou plonge (montées et descentes) : 1 = suit la souris, plus petit = penche fort dès un petit mouvement. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pilotage")
 	float BankCurve = 0.6f;

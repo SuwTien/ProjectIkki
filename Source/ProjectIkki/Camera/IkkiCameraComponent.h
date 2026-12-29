@@ -32,8 +32,12 @@ public:
 	/** Vol en formation : la vue s'écarte du nez pour viser, en degrés (droite, haut). Inactif : vue normale. */
 	void SetAimOffset(bool bActive, const FVector2D& Degrees);
 
-	/** Virage en cours, de -1 à 1 (droite, haut) : la vue tourne un peu de ce côté, en douceur. Zéro : elle revient. */
-	void SetTurnLook(const FVector2D& Turn) { TurnLookTarget = Turn; }
+	/** Virage en cours, de -1 à 1 (droite, haut) : la vue tourne un peu de ce côté, en douceur. Zéro : elle revient. Heaviness : lourdeur du vaisseau (1 = normal, 2 = deux fois plus lent). */
+	void SetTurnLook(const FVector2D& Turn, float Heaviness)
+	{
+		TurnLookTarget = Turn;
+		TurnHeaviness = Heaviness;
+	}
 
 	/** En vol, rapproche la caméra : 0 = distance de base (au sol, tourelle), 1 = vitesse rapide et plus, 2 = normale, 3 = lente. */
 	void SetCloseFollow(float Amount) { CloseFollowTarget = Amount; }
@@ -82,6 +86,7 @@ private:
 	FVector2D TurnLook = FVector2D::ZeroVector;
 	/** Gauche-droite affiché : lissé une fois de plus. */
 	float TurnLookYaw = 0.f;
+	float TurnHeaviness = 1.f;
 
 	/** Rapprochement voulu et actuel (0 à 3). */
 	float CloseFollowTarget = 0.f;

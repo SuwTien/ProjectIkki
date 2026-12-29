@@ -248,6 +248,7 @@ void UIkkiLoadoutComponent::ApplyLoadout()
 		Flight->Settings.NormalTurnRate = FlightSettings.NormalTurnRate * HandlingFactor;
 		Flight->Settings.FastTurnRate = FlightSettings.FastTurnRate * HandlingFactor;
 		Flight->Settings.BoostTurnRate = FlightSettings.BoostTurnRate * HandlingFactor;
+		Flight->Settings.TurnHeaviness = Sheet.Heaviness / 100.f;
 	}
 	if (UIkkiBoostComponent* Boost = OwningActor->FindComponentByClass<UIkkiBoostComponent>())
 	{

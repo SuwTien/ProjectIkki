@@ -203,7 +203,7 @@
 | `UIkkiLoadoutComponent` | Sur l'avion : le pilote envoie son équipement, son niveau et ses points au serveur (au départ et à chaque changement) ; le serveur garde ce qui est permis (`IkkiLoadoutCheck::Validate`) et recopie à tous ; chaque machine applique la fiche de l'avion, les points et les pièces aux composants (vol, vie, bouclier, canon, missiles, visée). `GetStatValue(Stat)` = avion + points. |
 | `FIkkiLoadout`, `IkkiLoadoutCheck` (`IkkiLoadout.h`) | Ce qui est envoyé (classe, pièces, niveau du pilote, points, compétences) et sa vérification par le serveur. |
 | `SIkkiTestButtons` | Onglet Niveau et stats : boutons d'essai (niveaux, crédits), absents des releases. |
-| `UIkkiShipSheets` (+ `FIkkiShipSheet`) | Sous-système : `Data/Fiches.csv`, une ligne par vaisseau (même Id que `Vaisseaux.csv`) : les huit stats sans point, recharge du Flux, poids, vitesse, maniabilité, soin, puis les huit coefficients (colonnes x...). **Seul endroit** qui calcule une stat : avion + points x valeur d'un point x coefficient. |
+| `UIkkiShipSheets` (+ `FIkkiShipSheet`) | Sous-système : `Data/Fiches.csv`, une ligne par vaisseau (même Id que `Vaisseaux.csv`) : les huit stats sans point, recharge du Flux, poids, vitesse, maniabilité, soin, puis les huit coefficients (colonnes x...) et la lourdeur du virage (`Lourdeur`, visuel seulement : roulis, nez et caméra). **Seul endroit** qui calcule une stat : avion + points x valeur d'un point x coefficient. |
 | `IkkiShipSheetInfo` (`UI/Inventory/`) | La fiche en lignes de texte, pour la fiche au survol. En grand : `IkkiStatComparison`. |
 
 ### Supply/ (étape 30 : usure et ravitaillement)

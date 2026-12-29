@@ -8,7 +8,7 @@ DEFINE_LOG_CATEGORY_STATIC(LogIkkiShipSheets, Log, All);
 
 namespace
 {
-	/** Colonnes de Fiches.csv : l'Id, les huit stats (ordre de EIkkiStat), le vol et le soin, puis les huit coefficients. */
+	/** Colonnes de Fiches.csv : l'Id, les huit stats (ordre de EIkkiStat), le vol et le soin, puis les huit coefficients et la lourdeur. */
 	enum ESheetColumn : int32
 	{
 		SheetColId,
@@ -18,10 +18,11 @@ namespace
 		SheetColSpeed,
 		SheetColHandling,
 		SheetColHealing,
-		SheetColFirstCoefficient
+		SheetColFirstCoefficient,
+		SheetColHeaviness = SheetColFirstCoefficient + IkkiStatCount
 	};
 
-	/** Poids, vitesse et maniabilité : jamais à zéro, l'avion ne volerait plus. */
+	/** Poids, vitesse, maniabilité et lourdeur : jamais à zéro, l'avion ne volerait plus. */
 	constexpr float SheetMinPercent = 10.f;
 
 	/** Remplace la valeur par défaut si la case est remplie. */
@@ -57,10 +58,12 @@ void UIkkiShipSheets::Initialize(FSubsystemCollectionBase& Collection)
 		ReadSheetField(Fields, SheetColSpeed, Sheet.Speed);
 		ReadSheetField(Fields, SheetColHandling, Sheet.Handling);
 		ReadSheetField(Fields, SheetColHealing, Sheet.Healing);
+		ReadSheetField(Fields, SheetColHeaviness, Sheet.Heaviness);
 		Sheet.FluxRecharge = FMath::Max(0.f, Sheet.FluxRecharge);
 		Sheet.Weight = FMath::Max(SheetMinPercent, Sheet.Weight);
 		Sheet.Speed = FMath::Max(SheetMinPercent, Sheet.Speed);
 		Sheet.Handling = FMath::Max(SheetMinPercent, Sheet.Handling);
+		Sheet.Heaviness = FMath::Max(SheetMinPercent, Sheet.Heaviness);
 		Sheets.Add(FName(*Fields[SheetColId]), Sheet);
 	}
 	UE_LOG(LogIkkiShipSheets, Log, TEXT("%d fiches d'avion lues"), Sheets.Num());
