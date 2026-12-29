@@ -39,8 +39,11 @@ public:
 		TurnHeaviness = Heaviness;
 	}
 
-	/** En vol, rapproche la caméra : 0 = distance de base (au sol, tourelle), 1 = vitesse rapide et plus, 2 = normale, 3 = lente. */
-	void SetCloseFollow(float Amount) { CloseFollowTarget = Amount; }
+	/** En vol : distance de la caméra selon la vitesse réelle de l'avion, en cm/s (CloseFollowBySpeed). */
+	void SetFlightSpeed(float Speed);
+
+	/** Au sol, en tourelle : distance de base. */
+	void ClearFlightSpeed() { CloseFollowTarget = 0.f; }
 
 	/** Mode tourelle : la caméra regarde dans cette direction du monde, sans suivre le nez de l'avion. Inactif : retour en vue normale. */
 	void SetFreeView(bool bActive, const FRotator& WorldRotation);
@@ -88,7 +91,7 @@ private:
 	float TurnLookYaw = 0.f;
 	float TurnHeaviness = 1.f;
 
-	/** Rapprochement voulu et actuel (0 à 3). */
+	/** Rapprochement voulu et actuel, en cm. */
 	float CloseFollowTarget = 0.f;
 	float CloseFollow = 0.f;
 

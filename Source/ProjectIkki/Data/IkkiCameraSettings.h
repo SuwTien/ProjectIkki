@@ -75,17 +75,12 @@ struct PROJECTIKKI_API FIkkiCameraSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Camera")
 	float TurnLookYawSmoothSpeed = 8.f;
 
-	/** En vol à vitesse normale, la caméra est plus proche de l'avion, en cm. Entre deux vitesses, l'écart glisse de l'un à l'autre. */
+	/**
+	 * En vol, la caméra est plus proche de l'avion selon sa vitesse réelle : X = vitesse en cm/s, Y = rapprochement en cm, de la plus lente à la plus rapide.
+	 * Entre deux points, elle glisse de l'un à l'autre. Au-delà du dernier, elle s'éloigne encore par son retard de position, qui suit la vitesse.
+	 */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Camera")
-	float CloseFollowDistance = 600.f;
-
-	/** La même chose à vitesse rapide et en boost. */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Camera")
-	float FastCloseFollowDistance = 250.f;
-
-	/** La même chose à vitesse lente. */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Camera")
-	float SlowCloseFollowDistance = 700.f;
+	TArray<FVector2D> CloseFollowBySpeed = { { 0.0, 800.0 }, { 2500.0, 700.0 }, { 5000.0, 600.0 }, { 9000.0, 250.0 } };
 
 	/** Rapidité de ce rapprochement (plus petit = plus progressif). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Camera")

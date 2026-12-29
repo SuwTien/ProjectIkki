@@ -130,7 +130,7 @@ void UIkkiFlightComponent::TickComponent(float DeltaTime, ELevelTick TickType, F
 	if (UIkkiCameraComponent* Camera = CameraControl.Get())
 	{
 		Camera->SetTurnLook(FVector2D::ZeroVector, Settings.TurnHeaviness);
-		Camera->SetCloseFollow(0.f);
+		Camera->ClearFlightSpeed();
 		Camera->SetReverseFollow(false);
 	}
 
@@ -151,10 +151,7 @@ void UIkkiFlightComponent::TickComponent(float DeltaTime, ELevelTick TickType, F
 
 	if (UIkkiCameraComponent* Camera = CameraControl.Get())
 	{
-		const float Pace = FMath::Abs(Speed);
-		Camera->SetCloseFollow(Pace < Settings.NormalSpeed
-			? FMath::GetMappedRangeValueClamped(FVector2D(Settings.SlowSpeed, Settings.NormalSpeed), FVector2D(3.f, 2.f), Pace)
-			: FMath::GetMappedRangeValueClamped(FVector2D(Settings.NormalSpeed, Settings.FastSpeed), FVector2D(2.f, 1.f), Pace));
+		Camera->SetFlightSpeed(FMath::Abs(Speed));
 	}
 
 	FIkkiFormationStep Step;

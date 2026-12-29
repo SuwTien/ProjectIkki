@@ -150,9 +150,28 @@ void UIkkiCameraComponent::UpdateTurnLook(float DeltaTime)
 
 float UIkkiCameraComponent::GetFollowLength() const
 {
-	const float Steps[] = { 0.f, Settings.FastCloseFollowDistance, Settings.CloseFollowDistance, Settings.SlowCloseFollowDistance };
-	const int32 Step = FMath::Clamp(FMath::FloorToInt32(CloseFollow), 0, 2);
-	return NormalArmLength - FMath::Lerp(Steps[Step], Steps[Step + 1], CloseFollow - Step);
+	return NormalArmLength - CloseFollow;
+}
+
+void UIkkiCameraComponent::SetFlightSpeed(float Speed)
+{
+	const TArray<FVector2D>& Points = Settings.CloseFollowBySpeed;
+	if (Points.IsEmpty())
+	{
+		CloseFollowTarget = 0.f;
+		return;
+	}
+	CloseFollowTarget = static_cast<float>(Points.Last().Y);
+	for (int32 Index = 1; Index < Points.Num(); ++Index)
+	{
+		const FVector2D& From = Points[Index - 1];
+		const FVector2D& To = Points[Index];
+		if (Speed < To.X)
+		{
+			CloseFollowTarget = static_cast<float>(FMath::GetMappedRangeValueClamped(FVector2D(From.X, To.X), FVector2D(From.Y, To.Y), static_cast<double>(Speed)));
+			return;
+		}
+	}
 }
 
 void UIkkiCameraComponent::UpdateGroundLift(float DeltaTime)
