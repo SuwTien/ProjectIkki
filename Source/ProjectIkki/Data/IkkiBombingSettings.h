@@ -9,9 +9,10 @@ struct PROJECTIKKI_API FIkkiBombingSettings
 {
 	GENERATED_BODY()
 
-	/** Bombardement au sol : angle de chute sous l'horizon, en degrés, toujours le même quelle que soit la position de l'avion (Ced). */
+	/** Bombardement au sol : angle de chute sous l'horizon, en degrés, toujours le même quelle que soit la position de l'avion (Ced).
+	 * Assez plat pour que la salve reste visible devant l'avion ; plus il est plat, plus il faut voler bas pour toucher le sol avant la fin de la portée. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bombardement")
-	float GroundAngle = 60.f;
+	float GroundAngle = 20.f;
 
 	/** Rayon de la zone couverte au bout de la portée du missile monté, en cm : la salve s'ouvre en cône jusque-là. Petite, pas dispersée (Ced). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bombardement")
