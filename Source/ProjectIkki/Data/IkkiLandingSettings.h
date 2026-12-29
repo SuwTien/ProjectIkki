@@ -42,7 +42,7 @@ struct PROJECTIKKI_API FIkkiLandingSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Decollage")
 	float VerticalTakeOffHeight = 5000.f;
 
-	/** Au sol : vitesse en avant (Z), en arrière (S) et sur le côté (Q, D), et accélération. */
+	/** Au sol : vitesse en avant (Z), en arrière (S) et sur le côté (Q, D), et accélération. En avant, le Tank prend plutôt la vitesse normale de son moteur. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Sol")
 	float ForwardSpeed = 3000.f;
 

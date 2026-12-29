@@ -23,8 +23,8 @@ public:
 	void Turn(float Degrees) { Yaw = FRotator::NormalizeAxis(Yaw + Degrees); }
 	float GetYaw() const { return Yaw; }
 
-	/** Input : avant (X) et droite (Y), de -1 à 1. Belly : distance du centre au dessous du modèle. Bounds : pad à ne pas quitter (nul = libre). */
-	FIkkiLandingStep Advance(const AActor& Actor, const FIkkiLandingSettings& Settings, const FVector2D& Input, float Belly, const AIkkiLandingPad* Bounds, float DeltaTime);
+	/** Wanted : vitesse voulue vers l'avant (X) et la droite (Y), en cm/s. Belly : distance du centre au dessous du modèle. Bounds : pad à ne pas quitter (nul = libre). */
+	FIkkiLandingStep Advance(const AActor& Actor, const FIkkiLandingSettings& Settings, const FVector2D& Wanted, float Belly, const AIkkiLandingPad* Bounds, float DeltaTime);
 
 private:
 	/** Retire du déplacement ce qui entrerait dans un mur. */

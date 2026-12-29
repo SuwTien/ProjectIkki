@@ -251,23 +251,31 @@ FIkkiLandingStep UIkkiLandingComponent::DriveOnGround(float DeltaTime)
 	View.X = FMath::FInterpTo(View.X, 0.0, DeltaTime, Settings.SlopeInterpSpeed);
 
 	// En mode tourelle, il ne bouge pas : la souris tourne le canon.
-	FVector2D Input = FVector2D::ZeroVector;
+	FVector2D Wanted = FVector2D::ZeroVector;
 	if (!UIkkiTurretComponent::IsTurretOn(GetOwner()))
 	{
 		Drive.Turn(Turn);
 		const EIkkiThrottle Throttle = Flight->GetThrottle();
-		Input.X = Throttle == EIkkiThrottle::Fast ? 1.0 : (Throttle == EIkkiThrottle::Slow ? -1.0 : 0.0);
+		if (Throttle == EIkkiThrottle::Fast)
+		{
+			// Le Tank avance à la vitesse normale de son moteur (fiche de l'avion et bonus des pièces compris).
+			Wanted.X = IsTank() ? Flight->Settings.NormalSpeed : Settings.ForwardSpeed;
+		}
+		else if (Throttle == EIkkiThrottle::Slow)
+		{
+			Wanted.X = -Settings.BackwardSpeed;
+		}
 		const UIkkiStrafeComponent* Strafe = GetOwner()->FindComponentByClass<UIkkiStrafeComponent>();
-		Input.Y = Strafe ? Strafe->GetInput() : 0.0;
+		Wanted.Y = Strafe ? Strafe->GetInput() * Settings.SideSpeed : 0.0;
 	}
 	// Seul le Tank peut quitter le pad ; les autres y roulent doucement.
 	const AIkkiLandingPad* Bounds = nullptr;
 	if (!IsTank())
 	{
 		Bounds = AIkkiLandingPad::FindUnder(GetWorld(), GetOwner()->GetActorLocation(), Settings.MaxHeight);
-		Input *= Settings.PadSpeedFactor;
+		Wanted *= Settings.PadSpeedFactor;
 	}
-	return Drive.Advance(*GetOwner(), Settings, Input, GetBelly(), Bounds, DeltaTime);
+	return Drive.Advance(*GetOwner(), Settings, Wanted, GetBelly(), Bounds, DeltaTime);
 }
 
 FIkkiLandingStep UIkkiLandingComponent::FollowPath(float DeltaTime)

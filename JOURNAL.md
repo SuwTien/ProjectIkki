@@ -720,6 +720,7 @@
 - Connu : si le chef d'une formation se pose, les avions accrochés à lui le suivent jusqu'au sol ; G pour se décrocher.
 - Ced (12h57), après essai du Tank : « pas mal du tout, j'aime beaucoup ». Il hésite à tourner avec des touches au lieu du strafe ; on garde comme ça pour l'instant.
 - Ced (13h00) : les autres avions devraient pouvoir bouger aussi sur le pad. Fait : mêmes commandes que le Tank, mais ils s'arrêtent au bord du pad (choix de Claude), et assez lentement (Ced) : 32 km/h en avant (`PadSpeedFactor`).
+- Ced (13h03) : au sol, le Tank avance à la vitesse normale de son moteur (au lieu de 108 km/h pour tous). Recul et côtés inchangés (54 km/h).
 
 ## Caméra qui accompagne les virages (29/12/2026, à tester par Ced)
 - Demandé par Ced (12h59) : la caméra reste fixe vers l'avion ; une petite rotation du côté où on tourne, haut, bas, gauche, droite, progressive et pas violente.
