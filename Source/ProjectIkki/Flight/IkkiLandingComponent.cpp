@@ -1,7 +1,6 @@
 #include "Flight/IkkiLandingComponent.h"
 
 #include "Camera/IkkiCameraComponent.h"
-#include "Combat/IkkiTurretComponent.h"
 #include "Engine/HitResult.h"
 #include "Flight/IkkiFlightComponent.h"
 #include "Flight/IkkiGroundQuery.h"
@@ -9,7 +8,6 @@
 #include "Flight/IkkiHullComponent.h"
 #include "Flight/IkkiManeuverComponent.h"
 #include "Flight/IkkiRollComponent.h"
-#include "Flight/IkkiStrafeComponent.h"
 #include "Formation/IkkiFormationFlightComponent.h"
 #include "GameFramework/Pawn.h"
 #include "Inventory/IkkiLoadoutComponent.h"
@@ -23,8 +21,6 @@ namespace
 	constexpr float LandingClearRadius = 250.f;
 	/** Pendant la descente, une petite sphère cherche le premier contact, en cm. */
 	constexpr float LandingContactRadius = 40.f;
-	/** Rotation au sol gardée en réserve quand la souris va plus vite que lui, en degrés. */
-	constexpr float LandingMaxPendingTurn = 45.f;
 }
 
 void UIkkiLandingComponent::BeginPlay()
@@ -194,6 +190,12 @@ void UIkkiLandingComponent::Touchdown()
 {
 	Phase = EPhase::Landed;
 	Drive.Enter(GetHeading());
+	if (Camera.IsValid() && !IsTank())
+	{
+		// À partir d'ici la vue ne suit plus le nez : elle garde la direction affichée.
+		const FRotator Shown = Camera->GetViewRotation();
+		View = FVector2D(Shown.Yaw, FMath::Clamp(FRotator::NormalizeAxis(Shown.Pitch), Settings.MinViewPitch, Settings.MaxViewPitch));
+	}
 	if (AIkkiLandingPad::IsParkedOnPad(*GetOwner()))
 	{
 		OnLandedOnPad.ExecuteIfBound();
@@ -208,6 +210,11 @@ void UIkkiLandingComponent::LeaveGround()
 	if (Camera.IsValid())
 	{
 		Camera->SetGroundView(false);
+		if (bWorldView)
+		{
+			Camera->SetFreeView(false, FRotator::ZeroRotator);
+			bWorldView = false;
+		}
 		Camera->SetAimOffset(false, FVector2D::ZeroVector);
 	}
 }
@@ -220,54 +227,10 @@ void UIkkiLandingComponent::Cancel()
 	}
 }
 
-void UIkkiLandingComponent::AddLookInput(const FVector2D& MouseDelta)
-{
-	const FVector2D Degrees = MouseDelta * Settings.MouseSensitivity;
-	View.Y = FMath::Clamp(View.Y + Degrees.Y, static_cast<double>(Settings.MinViewPitch), static_cast<double>(Settings.MaxViewPitch));
-	if (IsLanded())
-	{
-		PendingTurn = FMath::Clamp(PendingTurn + static_cast<float>(Degrees.X), -LandingMaxPendingTurn, LandingMaxPendingTurn);
-	}
-	else
-	{
-		View.X = FMath::Clamp(View.X + Degrees.X, -180.0, 180.0);
-	}
-}
-
 FIkkiLandingStep UIkkiLandingComponent::Advance(float DeltaTime)
 {
-	if (Camera.IsValid())
-	{
-		Camera->SetAimOffset(true, View);
-	}
+	UpdateCamera();
 	return IsLanded() ? DriveOnGround(DeltaTime) : FollowPath(DeltaTime);
-}
-
-FIkkiLandingStep UIkkiLandingComponent::DriveOnGround(float DeltaTime)
-{
-	const float Turn = FMath::Clamp(PendingTurn, -Settings.TurnRate * DeltaTime, Settings.TurnRate * DeltaTime);
-	PendingTurn -= Turn;
-	// La vue prise pendant la descente revient derrière l'avion : ensuite, la souris le tourne lui.
-	View.X = FMath::FInterpTo(View.X, 0.0, DeltaTime, Settings.SlopeInterpSpeed);
-
-	// En mode tourelle, il ne bouge pas : la souris tourne le canon.
-	FVector2D Input = FVector2D::ZeroVector;
-	if (!UIkkiTurretComponent::IsTurretOn(GetOwner()))
-	{
-		Drive.Turn(Turn);
-		const EIkkiThrottle Throttle = Flight->GetThrottle();
-		Input.X = Throttle == EIkkiThrottle::Fast ? 1.0 : (Throttle == EIkkiThrottle::Slow ? -1.0 : 0.0);
-		const UIkkiStrafeComponent* Strafe = GetOwner()->FindComponentByClass<UIkkiStrafeComponent>();
-		Input.Y = Strafe ? Strafe->GetInput() : 0.0;
-	}
-	// Seul le Tank peut quitter le pad ; les autres y roulent doucement.
-	const AIkkiLandingPad* Bounds = nullptr;
-	if (!IsTank())
-	{
-		Bounds = AIkkiLandingPad::FindUnder(GetWorld(), GetOwner()->GetActorLocation(), Settings.MaxHeight);
-		Input *= Settings.PadSpeedFactor;
-	}
-	return Drive.Advance(*GetOwner(), Settings, Input, GetBelly(), Bounds, DeltaTime);
 }
 
 FIkkiLandingStep UIkkiLandingComponent::FollowPath(float DeltaTime)
@@ -327,7 +290,7 @@ FString UIkkiLandingComponent::GetHint() const
 {
 	if (IsLanded())
 	{
-		FString Hint = TEXT("C : d\u00E9coller   Z S Q D : rouler");
+		FString Hint = IsTank() ? TEXT("C : d\u00E9coller   Z S Q D : rouler") : TEXT("C : d\u00E9coller   Z S : rouler   Q D : tourner   Souris : regarder");
 		if (IsLandedOnPad())
 		{
 			Hint += TEXT("   E : ravitailler   I : changer ses pi\u00E8ces");

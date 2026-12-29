@@ -719,7 +719,11 @@
 - Choix de Claude, provisoires (`FIkkiLandingSettings`, `Data/Pads.csv`) : pads de 120 x 80 m, à 200 m environ de chaque portail (deux dans la Vallée verte, un dans le Canyon rouge) ; on se pose depuis 400 m de haut au plus ; les hybrides avec Tank se posent partout aussi. Tank au sol : Z avance (108 km/h), S recule, Q et D glissent sur le côté, la souris le tourne ; il épouse la pente, ne grimpe pas au-delà de 50° et tombe s'il roule dans le vide. Boost, tonneau, manœuvres et formation coupés au sol. Les armes et le mode tourelle marchent ; en mode tourelle, le Tank ne roule plus.
 - Connu : si le chef d'une formation se pose, les avions accrochés à lui le suivent jusqu'au sol ; G pour se décrocher.
 - Ced (12h57), après essai du Tank : « pas mal du tout, j'aime beaucoup ». Il hésite à tourner avec des touches au lieu du strafe ; on garde comme ça pour l'instant.
-- Ced (13h00) : les autres avions devraient pouvoir bouger aussi sur le pad. Fait : mêmes commandes que le Tank, mais ils s'arrêtent au bord du pad (choix de Claude), et assez lentement (Ced) : 32 km/h en avant (`PadSpeedFactor`).
+- Ced (13h00) : les autres avions devraient pouvoir bouger aussi sur le pad. Fait : mêmes commandes que le Tank, mais ils s'arrêtent au bord du pad (choix de Claude), et assez lentement (Ced) : 32 km/h en avant (`PadForwardSpeed`).
+- Ced (13h03) : au sol, le Tank avance à la vitesse normale de son moteur (au lieu de 108 km/h pour tous). Recul et côtés inchangés (54 km/h).
+- Ced (13h04) : sur le pad, les vaisseaux classiques avancent et reculent avec Z et S et tournent avec Q et D (pas de strafe) ; la souris bouge la caméra à 360° sans bouger l'avion. Le Tank garde ses commandes. Choix de Claude : 90°/s.
+- Ced (13h08), après essai : « c'est très bien, j'aime beaucoup, impeccable ». Demande : posés, seuls les Tanks peuvent tirer. Fait : canon, missiles et bombardements coupés pour les autres (`AreWeaponsOff`) ; leurs compétences de soin et de bonus marchent encore.
+- Ced (13h17), après essai : « ça marche très bien comme on voulait ». Deux retouches de caméra : posé, elle reste au-dessus de l'avion (Tank compris) même quand on regarde vers le ciel (`GroundExtraHeight`) ; sur un pad, elle garde sa direction quand l'avion tourne avec Q et D.
 
 ## Caméra qui accompagne les virages (29/12/2026, à tester par Ced)
 - Demandé par Ced (12h59) : la caméra reste fixe vers l'avion ; une petite rotation du côté où on tourne, haut, bas, gauche, droite, progressive et pas violente.

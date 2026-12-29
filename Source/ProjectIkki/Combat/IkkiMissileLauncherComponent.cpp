@@ -7,6 +7,7 @@
 #include "Combat/IkkiTurretComponent.h"
 #include "Core/IkkiNetLibrary.h"
 #include "Engine/World.h"
+#include "Flight/IkkiLandingComponent.h"
 #include "GameFramework/Pawn.h"
 #include "Skills/IkkiSkillComponent.h"
 
@@ -34,6 +35,10 @@ void UIkkiMissileLauncherComponent::TickComponent(float DeltaTime, ELevelTick Ti
 {
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
 	CooldownLeft = FMath::Max(0.f, CooldownLeft - DeltaTime);
+	if (VolleysLeft > 0 && UIkkiLandingComponent::AreWeaponsOff(GetOwner()))
+	{
+		VolleysLeft = 0; // Posé avant la fin de la série.
+	}
 	if (VolleysLeft > 0)
 	{
 		VolleyDelayLeft -= DeltaTime;
@@ -48,7 +53,7 @@ void UIkkiMissileLauncherComponent::TickComponent(float DeltaTime, ELevelTick Ti
 
 void UIkkiMissileLauncherComponent::Fire()
 {
-	if (CooldownLeft > 0.f || Ammo.IsEmpty())
+	if (CooldownLeft > 0.f || Ammo.IsEmpty() || UIkkiLandingComponent::AreWeaponsOff(GetOwner()))
 	{
 		return;
 	}

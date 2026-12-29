@@ -48,13 +48,12 @@ FVector FIkkiGroundDrive::LimitByWalls(const AActor& Actor, const FIkkiLandingSe
 	return bCorner ? FVector::ZeroVector : Allowed;
 }
 
-FIkkiLandingStep FIkkiGroundDrive::Advance(const AActor& Actor, const FIkkiLandingSettings& Settings, const FVector2D& Input, float Belly, const AIkkiLandingPad* Bounds, float DeltaTime)
+FIkkiLandingStep FIkkiGroundDrive::Advance(const AActor& Actor, const FIkkiLandingSettings& Settings, const FVector2D& Wanted, float Belly, const AIkkiLandingPad* Bounds, float DeltaTime)
 {
 	const FVector Current = Actor.GetActorLocation();
 	const FRotator Heading(0.f, Yaw, 0.f);
-	const FVector Wanted = Heading.Vector() * Input.X * (Input.X >= 0.0 ? Settings.ForwardSpeed : Settings.BackwardSpeed)
-		+ FRotationMatrix(Heading).GetUnitAxis(EAxis::Y) * Input.Y * Settings.SideSpeed;
-	Velocity = FMath::VInterpConstantTo(Velocity, Wanted, DeltaTime, Settings.GroundAcceleration);
+	const FVector Target = Heading.Vector() * Wanted.X + FRotationMatrix(Heading).GetUnitAxis(EAxis::Y) * Wanted.Y;
+	Velocity = FMath::VInterpConstantTo(Velocity, Target, DeltaTime, Settings.GroundAcceleration);
 
 	FVector Delta = Velocity * DeltaTime;
 	if (!Delta.IsNearlyZero())

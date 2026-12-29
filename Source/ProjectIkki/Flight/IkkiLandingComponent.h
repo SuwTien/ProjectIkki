@@ -46,7 +46,10 @@ public:
 	/** Pareil pour n'importe quel acteur : on peut y ravitailler et changer ses pièces. */
 	static bool IsOnPad(const AActor* Actor);
 
-	/** Mouvement brut de la souris, quand IsActive : tourne l'avion posé, ou la vue. */
+	/** Armes coupées : avion posé qui n'est pas un Tank. Su par la machine du pilote seulement, celle qui tire. */
+	static bool AreWeaponsOff(const AActor* Actor);
+
+	/** Mouvement brut de la souris, quand IsActive : tourne le Tank posé, sinon la vue. */
 	void AddLookInput(const FVector2D& MouseDelta);
 
 	/** Place de l'avion à cette image. Appelé une fois par image par le vol, seulement si IsActive. */
@@ -78,8 +81,18 @@ private:
 	void TakeOff(const FVector& Velocity);
 	void Touchdown();
 	FIkkiLandingStep FollowPath(float DeltaTime);
-	/** Au sol : touches et souris, puis FIkkiGroundDrive. */
+	/** Au sol : touches et souris, puis FIkkiGroundDrive (IkkiLandingComponentGround.cpp). */
 	FIkkiLandingStep DriveOnGround(float DeltaTime);
+	/** Z, S roulent, Q, D glissent sur le côté, la souris tourne le Tank. */
+	FIkkiLandingStep DriveTank(float DeltaTime);
+	/** Les autres : Z, S roulent, Q, D tournent, la souris ne bouge que la vue. */
+	FIkkiLandingStep DriveOnPad(float DeltaTime);
+	/** Vitesse demandée par Z et S, en cm/s (négative : recule). */
+	float GetDriveSpeed(float Forward, float Backward) const;
+	/** Donne View à la caméra : par rapport au nez, ou fixe dans le monde sur un pad (sauf Tank). */
+	void UpdateCamera();
+	/** Q et D, de -1 à 1. */
+	float GetSideInput() const;
 	void LeaveGround();
 
 	bool IsTank() const;
@@ -95,9 +108,11 @@ private:
 	FVector LastVelocity = FVector::ZeroVector;
 
 	FIkkiGroundDrive Drive;
-	/** Vue par rapport au nez (droite, haut), et rotation au sol pas encore faite, en degrés. */
+	/** Vue (droite, haut) par rapport au nez, ou dans le monde pour un avion posé sur son pad ; et rotation au sol pas encore faite, en degrés. */
 	FVector2D View = FVector2D::ZeroVector;
 	float PendingTurn = 0.f;
+	/** La caméra regarde en ce moment une direction fixe du monde. */
+	bool bWorldView = false;
 
 	TWeakObjectPtr<UIkkiFlightComponent> Flight;
 	TWeakObjectPtr<UIkkiCameraComponent> Camera;
