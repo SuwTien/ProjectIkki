@@ -1,6 +1,5 @@
 #include "Skills/IkkiSkillComponent.h"
 
-#include "Combat/IkkiBombingComponent.h"
 #include "Combat/IkkiHealthComponent.h"
 #include "Core/IkkiPlayerState.h"
 #include "Engine/GameInstance.h"
@@ -91,6 +90,10 @@ const FIkkiSkillDefinition* UIkkiSkillComponent::FindReadySlotSkill(int32 Index)
 	const FName SkillId = Bar->GetSlot(Loadout->GetAircraftClasses(), Index);
 	float Unused;
 	const FIkkiSkillDefinition* Skill = !SkillId.IsNone() && GetCooldownLeft(SkillId, Unused) <= 0.f ? FindOwnedSkill(SkillId) : nullptr;
+	if (Skill && Skill->IsToggle())
+	{
+		return CanToggle(*Skill) ? Skill : nullptr;
+	}
 	const UIkkiFluxComponent* FluxGauge = GetOwner()->FindComponentByClass<UIkkiFluxComponent>();
 	return Skill && (!FluxGauge || FluxGauge->GetFlux() >= Skill->FluxCost) ? Skill : nullptr;
 }
@@ -158,6 +161,10 @@ bool UIkkiSkillComponent::TryUseSkill(FName SkillId, AActor* Target)
 	{
 		return false;
 	}
+	if (Skill->IsToggle())
+	{
+		return Toggle(*Skill);
+	}
 	// Cible partie, abattue ou trop loin entre-temps : rien n'est dépensé.
 	if (!Target || !CanTarget(*GetOwner(), *Target, Skill->Target))
 	{
@@ -211,13 +218,9 @@ void UIkkiSkillComponent::Apply(const FIkkiSkillDefinition& Skill, FName SourceI
 	{
 		return; // Le mouvement est fait par la machine du pilote (UseSkill).
 	}
-	if (Skill.IsBombing())
+	if (Skill.IsToggle())
 	{
-		if (UIkkiBombingComponent* Bombing = GetOwner()->FindComponentByClass<UIkkiBombingComponent>())
-		{
-			Bombing->Launch(Skill);
-		}
-		return;
+		return; // S'active avec sa touche seulement (Toggle), pas par un groupe.
 	}
 	if (Skill.Effect == EIkkiSkillEffect::Repair)
 	{
@@ -265,6 +268,7 @@ void UIkkiSkillComponent::TickComponent(float DeltaTime, ELevelTick TickType, FA
 	RefreshTime -= DeltaTime;
 	if (RefreshTime <= 0.f)
 	{
+		DrainToggles(SkillRefreshInterval - RefreshTime);
 		RefreshTime = SkillRefreshInterval;
 		RefreshBuffs();
 	}

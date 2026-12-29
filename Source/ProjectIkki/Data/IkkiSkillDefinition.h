@@ -28,7 +28,8 @@ enum class EIkkiSkillEffect : uint8
 	/** SAUT_ARRIERE : recule de Puissance mètres pendant Durée, puis repart en avant. */
 	BackJump,
 
-	/** BOMBES_SOL : salve vers le sol, toujours au même angle : munitions du missile monté + Nombre, dégâts + Puissance % (UIkkiBombingComponent). */
+	/** BOMBES_SOL : tant qu'elle est active, chaque tir de missiles devient une salve vers le sol, toujours au même angle :
+	 *  munitions de l'arme + Nombre, dégâts + Puissance % (UIkkiBombingComponent). La colonne Flux est un coût par seconde. */
 	GroundBombs,
 	/** BOMBES_AIR : pareil, tout droit devant l'avion. */
 	AirBombs,
@@ -94,7 +95,7 @@ struct FIkkiSkillDefinition
 	/** Couleur de l'icône provisoire. */
 	FLinearColor Color = FLinearColor::White;
 	FString Description;
-	/** Flux consommé à chaque lancement (colonne Flux). */
+	/** Flux consommé à chaque lancement, ou par seconde si IsToggle (colonne Flux). */
 	float FluxCost = 0.f;
 	/** GROUPE : ids des compétences lancées ensemble (colonne Groupe, séparés par « + »), chacune au rang acheté. */
 	TArray<FName> GroupParts;
@@ -112,8 +113,10 @@ struct FIkkiSkillDefinition
 	bool FitsClass(const FString& ShipClasses) const { return IkkiClassListFits(AircraftClasses, ShipClasses); }
 	/** Vrai si l'effet est un mouvement de l'avion, fait par la machine du pilote (UIkkiManeuverComponent). */
 	bool IsManeuver() const { return Effect == EIkkiSkillEffect::HalfTurn || Effect == EIkkiSkillEffect::BackJump; }
-	/** Vrai si la compétence lâche une salve (UIkkiBombingComponent). */
+	/** Vrai si elle change les tirs de missiles en salves (UIkkiBombingComponent). */
 	bool IsBombing() const { return Effect == EIkkiSkillEffect::GroundBombs || Effect == EIkkiSkillEffect::AirBombs; }
-	/** Vrai si l'effet dure (buff) ; faux s'il est immédiat (réparation, bombardement) ou un mouvement. */
-	bool IsBuff() const { return !IsManeuver() && !IsBombing() && Effect != EIkkiSkillEffect::Repair && Effect != EIkkiSkillEffect::None; }
+	/** Vrai si on l'active et la désactive avec sa touche ; FluxCost est alors un coût par seconde. */
+	bool IsToggle() const { return IsBombing() || Effect == EIkkiSkillEffect::FreeRolls; }
+	/** Vrai si l'effet dure (buff) ; faux s'il est immédiat (réparation), un mouvement, ou s'il s'active et se désactive. */
+	bool IsBuff() const { return !IsManeuver() && !IsToggle() && Effect != EIkkiSkillEffect::Repair && Effect != EIkkiSkillEffect::None; }
 };

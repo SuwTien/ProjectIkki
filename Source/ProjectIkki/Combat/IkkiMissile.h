@@ -13,7 +13,7 @@ class UIkkiTargetableComponent;
  * Missile : avance tout droit, ou suit sa cible s'il en a une (cible ciblée au moment du tir).
  * Quand il passe assez près de la cible, un tirage dit s'il touche (IkkiHitRoll) ; un tonneau de la cible au dernier moment
  * le fait perdre (il ne touche plus personne).
- * Missile explosif (BlastRadius > 0, Bombardier et Tank) : chacun surveille seul ce qu'il croise et explose au plus près du premier
+ * Missile explosif (BlastRadius > 0 : Tank, et bombardements du Bombardier) : chacun surveille seul ce qu'il croise et explose au plus près du premier
  * ennemi passé dans son rayon, ou contre le décor (IkkiBlast). Un tonneau l'esquive, mais il continue vers les cibles suivantes.
  * Disparaît au bout de sa durée de vie
  * ou contre le décor. Garde quelques positions passées pour la traînée dessinée par le HUD.

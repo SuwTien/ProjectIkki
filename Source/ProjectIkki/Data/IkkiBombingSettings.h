@@ -3,7 +3,7 @@
 #include "CoreMinimal.h"
 #include "IkkiBombingSettings.generated.h"
 
-/** Réglages des salves des deux bombardements. Munitions et dégâts en plus, recharge : Data/Competences.csv ; le reste vient du missile monté. */
+/** Réglages des deux bombardements. Munitions et dégâts en plus, Flux par seconde : Data/Competences.csv ; le reste vient du missile monté. */
 USTRUCT(BlueprintType)
 struct PROJECTIKKI_API FIkkiBombingSettings
 {
@@ -12,6 +12,17 @@ struct PROJECTIKKI_API FIkkiBombingSettings
 	/** Bombardement au sol : angle de chute sous l'horizon, en degrés, toujours le même quelle que soit la position de l'avion (Ced). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bombardement")
 	float GroundAngle = 60.f;
+
+	/** Demi-angle du cône dans lequel la salve s'ouvre, en degrés : pas très large (Ced). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bombardement")
+	float AirConeHalfAngle = 4.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bombardement")
+	float GroundConeHalfAngle = 6.f;
+
+	/** Les deux points de départ des missiles, à cette distance de chaque côté de l'avion, en cm. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bombardement")
+	float LaunchPointOffset = 180.f;
 
 	/** Vitesse des bombes, en cm/s (en l'air : celle du missile monté). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bombardement")
@@ -23,13 +34,6 @@ struct PROJECTIKKI_API FIkkiBombingSettings
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bombardement")
 	float GroundBlastRadius = 2500.f;
-
-	/** Écart entre deux projectiles côte à côte, en cm. */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bombardement")
-	float AirSpacing = 1000.f;
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bombardement")
-	float GroundSpacing = 1500.f;
 
 	/** Durée de vie des bombes, en s : le temps d'arriver au sol même lâchées du plafond de la zone. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bombardement")

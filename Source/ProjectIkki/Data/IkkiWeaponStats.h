@@ -25,6 +25,6 @@ struct FIkkiWeaponStats
 	float Reload = 1.5f;
 	float Speed = 576.f;
 	float TurnRate = 180.f;
-	/** Missile : rayon d'explosion en m (0 = aucun) : explose seul près d'un ennemi. */
+	/** Missile : rayon d'explosion en m (0 = aucun). Non guidé : explose seul près d'un ennemi. Guidé : ne sert qu'en bombardement. */
 	float BlastRadius = 0.f;
 };

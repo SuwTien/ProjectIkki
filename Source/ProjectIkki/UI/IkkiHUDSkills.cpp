@@ -66,7 +66,8 @@ void AIkkiHUD::DrawSkillBar(const APawn& ViewedPawn)
 			float Duration = 0.f;
 			const float CooldownLeft = Skills->GetCooldownLeft(Skill->Id, Duration);
 			const float BuffLeft = Skills->GetBuffTimeLeft(Skill->Id);
-			const bool bEnoughFlux = !FluxGauge || FluxGauge->GetFlux() >= Skill->FluxCost;
+			const bool bToggledOn = Skills->IsToggledOn(Skill->Id);
+			const bool bEnoughFlux = bToggledOn || !FluxGauge || FluxGauge->GetFlux() >= Skill->FluxCost;
 			const bool bReady = Rank > 0 && bEnoughFlux && CooldownLeft <= 0.f;
 
 			// Prête : image et trait à pleine couleur. Pas achetée, en recharge ou pas assez de Flux : éteinte.
@@ -102,10 +103,10 @@ void AIkkiHUD::DrawSkillBar(const APawn& ViewedPawn)
 				Paint.Rect(Corner + FVector2D(4.f, 4.f), FVector2D(HudSkillSize - 8.f, Covered), IkkiUiStyle::Background().CopyWithNewOpacity(0.75f));
 				DrawInSkillBox(Paint, Corner, FString::FromInt(FMath::CeilToInt(CooldownLeft)), 17.f, FLinearColor::White);
 			}
-			// Temps restant du buff, à la place des lettres.
+			// Temps restant du buff, ou compétence en marche, à la place des lettres.
 			if (BuffLeft > 0.f)
 			{
-				Paint.Text(FString::Printf(TEXT("%d s"), FMath::CeilToInt(BuffLeft)), LabelPosition, TinyFont, FLinearColor::White, 1.f);
+				Paint.Text(bToggledOn ? FString(TEXT("ON")) : FString::Printf(TEXT("%d s"), FMath::CeilToInt(BuffLeft)), LabelPosition, TinyFont, FLinearColor::White, 1.f);
 			}
 		}
 		Paint.Text(SIkkiSkillSlot::GetKeyText(Index).ToString(), Corner + FVector2D(6.f, 2.f), TinyFont, IkkiUiStyle::Accent());

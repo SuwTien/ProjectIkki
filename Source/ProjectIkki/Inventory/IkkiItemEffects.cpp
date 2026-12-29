@@ -163,7 +163,7 @@ TArray<FIkkiItemEffect> IkkiItemEffects::GetEffects(const FIkkiItemDefinition& I
 		Effects.Add(MakeImproved({ TEXT("Angle d'acquisition"), Item.Weapon.Angle, TEXT("\u00B0") }, EIkkiBonusStat::Angle));
 		if (Item.Weapon.BlastRadius > 0.f)
 		{
-			Effects.Add({ TEXT("Rayon d'explosion"), Item.Weapon.BlastRadius, TEXT("m") });
+			Effects.Add({ bGuided ? TEXT("Explosion en bombardement") : TEXT("Rayon d'explosion"), Item.Weapon.BlastRadius, TEXT("m") });
 		}
 		return Effects;
 	}

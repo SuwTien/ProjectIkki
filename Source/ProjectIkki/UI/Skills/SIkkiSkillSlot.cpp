@@ -119,8 +119,15 @@ TOptional<FIkkiInfoCard> SIkkiSkillSlot::MakeInfo() const
 	Info.IconName = Skill->Icon;
 	Info.IconColor = Skill->Color;
 	Info.IconLetters = GetShortName();
-	Info.Lines.Add({ TEXT("Flux"), IkkiNumberText::Make(Skill->FluxCost) });
-	Info.Lines.Add({ TEXT("Recharge"), IkkiNumberText::Make(Skill->Cooldown) + TEXT(" s") });
+	Info.Lines.Add({ TEXT("Flux"), IkkiNumberText::Make(Skill->FluxCost) + (Skill->IsToggle() ? TEXT(" /s") : TEXT("")) });
+	if (Skill->IsToggle())
+	{
+		Info.Lines.Add({ TEXT("Touche"), TEXT("active / d\u00E9sactive") });
+	}
+	else
+	{
+		Info.Lines.Add({ TEXT("Recharge"), IkkiNumberText::Make(Skill->Cooldown) + TEXT(" s") });
+	}
 	Info.Description = Skill->Description;
 	Info.Notes.Add({ UIkkiSkillCatalog::GetEffectText(*Skill), IkkiUiStyle::Gain() });
 	Info.Notes.Add({ IsBarSlot() ? TEXT("Clic droit : retirer de la barre") : TEXT("Glisser sur la barre (touches 1 \u00E0 0)") });

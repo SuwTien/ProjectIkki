@@ -1,6 +1,7 @@
 #include "Combat/IkkiMissileLauncherComponent.h"
 
 #include "Combat/IkkiAimComponent.h"
+#include "Combat/IkkiBombingComponent.h"
 #include "Combat/IkkiMissile.h"
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
@@ -56,11 +57,25 @@ void UIkkiMissileLauncherComponent::Fire()
 
 void UIkkiMissileLauncherComponent::FireVolley()
 {
+	// Bombardement actif : seules les munitions de l'arme sortent de la réserve, celles de la compétence sont en plus.
+	UIkkiBombingComponent* Bombing = GetOwner()->FindComponentByClass<UIkkiBombingComponent>();
+	if (Bombing && !Ammo.IsEmpty() && Bombing->TryFire())
+	{
+		for (int32 Round = 0; Round < Settings.Rounds && Ammo.TryUse(); ++Round)
+		{
+		}
+		return;
+	}
 	for (int32 Round = 0; Round < Settings.Rounds && Ammo.TryUse(); ++Round)
 	{
 		// Côte à côte, centrés sous l'avion.
 		LaunchMissile((Round - (Settings.Rounds - 1) * 0.5f) * MissileSpacing);
 	}
+}
+
+FVector UIkkiMissileLauncherComponent::GetLaunchPoint(const FTransform& Pose, float SideOffset)
+{
+	return Pose.GetLocation() + Pose.GetUnitAxis(EAxis::X) * 350.f - Pose.GetUnitAxis(EAxis::Z) * 80.f + Pose.GetUnitAxis(EAxis::Y) * SideOffset;
 }
 
 void UIkkiMissileLauncherComponent::LaunchMissile(float SideOffset)
@@ -71,12 +86,15 @@ void UIkkiMissileLauncherComponent::LaunchMissile(float SideOffset)
 		return;
 	}
 	const FVector Forward = OwningActor->GetActorForwardVector();
-	const FVector Start = OwningActor->GetActorLocation() + Forward * 350.f - OwningActor->GetActorUpVector() * 80.f
-		+ OwningActor->GetActorRightVector() * SideOffset;
+	const FVector Start = GetLaunchPoint(OwningActor->GetActorTransform(), SideOffset);
 
 	// Attaque de l'arme, de l'avion et des buffs : dégâts en plus.
 	FIkkiMissileSettings ShotSettings = Settings;
 	ShotSettings.Damage = UIkkiSkillComponent::GetBuffStats(OwningActor).GetDamage(Settings.Damage, Settings.AttackBonus);
+	if (ShotSettings.TurnRate > 0.f)
+	{
+		ShotSettings.BlastRadius = 0.f; // Missile guidé (Bombardier compris) : un impact normal sur sa cible ; son explosion sert aux bombardements.
+	}
 
 	// Comme le canon : guidé seulement si la cible verrouillée est dans l'angle d'acquisition et à portée au moment du tir.
 	const bool bGuided = CanGuideToLockedTarget();

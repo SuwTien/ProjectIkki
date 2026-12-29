@@ -649,3 +649,12 @@
 - Choix de Claude, provisoires (`FIkkiBombingSettings`) : chute à 60° sous l'horizon dans le cap de l'avion ; projectiles côte à côte, 10 m d'écart en l'air et 15 m au sol ; rayon du missile monté en l'air (15 m), 25 m au sol. La salve part dès l'appui sur la touche, sans « armer » la compétence (idée du 20/12, CONCEPTION.md section 4).
 - En ligne, les salves blessent les mobs même lancées par un joueur qui a rejoint la partie, et tout le monde les voit. Rien n'a été essayé à deux.
 - Ced (01h29) : toutes les armes de Bombardier passent en 2 x 2 (« bam, bam ») : deux tirs de deux missiles à chaque appui. Fait pour ses deux missiles dans `Missiles.csv` ; son canon est celui du Chasseur et du Support, pas touché. Les dégâts par munition n'ont pas changé : un appui peut donc faire quatre fois plus de dégâts et dépense 4 missiles, à revoir à l'équilibrage. Les bombardements restent une seule salve.
+
+## Étape 38c : bombardements à activer et désactiver (29/12/2026, à tester par Ced)
+- Ced (01h37 à 01h39), après essai de 38b : « pas mal du tout », mais il le voit autrement. Remplace le lancement direct de 38b.
+- Une touche active le bombardement, la même touche le désactive ; tant qu'il est actif, il consomme du Flux. Actif : le clic droit tire en bombardement, sans viser. Pas actif : les missiles du Bombardier sont des missiles normaux, il faut verrouiller et ils suivent la cible. C'est nécessaire pour le Chasseur-Bombardier, qui utilise les deux.
+- La salve part des deux points de départ des missiles de l'avion et s'ouvre en petit cône, en l'air comme vers le sol (avant : une ligne trop large).
+- Elle garde le rythme de l'arme : une arme en 2 x 2 avec un bombardement à +2 tire 4 puis 4.
+- Les missiles du Bombardier sont donc guidés dans `Missiles.csv` (virage 30 et 35, précision 75 et 80 %, comme ceux du Chasseur) ; leur colonne Explosion ne sert plus qu'en bombardement. Les roquettes du Tank ne changent pas : tout droit, explosion à proximité.
+- Choix de Claude, provisoires : +2 à +6 munitions par tir selon le niveau (donc 8 et 8 au dernier) ; 12 de Flux par seconde (la jauge du Bombardier se vide en 14 s environ) et plus de recharge ; un seul bombardement actif à la fois ; cône de 4° en l'air et 6° au sol ; seules les munitions de l'arme sortent de la réserve.
+- Ced (01h40), pour plus tard : des missiles en 4 x 1, qui avec +2 feront 4 x 3 (« bam, bam, bam, bam »), pour un long bombardement. Rien à coder : il suffira d'une ligne dans `Missiles.csv` (Tirs 4, Munitions 1).
