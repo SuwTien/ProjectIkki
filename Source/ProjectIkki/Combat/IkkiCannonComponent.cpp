@@ -72,9 +72,9 @@ void UIkkiCannonComponent::FireOnce()
 	AimComponent->GetView(ViewLocation, ViewDirection);
 	if (IsTurretOn())
 	{
-		// Tourelle : la balle part dans l'axe du canon, même s'il n'a pas fini de tourner vers le viseur.
+		// Tourelle : la balle part dans l'axe du vaisseau, même s'il n'a pas fini de tourner vers le viseur.
 		ViewLocation = GetMuzzle();
-		ViewDirection = Turret->GetCannonRotation().Vector();
+		ViewDirection = GetOwner()->GetActorForwardVector();
 	}
 
 	// Cible ciblée dans le cercle : tirage au sort (précision, réduite au-delà de la portée du canon, moins évasion). Sinon la balle se perd vers le centre de l'écran.
@@ -126,10 +126,6 @@ float UIkkiCannonComponent::GetShotDamage() const
 
 FVector UIkkiCannonComponent::GetMuzzle() const
 {
-	if (IsTurretOn())
-	{
-		return Turret->GetMuzzle();
-	}
 	return GetOwner()->GetActorLocation() + GetOwner()->GetActorForwardVector() * 300.f;
 }
 
@@ -173,9 +169,9 @@ void UIkkiCannonComponent::MulticastShot_Implementation(AActor* HitActor, FVecto
 
 bool UIkkiCannonComponent::CanHitLockedTarget() const
 {
-	if (IsTurretOn() && !Turret->IsCannonOnView())
+	if (IsTurretOn() && !Turret->IsNoseOnView())
 	{
-		return false; // Le canon tourne encore.
+		return false; // Le vaisseau tourne encore.
 	}
 	return Aim.IsValid() && Aim->IsLockedTargetInAimWithin(Aim->Settings.CannonRange, Settings.AimHalfAngle) && GetHitChanceAtLockedTarget() > 0.f;
 }

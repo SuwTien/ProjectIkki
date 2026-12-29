@@ -69,11 +69,11 @@ BOUCLIER;10;Bouclier;T;BOUCLIER;250;40;40;40C0E0;Un bouclier absorbe les dégât
 BOUCLIER;20;Bouclier;T;BOUCLIER;350;40;40;40C0E0;Un bouclier absorbe les dégâts avant ta vie.;40;;8000;;energy-shield;;;;;
 BOUCLIER;30;Bouclier;T;BOUCLIER;450;40;40;40C0E0;Un bouclier absorbe les dégâts avant ta vie.;40;;15000;;energy-shield;;;;;
 BOUCLIER;40;Bouclier;T;BOUCLIER;600;40;40;40C0E0;Un bouclier absorbe les dégâts avant ta vie.;40;;25000;;energy-shield;;;;;
-TOURELLE_ATTAQUE;1;Mode tourelle;T;TOURELLE;20;;;E07050;Tant que c'est actif, l'avion se fige en l'air et le canon tourne à 360° en suivant la cible.;12;;400;;sentry-gun;;;;;
-TOURELLE_ATTAQUE;10;Mode tourelle;T;TOURELLE;30;;;E07050;Tant que c'est actif, l'avion se fige en l'air et le canon tourne à 360° en suivant la cible.;12;;3000;;sentry-gun;;;;;
-TOURELLE_ATTAQUE;20;Mode tourelle;T;TOURELLE;40;;;E07050;Tant que c'est actif, l'avion se fige en l'air et le canon tourne à 360° en suivant la cible.;12;;8000;;sentry-gun;;;;;
-TOURELLE_ATTAQUE;30;Mode tourelle;T;TOURELLE;50;;;E07050;Tant que c'est actif, l'avion se fige en l'air et le canon tourne à 360° en suivant la cible.;12;;15000;;sentry-gun;;;;;
-TOURELLE_ATTAQUE;40;Mode tourelle;T;TOURELLE;60;;;E07050;Tant que c'est actif, l'avion se fige en l'air et le canon tourne à 360° en suivant la cible.;12;;25000;;sentry-gun;;;;;
+TOURELLE_ATTAQUE;1;Mode tourelle;T;TOURELLE;20;;;E07050;Tant que c'est actif, l'avion se fige en l'air et pivote à 360° en suivant la cible.;12;;400;;sentry-gun;;;;;
+TOURELLE_ATTAQUE;10;Mode tourelle;T;TOURELLE;30;;;E07050;Tant que c'est actif, l'avion se fige en l'air et pivote à 360° en suivant la cible.;12;;3000;;sentry-gun;;;;;
+TOURELLE_ATTAQUE;20;Mode tourelle;T;TOURELLE;40;;;E07050;Tant que c'est actif, l'avion se fige en l'air et pivote à 360° en suivant la cible.;12;;8000;;sentry-gun;;;;;
+TOURELLE_ATTAQUE;30;Mode tourelle;T;TOURELLE;50;;;E07050;Tant que c'est actif, l'avion se fige en l'air et pivote à 360° en suivant la cible.;12;;15000;;sentry-gun;;;;;
+TOURELLE_ATTAQUE;40;Mode tourelle;T;TOURELLE;60;;;E07050;Tant que c'est actif, l'avion se fige en l'air et pivote à 360° en suivant la cible.;12;;25000;;sentry-gun;;;;;
 TOURELLE_DEFENSE;1;Tourelle de défense;T;DOME;10;15;40;50A0E0;Immobile, un dôme le protège avec ses alliés proches.;40;;400;;shield-echoes;;;;;OUI
 TOURELLE_DEFENSE;10;Tourelle de défense;T;DOME;12;16;40;50A0E0;Immobile, un dôme le protège avec ses alliés proches.;40;;3000;;shield-echoes;;;;;OUI
 TOURELLE_DEFENSE;20;Tourelle de défense;T;DOME;15;17;40;50A0E0;Immobile, un dôme le protège avec ses alliés proches.;40;;8000;;shield-echoes;;;;;OUI

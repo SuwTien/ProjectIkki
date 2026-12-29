@@ -2,7 +2,6 @@
 
 #include "Combat/IkkiMissile.h"
 #include "Combat/IkkiMissileLauncherComponent.h"
-#include "Combat/IkkiTurretComponent.h"
 #include "Core/IkkiNetLibrary.h"
 #include "Data/IkkiSkillDefinition.h"
 #include "Engine/GameInstance.h"
@@ -35,7 +34,7 @@ bool UIkkiBombingComponent::TryFire()
 	{
 		return false;
 	}
-	const FTransform Pose(UIkkiTurretComponent::GetWeaponRotation(*GetOwner()), GetOwner()->GetActorLocation());
+	const FTransform Pose(GetOwner()->GetActorQuat(), GetOwner()->GetActorLocation());
 	SpawnSalvo(*Skill, Pose);
 	if (GetOwner()->HasAuthority())
 	{

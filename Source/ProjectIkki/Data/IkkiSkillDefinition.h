@@ -41,7 +41,7 @@ enum class EIkkiSkillEffect : uint8
 	FireRateBuff,
 	/** MINES : Nombre mines lâchées derrière, Puissance dégâts chacune. */
 	Mines,
-	/** TOURELLE : tant qu'elle est active, l'avion se fige et son canon tourne à 360° en suivant la cible, dégâts du canon + Puissance %
+	/** TOURELLE : tant qu'elle est active, l'avion se fige et pivote à 360° en suivant la cible, dégâts du canon + Puissance %
 	 *  (UIkkiTurretComponent). La colonne Flux est un coût par seconde. */
 	Turret,
 	/** DOME : immobile, Puissance % de dégâts en moins pour lui et ses alliés proches pendant Durée. */

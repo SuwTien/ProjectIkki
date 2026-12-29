@@ -22,7 +22,7 @@ struct FIkkiTracer
  * Canon (clic gauche maintenu) : tire en rafale. Visée arcade : si la cible ciblée (Maj) est
  * dans le cercle de visée, chaque balle est tirée au sort (IkkiHitRoll) ; sinon elle se perd.
  * Jusqu'à la portée du canon, la précision est entière ; plus loin, elle baisse avec la distance, jusqu'à la portée canon du radar (Ced).
- * En mode tourelle (UIkkiTurretComponent), les balles partent de la tourelle et ne touchent que si elle a fini de tourner vers le viseur.
+ * En mode tourelle (UIkkiTurretComponent), les balles partent dans l'axe du vaisseau et ne touchent que s'il a fini de tourner vers le viseur.
  * Aucun calcul de trajectoire. Les traînées sont gardées pour le HUD.
  */
 UCLASS(ClassGroup = (Ikki), meta = (BlueprintSpawnableComponent))

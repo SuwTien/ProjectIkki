@@ -4,7 +4,6 @@
 #include "Combat/IkkiBombingComponent.h"
 #include "Combat/IkkiMissile.h"
 #include "Combat/IkkiTargetableComponent.h"
-#include "Combat/IkkiTurretComponent.h"
 #include "Core/IkkiNetLibrary.h"
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
@@ -86,12 +85,12 @@ FVector UIkkiMissileLauncherComponent::GetLaunchPoint(const FTransform& Pose, fl
 
 void UIkkiMissileLauncherComponent::LaunchMissile(float SideOffset)
 {
-	const FTransform Pose(UIkkiTurretComponent::GetWeaponRotation(*GetOwner()), GetOwner()->GetActorLocation());
+	const FTransform& Pose = GetOwner()->GetActorTransform();
 	const FVector Start = GetLaunchPoint(Pose, SideOffset);
 
 	// Comme le canon : la cible verrouillée ne compte que si elle est dans l'angle d'acquisition et à portée au moment du tir.
 	const UIkkiTargetableComponent* Target = CanGuideToLockedTarget() ? Aim->GetLockedTarget() : nullptr;
-	FVector Direction = Pose.GetUnitAxis(EAxis::X);
+	FVector Direction = GetOwner()->GetActorForwardVector();
 	if (Target && Settings.TurnRate <= 0.f)
 	{
 		// Non guidé : droit vers l'endroit où est la cible, sans anticiper ; sans cible, droit devant (Ced).

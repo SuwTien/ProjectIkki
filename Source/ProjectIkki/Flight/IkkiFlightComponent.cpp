@@ -306,9 +306,12 @@ void UIkkiFlightComponent::FollowFormation(const FIkkiFormationStep& Step, float
 void UIkkiFlightComponent::Hover(float DeltaTime)
 {
 	const FIkkiTurretSettings& Limits = Turret->Settings;
-	SteerCursor = FVector2D::ZeroVector; // En repartant, l'avion va tout droit.
+	SteerCursor = FVector2D::ZeroVector; // En repartant, l'avion va tout droit, là où il vise.
 	Speed = FMath::FInterpConstantTo(Speed, 0.f, DeltaTime, Limits.BrakeDeceleration);
-	Orientation = FMath::QInterpTo(Orientation, FRotator(0.f, Orientation.Rotator().Yaw, 0.f).Quaternion(), DeltaTime, Limits.LevelSpeed);
+	// Le vaisseau pivote pour viser ; son roulis se redresse en douceur.
+	FRotator Nose = Turret->GetNoseRotation();
+	Nose.Roll = FMath::FInterpTo(static_cast<float>(Orientation.Rotator().Roll), 0.f, DeltaTime, Limits.LevelSpeed);
+	Orientation = Nose.Quaternion();
 	Bank = FMath::FInterpTo(Bank, 0.f, DeltaTime, Limits.LevelSpeed);
 	VisualPitch = FMath::FInterpTo(VisualPitch, 0.f, DeltaTime, Limits.LevelSpeed);
 	ApplyRotation();

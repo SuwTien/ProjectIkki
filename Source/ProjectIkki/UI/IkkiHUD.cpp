@@ -55,7 +55,7 @@ void AIkkiHUD::DrawHUD()
 	DrawTracers(*ViewedPawn);
 	DrawMissileTrails();
 	DrawAimCircle(*ViewedPawn);
-	DrawTurretCannon(*ViewedPawn);
+	DrawTurretNose(*ViewedPawn);
 	DrawTargetMarkers(*ViewedPawn);
 	DrawRaceMarker();
 	DrawHitFeedback(); // Sous les panneaux, qui restent lisibles.
@@ -101,15 +101,15 @@ void AIkkiHUD::DrawAimCircle(const APawn& ViewedPawn)
 	DrawCross(ScreenCenter, 4.f, bOnTarget ? IkkiHudColors::Red : IkkiHudColors::Light);
 }
 
-void AIkkiHUD::DrawTurretCannon(const APawn& ViewedPawn)
+void AIkkiHUD::DrawTurretNose(const APawn& ViewedPawn)
 {
 	const UIkkiTurretComponent* Turret = ViewedPawn.FindComponentByClass<UIkkiTurretComponent>();
-	if (!Turret || !Turret->IsDeployed() || Turret->IsCannonOnView())
+	if (!Turret || !Turret->IsDeployed() || Turret->IsNoseOnView())
 	{
 		return;
 	}
-	// Direction seule, depuis la caméra : la croix rejoint le centre de l'écran quand le canon est aligné.
-	const FVector Far = PlayerOwner->PlayerCameraManager->GetCameraLocation() + Turret->GetCannonRotation().Vector() * 100000.f;
+	// Direction seule, depuis la caméra : la croix rejoint le centre de l'écran quand le vaisseau est aligné.
+	const FVector Far = PlayerOwner->PlayerCameraManager->GetCameraLocation() + Turret->GetNoseRotation().Vector() * 100000.f;
 	FVector2D OnScreen;
 	if (ProjectIfInFront(Far, OnScreen))
 	{

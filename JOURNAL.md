@@ -704,3 +704,4 @@
 - On tire toujours soi-même (clic gauche). Le canon ne touche que s'il a fini de tourner : une croix orange montre où il pointe en attendant. Les missiles partent aussi dans l'axe de la tourelle. Boost, tonneau, volte-face, saut arrière et vol en formation sont coupés pendant le mode.
 - La tourelle affichée est faite de formes simples, sans modèle 3D.
 - Ced (02h44), après essai : « vraiment pas mal du tout ». Mais il ne comprend pas la sphère qui apparaît au-dessus de l'avion : c'était le socle provisoire de la tourelle. Retirée, il ne reste que le canon.
+- Ced (02h45) : il n'y a pas de canon à part, les tirs partent de l'avant du vaisseau. Fait : plus de tourelle affichée, c'est le vaisseau entier qui pivote pour viser (lecture de Claude), à la même vitesse maximale. En quittant le mode, il repart donc là où il visait.
