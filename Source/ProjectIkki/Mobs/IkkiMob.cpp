@@ -54,6 +54,7 @@ UStaticMeshComponent* AIkkiMob::CreateBlock(const TCHAR* Name, const FVector& Lo
 	UStaticMeshComponent* Block = UIkkiVisualLibrary::CreateBlock(this, GetRootComponent(), Name, Location, Scale, true);
 	// Comme les cibles : pas de collision avec les avions (voir AIkkiAircraftPawn).
 	Block->SetCollisionProfileName(UCollisionProfile::Pawn_ProfileName);
+	Block->SetGenerateOverlapEvents(false); // Rien dans le jeu ne s'en sert, et c'est recalculé à chaque déplacement.
 	Blocks.Add(Block);
 	return Block;
 }
@@ -148,9 +149,8 @@ void AIkkiMob::Tick(float DeltaSeconds)
 		StartNextLeg(FVector(Leg.End));
 	}
 
-	SetActorLocation(GetLocationAt(Now));
-	// Se tourne en douceur vers la direction voulue par la variante.
-	SetActorRotation(FMath::RInterpTo(GetActorRotation(), GetWantedRotation(), DeltaSeconds, MobTurnInterpSpeed));
+	// Se tourne en douceur vers la direction voulue par la variante. Un seul déplacement par image : chacun bouge tous les blocs.
+	SetActorLocationAndRotation(GetLocationAt(Now), FMath::RInterpTo(GetActorRotation(), GetWantedRotation(), DeltaSeconds, MobTurnInterpSpeed));
 }
 
 FRotator AIkkiMob::GetWantedRotation() const

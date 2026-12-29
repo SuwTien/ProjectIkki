@@ -845,3 +845,6 @@
 ## Étape 44e : flammes des réacteurs (29/12/2026, à tester par Ced)
 - Demandé par Ced (23h08) : des réacteurs aussi aux vaisseaux des joueurs.
 - Fait : une seule flamme pour les avions et les mobs (`UIkkiEngineFlameComponent`). Chez les joueurs elle s'allonge avec la vitesse, et bien plus avec le boost ; on la voit aussi sur les avions des autres, sans rien envoyer sur le réseau. Couleurs et places : `Data/Reacteurs.csv`.
+
+## Étape 44f : mobs plus légers pour le processeur (29/12/2026, à mesurer)
+- Avant d'ajouter des mobs par zones : un mob se déplace et tourne en une seule fois par image au lieu de deux, et ses blocs ne cherchent plus ce qu'ils touchent (rien dans le jeu ne s'en servait). Même comportement en jeu. Gain à mesurer sur l'archipel (6,1 ms) et Vallée verte (15,6 ms).
