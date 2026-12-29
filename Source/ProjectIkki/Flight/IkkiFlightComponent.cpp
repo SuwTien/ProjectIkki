@@ -249,7 +249,9 @@ FVector2D UIkkiFlightComponent::GetEffectiveSteer() const
 	};
 	// Hors du grand cercle : virage maximal, dans la direction du curseur.
 	const FVector2D InCircle = SteerCursor.SizeSquared() > 1.f ? SteerCursor.GetSafeNormal() : SteerCursor;
-	return FVector2D(Shape(InCircle.X), Shape(InCircle.Y));
+	const FVector2D Steer(Shape(InCircle.X), Shape(InCircle.Y));
+	// Douce près du centre, entière au bord. Sur la longueur : la direction du virage ne change pas.
+	return Steer * FMath::Pow(Steer.Size(), Settings.SteerCurve - 1.f);
 }
 
 void UIkkiFlightComponent::UpdateSpeed(float DeltaTime)
