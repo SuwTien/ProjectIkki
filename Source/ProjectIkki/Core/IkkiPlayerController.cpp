@@ -175,11 +175,24 @@ void AIkkiPlayerController::OnSteer(const FInputActionValue& Value)
 		return;
 	}
 
-	// Mode tourelle : la souris vise, R maintenu ou non.
 	UIkkiTurretComponent* Turret = GetPawnComponent<UIkkiTurretComponent>();
-	if (Turret && Turret->IsDeployed())
+	UIkkiCameraComponent* CameraControl = GetPawnComponent<UIkkiCameraComponent>();
+	UIkkiLandingComponent* Landing = GetPawnComponent<UIkkiLandingComponent>();
+	const bool bTurret = Turret && Turret->IsDeployed();
+	const bool bLookBack = CameraControl && CameraControl->IsLookBackHeld();
+	const bool bLanded = Landing && Landing->IsActive();
+
+	// Choix d'une cible : la souris mène le pointeur, et l'avion continue de la suivre s'il est en vol normal.
+	if (SkillTargeting->IsChoosing())
 	{
-		if (!IsWindowOpen() && !SkillTargeting->IsChoosing())
+		SkillTargeting->MovePointer(Value.Get<FVector2D>() * MouseSensitivity, !bTurret && !bLookBack && !bLanded);
+		return;
+	}
+
+	// Mode tourelle : la souris vise, R maintenu ou non.
+	if (bTurret)
+	{
+		if (!IsWindowOpen())
 		{
 			Turret->AddAimInput(Value.Get<FVector2D>() * MouseSensitivity);
 		}
@@ -187,18 +200,16 @@ void AIkkiPlayerController::OnSteer(const FInputActionValue& Value)
 	}
 
 	// Vue arrière : la souris tourne la caméra au lieu de diriger l'avion.
-	UIkkiCameraComponent* CameraControl = GetPawnComponent<UIkkiCameraComponent>();
-	if (CameraControl && CameraControl->IsLookBackHeld())
+	if (bLookBack)
 	{
 		CameraControl->AddOrbitInput(Value.Get<FVector2D>());
 		return;
 	}
 
 	// Posé, ou en train de se poser : la souris tourne le Tank, ou la vue des autres.
-	UIkkiLandingComponent* Landing = GetPawnComponent<UIkkiLandingComponent>();
-	if (Landing && Landing->IsActive())
+	if (bLanded)
 	{
-		if (!IsWindowOpen() && !SkillTargeting->IsChoosing())
+		if (!IsWindowOpen())
 		{
 			Landing->AddLookInput(Value.Get<FVector2D>() * MouseSensitivity);
 		}
@@ -349,7 +360,7 @@ void AIkkiPlayerController::OnFirePressed()
 {
 	if (SkillTargeting->IsChoosing())
 	{
-		SkillTargeting->ConfirmAtMouse();
+		SkillTargeting->ConfirmAtPointer();
 		return;
 	}
 	OpenAimedShop(); // En ville seulement : l'avion n'a pas de boutique devant lui.

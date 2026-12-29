@@ -37,6 +37,12 @@ public:
 	/** Joueur dont la bulle ou l'avion est sous ce point de l'écran, pendant le choix d'une cible ; sinon nullptr. */
 	const AIkkiPlayerState* FindPlayerAt(const FVector2D& ScreenPosition) const;
 
+	/** Point de l'écran d'une position du curseur de pilotage (1 = bord du grand cercle, Y positif vers le haut). */
+	FVector2D SteerToScreen(const FVector2D& Cursor) const { return ScreenCenter + FVector2D(Cursor.X, -Cursor.Y) * SteerRadius; }
+
+	/** Bord de l'écran, dans la même unité, depuis le centre. */
+	FVector2D GetPointerLimit() const { return ScreenCenter / FMath::Max(SteerRadius, 1.f); }
+
 private:
 	/** En ville : pas de viseur, seulement les touches et le nom des portails et des boutiques. */
 	void DrawTown(const APawn& ViewedPawn);
@@ -74,7 +80,7 @@ private:
 	void DrawFlightMessages(const APawn& ViewedPawn);
 	/** Les autres membres de la formation du joueur (en ville et en vol). */
 	void DrawFormation();
-	/** Pendant le choix d'une cible : consigne, et cercle autour des joueurs qu'on peut viser. */
+	/** Pendant le choix d'une cible : consigne, cercle autour des avions qu'on peut viser (le sien compris), pointeur. */
 	void DrawSkillTargets(const UIkkiSkillTargetingComponent& Targeting);
 	const UIkkiSkillTargetingComponent* GetActiveTargeting() const;
 	/** Bulle d'un membre : nom, vie, bouclier. Retourne sa hauteur. */

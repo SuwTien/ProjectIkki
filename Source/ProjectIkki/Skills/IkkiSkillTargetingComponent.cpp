@@ -1,10 +1,10 @@
 #include "Skills/IkkiSkillTargetingComponent.h"
 
 #include "Core/IkkiPlayerState.h"
+#include "Flight/IkkiFlightComponent.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "Skills/IkkiSkillComponent.h"
-#include "UI/IkkiGameWindow.h"
 #include "UI/IkkiHUD.h"
 
 UIkkiSkillTargetingComponent::UIkkiSkillTargetingComponent()
@@ -24,6 +24,18 @@ UIkkiSkillComponent* UIkkiSkillTargetingComponent::GetSkills() const
 {
 	const APawn* Pawn = GetOwnPawn();
 	return Pawn ? Pawn->FindComponentByClass<UIkkiSkillComponent>() : nullptr;
+}
+
+UIkkiFlightComponent* UIkkiSkillTargetingComponent::GetFlight() const
+{
+	const APawn* Pawn = GetOwnPawn();
+	return Pawn ? Pawn->FindComponentByClass<UIkkiFlightComponent>() : nullptr;
+}
+
+const AIkkiHUD* UIkkiSkillTargetingComponent::GetIkkiHud() const
+{
+	const APlayerController* Controller = Cast<APlayerController>(GetOwner());
+	return Controller ? Controller->GetHUD<AIkkiHUD>() : nullptr;
 }
 
 const FIkkiSkillDefinition* UIkkiSkillTargetingComponent::GetPendingSkill() const
@@ -59,20 +71,46 @@ void UIkkiSkillTargetingComponent::PressSlot(int32 Index, bool bCanChoose)
 	}
 	if (bCanChoose)
 	{
+		if (!IsChoosing())
+		{
+			// Le pointeur part de là où la souris dirige l'avion.
+			const UIkkiFlightComponent* Flight = GetFlight();
+			Pointer = Flight ? Flight->GetSteerCursor() : FVector2D::ZeroVector;
+		}
 		PendingSkillId = Skill->Id;
 		PendingSlot = Index;
 		Caster = GetOwnPawn();
-		UIkkiGameWindow::FreeMouse(Cast<APlayerController>(GetOwner()), true);
 		SetComponentTickEnabled(true);
 	}
 }
 
-void UIkkiSkillTargetingComponent::ConfirmAtMouse()
+void UIkkiSkillTargetingComponent::MovePointer(const FVector2D& MouseDelta, bool bPiloting)
 {
-	const APlayerController* Controller = Cast<APlayerController>(GetOwner());
-	const AIkkiHUD* Hud = Controller ? Controller->GetHUD<AIkkiHUD>() : nullptr;
-	FVector2D Mouse;
-	const AIkkiPlayerState* Picked = Hud && Controller->GetMousePosition(Mouse.X, Mouse.Y) ? Hud->FindPlayerAt(Mouse) : nullptr;
+	UIkkiFlightComponent* Flight = GetFlight();
+	const AIkkiHUD* Hud = GetIkkiHud();
+	if (!Flight || !Hud)
+	{
+		return;
+	}
+	if (bPiloting && Pointer.SizeSquared() <= 1.f)
+	{
+		Pointer = Flight->GetSteerCursor(); // Le vol a pu le recentrer (choc, volte-face).
+	}
+	const FVector2D Limit = Hud->GetPointerLimit();
+	Pointer += MouseDelta * Flight->Settings.MouseSensitivity;
+	Pointer.X = FMath::Clamp(Pointer.X, -Limit.X, Limit.X);
+	Pointer.Y = FMath::Clamp(Pointer.Y, -Limit.Y, Limit.Y);
+	if (bPiloting)
+	{
+		// Hors du grand cercle, l'avion tourne au maximum de ce côté.
+		Flight->SetSteerCursor(Pointer);
+	}
+}
+
+void UIkkiSkillTargetingComponent::ConfirmAtPointer()
+{
+	const AIkkiHUD* Hud = GetIkkiHud();
+	const AIkkiPlayerState* Picked = Hud ? Hud->FindPlayerAt(Hud->SteerToScreen(Pointer)) : nullptr;
 	if (Picked && CanPick(Picked->GetPawn()))
 	{
 		Launch(Picked->GetPawn());
@@ -109,7 +147,6 @@ void UIkkiSkillTargetingComponent::Cancel()
 		PendingSkillId = NAME_None;
 		PendingSlot = INDEX_NONE;
 		SetComponentTickEnabled(false);
-		UIkkiGameWindow::FreeMouse(Cast<APlayerController>(GetOwner()), false);
 	}
 }
 

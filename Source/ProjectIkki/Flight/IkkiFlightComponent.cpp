@@ -28,7 +28,12 @@ void UIkkiFlightComponent::SetVisualRoot(USceneComponent* InVisualRoot)
 
 void UIkkiFlightComponent::AddSteerInput(const FVector2D& MouseDelta)
 {
-	SteerCursor += MouseDelta * Settings.MouseSensitivity;
+	SetSteerCursor(SteerCursor + MouseDelta * Settings.MouseSensitivity);
+}
+
+void UIkkiFlightComponent::SetSteerCursor(const FVector2D& Cursor)
+{
+	SteerCursor = Cursor;
 	if (SteerCursor.SizeSquared() > 1.f)
 	{
 		SteerCursor.Normalize();

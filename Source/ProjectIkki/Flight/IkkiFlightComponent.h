@@ -57,6 +57,9 @@ public:
 	/** Vue arrière : l'avion va tout droit, le curseur reste où il est et reprend au retour. */
 	void SetSteerSuspended(bool bSuspended);
 
+	/** Place le curseur directement ; hors du cercle, il est ramené au bord. */
+	void SetSteerCursor(const FVector2D& Cursor);
+
 	/** Position du curseur virtuel dans le cercle de pilotage (-1 à 1, Y positif = vers le haut). */
 	FVector2D GetSteerCursor() const { return SteerCursor; }
 

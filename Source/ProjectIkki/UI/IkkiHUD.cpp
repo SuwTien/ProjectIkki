@@ -77,9 +77,7 @@ void AIkkiHUD::DrawSteerCircle(const UIkkiFlightComponent& Flight)
 	{
 		return; // La souris tourne la vue : pas de curseur.
 	}
-	// Y du curseur positif vers le haut, Y de l'écran positif vers le bas.
-	const FVector2D Cursor = Flight.GetSteerCursor();
-	DrawCross(ScreenCenter + FVector2D(Cursor.X, -Cursor.Y) * SteerRadius, 10.f, IkkiHudColors::Yellow);
+	DrawCross(SteerToScreen(Flight.GetSteerCursor()), 10.f, IkkiHudColors::Yellow);
 }
 
 void AIkkiHUD::DrawAimCircle(const APawn& ViewedPawn)
