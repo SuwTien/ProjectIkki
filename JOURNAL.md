@@ -707,3 +707,8 @@
 - Ced (02h45) : il n'y a pas de canon à part, les tirs partent de l'avant du vaisseau. Fait : plus de tourelle affichée, c'est le vaisseau entier qui pivote pour viser (lecture de Claude), à la même vitesse maximale. En quittant le mode, il repart donc là où il visait.
 - Ced (02h47), précision : non, le vaisseau ne tourne pas ; il y a bien un canon, il voit le principe. Version précédente remise : vaisseau figé, le canon visible tourne au-dessus et tire, sans la sphère du socle.
 - Ced (02h45) : l'accrochage automatique lui plaît, on le garde. « On retrouve vraiment le tank volant, c'est génial. »
+
+## Release 0.24 (29/12/2026)
+- Demandée par Ced (02h51), qui trouve le mode tourelle « très bien ». Faite depuis 3b213be, 297 Mo : la 0.23, plus le mode tourelle du Tank.
+- Lancée 40 s sur l'accueil, sans affichage, Steam ni son : pas de plantage, mémoire stable, sauvegardes inchangées (copiées avant). Fichiers du paquet contrôlés, crédits compris. Rien n'a été vu à l'écran ni en vol dans la release, ni essayé à deux. Ced l'envoie lui-même sur itch.io.
+- À deux, il faut la 0.24 des deux côtés.
