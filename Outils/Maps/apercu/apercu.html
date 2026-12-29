@@ -1,0 +1,30 @@
+<!-- Aperçu d'une map hors d'Unreal : relief, matières et nuages du jeu, lumière approximative, sans arbres ni décor. Lancé par apercu.cjs. -->
+<body style="margin:0"><script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script><script type="module">
+import * as T from 'three';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const D=await(await fetch('/glsl.json')).json();const W=1200,H=640;
+const R=new T.WebGLRenderer({antialias:false,preserveDrawingBuffer:true,logarithmicDepthBuffer:false});R.setSize(W,H);document.body.append(R.domElement);R.toneMapping=T.NoToneMapping;R.outputColorSpace=T.LinearSRGBColorSpace;
+const L=new T.TextureLoader(),tx=async(n)=>{const t=await L.loadAsync('/textures/'+n);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;t.flipY=false;return t};
+const U={Noise:{value:await tx('T_Nuages.png')},Time:{value:0},Cover:{value:.5},Light:{value:1},Sun:{value:new T.Vector3()}};
+for(const [a,b] of [['Grass','Herbe'],['Sand','Sable'],['Rock','Roche'],['Lava','Lave']]){U[a+'C']={value:await tx('T_'+b+'_C.jpg')};U[a+'N']={value:await tx('T_'+b+'_N.jpg')}}
+// UE : X est, Y sud, Z haut (cm). three : x est, y haut, z sud (m)
+const pr=-33*Math.PI/180,yr=-39*Math.PI/180;U.Sun.value.set(-Math.cos(pr)*Math.cos(yr),-Math.cos(pr)*Math.sin(yr),-Math.sin(pr));
+const HD=`#define saturate(x) clamp(x,0.0,1.0)
+precision highp float;precision highp sampler2D;in vec3 wp;out vec4 o;uniform sampler2D Noise;uniform float Time,Cover,Light;uniform vec3 Sun;
+vec3 skyc(vec3 v){return mix(vec3(.50,.72,.93),vec3(.10,.30,.70),pow(saturate(v.z),.55));}
+vec3 tone(vec3 c){c=c/(1.0+c*.25)*1.1;return pow(c,vec3(1.0/2.2));}
+`;
+const VS=`out vec3 wp;out vec3 wn;void main(){vec4 q=modelMatrix*vec4(position,1.);wp=q.xyz;wn=normal;gl_Position=projectionMatrix*viewMatrix*q;}`;
+const shadow=`float shadowAt(vec3 P){${D.hb}}`;
+const G=new T.ShaderMaterial({glslVersion:T.GLSL3,uniforms:U,vertexShader:VS,fragmentShader:HD+`in vec3 wn;uniform sampler2D GrassC,GrassN,SandC,SandN,RockC,RockN,LavaC,LavaN;`+D.gf+D.sf+shadow+`
+void main(){vec3 P=vec3(wp.x,wp.z,wp.y)*100.0,N=normalize(vec3(wn.x,wn.z,wn.y));vec3 cam=vec3(cameraPosition.x,cameraPosition.z,cameraPosition.y);float PixelD=length(P-cam*100.0);vec3 Bumped;
+${D.gb}
+vec3 l=normalize(Sun);float nl=max(dot(Bumped,l),0.0)*shadowAt(P);vec3 q=c*(vec3(1.0,.88,.70)*2.1*nl+vec3(.34,.46,.62)*(.6+.4*Bumped.z));
+if(p.z<0.0)q=mix(vec3(.08,.45,.55),vec3(.02,.17,.32),smoothstep(0.0,30.0,-p.z))*(0.75+.35*shadowAt(vec3(P.xy,0.0)));
+float f=1.0-exp(-PixelD/100.0*.00004);q=mix(q,vec3(.55,.74,.92),f);o=vec4(tone(q),1.);}`});
+const buf=new DataView(await(await fetch('/relief.r16')).arrayBuffer());const N=1009,g=new T.PlaneGeometry(10000,10000,N-1,N-1);g.rotateX(-Math.PI/2);for(let i=0;i<N*N;i++)g.attributes.position.setY(i,(buf.getUint16(i*2,true)-32768)/128*5);g.computeVertexNormals();
+const s=new T.Scene();s.add(new T.Mesh(g,G));if((await fetch('/lointain.glb',{method:'HEAD'})).ok){const f=(await new GLTFLoader().loadAsync('/lointain.glb')).scene;f.traverse(o=>{if(o.isMesh)o.material=G});s.add(f)}
+// mer : simple aplat
+const sea=new T.Mesh(new T.PlaneGeometry(2e5,2e5).rotateX(-Math.PI/2),new T.ShaderMaterial({glslVersion:T.GLSL3,uniforms:U,vertexShader:VS,fragmentShader:HD+D.sf+shadow+`void main(){float d=length(wp-cameraPosition);vec3 q=mix(vec3(.02,.17,.32),skyc(vec3(0,0,.1)),.12)*(.6+.5*shadowAt(vec3(wp.x,wp.z,0.0)*100.0));q=mix(q,vec3(.55,.74,.92),1.0-exp(-d*.00004));o=vec4(tone(q),1.);}`}));sea.position.y=-3;s.add(sea);
+const sky=new T.Mesh(new T.SphereGeometry(60000,48,24),new T.ShaderMaterial({glslVersion:T.GLSL3,side:T.BackSide,depthWrite:false,uniforms:U,vertexShader:VS,fragmentShader:HD+D.sf+`vec4 clouds(vec3 P,vec3 C,vec2 Pixel){float Frame=0.0;${D.sb}}
+void main(){vec3 P=vec3(wp.x,wp.z,wp.y)*100.0,C=vec3(cameraPosition.x,cameraPosition.z,cameraPosition.y)*100.0;vec3 v=normalize(P-C);vec4 c=clouds(P,C,gl_FragCoord.xy);vec3 b=skyc(v)+vec3(1.,.8,.5)*pow(saturate(dot(v,normalize(Sun))),200.0);o=vec4(tone(mix(b,c.rgb,c.a)),1.);}`}));sky.renderOrder=-1;s.add(sky);
+const c=new T.PerspectiveCamera(80,W/H,2,150000);window.shot=(p,t,cov)=>{U.Cover.value=cov??.42;c.position.set(p[0],p[2],-p[1]);sky.position.copy(c.position);c.lookAt(t[0],t[2],-t[1]);R.render(s,c)};window.ready=1</script>
