@@ -51,8 +51,8 @@ private:
 	void DrawNameTag(const FString& Text, const FVector2D& Bottom, const FLinearColor& Color, float Size);
 	void DrawSteerCircle(const UIkkiFlightComponent& Flight);
 	void DrawAimCircle(const APawn& ViewedPawn);
-	/** Mode tourelle : où pointe le vaisseau tant qu'il n'a pas rejoint le viseur. */
-	void DrawTurretNose(const APawn& ViewedPawn);
+	/** Mode tourelle : où pointe le canon tant qu'il n'a pas rejoint le viseur. */
+	void DrawTurretCannon(const APawn& ViewedPawn);
 	void DrawTargetMarkers(const APawn& ViewedPawn);
 	void DrawLockedMarker(const FVector2D& OnScreen, const AActor& TargetActor);
 	void DrawTracers(const APawn& ViewedPawn);

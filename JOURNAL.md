@@ -705,3 +705,5 @@
 - La tourelle affichée est faite de formes simples, sans modèle 3D.
 - Ced (02h44), après essai : « vraiment pas mal du tout ». Mais il ne comprend pas la sphère qui apparaît au-dessus de l'avion : c'était le socle provisoire de la tourelle. Retirée, il ne reste que le canon.
 - Ced (02h45) : il n'y a pas de canon à part, les tirs partent de l'avant du vaisseau. Fait : plus de tourelle affichée, c'est le vaisseau entier qui pivote pour viser (lecture de Claude), à la même vitesse maximale. En quittant le mode, il repart donc là où il visait.
+- Ced (02h47), précision : non, le vaisseau ne tourne pas ; il y a bien un canon, il voit le principe. Version précédente remise : vaisseau figé, le canon visible tourne au-dessus et tire, sans la sphère du socle.
+- Ced (02h45) : l'accrochage automatique lui plaît, on le garde. « On retrouve vraiment le tank volant, c'est génial. »

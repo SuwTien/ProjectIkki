@@ -7,6 +7,7 @@
 #include "Combat/IkkiHealthComponent.h"
 #include "Combat/IkkiTargetableComponent.h"
 #include "Combat/IkkiTurretComponent.h"
+#include "Combat/IkkiTurretModelComponent.h"
 #include "Combat/IkkiBombingComponent.h"
 #include "Combat/IkkiMissileLauncherComponent.h"
 #include "Camera/IkkiCameraComponent.h"
@@ -90,6 +91,9 @@ AIkkiAircraftPawn::AIkkiAircraftPawn()
 	MissileLauncher = CreateDefaultSubobject<UIkkiMissileLauncherComponent>(TEXT("MissileLauncher"));
 	Bombing = CreateDefaultSubobject<UIkkiBombingComponent>(TEXT("Bombing"));
 	Turret = CreateDefaultSubobject<UIkkiTurretComponent>(TEXT("Turret"));
+	TurretModel = CreateDefaultSubobject<UIkkiTurretModelComponent>(TEXT("TurretModel"));
+	TurretModel->SetupAttachment(Collision);
+	TurretModel->CreateParts(this, *Turret);
 	NetSync = CreateDefaultSubobject<UIkkiNetSyncComponent>(TEXT("NetSync"));
 
 	// Les autres joueurs peuvent cibler et abattre cet avion.

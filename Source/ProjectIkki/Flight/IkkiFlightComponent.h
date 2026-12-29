@@ -29,7 +29,7 @@ DECLARE_MULTICAST_DELEGATE_TwoParams(FIkkiOnImpact, const FHitResult& /*Hit*/, f
  * L'orientation est un quaternion libre : boucles complètes et vol sur le dos possibles.
  * Tangage et lacet tournent autour des axes de l'avion ; l'horizon (s'il existe) corrige le roulis.
  * En formation (UIkkiFormationFlightComponent), il va à la place donnée et la souris ne fait que viser.
- * En mode tourelle (UIkkiTurretComponent), il se fige en l'air et pivote pour viser.
+ * En mode tourelle (UIkkiTurretComponent), il se fige en l'air, à plat.
  * L'inclinaison des virages et du strafe n'est appliquée qu'au visuel.
  */
 UCLASS(ClassGroup = (Ikki), meta = (BlueprintSpawnableComponent))
@@ -97,7 +97,7 @@ private:
 	void SweepMove(const FVector& Delta, FHitResult& OutHit);
 	void SetFollowing(bool bNewFollowing);
 	void FollowFormation(const FIkkiFormationStep& Step, float DeltaTime);
-	/** Mode tourelle : freine vite, reste en l'air et pivote vers ce qu'on vise. */
+	/** Mode tourelle : freine vite, se remet à plat et reste en l'air. */
 	void Hover(float DeltaTime);
 	void HandleImpact(const FHitResult& Hit);
 

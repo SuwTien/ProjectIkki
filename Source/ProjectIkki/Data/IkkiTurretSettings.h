@@ -9,11 +9,11 @@ struct PROJECTIKKI_API FIkkiTurretSettings
 {
 	GENERATED_BODY()
 
-	/** Vitesse maximale du vaisseau qui tourne pour viser, en degrés/s : un demi-tour prend un peu plus d'une seconde. */
+	/** Vitesse maximale du canon, en degrés/s : un demi-tour prend un peu plus d'une seconde. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Tourelle")
 	float TurnRate = 150.f;
 
-	/** Angles limites du nez vers le bas et vers le haut, en degrés. */
+	/** Angles limites du canon vers le bas et vers le haut, en degrés. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Tourelle")
 	float MinPitch = -65.f;
 
@@ -40,7 +40,7 @@ struct PROJECTIKKI_API FIkkiTurretSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Accrochage")
 	float ReleaseDelay = 1.f;
 
-	/** Le canon ne touche que si le nez est à moins de cet angle du viseur : le vaisseau doit avoir fini de tourner. En degrés. */
+	/** Le canon ne touche que s'il est à moins de cet angle du viseur : il doit avoir fini de tourner. En degrés. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Tourelle")
 	float AlignAngle = 3.f;
 
@@ -48,7 +48,18 @@ struct PROJECTIKKI_API FIkkiTurretSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Tourelle")
 	float BrakeDeceleration = 20000.f;
 
-	/** Rapidité avec laquelle l'avion figé redresse son horizon. */
+	/** Rapidité avec laquelle l'avion figé se remet à plat. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Tourelle")
 	float LevelSpeed = 5.f;
+
+	/** Hauteur de la tourelle au-dessus du centre de l'avion, et longueur du canon, en cm. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Tourelle")
+	float PivotHeight = 110.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Tourelle")
+	float BarrelLength = 320.f;
+
+	/** Envois par seconde de la direction du canon aux autres joueurs. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Reseau")
+	float SendRate = 15.f;
 };

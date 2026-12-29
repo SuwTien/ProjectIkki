@@ -11,11 +11,25 @@
 #include "Formation/IkkiFormationFlightComponent.h"
 #include "Formation/IkkiFormations.h"
 #include "GameFramework/Pawn.h"
+#include "Net/UnrealNetwork.h"
 #include "Skills/IkkiSkillComponent.h"
+
+namespace
+{
+	/** Rapidité avec laquelle le canon d'un autre joueur glisse vers la direction reçue. */
+	constexpr float TurretRemoteInterpSpeed = 12.f;
+}
 
 UIkkiTurretComponent::UIkkiTurretComponent()
 {
 	PrimaryComponentTick.bCanEverTick = true;
+	SetIsReplicatedByDefault(true);
+}
+
+void UIkkiTurretComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	DOREPLIFETIME_CONDITION(UIkkiTurretComponent, SharedAim, COND_SkipOwner);
 }
 
 void UIkkiTurretComponent::BeginPlay()
@@ -25,18 +39,16 @@ void UIkkiTurretComponent::BeginPlay()
 	Aim = GetOwner()->FindComponentByClass<UIkkiAimComponent>();
 	Camera = GetOwner()->FindComponentByClass<UIkkiCameraComponent>();
 
-	// Dans l'ordre : la tourelle vise, le vol tourne le vaisseau, puis la caméra (attachée au vaisseau) et le canon s'en servent.
-	UIkkiFlightComponent* Flight = GetOwner()->FindComponentByClass<UIkkiFlightComponent>();
-	if (!Flight)
+	// Dans l'ordre : l'avion bouge, la tourelle vise, puis la caméra et le canon s'en servent.
+	if (UActorComponent* Flight = GetOwner()->FindComponentByClass<UIkkiFlightComponent>())
 	{
-		return;
+		AddTickPrerequisiteComponent(Flight);
 	}
-	Flight->AddTickPrerequisiteComponent(this);
 	for (UActorComponent* User : TArray<UActorComponent*>{ Camera.Get(), GetOwner()->FindComponentByClass<UIkkiCannonComponent>() })
 	{
 		if (User)
 		{
-			User->AddTickPrerequisiteComponent(Flight);
+			User->AddTickPrerequisiteComponent(this);
 		}
 	}
 }
@@ -52,9 +64,20 @@ bool UIkkiTurretComponent::IsTurretOn(const AActor* Actor)
 	return Turret && Turret->IsDeployed();
 }
 
-bool UIkkiTurretComponent::IsNoseOnView() const
+FQuat UIkkiTurretComponent::GetWeaponRotation(const AActor& Actor)
 {
-	return FVector::DotProduct(Nose.Vector(), View.Vector()) >= FMath::Cos(FMath::DegreesToRadians(Settings.AlignAngle));
+	const UIkkiTurretComponent* Turret = Actor.FindComponentByClass<UIkkiTurretComponent>();
+	return Turret && Turret->IsDeployed() ? Turret->Cannon.Quaternion() : Actor.GetActorQuat();
+}
+
+FVector UIkkiTurretComponent::GetMuzzle() const
+{
+	return GetOwner()->GetActorLocation() + FVector::UpVector * Settings.PivotHeight + Cannon.Vector() * Settings.BarrelLength;
+}
+
+bool UIkkiTurretComponent::IsCannonOnView() const
+{
+	return FVector::DotProduct(Cannon.Vector(), View.Vector()) >= FMath::Cos(FMath::DegreesToRadians(Settings.AlignAngle));
 }
 
 void UIkkiTurretComponent::AddAimInput(const FVector2D& MouseDelta)
@@ -72,12 +95,14 @@ void UIkkiTurretComponent::TickComponent(float DeltaTime, ELevelTick TickType, F
 {
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
 
+	const bool bActive = IsDeployed();
 	if (!IkkiNet::IsLocallySimulated(GetOwner()))
 	{
+		const FRotator Received = FVector(SharedAim).Rotation();
+		Cannon = bActive ? FMath::RInterpTo(Cannon, Received, DeltaTime, TurretRemoteInterpSpeed) : Received;
 		return;
 	}
 
-	const bool bActive = IsDeployed();
 	if (bActive != bWasActive)
 	{
 		bWasActive = bActive;
@@ -97,23 +122,25 @@ void UIkkiTurretComponent::TickComponent(float DeltaTime, ELevelTick TickType, F
 
 	UpdateTarget();
 	UpdateView(DeltaTime);
-	Nose = TurnTowards(Nose, View, DeltaTime);
+	Cannon = TurnTowards(Cannon, View, DeltaTime);
 	if (Camera.IsValid())
 	{
 		Camera->SetFreeView(true, View);
 	}
+	SendAim(DeltaTime);
 }
 
 void UIkkiTurretComponent::Enter()
 {
-	// La vue ne bouge pas, même tournée avec R ; c'est le vaisseau qui vient s'aligner dessus (Ced).
-	Nose = GetOwner()->GetActorRotation();
-	Nose.Roll = 0.f;
+	// La vue ne bouge pas, même tournée avec R ; le canon part du nez et vient s'aligner dessus (Ced).
+	const FRotator Nose = GetOwner()->GetActorRotation();
 	BaseView = ClampAim(Camera.IsValid() ? Camera->GetViewRotation() : Nose);
 	View = BaseView;
+	Cannon = ClampAim(Nose);
 	Effort = FVector2D::ZeroVector;
 	Tracked.Reset();
 	Released.Reset();
+	SendAccumulator = 0.f;
 
 	// Une cible déjà verrouillée loin du viseur détournerait la vue : on la lâche.
 	if (Aim.IsValid() && !Aim->IsLockedTargetInAimWithin(Aim->Settings.GetLockRange(), Settings.CatchAngle))
@@ -214,11 +241,38 @@ FRotator UIkkiTurretComponent::TurnTowards(const FRotator& From, const FRotator&
 	const float MaxStep = Settings.TurnRate * DeltaTime;
 	const float YawStep = FMath::Clamp(FMath::FindDeltaAngleDegrees(static_cast<float>(From.Yaw), static_cast<float>(To.Yaw)), -MaxStep, MaxStep);
 	const float PitchStep = FMath::Clamp(static_cast<float>(To.Pitch - From.Pitch), -MaxStep, MaxStep);
-	// Sans limiter l'angle : en partant d'un piqué plus raide que la limite, le vaisseau y revient sans saut.
-	return FRotator(From.Pitch + PitchStep, FRotator::NormalizeAxis(From.Yaw + YawStep), 0.f);
+	return ClampAim(FRotator(From.Pitch + PitchStep, From.Yaw + YawStep, 0.f));
 }
 
 FRotator UIkkiTurretComponent::ClampAim(const FRotator& Rotation) const
 {
 	return FRotator(FMath::Clamp(FRotator::NormalizeAxis(Rotation.Pitch), Settings.MinPitch, Settings.MaxPitch), FRotator::NormalizeAxis(Rotation.Yaw), 0.f);
+}
+
+void UIkkiTurretComponent::SendAim(float DeltaTime)
+{
+	if (GetNetMode() == NM_Standalone)
+	{
+		return;
+	}
+	const float Interval = 1.f / FMath::Max(1.f, Settings.SendRate);
+	SendAccumulator += DeltaTime;
+	if (SendAccumulator < Interval)
+	{
+		return;
+	}
+	SendAccumulator = FMath::Fmod(SendAccumulator, Interval);
+	if (GetOwner()->HasAuthority())
+	{
+		SharedAim = Cannon.Vector();
+	}
+	else
+	{
+		ServerAim(Cannon.Vector());
+	}
+}
+
+void UIkkiTurretComponent::ServerAim_Implementation(FVector_NetQuantizeNormal Direction)
+{
+	SharedAim = Direction;
 }
