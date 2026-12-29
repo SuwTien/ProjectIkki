@@ -90,9 +90,12 @@ void AIkkiTestArena::SpawnMobs()
 
 void AIkkiTestArena::SpawnMobPack(const FIkkiMobGroup& Group, float PlayableHalfSize, FRandomStream& Random)
 {
-	// Un groupe : un point au hasard dans la zone, ses mobs se baladent autour (Rayon de Peuplement.csv).
+	// Un groupe : un point au hasard dans son coin de la map (ou dans toute la zone), ses mobs se baladent autour (Rayon de Peuplement.csv).
 	const bool bGround = Group.Mob->Movement == EIkkiMobMovement::Ground;
-	const FVector Home = IkkiMobWander::PickSpawnPoint(*Terrain, *Group.Mob, PlayableHalfSize, FIkkiMobRoam(), Random);
+	FIkkiMobRoam Area;
+	Area.Home = Group.AreaCenter;
+	Area.Radius = Group.AreaRadius;
+	const FVector Home = IkkiMobWander::PickSpawnPoint(*Terrain, *Group.Mob, PlayableHalfSize, Area, Random);
 	FIkkiMobRoam Roam;
 	Roam.Home = FVector2D(Home.X, Home.Y);
 	Roam.Radius = Group.Radius;

@@ -16,6 +16,9 @@ struct FIkkiMobGroup
 	int32 MaxSize = 1;
 	/** Rayon de balade autour du point du groupe, en cm (0 = toute la zone). */
 	float Radius = 0.f;
+	/** Coin de la map où tirer le point de chaque groupe : centre et rayon, en cm (rayon 0 = toute la zone). */
+	FVector2D AreaCenter = FVector2D::ZeroVector;
+	float AreaRadius = 0.f;
 };
 
 /**
@@ -25,8 +28,9 @@ struct FIkkiMobGroup
  *   Butin = colonne Source de Butin.csv, Comportement = PACIFIQUE, RIPOSTE ou AGRESSIF, Attaque = Id d'Attaques.csv) ;
  * - Attaques.csv : Id;Type;Degats;Portee;Cadence;VitesseTir (Type = brique programmée : BOULE ; portée en m,
  *   cadence = secondes entre deux tirs, vitesse du tir en m/s) ;
- * - Peuplement.csv : Zone;Mob;Groupes;TailleMin;TailleMax;Rayon (Zone = numéro de la zone, 1 = la première ;
- *   Rayon en m autour du point du groupe ; sans les trois dernières colonnes : mobs seuls, libres dans la zone).
+ * - Peuplement.csv : Zone;Mob;Groupes;TailleMin;TailleMax;Rayon;X;Y;Etendue (Zone = numéro de la zone, 1 = la première ;
+ *   Rayon en m autour du point du groupe ; X;Y;Etendue = coin de la map où naissent les groupes,
+ *   en m depuis le centre, Y vers le sud, vides = toute la zone ; Zone;Mob;Groupes suffisent : mobs seuls, libres).
  * Plus tard la même fiche portera les compétences.
  */
 UCLASS()
@@ -55,6 +59,8 @@ private:
 		int32 MinSize = 1;
 		int32 MaxSize = 1;
 		float Radius = 0.f;
+		FVector2D AreaCenter = FVector2D::ZeroVector;
+		float AreaRadius = 0.f;
 	};
 
 	TMap<FName, FIkkiMobAttack> Attacks;

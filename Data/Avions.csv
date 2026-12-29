@@ -13,3 +13,12 @@ support_tank_1;/Game/Avions/support_tank_1/StaticMeshes/support_tank_1.support_t
 mob_bob;/Game/Avions/mob_bob/StaticMeshes/mob_bob.mob_bob;600
 mob_spitfire;/Game/Avions/mob_spitfire/StaticMeshes/mob_spitfire.mob_spitfire;600
 mob_imperial;/Game/Avions/mob_imperial/StaticMeshes/mob_imperial.mob_imperial;600
+mob_imperial_orange;/Game/Avions/mob_imperial_orange/StaticMeshes/mob_imperial_orange.mob_imperial_orange;600
+mob_dispatcher;/Game/Avions/mob_dispatcher/StaticMeshes/mob_dispatcher.mob_dispatcher;600
+mob_omen;/Game/Avions/mob_omen/StaticMeshes/mob_omen.mob_omen;600
+mob_challenger;/Game/Avions/mob_challenger/StaticMeshes/mob_challenger.mob_challenger;600
+mob_pancake;/Game/Avions/mob_pancake/StaticMeshes/mob_pancake.mob_pancake;600
+mob_executioner;/Game/Avions/mob_executioner/StaticMeshes/mob_executioner.mob_executioner;600
+mob_striker;/Game/Avions/mob_striker/StaticMeshes/mob_striker.mob_striker;600
+mob_zenith;/Game/Avions/mob_zenith/StaticMeshes/mob_zenith.mob_zenith;600
+mob_insurgent;/Game/Avions/mob_insurgent/StaticMeshes/mob_insurgent.mob_insurgent;600

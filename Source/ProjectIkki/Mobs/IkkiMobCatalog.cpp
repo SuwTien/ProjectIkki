@@ -47,7 +47,9 @@ namespace
 	/** Colonnes de Peuplement.csv, dans cet ordre. */
 	enum EPopulationColumn : int32 { PopColZone, PopColMob, PopColCount, PopColumnCount,
 		/** Colonnes facultatives : taille des groupes et rayon. */
-		PopColMinSize = PopColumnCount, PopColMaxSize, PopColRadius, PopColumnCountWithGroups };
+		PopColMinSize = PopColumnCount, PopColMaxSize, PopColRadius, PopColumnCountWithGroups,
+		/** Colonnes facultatives : coin de la map. */
+		PopColAreaX = PopColumnCountWithGroups, PopColAreaY, PopColAreaRadius, PopColumnCountWithArea };
 
 	constexpr float MobCsvMetersToCm = 100.f;
 	constexpr int32 MobFallbackCount = 200;
@@ -159,6 +161,11 @@ void UIkkiMobCatalog::ReadPopulation()
 			Line.MaxSize = FMath::Max(Line.MinSize, FCString::Atoi(*Fields[PopColMaxSize]));
 			Line.Radius = FMath::Max(0.f, IkkiCsv::ParseFloat(Fields[PopColRadius]) * MobCsvMetersToCm);
 		}
+		if (Fields.Num() >= PopColumnCountWithArea)
+		{
+			Line.AreaCenter = FVector2D(IkkiCsv::ParseFloat(Fields[PopColAreaX]), IkkiCsv::ParseFloat(Fields[PopColAreaY])) * MobCsvMetersToCm;
+			Line.AreaRadius = FMath::Max(0.f, IkkiCsv::ParseFloat(Fields[PopColAreaRadius]) * MobCsvMetersToCm);
+		}
 		if (!Mobs.Contains(Line.Mob))
 		{
 			UE_LOG(LogIkkiMobs, Warning, TEXT("Peuplement.csv : mob inconnu %s"), *Line.Mob.ToString());
@@ -175,7 +182,7 @@ TArray<FIkkiMobGroup> UIkkiMobCatalog::GetPopulation(int32 ZoneIndex) const
 	{
 		if (Line.ZoneIndex == ZoneIndex && Line.Count > 0)
 		{
-			Groups.Add({ Mobs.Find(Line.Mob), Line.Count, Line.MinSize, Line.MaxSize, Line.Radius });
+			Groups.Add({ Mobs.Find(Line.Mob), Line.Count, Line.MinSize, Line.MaxSize, Line.Radius, Line.AreaCenter, Line.AreaRadius });
 		}
 	}
 	if (Population.Num() == 0)
