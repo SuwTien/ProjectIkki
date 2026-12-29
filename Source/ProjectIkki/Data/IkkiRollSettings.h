@@ -15,11 +15,11 @@ struct PROJECTIKKI_API FIkkiRollSettings
 
 	/** Durée d'un tonneau complet (un tour), en secondes. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Tonneau")
-	float RollDuration = 0.7f;
+	float RollDuration = 0.8f;
 
 	/** Vitesse de l'écart sur le côté pendant le tonneau, en cm/s (s'ajoute au strafe). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Tonneau")
-	float RollLateralSpeed = 1215.f;
+	float RollLateralSpeed = 1065.f;
 
 	/** Temps de recharge après un tonneau, en secondes (presque nul pour le futur chasseur). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Tonneau")
