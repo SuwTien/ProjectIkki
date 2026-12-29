@@ -809,3 +809,7 @@
 - En jeu, un palmier et un arbre rond percutés : 47 de dégâts et rebond ; les mêmes passages avec les arbres traversables ne font aucun dégât.
 - Vol de 60 s sans erreur, avant / après : processeur (Game) 2,0 / 2,1 ms, carte graphique 5,0 / 5,1 ms, mémoire 2 370 / 2 470 Mo, chargement de la carte 0,17 / 0,30 s (un seul essai de chaque). Pas essayé : missiles contre un tronc, à deux, release.
 - Ced (21h42), après essai : « j'aime bien ». Les troncs restent solides.
+
+## Montagnes au-delà du bord de l'archipel (29/12/2026, à tester par Ced)
+- Ced (21h43) : la map « s'arrête net », c'est « très, très moche ». Il choisit de continuer les montagnes au loin, et de les faire se perdre dans la brume. Sa remarque (21h46) : on exploite la map jusqu'au bord, il ne faudrait peut-être pas. Règle retenue : toujours du relief au-delà de la limite de vol.
+- Fait : un seul maillage de décor (environ 96 000 triangles, sans collision) prolonge le continent sur 8 km à l'ouest, au nord et au sud, puis redescend dans la mer. Points du bord identiques à ceux du relief. Environ 3 800 arbres en plus, de plus en plus clairsemés. Zone de vol inchangée.

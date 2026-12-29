@@ -303,5 +303,6 @@ Souris / Z / S / Q / D / X / R → `UIkkiInputSetup` (actions) → `AIkkiPlayerC
 - `Outils/Maps/creer_archipel.py` en a fait la première version, à partir du relief `archipel.r16` (calculé par `archipel_relief.mjs`). Il refuse de tourner si le niveau existe.
 - `Outils/Maps/poser_decor.py` y a posé le décor (`Content/Maps/Decor/`) : aiguilles, arches et épave sont des acteurs à déplacer (dossier Decor de la liste) ; les arbres se peignent et s'effacent avec l'outil Feuillage. Formes créées pour le jeu par `decor_formes.mjs`, places par `decor_places.mjs`, aides de matériaux dans `ikki_materiaux.py`.
 - `Outils/Maps/troncs.py` rend solides les troncs des arbres peints, feuillage traversable (`UIkkiTreeCollision`, module `IkkiEditor`) ; `SOLID = False` pour revenir en arrière.
+- `Outils/Maps/poser_lointain.py` pose les montagnes au-delà du bord (acteur `Lointain`, sans collision, calculé par `archipel_lointain.mjs`). Règle pour toute map : du relief au-delà de la limite de vol. Si on sculpte le relief tout au bord, le raccord est à refaire.
 - Module `IkkiEditor` (éditeur seulement) : `UIkkiMapBuilder::CreateLandscape`, pour ce script.
 - Les décors d'autres auteurs vont dans `CREDITS.md` ; leurs fichiers restent hors du dépôt public.

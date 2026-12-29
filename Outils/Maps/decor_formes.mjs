@@ -163,7 +163,7 @@ export const SHAPES = {
 };
 
 /** Un seul maillage dans un fichier glTF binaire. */
-function toGlb(name, geometry) {
+export function toGlb(name, geometry) {
 	const position = geometry.attributes.position.array, normal = geometry.attributes.normal.array;
 	const index = geometry.index ? Uint32Array.from(geometry.index.array) : Uint32Array.from({ length: position.length / 3 }, (_, i) => i);
 	geometry.computeBoundingBox();
