@@ -777,3 +777,8 @@
 - Sensibilité de la souris dans les options (Ced, 20h01) : jusqu'à x10 au lieu de x3. Le curseur est progressif, pour rester précis autour de x1 (à tester).
 - Ced (20h04), après essai : la sensibilité lui plaît, mais la zone morte est beaucoup trop grande ; quatre fois plus petite. Fait : `DeadZone` 3,75 % au lieu de 15 % ; `SteerCurve` inchangé (à tester).
 - Ced (20h07), après essai : « c'est pas mal, j'aime bien ». Zone morte et réponse de la souris validées.
+
+## Release 0.26 (29/12/2026)
+- Accord de Ced (20h07). Faite depuis 0e75e5c, 297 Mo : la 0.25, plus les retours du test à deux (Frelons verrouillables et destructibles en pleine charge, avions immobiles retirés, trois boutons d'essai dans la release) et la souris (réponse douce au centre, sensibilité jusqu'à x10).
+- Lancée 40 s sur l'accueil, sans affichage, Steam ni son : pas de plantage, mémoire stable, sauvegardes inchangées (copiées avant). Fichiers du paquet contrôlés, crédits compris. Rien n'a été vu à l'écran ni en vol dans la release, ni essayé à deux. Ced l'envoie lui-même sur itch.io.
+- À deux, il faut la 0.26 des deux côtés.
