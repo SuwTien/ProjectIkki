@@ -17,6 +17,8 @@ struct FIkkiFormationStep
 	float Bank = 0.f;
 	/** Nez du modèle du chef, levé ou baissé. */
 	float Pitch = 0.f;
+	/** Nez du modèle du chef, tourné vers le côté du virage. */
+	float Yaw = 0.f;
 };
 
 /**

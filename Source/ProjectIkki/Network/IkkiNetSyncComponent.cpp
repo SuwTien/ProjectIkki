@@ -99,6 +99,7 @@ FIkkiNetState UIkkiNetSyncComponent::CaptureState() const
 	const FRotator Tilt = VisualRoot.IsValid() ? VisualRoot->GetRelativeRotation() : FRotator::ZeroRotator;
 	State.VisualRoll = Tilt.Roll;
 	State.VisualPitch = Tilt.Pitch;
+	State.VisualYaw = Tilt.Yaw;
 	return State;
 }
 
@@ -156,6 +157,7 @@ void UIkkiNetSyncComponent::ApplyInterpolated()
 	FQuat Rotation;
 	float VisualRoll;
 	float VisualPitch;
+	float VisualYaw;
 
 	const FIkkiNetState& Latest = Snapshots.Last();
 	if (RenderTime >= Latest.Time)
@@ -166,6 +168,7 @@ void UIkkiNetSyncComponent::ApplyInterpolated()
 		Rotation = Latest.Rotation.Quaternion();
 		VisualRoll = Latest.VisualRoll;
 		VisualPitch = Latest.VisualPitch;
+		VisualYaw = Latest.VisualYaw;
 	}
 	else if (RenderTime <= Snapshots[0].Time)
 	{
@@ -173,6 +176,7 @@ void UIkkiNetSyncComponent::ApplyInterpolated()
 		Rotation = Snapshots[0].Rotation.Quaternion();
 		VisualRoll = Snapshots[0].VisualRoll;
 		VisualPitch = Snapshots[0].VisualPitch;
+		VisualYaw = Snapshots[0].VisualYaw;
 	}
 	else
 	{
@@ -192,11 +196,12 @@ void UIkkiNetSyncComponent::ApplyInterpolated()
 		Rotation = From.AngularDistance(To) > NetFlipAngle ? To : FQuat::Slerp(From, To, Alpha);
 		VisualRoll = A.VisualRoll + FMath::FindDeltaAngleDegrees(A.VisualRoll, B.VisualRoll) * Alpha; // tonneau : passe par 180
 		VisualPitch = FMath::Lerp(A.VisualPitch, B.VisualPitch, Alpha);
+		VisualYaw = FMath::Lerp(A.VisualYaw, B.VisualYaw, Alpha);
 	}
 
 	GetOwner()->SetActorLocationAndRotation(Location, Rotation);
 	if (USceneComponent* Visual = VisualRoot.Get())
 	{
-		Visual->SetRelativeRotation(FRotator(VisualPitch, 0.f, VisualRoll));
+		Visual->SetRelativeRotation(FRotator(VisualPitch, VisualYaw, VisualRoll));
 	}
 }

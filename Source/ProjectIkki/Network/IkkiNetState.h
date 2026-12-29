@@ -31,4 +31,8 @@ struct PROJECTIKKI_API FIkkiNetState
 	/** Nez du modèle levé ou baissé (montée, descente), en degrés. */
 	UPROPERTY()
 	float VisualPitch = 0.f;
+
+	/** Nez du modèle tourné vers le côté du virage, en degrés. */
+	UPROPERTY()
+	float VisualYaw = 0.f;
 };

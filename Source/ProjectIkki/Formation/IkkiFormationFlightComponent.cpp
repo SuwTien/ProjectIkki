@@ -145,6 +145,7 @@ bool UIkkiFormationFlightComponent::ComputeStep(float DeltaTime, FIkkiFormationS
 	const UIkkiFlightComponent* LeaderFlight = Pawn->FindComponentByClass<UIkkiFlightComponent>();
 	OutStep.Bank = LeaderFlight->GetVisualRoll();
 	OutStep.Pitch = LeaderFlight->GetVisualPitch();
+	OutStep.Yaw = LeaderFlight->GetVisualYaw();
 
 	LastTarget = Target;
 	LastLeaderLocation = Pawn->GetActorLocation();

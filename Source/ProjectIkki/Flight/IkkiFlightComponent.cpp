@@ -49,6 +49,7 @@ void UIkkiFlightComponent::ResetState(const FVector& Location, float NewYaw)
 	Orientation = FRotator(0.f, NewYaw, 0.f).Quaternion();
 	Bank = 0.f;
 	VisualPitch = 0.f;
+	VisualYaw = 0.f;
 	SteerCursor = FVector2D::ZeroVector;
 	Speed = Settings.NormalSpeed;
 	if (UIkkiStrafeComponent* StrafeComponent = Strafe.Get())
@@ -255,19 +256,20 @@ void UIkkiFlightComponent::UpdateRotation(float DeltaTime)
 	const bool bStrafing = Strafe.IsValid() && (Strafe->GetBank() != 0.f || Strafe->GetLateralSpeed() != 0.f);
 	const float BankSpeed = bStrafing ? Strafe->Settings.StrafeBankInterpSpeed : Settings.BankInterpSpeed;
 	Bank = FMath::FInterpTo(Bank, ComputeTargetBank(Steer.X), DeltaTime, BankSpeed);
-	VisualPitch = FMath::FInterpTo(VisualPitch, ShapeTilt(PitchSign * Steer.Y, Settings.MaxVisualPitch), DeltaTime, Settings.BankInterpSpeed);
+	VisualPitch = FMath::FInterpTo(VisualPitch, ShapeTilt(PitchSign * Steer.Y, Settings.MaxVisualPitch, Settings.BankCurve), DeltaTime, Settings.BankInterpSpeed);
+	VisualYaw = FMath::FInterpTo(VisualYaw, ShapeTilt(Steer.X, Settings.MaxVisualYaw, Settings.VisualYawCurve), DeltaTime, Settings.BankInterpSpeed);
 
 	ApplyRotation();
 }
 
-float UIkkiFlightComponent::ShapeTilt(float Value, float MaxAngle) const
+float UIkkiFlightComponent::ShapeTilt(float Value, float MaxAngle, float Curve)
 {
-	return FMath::Sign(Value) * FMath::Pow(FMath::Abs(Value), Settings.BankCurve) * MaxAngle;
+	return FMath::Sign(Value) * FMath::Pow(FMath::Abs(Value), Curve) * MaxAngle;
 }
 
 float UIkkiFlightComponent::ComputeTargetBank(float SteerX) const
 {
-	const float TurnBank = ShapeTilt(SteerX, Settings.MaxBankAngle);
+	const float TurnBank = ShapeTilt(SteerX, Settings.MaxBankAngle, Settings.BankCurve);
 	const float StrafeBank = Strafe.IsValid() ? Strafe->GetBank() : 0.f;
 	if (StrafeBank == 0.f)
 	{
@@ -284,7 +286,7 @@ void UIkkiFlightComponent::ApplyRotation()
 	if (USceneComponent* Visual = VisualRoot.Get())
 	{
 		const float RollAngle = Roll.IsValid() ? Roll->GetVisualRoll() : 0.f;
-		Visual->SetRelativeRotation(FRotator(VisualPitch, 0.f, Bank + RollAngle));
+		Visual->SetRelativeRotation(FRotator(VisualPitch, VisualYaw, Bank + RollAngle));
 	}
 }
 
@@ -296,6 +298,11 @@ float UIkkiFlightComponent::GetVisualRoll() const
 float UIkkiFlightComponent::GetVisualPitch() const
 {
 	return VisualRoot.IsValid() ? VisualRoot->GetRelativeRotation().Pitch : 0.f;
+}
+
+float UIkkiFlightComponent::GetVisualYaw() const
+{
+	return VisualRoot.IsValid() ? VisualRoot->GetRelativeRotation().Yaw : 0.f;
 }
 
 void UIkkiFlightComponent::SetFollowing(bool bNewFollowing)
@@ -320,6 +327,7 @@ void UIkkiFlightComponent::FollowFormation(const FIkkiFormationStep& Step, float
 	const float TargetBank = FMath::Abs(Step.Bank) <= Settings.MaxBankAngle + 1.f ? Step.Bank : 0.f;
 	Bank = FMath::FInterpTo(Bank, TargetBank, DeltaTime, Settings.BankInterpSpeed);
 	VisualPitch = FMath::FInterpTo(VisualPitch, Step.Pitch, DeltaTime, Settings.BankInterpSpeed);
+	VisualYaw = FMath::FInterpTo(VisualYaw, Step.Yaw, DeltaTime, Settings.BankInterpSpeed);
 	ApplyRotation();
 
 	const FVector Before = GetOwner()->GetActorLocation();
@@ -344,6 +352,7 @@ void UIkkiFlightComponent::FollowLanding(float DeltaTime)
 	Speed = Step.Speed;
 	Bank = FMath::FInterpTo(Bank, 0.f, DeltaTime, Settings.BankInterpSpeed);
 	VisualPitch = FMath::FInterpTo(VisualPitch, 0.f, DeltaTime, Settings.BankInterpSpeed);
+	VisualYaw = FMath::FInterpTo(VisualYaw, 0.f, DeltaTime, Settings.BankInterpSpeed);
 	ApplyRotation();
 	// Sans test de collision : la sphère de l'avion, plus grosse que lui, toucherait le sol. L'atterrissage teste lui-même les obstacles.
 	GetOwner()->SetActorLocation(Step.Location);
@@ -357,6 +366,7 @@ void UIkkiFlightComponent::Hover(float DeltaTime)
 	Orientation = FMath::QInterpTo(Orientation, FRotator(0.f, Orientation.Rotator().Yaw, 0.f).Quaternion(), DeltaTime, Limits.LevelSpeed);
 	Bank = FMath::FInterpTo(Bank, 0.f, DeltaTime, Limits.LevelSpeed);
 	VisualPitch = FMath::FInterpTo(VisualPitch, 0.f, DeltaTime, Limits.LevelSpeed);
+	VisualYaw = FMath::FInterpTo(VisualYaw, 0.f, DeltaTime, Limits.LevelSpeed);
 	ApplyRotation();
 
 	if (Speed > 0.f)

@@ -52,6 +52,14 @@ struct PROJECTIKKI_API FIkkiFlightSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pilotage")
 	float MaxVisualPitch = 15.f;
 
+	/** Dans un virage à la souris, le nez du modèle pointe en plus vers le côté du virage, jusqu'à cet angle, en degrés. Visuel seulement. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pilotage")
+	float MaxVisualYaw = 10.f;
+
+	/** Répartition de cet angle : 1 = suit la souris, plus grand = vient surtout en fin de mouvement. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pilotage")
+	float VisualYawCurve = 1.5f;
+
 	/** Précocité de l'inclinaison (virages, montées et descentes) : 1 = suit la souris, plus petit = penche fort dès un petit mouvement. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pilotage")
 	float BankCurve = 0.6f;
