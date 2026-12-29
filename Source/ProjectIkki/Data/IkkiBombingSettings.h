@@ -21,10 +21,7 @@ struct PROJECTIKKI_API FIkkiBombingSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bombardement")
 	float LaunchPointOffset = 180.f;
 
-	/** Vitesse des salves, en cm/s. En l'air, bien plus vite que l'avion et que ses missiles guidés, sinon elles semblent traîner (Ced). */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bombardement")
-	float AirSpeed = 50000.f;
-
+	/** Vitesse des bombes, en cm/s (en l'air : celle du missile monté). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bombardement")
 	float GroundSpeed = 25000.f;
 
