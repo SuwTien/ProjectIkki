@@ -12,6 +12,12 @@ namespace
 	constexpr float LandingMaxPendingTurn = 45.f;
 }
 
+bool UIkkiLandingComponent::AreWeaponsOff(const AActor* Actor)
+{
+	const UIkkiLandingComponent* Landing = Actor ? Actor->FindComponentByClass<UIkkiLandingComponent>() : nullptr;
+	return Landing && Landing->IsLanded() && !Landing->IsTank();
+}
+
 void UIkkiLandingComponent::AddLookInput(const FVector2D& MouseDelta)
 {
 	const FVector2D Degrees = MouseDelta * Settings.MouseSensitivity;

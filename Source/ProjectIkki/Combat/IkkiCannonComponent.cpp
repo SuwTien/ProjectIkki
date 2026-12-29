@@ -7,6 +7,7 @@
 #include "Combat/IkkiTargetableComponent.h"
 #include "Combat/IkkiTurretComponent.h"
 #include "Core/IkkiNetLibrary.h"
+#include "Flight/IkkiLandingComponent.h"
 #include "GameFramework/Actor.h"
 
 namespace
@@ -47,7 +48,7 @@ void UIkkiCannonComponent::TickComponent(float DeltaTime, ELevelTick TickType, F
 	}
 
 	Cooldown -= DeltaTime;
-	if (bTriggerHeld && Cooldown <= 0.f && !Ammo.IsEmpty())
+	if (bTriggerHeld && Cooldown <= 0.f && !Ammo.IsEmpty() && !UIkkiLandingComponent::AreWeaponsOff(GetOwner()))
 	{
 		const int32 Rounds = Settings.Shots * Settings.Rounds;
 		for (int32 Round = 0; Round < Rounds && Ammo.TryUse(); ++Round)

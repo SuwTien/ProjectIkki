@@ -46,6 +46,9 @@ public:
 	/** Pareil pour n'importe quel acteur : on peut y ravitailler et changer ses pièces. */
 	static bool IsOnPad(const AActor* Actor);
 
+	/** Armes coupées : avion posé qui n'est pas un Tank. Su par la machine du pilote seulement, celle qui tire. */
+	static bool AreWeaponsOff(const AActor* Actor);
+
 	/** Mouvement brut de la souris, quand IsActive : tourne le Tank posé, sinon la vue. */
 	void AddLookInput(const FVector2D& MouseDelta);
 
