@@ -690,3 +690,8 @@
 - Chaque missile vole maintenant sur toutes les machines, pour tous les avions, les six roquettes du Tank comprises. Le tireur voit le sien tout de suite.
 - Contre un mob, c'est le serveur qui décide. La chance de toucher est tirée une seule fois, par le tireur, et partagée : son écran montre presque toujours le même résultat.
 - Contre l'avion d'un joueur, c'est l'écran de celui qui est visé qui décide, comme pour les tirs des mobs : un tonneau fait à temps chez lui esquive. Avant, l'hôte ne voyait pas les tonneaux des autres : ses missiles les touchaient quand même. Vaut aussi pour les bombardements.
+
+## Release 0.23 (29/12/2026)
+- Accord de Ced (02h21). Faite depuis 248c3d5, 297 Mo : la 0.22, plus les missiles du clic droit en ligne.
+- Lancée 40 s sur l'accueil, sans affichage, Steam ni son : pas de plantage, mémoire stable, sauvegardes inchangées (copiées avant). Fichiers du paquet contrôlés, crédits compris. Rien n'a été vu à l'écran ni en vol dans la release, ni essayé à deux. Ced l'envoie lui-même sur itch.io.
+- À deux, il faut la 0.23 des deux côtés.
