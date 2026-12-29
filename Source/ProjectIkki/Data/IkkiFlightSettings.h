@@ -98,7 +98,7 @@ struct PROJECTIKKI_API FIkkiFlightSettings
 
 	/** Zone morte au centre du cercle de pilotage (0 à 1). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Souris")
-	float DeadZone = 0.15f;
+	float DeadZone = 0.0375f;
 
 	/** Réponse du pilotage au-delà de la zone morte : 1 = proportionnelle, plus haut = plus douce près du centre. Le bord du cercle reste le virage maximal. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Souris", meta = (ClampMin = "1.0"))
