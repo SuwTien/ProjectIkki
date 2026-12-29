@@ -16,7 +16,7 @@ public:
 	float MouseSensitivity = 1.f;
 
 	static constexpr float MinMouseSensitivity = 0.25f;
-	static constexpr float MaxMouseSensitivity = 3.f;
+	static constexpr float MaxMouseSensitivity = 10.f;
 
 	/** Réglages enregistrés, ou valeurs par défaut s'il n'y en a pas encore. */
 	static UIkkiUserSettings* Load();

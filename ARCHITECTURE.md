@@ -19,7 +19,7 @@
 | `IkkiNet` (`IkkiNetLibrary`) | Partagé : `IsPlausibleShotOrigin` (le serveur accepte le départ d'un tir) et `IsLocallySimulated(Actor)`, vrai si cette machine pilote cet avion. Le vol et la réapparition ne tournent que là. |
 | `IkkiCsv` | Partagé : lecture des listes Excel de `Data/` (CSV UTF-8, « ; » ou « , »), `GetDataPath`, `ReadRows`, `ParseFloat`. Objets et butin. |
 | `IkkiLevelText` | Partagé : `Make`, la seule écriture d'un niveau à l'écran (« Lv1 » : avion, objets, compétences, noms des mobs). |
-| `UIkkiUserSettings` | Réglages du joueur gardés sur son PC (SaveGame `IkkiSettings`) : sensibilité de la souris (x0,25 à x3), appliquée par le contrôleur. |
+| `UIkkiUserSettings` | Réglages du joueur gardés sur son PC (SaveGame `IkkiSettings`) : sensibilité de la souris (x0,25 à x10), appliquée par le contrôleur. |
 | `UIkkiVisualLibrary` | Partagé : formes de base du moteur (`GetBasicShape`), couleur unie (`ApplyColor`), bloc de silhouette provisoire (`CreateBlock`), silhouette de l'avion (`CreatePlaceholderShip`). |
 
 ### Flight/

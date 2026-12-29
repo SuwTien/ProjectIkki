@@ -38,12 +38,15 @@ void SIkkiGameplayTab::Construct(const FArguments& InArgs)
 
 float SIkkiGameplayTab::GetSliderValue() const
 {
-	return FMath::GetRangePct(UIkkiUserSettings::MinMouseSensitivity, UIkkiUserSettings::MaxMouseSensitivity, Settings->MouseSensitivity);
+	// Échelle progressive (même multiplication à chaque pas) : les petites valeurs restent faciles à régler malgré le grand maximum.
+	return FMath::Loge(Settings->MouseSensitivity / UIkkiUserSettings::MinMouseSensitivity)
+		/ FMath::Loge(UIkkiUserSettings::MaxMouseSensitivity / UIkkiUserSettings::MinMouseSensitivity);
 }
 
 void SIkkiGameplayTab::OnSliderChanged(float Value)
 {
-	Settings->MouseSensitivity = FMath::Lerp(UIkkiUserSettings::MinMouseSensitivity, UIkkiUserSettings::MaxMouseSensitivity, Value);
+	Settings->MouseSensitivity = UIkkiUserSettings::MinMouseSensitivity
+		* FMath::Pow(UIkkiUserSettings::MaxMouseSensitivity / UIkkiUserSettings::MinMouseSensitivity, Value);
 }
 
 void SIkkiGameplayTab::Save()
