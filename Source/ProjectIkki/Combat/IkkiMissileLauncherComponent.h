@@ -32,7 +32,7 @@ public:
 	/** Départ d'un missile, sous le nez de l'avion, décalé de SideOffset cm vers sa droite. */
 	static FVector GetLaunchPoint(const FTransform& Pose, float SideOffset);
 
-	/** Vrai si un missile tiré maintenant viserait la cible verrouillée (dans l'angle d'acquisition et à portée). */
+	/** Vrai si un missile tiré maintenant viserait la cible verrouillée (dans l'angle d'acquisition, à portée du missile et du radar). */
 	bool CanGuideToLockedTarget() const;
 
 	/** Vrai si l'arme ne peut pas tirer faute de cible : non guidée, sans cible à viser ni bombardement actif. */

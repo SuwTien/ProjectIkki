@@ -1,5 +1,6 @@
 #include "Inventory/IkkiStatBreakdown.h"
 
+#include "Data/IkkiAimSettings.h"
 #include "Data/IkkiBoostSettings.h"
 #include "Data/IkkiCannonSettings.h"
 #include "Data/IkkiFlightSettings.h"
@@ -14,8 +15,8 @@
 
 namespace
 {
-	const TCHAR* const BreakdownPercent = TEXT("%");
 	constexpr float BreakdownCmPerSecondToKmh = 0.036f;
+	constexpr float BreakdownCmToM = 0.01f;
 
 	/** Vitesse ou maniabilité : celle du moteur, plus ou moins ce que la fiche de l'avion (en %) y change, plus le bonus des pièces (en %). */
 	FIkkiStatLine MakeEngineLine(const TCHAR* Name, const TCHAR* Unit, float EngineValue, float ShipPercent, float BonusPercent)
@@ -87,6 +88,16 @@ TArray<FIkkiStatLine> IkkiStatBreakdown::Make(const UGameInstance& GameInstance,
 	Lines.Add(MakeEngineLine(TEXT("Maniabilit\u00E9"), TEXT("\u00B0/s"), Flight.NormalTurnRate, Sheet.Handling, Bonuses.Aircraft.Get(EIkkiBonusStat::Handling)));
 	Lines.Add(MakeDamageLine(TEXT("D\u00E9g\u00E2ts canon"), PartStats.CannonDamage, FIkkiCannonSettings().Damage, Attack, Bonuses.Cannon.Get(EIkkiBonusStat::Attack)));
 	Lines.Add(MakeDamageLine(TEXT("D\u00E9g\u00E2ts missile"), PartStats.MissileDamage, FIkkiMissileSettings().Damage, Attack, Bonuses.Missile.Get(EIkkiBonusStat::Attack)));
-	Lines.Add({ TEXT("Port\u00E9e de vis\u00E9e"), BreakdownPercent, 100.f, 0.f, (PartStats.RangeFactor - 1.f) * 100.f + Bonuses.Aircraft.Get(EIkkiBonusStat::Range) });
+
+	// Portées du radar, tout vient de la pièce (sans pièce : celles de l'avion nu).
+	constexpr int32 RadarSlot = static_cast<int32>(EIkkiItemType::Electronics);
+	FIkkiAimSettings Radar;
+	if (const FIkkiItemDefinition* RadarItem = Equipped.IsValidIndex(RadarSlot) ? Catalog->Find(Equipped[RadarSlot].Id) : nullptr)
+	{
+		IkkiItemEffects::SetRadar(*RadarItem, Radar);
+	}
+	IkkiItemEffects::AddRadarBonus(Bonuses.Aircraft.Get(EIkkiBonusStat::Range), Radar);
+	Lines.Add({ TEXT("Radar, canon"), TEXT("m"), 0.f, 0.f, Radar.CannonRange * BreakdownCmToM });
+	Lines.Add({ TEXT("Radar, missiles"), TEXT("m"), 0.f, 0.f, Radar.MissileRange * BreakdownCmToM });
 	return Lines;
 }

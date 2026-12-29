@@ -83,13 +83,14 @@ void AIkkiHUD::DrawAimCircle(const APawn& ViewedPawn)
 		return;
 	}
 
-	// Cible verrouillée dans le cercle : rouge à portée du canon, orange à portée des missiles. Sinon blanc.
+	// Cible verrouillée dans le cercle : rouge à portée du canon, orange à portée des missiles, jaune plus loin (le canon tire, mais manque souvent). Sinon blanc.
 	const UIkkiCannonComponent* Cannon = ViewedPawn.FindComponentByClass<UIkkiCannonComponent>();
 	const UIkkiMissileLauncherComponent* Missiles = ViewedPawn.FindComponentByClass<UIkkiMissileLauncherComponent>();
-	const bool bOnTarget = Cannon && Cannon->CanHitLockedTarget();
+	const bool bOnTarget = Cannon && Cannon->IsLockedTargetInCannonRange();
+	const bool bFarShot = !bOnTarget && Cannon && Cannon->CanHitLockedTarget();
 	const bool bMissileRange = !bOnTarget && Missiles && Missiles->CanGuideToLockedTarget();
 	const float Radius = AngleToScreenRadius(Aim->Settings.AimHalfAngle);
-	const FLinearColor Color = bOnTarget ? IkkiHudColors::Red : (bMissileRange ? IkkiHudColors::Orange : FLinearColor(1.f, 1.f, 1.f, 0.8f));
+	const FLinearColor Color = bOnTarget ? IkkiHudColors::Red : (bMissileRange ? IkkiHudColors::Orange : (bFarShot ? IkkiHudColors::Yellow : FLinearColor(1.f, 1.f, 1.f, 0.8f)));
 	DrawCircle(ScreenCenter, Radius, Color, 32);
 	DrawCross(ScreenCenter, 4.f, bOnTarget ? IkkiHudColors::Red : IkkiHudColors::Light);
 }

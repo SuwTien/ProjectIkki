@@ -16,7 +16,13 @@ struct PROJECTIKKI_API FIkkiAimSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Visee")
 	float AimHalfAngle = 4.f;
 
-	/** Portée de verrouillage (Maj), en cm. Plus loin que les missiles et le canon, qui ont leur propre portée. */
+	/** Portées du radar, en cm : jusqu'où on peut tirer au canon et aux missiles. Le radar monté les remplace (Electronique.csv) ; chaque arme a en plus sa propre portée. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Visee")
-	float Range = 120000.f;
+	float CannonRange = 80000.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Visee")
+	float MissileRange = 120000.f;
+
+	/** Portée de verrouillage (Maj), en cm : la plus grande des deux. */
+	float GetLockRange() const { return FMath::Max(CannonRange, MissileRange); }
 };

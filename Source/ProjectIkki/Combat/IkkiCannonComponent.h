@@ -19,7 +19,8 @@ struct FIkkiTracer
 
 /**
  * Canon (clic gauche maintenu) : tire en rafale. Visée arcade : si la cible ciblée (Maj) est
- * dans le cercle de visée et à portée, chaque balle est tirée au sort (IkkiHitRoll) ; sinon elle se perd.
+ * dans le cercle de visée, chaque balle est tirée au sort (IkkiHitRoll) ; sinon elle se perd.
+ * Jusqu'à la portée du canon, la précision est entière ; plus loin, elle baisse avec la distance, jusqu'à la portée canon du radar (Ced).
  * Aucun calcul de trajectoire. Les traînées sont gardées pour le HUD.
  */
 UCLASS(ClassGroup = (Ikki), meta = (BlueprintSpawnableComponent))
@@ -40,8 +41,11 @@ public:
 
 	const TArray<FIkkiTracer>& GetTracers() const { return Tracers; }
 
-	/** Vrai si une balle tirée maintenant a une chance de toucher : cible verrouillée dans le cercle et à portée du canon. */
+	/** Vrai si une balle tirée maintenant a une chance de toucher : cible verrouillée dans le cercle, à portée canon du radar, et pas trop loin pour la précision du canon. */
 	bool CanHitLockedTarget() const;
+
+	/** Vrai si en plus la cible est à portée du canon : précision entière. */
+	bool IsLockedTargetInCannonRange() const;
 
 protected:
 	virtual void BeginPlay() override;
@@ -49,6 +53,11 @@ protected:
 
 private:
 	void FireOnce();
+
+	/** Distance de la cible verrouillée, en cm (0 sans cible), et chance de la toucher à cette distance, en %, avant son évasion. */
+	float GetLockedTargetDistance() const;
+	float GetHitChanceAtLockedTarget() const;
+
 	void AddTracerTo(AActor* HitActor, const FVector& MissEnd);
 	FVector GetMuzzle() const;
 
@@ -60,7 +69,7 @@ private:
 	UFUNCTION(NetMulticast, Unreliable)
 	void MulticastShot(AActor* HitActor, FVector_NetQuantize MissEnd);
 
-	/** Le serveur accepte une touche si la cible est à portée, avec une marge pour le retard du réseau. */
+	/** Le serveur accepte une touche si la cible est à portée canon du radar du tireur, avec une marge pour le retard du réseau. */
 	bool IsPlausibleHit(const AActor* HitActor) const;
 
 	TWeakObjectPtr<UIkkiAimComponent> Aim;

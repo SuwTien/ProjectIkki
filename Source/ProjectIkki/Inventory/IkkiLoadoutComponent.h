@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
+#include "Data/IkkiAimSettings.h"
 #include "Data/IkkiBoostSettings.h"
 #include "Data/IkkiCannonSettings.h"
 #include "Data/IkkiFlightSettings.h"
@@ -72,7 +73,7 @@ private:
 	FIkkiBoostSettings BaseBoost;
 	FIkkiCannonSettings BaseCannon;
 	FIkkiMissileSettings BaseMissile;
-	float BaseRange = 0.f;
+	FIkkiAimSettings BaseAim;
 
 	FDelegateHandle ProgressionChangedHandle;
 	FDelegateHandle SkillsChangedHandle;

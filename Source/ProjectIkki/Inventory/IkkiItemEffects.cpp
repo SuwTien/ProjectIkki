@@ -1,6 +1,7 @@
 #include "Inventory/IkkiItemEffects.h"
 
 #include "Core/IkkiNumberText.h"
+#include "Data/IkkiAimSettings.h"
 #include "Data/IkkiBoostSettings.h"
 #include "Data/IkkiCannonSettings.h"
 #include "Data/IkkiFlightSettings.h"
@@ -59,12 +60,6 @@ namespace
 		Settings.Range *= 1.f + Weapon.Get(EIkkiBonusStat::Range) / 100.f;
 		Settings.AttackBonus = Weapon.Get(EIkkiBonusStat::Attack);
 	}
-
-	/** Électronique qui allonge la portée de verrouillage : le radar du chasseur. */
-	bool IsRadar(const FIkkiItemDefinition& Item)
-	{
-		return Item.Type == EIkkiItemType::Electronics && Item.AircraftClasses == TEXT("C");
-	}
 }
 
 void IkkiItemEffects::Apply(const FIkkiItemDefinition& Item, FIkkiLoadoutStats& Stats)
@@ -76,12 +71,6 @@ void IkkiItemEffects::Apply(const FIkkiItemDefinition& Item, FIkkiLoadoutStats& 
 		break;
 	case EIkkiItemType::Missile:
 		Stats.MissileDamage = Item.Value;
-		break;
-	case EIkkiItemType::Electronics:
-		if (IsRadar(Item))
-		{
-			Stats.RangeFactor = 1.f + FMath::Max(0.f, Item.Value) / 100.f;
-		}
 		break;
 	default:
 		break;
@@ -126,6 +115,18 @@ void IkkiItemEffects::SetEngine(const FIkkiItemDefinition& Item, FIkkiFlightSett
 	Flight.BoostTurnRate = Engine.BoostTurn;
 	Boost.MaxReserve = Engine.BoostTime;
 	Boost.RechargeRate = Engine.BoostTime / Engine.BoostReload;
+}
+
+void IkkiItemEffects::SetRadar(const FIkkiItemDefinition& Item, FIkkiAimSettings& Aim)
+{
+	Aim.CannonRange = Item.Radar.CannonRange * ItemEffectMToCm;
+	Aim.MissileRange = Item.Radar.MissileRange * ItemEffectMToCm;
+}
+
+void IkkiItemEffects::AddRadarBonus(float RangePercent, FIkkiAimSettings& Aim)
+{
+	Aim.CannonRange *= 1.f + RangePercent / 100.f;
+	Aim.MissileRange *= 1.f + RangePercent / 100.f;
 }
 
 FString FIkkiItemEffect::GetValueText() const
@@ -190,7 +191,17 @@ TArray<FIkkiItemEffect> IkkiItemEffects::GetEffects(const FIkkiItemDefinition& I
 		return Effects;
 	}
 	case EIkkiItemType::Electronics:
-		return IsRadar(Item) ? TArray<FIkkiItemEffect>{ MakeImproved({ TEXT("Port\u00E9e de verrouillage"), Item.Value, TEXT("%"), true }, EIkkiBonusStat::Range) } : TArray<FIkkiItemEffect>();
+	{
+		// Un petit tableau, comme le moteur : le bonus de portée, commun aux deux, s'écrit sur sa propre ligne.
+		TArray<FIkkiItemEffect> Effects;
+		Effects.Add(MakeImproved({ TEXT("Radar, canon"), Item.Radar.CannonRange, TEXT("m") }, EIkkiBonusStat::Range));
+		Effects.Add(MakeImproved({ TEXT("Radar, missiles"), Item.Radar.MissileRange, TEXT("m") }, EIkkiBonusStat::Range));
+		for (FIkkiItemEffect& Effect : Effects)
+		{
+			Effect.Column = TEXT("Port\u00E9e");
+		}
+		return Effects;
+	}
 	default: return {};
 	}
 }

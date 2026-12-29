@@ -4,6 +4,7 @@
 #include "Data/IkkiItemDefinition.h"
 #include "Progression/IkkiBonusStats.h"
 
+struct FIkkiAimSettings;
 struct FIkkiBoostSettings;
 struct FIkkiCannonSettings;
 struct FIkkiFlightSettings;
@@ -17,8 +18,6 @@ struct FIkkiLoadoutStats
 	float CannonDamage = -1.f;
 	/** Dégâts d'un missile, si un missile est monté (sinon < 0). */
 	float MissileDamage = -1.f;
-	/** Multiplie la portée de verrouillage (radar). */
-	float RangeFactor = 1.f;
 };
 
 /** Un effet chiffré d'un objet, pour l'affichage (« Vitesse 110 % »). */
@@ -46,8 +45,8 @@ struct FIkkiItemEffect
 
 /**
  * Seul endroit qui dit ce que fait la « Valeur » d'un objet, selon son type :
- * canon et missile = dégâts par munition (leurs autres stats : FIkkiWeaponStats), moteur = vitesse normale en km/h (ses autres stats : FIkkiEngineStats), électronique du chasseur (radar) = portée de verrouillage en plus, en %. Les autres électroniques
- * (viseur, soins, bouclier) n'ont pas encore d'effet. Un vaisseau n'a pas de Valeur : tout est dans sa fiche (UIkkiShipSheets).
+ * canon et missile = dégâts par munition (leurs autres stats : FIkkiWeaponStats), moteur = vitesse normale en km/h (ses autres stats : FIkkiEngineStats), électronique = radar, ses portées sont dans FIkkiRadarStats ;
+ * sa Valeur (viseur, soins, bouclier) n'a pas encore d'effet. Un vaisseau n'a pas de Valeur : tout est dans sa fiche (UIkkiShipSheets).
  */
 namespace IkkiItemEffects
 {
@@ -68,6 +67,12 @@ namespace IkkiItemEffects
 
 	/** Donne à l'avion les quatre vitesses, les quatre maniabilités et la durée du boost du moteur monté. */
 	PROJECTIKKI_API void SetEngine(const FIkkiItemDefinition& Item, FIkkiFlightSettings& Flight, FIkkiBoostSettings& Boost);
+
+	/** Donne à la visée de l'avion les deux portées du radar monté. */
+	PROJECTIKKI_API void SetRadar(const FIkkiItemDefinition& Item, FIkkiAimSettings& Aim);
+
+	/** Après SetRadar : le bonus de portée des pièces (en %) allonge les deux. */
+	PROJECTIKKI_API void AddRadarBonus(float RangePercent, FIkkiAimSettings& Aim);
 
 	/**
 	 * Effets chiffrés d'une pièce, dans l'ordre de la fiche ; vide pour un matériau, un vaisseau ou une pièce sans effet encore.

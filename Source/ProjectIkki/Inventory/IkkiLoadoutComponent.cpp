@@ -68,7 +68,7 @@ void UIkkiLoadoutComponent::BeginPlay()
 	}
 	if (const UIkkiAimComponent* Aim = OwningActor->FindComponentByClass<UIkkiAimComponent>())
 	{
-		BaseRange = Aim->Settings.Range;
+		BaseAim = Aim->Settings;
 	}
 
 	// L'équipement a pu arriver du serveur avant BeginPlay.
@@ -182,6 +182,7 @@ void UIkkiLoadoutComponent::ApplyLoadout()
 	FIkkiBoostSettings BoostSettings = BaseBoost;
 	FIkkiCannonSettings CannonSettings = BaseCannon;
 	FIkkiMissileSettings MissileSettings = BaseMissile;
+	FIkkiAimSettings AimSettings = BaseAim;
 	if (const UIkkiItemCatalog* Catalog = GetLoadoutSubsystem<UIkkiItemCatalog>(*this))
 	{
 		Bonuses = IkkiItemBonusMath::SumEquipment(*Catalog->GetGameInstance(), Loadout.Equipped);
@@ -201,6 +202,10 @@ void UIkkiLoadoutComponent::ApplyLoadout()
 				else if (Item->Type == EIkkiItemType::Engine)
 				{
 					IkkiItemEffects::SetEngine(*Item, FlightSettings, BoostSettings);
+				}
+				else if (Item->Type == EIkkiItemType::Electronics)
+				{
+					IkkiItemEffects::SetRadar(*Item, AimSettings);
 				}
 				else if (Item->Type == EIkkiItemType::Ship)
 				{
@@ -267,8 +272,9 @@ void UIkkiLoadoutComponent::ApplyLoadout()
 	}
 	if (UIkkiAimComponent* Aim = OwningActor->FindComponentByClass<UIkkiAimComponent>())
 	{
-		Aim->Settings.Range = BaseRange * (Stats.RangeFactor + Bonuses.Aircraft.Get(EIkkiBonusStat::Range) / 100.f);
-		Aim->Settings.AimHalfAngle = CannonSettings.AimHalfAngle; // Le cercle à l'écran est celui du canon.
+		IkkiItemEffects::AddRadarBonus(Bonuses.Aircraft.Get(EIkkiBonusStat::Range), AimSettings);
+		AimSettings.AimHalfAngle = CannonSettings.AimHalfAngle; // Le cercle à l'écran est celui du canon.
+		Aim->Settings = AimSettings;
 	}
 	if (UIkkiNameTagComponent* NameTag = OwningActor->FindComponentByClass<UIkkiNameTagComponent>())
 	{

@@ -69,11 +69,11 @@ void UIkkiCannonComponent::FireOnce()
 	FVector ViewLocation, ViewDirection;
 	AimComponent->GetView(ViewLocation, ViewDirection);
 
-	// Cible ciblée dans le cercle et à portée : tirage au sort (précision moins évasion). Sinon la balle se perd vers le centre de l'écran.
+	// Cible ciblée dans le cercle : tirage au sort (précision, réduite au-delà de la portée du canon, moins évasion). Sinon la balle se perd vers le centre de l'écran.
 	// Ce que le tireur voit sur son écran fait foi (le serveur vérifie seulement que c'est possible).
 	UIkkiTargetableComponent* Target = AimComponent->GetLockedTarget();
-	AActor* HitActor = (Target && CanHitLockedTarget() && IkkiHitRoll::Roll(Settings.HitChance, *Target->GetOwner())) ? Target->GetOwner() : nullptr;
-	const FVector MissEnd = ViewLocation + ViewDirection * Settings.Range;
+	AActor* HitActor = (Target && CanHitLockedTarget() && IkkiHitRoll::Roll(GetHitChanceAtLockedTarget(), *Target->GetOwner())) ? Target->GetOwner() : nullptr;
+	const FVector MissEnd = ViewLocation + ViewDirection * FMath::Max(Settings.Range, GetLockedTargetDistance()); // Une balle perdue va aussi loin que la cible.
 	AddTracerTo(HitActor, MissEnd);
 
 	// Cible locale (cible d'entraînement, propre à chaque joueur) ou tireur qui est aussi le serveur : dégâts tout de suite.
@@ -122,7 +122,7 @@ bool UIkkiCannonComponent::IsPlausibleHit(const AActor* HitActor) const
 	{
 		return false;
 	}
-	const float MaxRange = Settings.Range * HitRangeTolerance;
+	const float MaxRange = AimComponent->Settings.CannonRange * HitRangeTolerance;
 	return FVector::DistSquared(GetOwner()->GetActorLocation(), HitActor->GetActorLocation()) <= FMath::Square(MaxRange);
 }
 
@@ -148,5 +148,21 @@ void UIkkiCannonComponent::MulticastShot_Implementation(AActor* HitActor, FVecto
 
 bool UIkkiCannonComponent::CanHitLockedTarget() const
 {
-	return Aim.IsValid() && Aim->IsLockedTargetInAimWithin(Settings.Range, Settings.AimHalfAngle);
+	return Aim.IsValid() && Aim->IsLockedTargetInAimWithin(Aim->Settings.CannonRange, Settings.AimHalfAngle) && GetHitChanceAtLockedTarget() > 0.f;
+}
+
+bool UIkkiCannonComponent::IsLockedTargetInCannonRange() const
+{
+	return CanHitLockedTarget() && GetLockedTargetDistance() <= Settings.Range;
+}
+
+float UIkkiCannonComponent::GetLockedTargetDistance() const
+{
+	const UIkkiTargetableComponent* Target = Aim.IsValid() ? Aim->GetLockedTarget() : nullptr;
+	return Target ? FVector::Dist(GetOwner()->GetActorLocation(), Target->GetTargetLocation()) : 0.f;
+}
+
+float UIkkiCannonComponent::GetHitChanceAtLockedTarget() const
+{
+	return IkkiHitRoll::GetChanceAtDistance(Settings.HitChance, GetLockedTargetDistance(), Settings.Range, Settings.RangeLoss);
 }

@@ -62,7 +62,7 @@ FString IkkiAircraftStats::Describe(const APawn* Pawn, const FString& Classes)
 	}
 	if (const UIkkiAimComponent* Aim = Pawn->FindComponentByClass<UIkkiAimComponent>())
 	{
-		Lines.Add(FString::Printf(TEXT("Port\u00E9e de ciblage : %d m"), FMath::RoundToInt(Aim->Settings.Range / 100.f)));
+		Lines.Add(FString::Printf(TEXT("Port\u00E9e du radar : canon %d m, missiles %d m"), FMath::RoundToInt(Aim->Settings.CannonRange / 100.f), FMath::RoundToInt(Aim->Settings.MissileRange / 100.f)));
 	}
 	Lines.Add(FString::Printf(TEXT("D\u00E9fense : %d %%"), FMath::RoundToInt((1.f - Buffs.DamageTakenFactor) * 100.f)));
 	Lines.Add(FString::Printf(TEXT("\u00C9vasion : %d %%"), FMath::RoundToInt(Buffs.EvasionChance * 100.f)));

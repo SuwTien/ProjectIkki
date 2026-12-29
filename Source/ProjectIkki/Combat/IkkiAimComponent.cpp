@@ -83,7 +83,7 @@ void UIkkiAimComponent::TickComponent(float DeltaTime, ELevelTick TickType, FAct
 
 bool UIkkiAimComponent::IsInLockRange(const UIkkiTargetableComponent& Target) const
 {
-	return FVector::DistSquared(GetOwner()->GetActorLocation(), Target.GetTargetLocation()) <= FMath::Square(Settings.Range);
+	return FVector::DistSquared(GetOwner()->GetActorLocation(), Target.GetTargetLocation()) <= FMath::Square(Settings.GetLockRange());
 }
 
 bool UIkkiAimComponent::IsLockedTargetInAimWithin(float Range, float HalfAngle) const

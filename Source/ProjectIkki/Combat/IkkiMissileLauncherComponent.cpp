@@ -117,7 +117,7 @@ void UIkkiMissileLauncherComponent::LaunchMissile(float SideOffset)
 
 bool UIkkiMissileLauncherComponent::CanGuideToLockedTarget() const
 {
-	return Aim.IsValid() && Aim->IsLockedTargetInAimWithin(Settings.Range, Settings.AimHalfAngle);
+	return Aim.IsValid() && Aim->IsLockedTargetInAimWithin(FMath::Min(Settings.Range, Aim->Settings.MissileRange), Settings.AimHalfAngle);
 }
 
 bool UIkkiMissileLauncherComponent::IsMissingTarget() const

@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "Algo/AnyOf.h"
 #include "Data/IkkiEngineStats.h"
+#include "Data/IkkiRadarStats.h"
 #include "Data/IkkiWeaponStats.h"
 
 /** Type d'emplacement d'un objet : où il se monte sur l'avion. */
@@ -59,6 +60,8 @@ struct FIkkiItemDefinition
 	FIkkiWeaponStats Weapon;
 	/** Moteurs : le reste de leurs stats (la vitesse normale est dans Value). */
 	FIkkiEngineStats Engine;
+	/** Électronique : portées du radar. */
+	FIkkiRadarStats Radar;
 
 	/** Vrai si un avion de ces classes (deux pour un hybride) peut monter l'objet. */
 	bool FitsClass(const FString& ShipClasses) const { return IkkiClassListFits(AircraftClasses, ShipClasses); }

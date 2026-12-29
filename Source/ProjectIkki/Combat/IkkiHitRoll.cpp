@@ -11,7 +11,13 @@ namespace
 
 float IkkiHitRoll::GetChance(float HitChance, const AActor& Target)
 {
-	return FMath::Clamp(HitChance / 100.f - UIkkiSkillComponent::GetBuffStats(&Target).EvasionChance, HitRollMinChance, 1.f);
+	const float Accuracy = HitChance / 100.f;
+	return FMath::Clamp(Accuracy - UIkkiSkillComponent::GetBuffStats(&Target).EvasionChance, FMath::Clamp(Accuracy, 0.f, HitRollMinChance), 1.f);
+}
+
+float IkkiHitRoll::GetChanceAtDistance(float HitChance, float Distance, float Range, float LossPerRange)
+{
+	return HitChance - LossPerRange * FMath::Max(0.f, Distance / FMath::Max(1.f, Range) - 1.f);
 }
 
 bool IkkiHitRoll::Roll(float HitChance, const AActor& Target)

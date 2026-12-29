@@ -18,6 +18,9 @@ namespace
 	/** Suite pour un moteur : VitBasse;VitHaute;VitBoost;ManBasse;ManNormale;ManHaute;ManBoost;DureeBoost;RechargeBoost (la vitesse normale est la Valeur). */
 	enum EEngineColumn : int32 { SlowSpeedColumn = FirstTypeColumn, FastSpeedColumn, BoostSpeedColumn, SlowTurnColumn, NormalTurnColumn, FastTurnColumn, BoostTurnColumn, BoostTimeColumn, BoostReloadColumn };
 
+	/** Suite pour une pièce électronique : PorteeCanon;PorteeMissile. */
+	enum ERadarColumn : int32 { RadarCannonColumn = FirstTypeColumn, RadarMissileColumn };
+
 	/** Fichier de chaque type, dans l'ordre de EIkkiItemType. */
 	const TCHAR* const TypeFiles[] = { TEXT("Canons.csv"), TEXT("Missiles.csv"), TEXT("Moteurs.csv"), TEXT("Vaisseaux.csv"), TEXT("Electronique.csv"), TEXT("Materiaux.csv") };
 	static_assert(UE_ARRAY_COUNT(TypeFiles) == static_cast<int32>(EIkkiItemType::Count), "Un fichier par type d'objet");
@@ -174,6 +177,11 @@ void UIkkiItemCatalog::LoadFromFile(const FString& Path, EIkkiItemType Type)
 		else if (Type == EIkkiItemType::Engine)
 		{
 			Item.Engine = ReadEngine(Fields);
+		}
+		else if (Type == EIkkiItemType::Electronics)
+		{
+			ReadItemNumber(Fields, RadarCannonColumn, 1.f, Item.Radar.CannonRange);
+			ReadItemNumber(Fields, RadarMissileColumn, 1.f, Item.Radar.MissileRange);
 		}
 
 		if (IndexById.Contains(Item.Id))
