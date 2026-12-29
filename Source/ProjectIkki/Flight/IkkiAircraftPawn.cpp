@@ -16,6 +16,7 @@
 #include "Core/IkkiVisualLibrary.h"
 #include "Engine/CollisionProfile.h"
 #include "Flight/IkkiBoostComponent.h"
+#include "Flight/IkkiEngineFlameComponent.h"
 #include "Flight/IkkiEngineSoundComponent.h"
 #include "Flight/IkkiFlightComponent.h"
 #include "Flight/IkkiGroundSkimComponent.h"
@@ -62,6 +63,8 @@ AIkkiAircraftPawn::AIkkiAircraftPawn()
 	UIkkiVisualLibrary::CreatePlaceholderShip(this, VisualRoot, Blocks);
 	Hull = CreateDefaultSubobject<UIkkiHullComponent>(TEXT("Hull"));
 	Hull->SetupAttachment(VisualRoot);
+	Flame = CreateDefaultSubobject<UIkkiEngineFlameComponent>(TEXT("Flame"));
+	Flame->SetupAttachment(Hull);
 
 	CameraArm = CreateDefaultSubobject<USpringArmComponent>(TEXT("CameraArm"));
 	CameraArm->SetupAttachment(Collision);

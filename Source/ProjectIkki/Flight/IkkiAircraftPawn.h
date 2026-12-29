@@ -12,6 +12,7 @@ class UIkkiAimComponent;
 class UIkkiBoostComponent;
 class UIkkiCannonComponent;
 class UIkkiCameraComponent;
+class UIkkiEngineFlameComponent;
 class UIkkiEngineSoundComponent;
 class UIkkiFlightComponent;
 class UIkkiGroundSkimComponent;
@@ -72,6 +73,10 @@ private:
 	/** Modèle 3D nommé par le vaisseau ; sans lui, les blocs restent. */
 	UPROPERTY(VisibleAnywhere, Category = "Ikki")
 	TObjectPtr<UIkkiHullComponent> Hull;
+
+	/** Flammes des réacteurs du modèle, selon la vitesse. */
+	UPROPERTY(VisibleAnywhere, Category = "Ikki")
+	TObjectPtr<UIkkiEngineFlameComponent> Flame;
 
 	UPROPERTY(VisibleAnywhere, Category = "Ikki")
 	TObjectPtr<USpringArmComponent> CameraArm;

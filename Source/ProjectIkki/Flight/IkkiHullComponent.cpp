@@ -30,9 +30,7 @@ void UIkkiHullComponent::SetHull(FName HullId, const FLinearColor& Tint)
 	ShownHull = HullId;
 	ShownTint = Tint;
 
-	const UGameInstance* GameInstance = GetWorld()->GetGameInstance();
-	const UIkkiHullCatalog* Catalog = GameInstance ? GameInstance->GetSubsystem<UIkkiHullCatalog>() : nullptr;
-	const FIkkiHullDefinition* Hull = Catalog ? Catalog->Find(HullId) : nullptr;
+	const FIkkiHullDefinition* Hull = FindDefinition(HullId);
 	UStaticMesh* Model = Hull ? Hull->Mesh.LoadSynchronous() : nullptr;
 	EmptyOverrideMaterials(); // Les matériaux teintés du modèle d'avant.
 	SetStaticMesh(Model);
@@ -45,6 +43,19 @@ void UIkkiHullComponent::SetHull(FName HullId, const FLinearColor& Tint)
 	}
 	UE_LOG(LogIkkiHull, Log, TEXT("Coque %s : %s"), *HullId.ToString(), Model ? *Model->GetPathName() : TEXT("silhouette en blocs"));
 	RefreshPlaceholder();
+	OnHullChanged.Broadcast();
+}
+
+const FIkkiHullDefinition* UIkkiHullComponent::FindDefinition(FName HullId) const
+{
+	const UGameInstance* GameInstance = GetWorld()->GetGameInstance();
+	const UIkkiHullCatalog* Catalog = GameInstance ? GameInstance->GetSubsystem<UIkkiHullCatalog>() : nullptr;
+	return Catalog ? Catalog->Find(HullId) : nullptr;
+}
+
+const FIkkiHullDefinition* UIkkiHullComponent::GetShownDefinition() const
+{
+	return GetStaticMesh() ? FindDefinition(ShownHull) : nullptr;
 }
 
 float UIkkiHullComponent::GetBellyDepth() const

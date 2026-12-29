@@ -1,5 +1,6 @@
 #include "Mobs/IkkiFlyingMob.h"
 
+#include "Flight/IkkiEngineFlameComponent.h"
 #include "Flight/IkkiHullComponent.h"
 #include "Mobs/IkkiMobWander.h"
 #include "Net/UnrealNetwork.h"
@@ -13,6 +14,8 @@ AIkkiFlyingMob::AIkkiFlyingMob()
 
 	Hull = CreateDefaultSubobject<UIkkiHullComponent>(TEXT("Hull"));
 	Hull->SetupAttachment(GetRootComponent());
+	Flame = CreateDefaultSubobject<UIkkiEngineFlameComponent>(TEXT("Flame"));
+	Flame->SetupAttachment(Hull);
 }
 
 void AIkkiFlyingMob::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const

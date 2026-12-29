@@ -841,3 +841,7 @@
 - Mesuré sans mobs puis avec (éditeur en mode jeu, 1920x1080, hors écran, sans limite d'images, deux passages) : carte graphique inchangée (4,3 à 4,4 / 4,2 à 4,4 ms), mais processeur (Game) 2,0 / 6,1 ms. Les modèles 3D n'y sont presque pour rien : les mêmes 80 mobs en blocs prennent 5,8 ms. C'est le coût de chaque mob, déjà là avant : Vallée verte est à 15,6 ms avec 247 mobs. À alléger avant d'en ajouter ; pas mesuré en version finale.
 - À juger par Ced : les Lucioles d'un groupe sont étalées sur 100 à 200 m (Rayon 250 dans `Peuplement.csv`), on n'en voit que quelques-unes à la fois, plutôt qu'un essaim serré.
 - Pas essayé : combat contre ces mobs (fuite, riposte, butin), jeu à deux, release empaquetée.
+
+## Étape 44e : flammes des réacteurs (29/12/2026, à tester par Ced)
+- Demandé par Ced (23h08) : des réacteurs aussi aux vaisseaux des joueurs.
+- Fait : une seule flamme pour les avions et les mobs (`UIkkiEngineFlameComponent`). Chez les joueurs elle s'allonge avec la vitesse, et bien plus avec le boost ; on la voit aussi sur les avions des autres, sans rien envoyer sur le réseau. Couleurs et places : `Data/Reacteurs.csv`.

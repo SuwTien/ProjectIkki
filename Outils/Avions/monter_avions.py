@@ -3,6 +3,7 @@
 blender -b --factory-startup --python Outils/Avions/monter_avions.py -- import import/montes [avion ...]
 
 Sans nom d'avion à la fin, tous sont refaits. Un fichier par avion.
+Écrit aussi la place de leurs réacteurs dans Data/Reacteurs.csv, pour les flammes.
 Le kit Star Sparrow est une animation qui assemble les pièces : un avion = les pièces visibles à une image donnée.
 """
 import os
@@ -14,7 +15,8 @@ from mathutils import Matrix, Vector
 sys.dont_write_bytecode = True  # Pas de dossier __pycache__ dans le dépôt.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from hybrides import HYBRIDS
-from quaternius import QUATERNIUS, load_ship
+from quaternius import QUATERNIUS, list_nozzles, load_ship
+from reacteurs import find_kit_nozzles, write_nozzles
 
 # Un avion de plus = une ligne ici, une dans Data/Avions.csv, et son nom dans la colonne Avion des vaisseaux.
 # Nom du fichier = classe + niveau du vaisseau (chasseur_1, chasseur_10...) : repère seulement, le niveau lu par le jeu est celui de Vaisseaux.csv.
@@ -75,7 +77,9 @@ for name, (source, frame, kept) in SHIPS.items():
             parts = [o for o in scene.objects if o.type == "MESH"]
         loaded = source
     copies = []
-    for part, place in list_pieces(parts, frame, kept):
+    pieces = list_pieces(parts, frame, kept)
+    nozzles, color = list_nozzles(name) if name in QUATERNIUS else find_kit_nozzles(pieces)
+    for part, place in pieces:
         copy = bpy.data.objects.new(name, part.data.copy())
         copy.data.transform(place)
         scene.collection.objects.link(copy)
@@ -92,7 +96,9 @@ for name, (source, frame, kept) in SHIPS.items():
     low = Vector(min(c[i] for c in corners) for i in range(3))
     high = Vector(max(c[i] for c in corners) for i in range(3))
     scale = SHIP_LENGTH / max(high.x - low.x, high.y - low.y)
-    ship.data.transform(Matrix.Rotation(1.5707963267948966, 4, "Z") @ Matrix.Scale(scale, 4) @ Matrix.Translation(-(low + high) / 2))
+    to_game = Matrix.Rotation(1.5707963267948966, 4, "Z") @ Matrix.Scale(scale, 4) @ Matrix.Translation(-(low + high) / 2)
+    ship.data.transform(to_game)
+    write_nozzles(name, nozzles, color, to_game, scale)
     bpy.ops.export_scene.gltf(filepath=os.path.join(os.path.abspath(output), name + ".glb"), use_selection=True, export_animations=False)
     print("AVION", name, len(copies), "pieces", [round(v, 2) for v in ship.dimensions])
     bpy.data.objects.remove(ship)

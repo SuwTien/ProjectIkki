@@ -4,6 +4,7 @@
 #include "Mobs/IkkiMob.h"
 #include "IkkiFlyingMob.generated.h"
 
+class UIkkiEngineFlameComponent;
 class UIkkiHullComponent;
 
 /**
@@ -32,4 +33,7 @@ private:
 
 	UPROPERTY(VisibleAnywhere, Category = "Ikki")
 	TObjectPtr<UIkkiHullComponent> Hull;
+
+	UPROPERTY(VisibleAnywhere, Category = "Ikki")
+	TObjectPtr<UIkkiEngineFlameComponent> Flame;
 };

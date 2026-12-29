@@ -1,0 +1,11 @@
+﻿Avion;X;Y;Z;Largeur;Hauteur;Couleur
+mob_bob;-90,5;-52,6;-8,2;45,7;45,7;FF9A3C
+mob_bob;-90,5;52,6;-8,2;45,7;45,7;FF9A3C
+mob_spitfire;-147,5;-256,6;36,4;37,6;37,6;6CB4FF
+mob_spitfire;-147,5;256,6;36,4;37,6;37,6;6CB4FF
+mob_spitfire;-147,5;-256,6;-44,0;37,6;37,6;6CB4FF
+mob_spitfire;-147,5;256,6;-44,0;37,6;37,6;6CB4FF
+mob_spitfire;-185,7;-0,0;18,7;51,3;39,9;6CB4FF
+mob_imperial;-270,6;-0,0;-12,5;64,7;51,8;FF4A34
+mob_imperial;-287,1;-101,2;-13,5;23,3;45,3;FF4A34
+mob_imperial;-287,1;101,2;-13,5;23,3;45,3;FF4A34
