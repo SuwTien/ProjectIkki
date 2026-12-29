@@ -54,6 +54,7 @@ void UIkkiFlightComponent::ResetState(const FVector& Location, float NewYaw)
 	VisualPitch = 0.f;
 	VisualYaw = 0.f;
 	TurnLean = FVector::ZeroVector;
+	TurnSteer = FVector2D::ZeroVector;
 	SteerCursor = FVector2D::ZeroVector;
 	Speed = Settings.NormalSpeed;
 	if (UIkkiStrafeComponent* StrafeComponent = Strafe.Get())
@@ -136,6 +137,8 @@ void UIkkiFlightComponent::TickComponent(float DeltaTime, ELevelTick TickType, F
 	}
 
 	const FVector PreviousLean = TurnLean;
+	const FVector2D PreviousSteer = TurnSteer;
+	TurnSteer = FVector2D::ZeroVector;
 	TurnLean = FVector::ZeroVector; // Ailleurs qu'en vol libre, rien à garder.
 
 	// Avant la tourelle : posé, le mode tourelle garde l'avion au sol.
@@ -172,6 +175,7 @@ void UIkkiFlightComponent::TickComponent(float DeltaTime, ELevelTick TickType, F
 		Camera->SetReverseFollow(Speed < 0.f);
 	}
 	TurnLean = PreviousLean;
+	TurnSteer = PreviousSteer;
 	UpdateRotation(DeltaTime);
 	Move(DeltaTime);
 }
@@ -260,6 +264,7 @@ void UIkkiFlightComponent::UpdateRotation(float DeltaTime)
 	{
 		// Volte-face : curseur au centre, pour garder le nez sur le poursuivant à la sortie.
 		SteerCursor = FVector2D::ZeroVector;
+		TurnSteer = FVector2D::ZeroVector;
 	}
 
 	const FVector2D Steer = GetEffectiveSteer();
@@ -270,9 +275,13 @@ void UIkkiFlightComponent::UpdateRotation(float DeltaTime)
 		Camera->SetTurnLook(FVector2D(Steer.X, PitchSign * Steer.Y), Settings.TurnHeaviness);
 	}
 
+	// Vaisseau lourd : sa direction suit la souris avec du retard. Vitesse 0 = tout de suite.
+	const float TurnDelay = Settings.HeavyTurnDelay * (Settings.TurnHeaviness - 1.f);
+	TurnSteer = FMath::Vector2DInterpTo(TurnSteer, Steer, DeltaTime, TurnDelay > KINDA_SMALL_NUMBER ? 1.f / TurnDelay : 0.f);
+
 	const float TurnRate = GetTurnRate();
 	// Tangage et lacet autour des axes de l'avion : le nez ne s'arrête jamais en haut.
-	const FRotator LocalTurn(PitchSign * Steer.Y * TurnRate * DeltaTime, Steer.X * TurnRate * DeltaTime + ManeuverTurn, 0.f);
+	const FRotator LocalTurn(PitchSign * TurnSteer.Y * TurnRate * DeltaTime, TurnSteer.X * TurnRate * DeltaTime + ManeuverTurn, 0.f);
 	Orientation = Orientation * LocalTurn.Quaternion();
 
 	if (UIkkiHorizonComponent* HorizonComponent = Horizon.Get())
@@ -498,6 +507,7 @@ void UIkkiFlightComponent::HandleImpact(const FHitResult& Hit)
 		const FVector Bounced = Orientation.GetForwardVector().MirrorByVector(WallNormal.GetSafeNormal());
 		Orientation = FRotationMatrix::MakeFromXZ(Bounced, Orientation.GetUpVector()).ToQuat();
 		SteerCursor.X = 0.f;
+		TurnSteer.X = 0.f;
 		GetOwner()->SetActorRotation(Orientation);
 	}
 }
@@ -511,11 +521,13 @@ void UIkkiFlightComponent::BounceOffFloor(bool bGround, bool bReversing)
 	{
 		Orientation = FRotator(FMath::Max(Current.Pitch, Settings.GroundBouncePitch), Current.Yaw, NewRoll).Quaternion();
 		SteerCursor.Y = FMath::Max(SteerCursor.Y, 0.f);
+		TurnSteer.Y = FMath::Max(TurnSteer.Y, 0.f);
 	}
 	else
 	{
 		Orientation = FRotator(FMath::Min(Current.Pitch, -Settings.GroundBouncePitch), Current.Yaw, NewRoll).Quaternion();
 		SteerCursor.Y = FMath::Min(SteerCursor.Y, 0.f);
+		TurnSteer.Y = FMath::Min(TurnSteer.Y, 0.f);
 	}
 	GetOwner()->SetActorRotation(Orientation);
 }

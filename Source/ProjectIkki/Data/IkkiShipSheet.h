@@ -23,7 +23,7 @@ struct FIkkiShipSheet
 	float Handling = 100.f;
 	/** +% sur les soins lancés. */
 	float Healing = 0.f;
-	/** Lourdeur du virage à l'écran (100 = normal, 200 = deux fois plus lent) : l'avion se penche et la caméra tourne plus doucement. Visuel seulement. */
+	/** Lourdeur du virage (100 = normal) : plus haut, la direction, l'inclinaison et la caméra suivent la souris avec du retard. */
 	float Heaviness = 100.f;
 
 	float GetBase(EIkkiStat Stat) const { return Base[static_cast<int32>(Stat)]; }

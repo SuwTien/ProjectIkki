@@ -154,6 +154,8 @@ private:
 	float Bank = 0.f;
 	/** Inclinaison voulue par la souris (X = roulis, Y = nez levé, Z = nez tourné), en retard, surtout si le vaisseau est lourd. */
 	FVector TurnLean = FVector::ZeroVector;
+	/** Commande de virage appliquée à la direction : celle de la souris, en retard si le vaisseau est lourd. */
+	FVector2D TurnSteer = FVector2D::ZeroVector;
 	/** Nez du modèle levé (positif) ou baissé par rapport à la trajectoire, en degrés. */
 	float VisualPitch = 0.f;
 	/** Nez du modèle tourné vers la droite (positif) ou la gauche par rapport à la trajectoire, en degrés. */
