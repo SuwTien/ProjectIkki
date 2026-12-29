@@ -72,7 +72,7 @@ struct PROJECTIKKI_API FIkkiFlightSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pilotage")
 	float TurnBankInterpSpeed = 8.f;
 
-	/** Lourdeur du virage, donnée par le vaisseau (Fiches.csv, 1 = normal) : divise la rapidité du roulis, du nez et de la caméra, et retarde le virage lui-même. */
+	/** Lourdeur du virage, donnée par le vaisseau (Fiches.csv, 1 = normal) : retarde la direction, que l'inclinaison suit, et ralentit la caméra. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pilotage")
 	float TurnHeaviness = 1.f;
 
@@ -80,13 +80,9 @@ struct PROJECTIKKI_API FIkkiFlightSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pilotage")
 	float LeanDelay = 0.12f;
 
-	/** Vaisseau lourd : retard en plus, en s, avant que l'avion se penche et lève le nez, pour chaque tranche de 100 % de lourdeur au-dessus de la normale. */
+	/** Vaisseau lourd : retard, en s, avec lequel sa direction suit la souris, pour chaque tranche de 100 % de lourdeur au-dessus de la normale. L'inclinaison suit cette direction. Le virage maximal ne change pas. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pilotage")
-	float HeavyLeanDelay = 0.5f;
-
-	/** Vaisseau lourd : retard, en s, avec lequel sa direction suit la souris, pour chaque tranche de 100 % de lourdeur au-dessus de la normale. Le virage maximal ne change pas. */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pilotage")
-	float HeavyTurnDelay = 0.4f;
+	float HeavyTurnDelay = 0.6f;
 
 	/** Précocité du nez qui se lève ou plonge (montées et descentes) : 1 = suit la souris, plus petit = penche fort dès un petit mouvement. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pilotage")

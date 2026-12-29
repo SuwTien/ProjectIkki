@@ -292,14 +292,17 @@ void UIkkiFlightComponent::UpdateRotation(float DeltaTime)
 
 	// En strafe, et tant que la glissade n'est pas finie, l'avion se penche et se redresse plus doucement.
 	const bool bStrafing = Strafe.IsValid() && (Strafe->GetBank() != 0.f || Strafe->GetLateralSpeed() != 0.f);
-	const float BankSpeed = bStrafing ? Strafe->Settings.StrafeBankInterpSpeed : Settings.TurnBankInterpSpeed / Settings.TurnHeaviness;
-	const float NoseSpeed = Settings.BankInterpSpeed / Settings.TurnHeaviness;
+	// Au-dessus de 1, la lourdeur est déjà dans TurnSteer ; en dessous, l'avion se penche plus vite.
+	const float LeanFactor = FMath::Min(Settings.TurnHeaviness, 1.f);
+	const float BankSpeed = bStrafing ? Strafe->Settings.StrafeBankInterpSpeed : Settings.TurnBankInterpSpeed / LeanFactor;
+	const float NoseSpeed = Settings.BankInterpSpeed / LeanFactor;
+	// L'inclinaison part de la commande qui fait tourner l'avion : jamais l'une sans l'autre, quelle que soit la lourdeur.
 	const FVector WantedLean(
-		ShapeTilt(Steer.X, Settings.MaxBankAngle, Settings.TurnBankCurve),
-		ShapeTilt(PitchSign * Steer.Y, Settings.MaxVisualPitch, Settings.BankCurve),
-		ShapeTilt(Steer.X, Settings.MaxVisualYaw, Settings.VisualYawCurve));
-	// L'inclinaison elle-même arrive en retard, surtout sur un vaisseau lourd, sinon elle suivrait la souris. Vitesse 0 = tout de suite.
-	const float LeanDelay = Settings.LeanDelay + Settings.HeavyLeanDelay * (Settings.TurnHeaviness - 1.f);
+		ShapeTilt(TurnSteer.X, Settings.MaxBankAngle, Settings.TurnBankCurve),
+		ShapeTilt(PitchSign * TurnSteer.Y, Settings.MaxVisualPitch, Settings.BankCurve),
+		ShapeTilt(TurnSteer.X, Settings.MaxVisualYaw, Settings.VisualYawCurve));
+	// Départ doux de l'inclinaison. Vitesse 0 = tout de suite.
+	const float LeanDelay = Settings.LeanDelay * LeanFactor;
 	TurnLean = FMath::VInterpTo(TurnLean, WantedLean, DeltaTime, LeanDelay > KINDA_SMALL_NUMBER ? 1.f / LeanDelay : 0.f);
 	Bank = FMath::FInterpTo(Bank, ComputeTargetBank(static_cast<float>(TurnLean.X)), DeltaTime, BankSpeed);
 	VisualPitch = FMath::FInterpTo(VisualPitch, static_cast<float>(TurnLean.Y), DeltaTime, NoseSpeed);
