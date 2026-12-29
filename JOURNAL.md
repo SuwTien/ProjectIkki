@@ -679,3 +679,8 @@
 - Ced (01h57) : 60 missiles, ça part trop vite, il en veut environ 1000. La réserve de tous les avions passe à 1000 (`Ravitaillement.csv`). Le prix ne change pas : 15 crédits pour refaire le plein complet.
 - Ced (02h01), après essai du Tank : malentendu, « 1 x 6 » voulait dire 6 fois un missile, à la suite (tac, tac, tac), depuis le centre de l'avion comme un canon. Cible verrouillée dans l'angle : chacun part droit vers elle ; sinon, droit devant par rapport à l'avion. On peut donc toujours tirer.
 - Fait : 6 x 1 dans `Missiles.csv`, « sans cible » retiré. Un missile toutes les 0,29 s environ avec 2 s de recharge : l'écart entre les tirs se raccourcit pour que la série finisse avant la recharge (0,5 s au plus, comme le Bombardier). Chaque missile vise la cible au moment où il part.
+
+## Release 0.22 (29/12/2026)
+- Demandée par Ced (02h07). Faite depuis 2ff30fb, 297 Mo : la 0.21, plus le saut arrière et la volte-face, l'inclinaison de l'avion et le tonneau à 0,8 s, les enchantements et les cartes de préfixe et de suffixe, les missiles explosifs du Tank et du Bombardier, les deux bombardements, la réserve de 1000 missiles, la précision du canon selon la distance et le radar à deux portées.
+- Lancée 40 s sur l'accueil, sans affichage, Steam ni son : pas de plantage, mémoire stable, sauvegardes inchangées (copiées avant). Fichiers du paquet contrôlés, crédits compris. Rien n'a été vu à l'écran ni en vol dans la release, ni essayé à deux. Ced l'envoie lui-même sur itch.io.
+- Connu : les missiles du clic droit d'un joueur qui a rejoint une partie ne blessent pas les mobs (les bombardements, si).
