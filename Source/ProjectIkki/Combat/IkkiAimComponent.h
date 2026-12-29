@@ -33,7 +33,7 @@ public:
 	UIkkiTargetableComponent* FindClosestToCenter(float HalfAngle, float Range, TFunctionRef<bool(const AActor&)> CanPick) const;
 
 	/** Cible choisie sans passer par Maj (accrochage de la tourelle) ; nullptr = plus de cible. */
-	void SetLockedTarget(UIkkiTargetableComponent* Target) { LockedTarget = Target; }
+	void SetLockedTarget(UIkkiTargetableComponent* Target);
 
 	/** Maj : cible l'ennemi du cercle, change de cible, ou annule si le cercle est vide. */
 	void ToggleLock();

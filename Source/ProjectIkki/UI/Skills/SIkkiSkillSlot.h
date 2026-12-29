@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Input/DragAndDrop.h"
+#include "UI/Kit/IkkiInfoCard.h"
 #include "Widgets/SCompoundWidget.h"
 
 class UGameInstance;

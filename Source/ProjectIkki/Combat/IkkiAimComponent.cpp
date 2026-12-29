@@ -91,6 +91,11 @@ UIkkiTargetableComponent* UIkkiAimComponent::FindClosestToCenter(float HalfAngle
 	return Best;
 }
 
+void UIkkiAimComponent::SetLockedTarget(UIkkiTargetableComponent* Target)
+{
+	LockedTarget = Target;
+}
+
 void UIkkiAimComponent::ToggleLock()
 {
 	// Une cible dans le cercle : on la cible (ou on change de cible). Cercle vide : on annule.
