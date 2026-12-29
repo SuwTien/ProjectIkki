@@ -817,3 +817,9 @@
 - Vérifié : bord du maillage à la hauteur exacte du relief, aucune fente vue de près ni de loin, décor sans collision, les 18 780 arbres d'avant en place, 3 792 arbres ajoutés derrière la limite. Vues en jeu à l'ouest, au nord, au sud et de haut.
 - Mesuré avant / après, face aux montagnes : carte graphique 4,5 / 5,0 ms, processeur (Game) 1,6 / 1,6 ms ; environ 50 Mo de mémoire en plus. Vol de 60 s sans erreur. Pas essayé : à deux, release.
 - Piège : à l'import d'un .glb, Unreal active Nanite et le jeu affiche sa version allégée (96 000 triangles devenus 6 000, d'où des fentes au raccord). Le couper pour un maillage qui doit coller à un autre. Les aiguilles et les arches sont affichées avec environ la moitié ou le tiers de leurs triangles, pour la même raison.
+- Ced (22h10), après essai : « oui j'aime bien ».
+
+## Étape 44c : textures du sol et nuages de l'archipel (29/12/2026, à tester par Ced)
+- Accord de Ced (22h10).
+- Sol et rochers : vraies textures d'herbe, de sable, de roche et de lave (CC0, voir `CREDITS.md`), avec leur relief. La teinte reste celle de la map. Deux tailles de motif, qui s'effacent au loin pour ne pas voir la répétition ; les falaises sont texturées de côté.
+- Nuages : dessinés dans le ciel par un seul matériau, à 5200 m, au-dessus du plafond de vol (4500 m) ; pas les nuages volumétriques d'Unreal, plus lourds. Ils avancent, et leur ombre passe sur le sol, les arbres, les avions et la mer. Chaque joueur calcule les siens : rien sur le réseau.

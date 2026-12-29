@@ -30,3 +30,7 @@ Star Sparrow Modular Spaceship, Ebal Studios : https://sketchfab.com/3d-models/s
 ### Practica - Texturizado con Substance Painter
 [« Practica - Texturizado con Substance Painter »](https://sketchfab.com/3d-models/practica-texturizado-con-substance-painter-8046a0c79e2a4bd5b82b57ae1e09645c) par [MatiasMyma](https://sketchfab.com/MatiasMyma), sous licence [Creative Commons Attribution 4.0 (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/). Lien court : https://skfb.ly/6SyAT.
 Avion du vaisseau Tank. Modifications : tourné, centré, mis à l'échelle et converti pour Unreal ; la forme et les textures sont celles de l'auteur. Fichier d'origine : `import/practica_-_texturizado_con_substance_painter.glb`, hors de ce dépôt, à installer comme le kit ci-dessus.
+
+## Textures du sol de l'archipel
+« [Terrain textures pack (from Stunt Rally 2.3)](https://opengameart.org/content/terrain-textures-pack-from-stunt-rally-23) », adapté par CryHam pour Stunt Rally et publié par BrightSoul, à partir des textures de [Nobiax / yughues](https://opengameart.org/users/yughues) (« Free tiling textures pack »). Licence [CC0 1.0 (domaine public)](https://creativecommons.org/publicdomain/zero/1.0/).
+Utilisées : `grass_ground`, `island_sand` et `desert_sand`, `mntn_brown`, `ground_cracks2`. Modifications (`Outils/Maps/textures_sol.py`) : réduites à 1024 x 1024, éclairage et couleur neutralisés (la teinte vient du jeu), relief de l'herbe et de la roche retourné.

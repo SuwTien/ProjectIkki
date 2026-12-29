@@ -10,32 +10,8 @@ import sys
 import unreal
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from creer_archipel import GROUND
 from ikki_decor import DECOR, HERE, LEVEL, import_shape, place
-from ikki_materiaux import MIST, NOISE, custom, finish, mel, new_material, node
-
-MATERIAL = "M_Lointain"
-
-
-def far_ground():
-    """Le sol de la map, qui se perd dans la brume avec la distance."""
-    if unreal.EditorAssetLibrary.does_asset_exist(DECOR + "/" + MATERIAL):
-        m = unreal.load_asset(DECOR + "/" + MATERIAL)
-        mel.delete_all_material_expressions(m)
-    else:
-        m = new_material(MATERIAL, DECOR)
-    inputs = {
-        "P": node(m, unreal.MaterialExpressionWorldPosition, -800, 0),
-        "N": node(m, unreal.MaterialExpressionPixelNormalWS, -800, 150),
-        "PixelD": node(m, unreal.MaterialExpressionPixelDepth, -800, 300),
-    }
-    color = custom(m, GROUND.replace("return c;", "return c * (1 - Mist.At(p));").replace(NOISE, NOISE + MIST), inputs, unreal.CustomMaterialOutputType.CMOT_FLOAT3)
-    glow = custom(m, NOISE + MIST + "return Mist.Color() * Mist.At(LWCToFloat(P) / 100.0);", {"P": inputs["P"]}, unreal.CustomMaterialOutputType.CMOT_FLOAT3)
-    mel.connect_material_property(color, "", unreal.MaterialProperty.MP_BASE_COLOR)
-    mel.connect_material_property(glow, "", unreal.MaterialProperty.MP_EMISSIVE_COLOR)
-    mel.connect_material_property(node(m, unreal.MaterialExpressionConstant, -400, 200, r=1.0), "", unreal.MaterialProperty.MP_ROUGHNESS)
-    mel.connect_material_property(node(m, unreal.MaterialExpressionConstant, -400, 260, r=0.0), "", unreal.MaterialProperty.MP_SPECULAR)
-    return finish(m)
+from ikki_sol import make_ground
 
 
 def import_far(ground):
@@ -52,7 +28,7 @@ def main():
     actors = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
     levels = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
     levels.load_level(LEVEL)
-    ground = far_ground()
+    ground = make_ground("M_Lointain", DECOR, True)
     if any(a.get_actor_label() == "Lointain" for a in actors.get_all_level_actors()):
         unreal.log("LOINTAIN : déjà posé, matière refaite")
         return

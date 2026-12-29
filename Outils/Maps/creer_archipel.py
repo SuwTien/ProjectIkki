@@ -11,35 +11,17 @@ import sys
 import unreal
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from ikki_materiaux import MIST, NOISE, custom, finish, mel, new_material, node
+from ikki_ciel import add_clouds
+from ikki_materiaux import MIST, NOISE, custom, finish, mel, node, open_material, texture_input
+from ikki_nuages import CLOUDS, COVER
+from ikki_sol import make_ground
 
 FOLDER = "/Game/Maps"
 LEVEL = FOLDER + "/Archipel"
 COUNT, SIDE, SCALE_Z = 1009, 1000000.0, 500.0
 
-# Sol : la couleur suit la hauteur et la pente, donc elle s'adapte toute seule quand on sculpte.
-GROUND = NOISE + """
-float3 p = LWCToFloat(P) / 100.0;
-float h = p.z, slope = sqrt(saturate(1 - N.z * N.z)) / max(N.z, 0.05);
-float n = T.Fbm(p.xy / 160.0) - 0.5, d = T.Fbm(p.xy / 14.0) - 0.5;
-d += (T.Fbm(p.xy / 3.5) - 0.5) * 1.3 * saturate(1 - PixelD / 40000.0); // Grain fin, de près seulement : de loin il scintillerait.
-float3 c = lerp(T.Rgb(125, 187, 82), T.Rgb(84, 150, 64), smoothstep(-0.2, 0.2, n));
-c = lerp(c, T.Rgb(169, 189, 92), smoothstep(150, 420, h) * 0.7) * (1 + d * 0.35);
-float strata = 0.6 * T.Value(float2(h / 13.0 + n * 3, 1.5)) + 0.4 * T.Value(float2(h / 4.5 + n * 3, 8.5)); // Couches d'épaisseur inégale.
-float3 rock = lerp(T.Rgb(217, 199, 166), T.Rgb(150, 125, 100), strata * 0.8) * (1 + d * 0.3);
-float cliff = smoothstep(0.55, 0.95, slope + d * 0.3);
-float center = length(p.xy - float2(900, -3050)), volcano = 1 - smoothstep(1450, 1650, center);
-float3 lava = T.Rgb(76, 65, 70) * (1 + d * 0.5);
-c = lerp(c, lava, volcano * max(smoothstep(300, 620, h + n * 320), 1 - smoothstep(950, 1150, center + n * 150))); // Le cratère et sa brèche restent en lave.
-c = lerp(c, lerp(rock, T.Rgb(110, 88, 80), volcano), cliff);
-c = lerp(c, T.Rgb(224, 219, 208), (1 - volcano) * (1 - step(-2500, p.x)) * smoothstep(560, 720, h + n * 240) * 0.8);
-c = lerp(T.Rgb(241, 220, 164) * (1 + d * 0.12), c, smoothstep(9, 15, h + n * 10));
-c *= lerp(0.8, 1.0, smoothstep(0.0, 2.5, h));
-return c;
-"""
-
 # Mer : couleur selon la profondeur, petites vagues, reflet du ciel et du soleil, écume au bord. Une seule passe, sans éclairage.
-SEA = NOISE + MIST + """
+SEA = NOISE + MIST + CLOUDS + """
 float3 p = LWCToFloat(P), cam = LWCToFloat(C);
 float bottom = cam.z + (p.z - cam.z) * SceneD / max(PixelD, 1.0);
 float depth = max((p.z - bottom) / 100.0, 0.0), dist = length(cam - p) / 100.0;
@@ -64,26 +46,14 @@ float foam = 1 - smoothstep(0.0, 2.6, depth + swash * 0.5 + 2.4 * (T.Fbm(q / 9.0
 foam += 0.22 * smoothstep(0.55, 0.85, sin(depth * 1.3 - Time * 0.6 + 5 * T.Fbm(q / 60.0))) * (1 - smoothstep(3, 9, depth));
 foam *= 1 - smoothstep(3500, 7000, dist);
 c = lerp(c, float3(0.9, 0.97, 0.95), saturate(foam) * 0.85);
+c *= lerp(0.62, 1.0, Clouds.Shade(Noise, NoiseSampler, float3(q, 0), l, Time, Cover)); // Ombre des nuages.
 float mist = Mist.At(float3(q, 0));
 return float4(lerp(c * Light, Mist.Color(), mist), saturate(max(max(0.55 + depth / 9.0, foam), mist)));
 """
 
 
-def make_ground():
-    m = new_material("M_ArchipelSol", FOLDER)
-    color = custom(m, GROUND, {
-        "P": node(m, unreal.MaterialExpressionWorldPosition, -800, 0),
-        "N": node(m, unreal.MaterialExpressionPixelNormalWS, -800, 150),
-        "PixelD": node(m, unreal.MaterialExpressionPixelDepth, -800, 300),
-    }, unreal.CustomMaterialOutputType.CMOT_FLOAT3)
-    mel.connect_material_property(color, "", unreal.MaterialProperty.MP_BASE_COLOR)
-    mel.connect_material_property(node(m, unreal.MaterialExpressionConstant, -400, 200, r=0.95), "", unreal.MaterialProperty.MP_ROUGHNESS)
-    mel.connect_material_property(node(m, unreal.MaterialExpressionConstant, -400, 260, r=0.1), "", unreal.MaterialProperty.MP_SPECULAR)
-    return finish(m)
-
-
 def make_sea(sun_direction):
-    m = new_material("M_ArchipelMer", FOLDER)
+    m = open_material("M_ArchipelMer", FOLDER)
     m.set_editor_property("blend_mode", unreal.BlendMode.BLEND_TRANSLUCENT)
     m.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_UNLIT)
     m.set_editor_property("compute_fog_per_pixel", True)  # Un seul très grand plan : la brume par sommet serait fausse.
@@ -96,6 +66,8 @@ def make_sea(sun_direction):
         "PixelD": node(m, unreal.MaterialExpressionPixelDepth, -800, 270),
         "Time": node(m, unreal.MaterialExpressionTime, -800, 360),
         "Sun": sun,
+        "Noise": texture_input(m, "T_Nuages", -1100, 180),
+        "Cover": node(m, unreal.MaterialExpressionConstant, -800, 540, r=COVER),
         "Light": node(m, unreal.MaterialExpressionScalarParameter, -800, 600, parameter_name="Luminosite", default_value=2.4),
     }, unreal.CustomMaterialOutputType.CMOT_FLOAT4)
     rgb = node(m, unreal.MaterialExpressionComponentMask, -150, 0, r=True, g=True, b=True, a=False)
@@ -124,7 +96,7 @@ def main():
 
     sun_rotation = unreal.Rotator(pitch=-33, yaw=-39, roll=0)
     to_sun = sun_rotation.get_forward_vector() * -1.0
-    ground, water = make_ground(), make_sea(to_sun)
+    ground, water = make_ground("M_ArchipelSol", FOLDER), make_sea(to_sun)
 
     relief = os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()), "Outils", "Maps", "archipel.r16")
     world = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
@@ -149,6 +121,8 @@ def main():
     fog.set_editor_property("fog_density", 0.0035)
     fog.set_editor_property("fog_height_falloff", 0.05)
     fog.set_editor_property("fog_inscattering_luminance", unreal.LinearColor(0.45, 0.68, 0.95, 1.0))  # Noire par défaut : bande sombre à l'horizon.
+
+    add_clouds()
 
     # Départ quand on lance Play directement dans ce niveau : derrière la plage, face à la mer.
     spawn(unreal.PlayerStart, (-360000, 30000, 12000), label="Depart")

@@ -12,20 +12,10 @@ import unreal
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ikki_decor import DECOR, HERE, LEVEL, import_shape, place
 from ikki_materiaux import NOISE, custom, finish, mel, new_material, node
+from ikki_sol import make_rock
 
 # Au-delà, un arbre n'est plus dessiné (cm) : il ferait moins de deux pixels.
 TREE_DISTANCE = 450000
-
-# Roche : couches, herbe sur le dessus, pied sombre et mouillé.
-ROCK = NOISE + """
-float3 p = LWCToFloat(P) / 100.0;
-float n = T.Fbm(p.xy / 60.0) - 0.5, d = T.Fbm((p.xy + p.z * 0.7) / 7.0) - 0.5;
-float strata = 0.6 * T.Value(float2(p.z / 11.0 + n * 2, 1.5)) + 0.4 * T.Value(float2(p.z / 3.7 + n * 2, 8.5));
-float3 c = lerp(T.Rgb(222, 202, 166), T.Rgb(148, 120, 94), strata * 0.85) * (1 + d * 0.45);
-float3 grass = lerp(T.Rgb(125, 187, 82), T.Rgb(84, 150, 64), saturate(n * 2 + 0.5)) * (1 + d * 0.4);
-c = lerp(c, grass, smoothstep(0.62, 0.8, N.z + d * 0.3) * smoothstep(14, 26, p.z));
-return c * lerp(0.45, 1.0, smoothstep(1.0, 6.0, p.z + d * 5));
-"""
 
 # Tôle rouillée, algues au ras de l'eau.
 RUST = NOISE + """
@@ -89,7 +79,7 @@ def main():
     with open(os.path.join(HERE, "decor", "places.json")) as file:
         places = json.load(file)
 
-    rock, rust = surface("M_Roche", ROCK), surface("M_Epave", RUST)
+    rock, rust = make_rock(DECOR), surface("M_Epave", RUST)
     leaves = surface("M_Feuillage", LEAVES, lambda m: {
         "Tint": node(m, unreal.MaterialExpressionVertexColor, -800, 150),
         "Id": node(m, unreal.MaterialExpressionPerInstanceRandom, -800, 300),
