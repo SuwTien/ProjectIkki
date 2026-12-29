@@ -41,7 +41,7 @@ return lerp(T.Rgb(52, 74, 48), c, smoothstep(2, 9, p.z + n * 6));
 # Feuillage : couleur de la forme, un peu différente pour chaque arbre et par grandes zones.
 LEAVES = NOISE + """
 float3 p = LWCToFloat(P) / 100.0;
-return Tint.rgb * (0.75 + 0.5 * Id) * (0.8 + 0.4 * T.Fbm(p.xy / 180.0)) * lerp(float3(1, 1, 1), float3(1.35, 1.05, 0.8), Id * Id);
+return Tint.rgb * (0.95 + 0.6 * Id) * (0.8 + 0.4 * T.Fbm(p.xy / 180.0)) * lerp(float3(1, 1, 1), float3(1.35, 1.05, 0.8), Id * Id);
 """
 
 
@@ -90,7 +90,9 @@ def plant(world, relief, mesh, spots):
     kind = unreal.AssetToolsHelpers.get_asset_tools().create_asset(name, DECOR, unreal.FoliageType_InstancedStaticMesh, unreal.FoliageType_InstancedStaticMeshFactory())
     kind.set_editor_property("mesh", mesh)
     kind.set_editor_property("cull_distance", unreal.Int32Interval(min=int(TREE_DISTANCE * 0.8), max=TREE_DISTANCE))
-    kind.body_instance.set_editor_property("collision_profile_name", "NoCollision")
+    body = kind.get_editor_property("body_instance")
+    body.set_editor_property("collision_profile_name", "NoCollision")
+    kind.set_editor_property("body_instance", body)
     unreal.EditorAssetLibrary.save_loaded_asset(kind)
     transforms = []
     for x, y, scale, yaw in spots:

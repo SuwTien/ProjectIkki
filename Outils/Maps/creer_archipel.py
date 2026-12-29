@@ -44,8 +44,11 @@ float3 p = LWCToFloat(P), cam = LWCToFloat(C);
 float bottom = cam.z + (p.z - cam.z) * SceneD / max(PixelD, 1.0);
 float depth = max((p.z - bottom) / 100.0, 0.0), dist = length(cam - p) / 100.0;
 float2 q = p.xy / 100.0;
-float3 c = lerp(T.Rgb(120, 222, 205), T.Rgb(28, 160, 184), smoothstep(0, 16, depth));
-c = lerp(c, T.Rgb(10, 94, 153), smoothstep(12, 55, depth)) * (0.9 + 0.2 * T.Fbm(q / 420.0));
+// Paroi sous l'eau (rocher, épave) : pas de turquoise, réservé aux fonds presque plats.
+float3 ground = cam + (p - cam) * SceneD / max(PixelD, 1.0), side = cross(ddx(ground), ddy(ground));
+float tint = max(depth, 60 * (1 - smoothstep(0.86, 0.97, abs(side.z) / max(length(side), 0.001))));
+float3 c = lerp(T.Rgb(120, 222, 205), T.Rgb(28, 160, 184), smoothstep(0, 16, tint));
+c = lerp(c, T.Rgb(10, 94, 153), smoothstep(12, 55, tint)) * (0.9 + 0.2 * T.Fbm(q / 420.0));
 float calm = 1.0 / (1.0 + dist / 700.0);
 float2 a = q / 16.0 + float2(Time * 0.10, Time * 0.06), b = q / 6.0 - float2(Time * 0.13, -Time * 0.09);
 float e = 0.12;

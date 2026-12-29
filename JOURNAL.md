@@ -798,3 +798,6 @@
 - Fait : 50 aiguilles, 5 arches, l'épave d'un porte-avions et environ 18 000 arbres (palmiers sur les plages, arbres ronds, sapins en hauteur). Toutes les formes sont créées pour le jeu : aucun modèle tiers, donc aucun crédit à ajouter. Brèche du volcan élargie et adoucie.
 - Choix de Claude, provisoires : on traverse les arbres sans dégât, mais on se cogne aux rochers et à l'épave.
 - Ensuite, proposé à Ced : textures du sol, nuages, mer plus fine, fumée et lave du volcan ; puis les mobs coin par coin et la course.
+- Posé dans le niveau sur le PC de Ced et réglé d'après des images : crêtes du volcan adoucies (elles faisaient des dents de scie), eau sombre contre les rochers et l'épave (turquoise réservé aux plages), feuillages plus clairs.
+- Vérifié : les 50 aiguilles, les 5 arches et l'épave bloquent, l'ouverture des arches est libre, les 18 780 arbres n'ont pas de collision. Vol de 60 s sans erreur. Carte graphique : 5,1 ms par image au départ, 5,0 ms au-dessus de la forêt la plus dense (3,7 ms avant le décor).
+- Piège : une mesure de collision par script juste après le chargement du niveau ne trouve aucun rocher (formes encore en préparation) ; attendre quelques secondes.
