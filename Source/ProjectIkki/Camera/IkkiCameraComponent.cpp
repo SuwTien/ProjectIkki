@@ -148,7 +148,10 @@ void UIkkiCameraComponent::UpdateTurnLook(float DeltaTime)
 
 float UIkkiCameraComponent::GetFollowLength() const
 {
-	return NormalArmLength - CloseFollow * Settings.CloseFollowDistance;
+	const float Closer = CloseFollow <= 1.f
+		? CloseFollow * Settings.CloseFollowDistance
+		: FMath::Lerp(Settings.CloseFollowDistance, Settings.SlowCloseFollowDistance, CloseFollow - 1.f);
+	return NormalArmLength - Closer;
 }
 
 void UIkkiCameraComponent::UpdateGroundLift(float DeltaTime)

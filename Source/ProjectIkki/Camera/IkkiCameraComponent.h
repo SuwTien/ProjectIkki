@@ -35,7 +35,7 @@ public:
 	/** Virage en cours, de -1 à 1 (droite, haut) : la vue tourne un peu de ce côté, en douceur. Zéro : elle revient. */
 	void SetTurnLook(const FVector2D& Turn) { TurnLookTarget = Turn; }
 
-	/** En vol : 1 = caméra rapprochée (vitesse lente et normale), 0 = distance habituelle (vitesse rapide et plus). */
+	/** En vol, rapproche la caméra : 0 = distance habituelle (vitesse rapide et plus), 1 = vitesse normale, 2 = vitesse lente. */
 	void SetCloseFollow(float Amount) { CloseFollowTarget = Amount; }
 
 	/** Mode tourelle : la caméra regarde dans cette direction du monde, sans suivre le nez de l'avion. Inactif : retour en vue normale. */
@@ -78,7 +78,7 @@ private:
 	FVector2D TurnLookEased = FVector2D::ZeroVector;
 	FVector2D TurnLook = FVector2D::ZeroVector;
 
-	/** Rapprochement voulu et actuel (0 à 1). */
+	/** Rapprochement voulu et actuel (0 à 2). */
 	float CloseFollowTarget = 0.f;
 	float CloseFollow = 0.f;
 

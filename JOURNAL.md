@@ -733,3 +733,4 @@
 - Ced (13h22), après essai : pas mal, mais vraiment trop faible ; essayer un angle trois fois plus grand. Fait : 18° à gauche et à droite, 12° en haut et en bas, même durée (à tester).
 - Ced (13h25), après essai : pas mal du tout, mais un décalage encore plus grand, et une caméra un peu plus proche à vitesse lente et normale. Fait : 30° à gauche et à droite, 18° en haut et en bas ; caméra rapprochée de 4,5 m jusqu'à la vitesse normale, inchangée à vitesse rapide, au sol et en tourelle (à tester).
 - Choix de Claude : en montant, la caméra descend de 2 m au plus, sinon l'avion sortirait par le bas de l'écran ; en piquant, elle monte d'autant.
+- Ced (13h29), après essai : « j'aime bien », mais encore un peu plus près à basse vitesse. Fait : 7 m plus proche à vitesse lente au lieu de 4,5 m ; vitesse normale inchangée (à tester).
