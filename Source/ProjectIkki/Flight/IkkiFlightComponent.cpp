@@ -53,6 +53,7 @@ void UIkkiFlightComponent::ResetState(const FVector& Location, float NewYaw)
 	Bank = 0.f;
 	VisualPitch = 0.f;
 	VisualYaw = 0.f;
+	TurnLean = FVector::ZeroVector;
 	SteerCursor = FVector2D::ZeroVector;
 	Speed = Settings.NormalSpeed;
 	if (UIkkiStrafeComponent* StrafeComponent = Strafe.Get())
@@ -134,6 +135,9 @@ void UIkkiFlightComponent::TickComponent(float DeltaTime, ELevelTick TickType, F
 		Camera->SetReverseFollow(false);
 	}
 
+	const FVector PreviousLean = TurnLean;
+	TurnLean = FVector::ZeroVector; // Ailleurs qu'en vol libre, rien à garder.
+
 	// Avant la tourelle : posé, le mode tourelle garde l'avion au sol.
 	if (Landing.IsValid() && Landing->IsActive())
 	{
@@ -167,6 +171,7 @@ void UIkkiFlightComponent::TickComponent(float DeltaTime, ELevelTick TickType, F
 	{
 		Camera->SetReverseFollow(Speed < 0.f);
 	}
+	TurnLean = PreviousLean;
 	UpdateRotation(DeltaTime);
 	Move(DeltaTime);
 }
@@ -280,9 +285,16 @@ void UIkkiFlightComponent::UpdateRotation(float DeltaTime)
 	const bool bStrafing = Strafe.IsValid() && (Strafe->GetBank() != 0.f || Strafe->GetLateralSpeed() != 0.f);
 	const float BankSpeed = bStrafing ? Strafe->Settings.StrafeBankInterpSpeed : Settings.TurnBankInterpSpeed / Settings.TurnHeaviness;
 	const float NoseSpeed = Settings.BankInterpSpeed / Settings.TurnHeaviness;
-	Bank = FMath::FInterpTo(Bank, ComputeTargetBank(Steer.X), DeltaTime, BankSpeed);
-	VisualPitch = FMath::FInterpTo(VisualPitch, ShapeTilt(PitchSign * Steer.Y, Settings.MaxVisualPitch, Settings.BankCurve), DeltaTime, NoseSpeed);
-	VisualYaw = FMath::FInterpTo(VisualYaw, ShapeTilt(Steer.X, Settings.MaxVisualYaw, Settings.VisualYawCurve), DeltaTime, NoseSpeed);
+	const FVector WantedLean(
+		ShapeTilt(Steer.X, Settings.MaxBankAngle, Settings.TurnBankCurve),
+		ShapeTilt(PitchSign * Steer.Y, Settings.MaxVisualPitch, Settings.BankCurve),
+		ShapeTilt(Steer.X, Settings.MaxVisualYaw, Settings.VisualYawCurve));
+	// Vaisseau lourd : l'inclinaison elle-même arrive en retard, sinon elle suivrait encore la souris. Vitesse 0 = tout de suite.
+	const float LeanDelay = Settings.HeavyLeanDelay * (Settings.TurnHeaviness - 1.f);
+	TurnLean = FMath::VInterpTo(TurnLean, WantedLean, DeltaTime, LeanDelay > KINDA_SMALL_NUMBER ? 1.f / LeanDelay : 0.f);
+	Bank = FMath::FInterpTo(Bank, ComputeTargetBank(static_cast<float>(TurnLean.X)), DeltaTime, BankSpeed);
+	VisualPitch = FMath::FInterpTo(VisualPitch, static_cast<float>(TurnLean.Y), DeltaTime, NoseSpeed);
+	VisualYaw = FMath::FInterpTo(VisualYaw, static_cast<float>(TurnLean.Z), DeltaTime, NoseSpeed);
 
 	ApplyRotation();
 }
@@ -292,9 +304,8 @@ float UIkkiFlightComponent::ShapeTilt(float Value, float MaxAngle, float Curve)
 	return FMath::Sign(Value) * FMath::Pow(FMath::Abs(Value), Curve) * MaxAngle;
 }
 
-float UIkkiFlightComponent::ComputeTargetBank(float SteerX) const
+float UIkkiFlightComponent::ComputeTargetBank(float TurnBank) const
 {
-	const float TurnBank = ShapeTilt(SteerX, Settings.MaxBankAngle, Settings.TurnBankCurve);
 	const float StrafeBank = Strafe.IsValid() ? Strafe->GetBank() : 0.f;
 	if (StrafeBank == 0.f)
 	{

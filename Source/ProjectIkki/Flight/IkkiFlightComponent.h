@@ -98,7 +98,7 @@ private:
 	void UpdateSpeed(float DeltaTime);
 	void UpdateRotation(float DeltaTime);
 	/** Inclinaison visée du modèle, en degrés : virage à la souris et strafe. Visuel seulement. */
-	float ComputeTargetBank(float SteerX) const;
+	float ComputeTargetBank(float TurnBank) const;
 	/** Angle du modèle pour une commande de -1 à 1. Curve < 1 : fort dès un petit mouvement ; > 1 : surtout à la fin. */
 	static float ShapeTilt(float Value, float MaxAngle, float Curve);
 	/** Applique l'orientation, et l'inclinaison (avec le tonneau) sur le visuel. */
@@ -152,6 +152,8 @@ private:
 	float Speed = 0.f;
 	FQuat Orientation = FQuat::Identity;
 	float Bank = 0.f;
+	/** Inclinaison voulue par la souris (X = roulis, Y = nez levé, Z = nez tourné), en retard si le vaisseau est lourd. */
+	FVector TurnLean = FVector::ZeroVector;
 	/** Nez du modèle levé (positif) ou baissé par rapport à la trajectoire, en degrés. */
 	float VisualPitch = 0.f;
 	/** Nez du modèle tourné vers la droite (positif) ou la gauche par rapport à la trajectoire, en degrés. */
