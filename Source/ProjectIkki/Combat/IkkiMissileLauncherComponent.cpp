@@ -3,6 +3,7 @@
 #include "Combat/IkkiAimComponent.h"
 #include "Combat/IkkiBombingComponent.h"
 #include "Combat/IkkiMissile.h"
+#include "Combat/IkkiTargetableComponent.h"
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
 #include "Skills/IkkiSkillComponent.h"
@@ -48,15 +49,22 @@ void UIkkiMissileLauncherComponent::Fire()
 	{
 		return;
 	}
-	FireVolley();
+	if (!FireVolley())
+	{
+		return; // Pas de cible à viser : ni munition ni recharge perdues.
+	}
 	// Les autres tirs suivent, à intervalle régulier (tac, tac) ; la Frénésie les multiplie.
 	VolleysLeft = Settings.Shots * FMath::Max(1, UIkkiSkillComponent::GetBuffStats(GetOwner()).MissilesPerShot) - 1;
 	VolleyDelayLeft = MissileVolleyInterval;
 	CooldownLeft = Settings.Cooldown;
 }
 
-void UIkkiMissileLauncherComponent::FireVolley()
+bool UIkkiMissileLauncherComponent::FireVolley()
 {
+	if (IsMissingTarget())
+	{
+		return false;
+	}
 	// Bombardement actif : seules les munitions de l'arme sortent de la réserve, celles de la compétence sont en plus.
 	UIkkiBombingComponent* Bombing = GetOwner()->FindComponentByClass<UIkkiBombingComponent>();
 	if (Bombing && !Ammo.IsEmpty() && Bombing->TryFire())
@@ -64,13 +72,14 @@ void UIkkiMissileLauncherComponent::FireVolley()
 		for (int32 Round = 0; Round < Settings.Rounds && Ammo.TryUse(); ++Round)
 		{
 		}
-		return;
+		return true;
 	}
 	for (int32 Round = 0; Round < Settings.Rounds && Ammo.TryUse(); ++Round)
 	{
 		// Côte à côte, centrés sous l'avion.
 		LaunchMissile((Round - (Settings.Rounds - 1) * 0.5f) * MissileSpacing);
 	}
+	return true;
 }
 
 FVector UIkkiMissileLauncherComponent::GetLaunchPoint(const FTransform& Pose, float SideOffset)
@@ -85,7 +94,6 @@ void UIkkiMissileLauncherComponent::LaunchMissile(float SideOffset)
 	{
 		return;
 	}
-	const FVector Forward = OwningActor->GetActorForwardVector();
 	const FVector Start = GetLaunchPoint(OwningActor->GetActorTransform(), SideOffset);
 
 	// Attaque de l'arme, de l'avion et des buffs : dégâts en plus.
@@ -96,12 +104,28 @@ void UIkkiMissileLauncherComponent::LaunchMissile(float SideOffset)
 		ShotSettings.BlastRadius = 0.f; // Missile guidé (Bombardier compris) : un impact normal sur sa cible ; son explosion sert aux bombardements.
 	}
 
-	// Comme le canon : guidé seulement si la cible verrouillée est dans l'angle d'acquisition et à portée au moment du tir.
-	const bool bGuided = CanGuideToLockedTarget();
-	AIkkiMissile::Spawn(*OwningActor, Start, Forward, ShotSettings, bGuided ? Aim->GetLockedTarget() : nullptr);
+	// Comme le canon : la cible verrouillée ne compte que si elle est dans l'angle d'acquisition et à portée au moment du tir.
+	UIkkiTargetableComponent* Target = CanGuideToLockedTarget() ? Aim->GetLockedTarget() : nullptr;
+	FVector Direction = OwningActor->GetActorForwardVector();
+	if (Target && ShotSettings.TurnRate <= 0.f)
+	{
+		// Non guidé : droit vers l'endroit où est la cible, sans anticiper (Ced). Même direction pour tous les missiles du tir, côte à côte.
+		Direction = Target->GetTargetLocation() - GetLaunchPoint(OwningActor->GetActorTransform(), 0.f);
+	}
+	AIkkiMissile::Spawn(*OwningActor, Start, Direction, ShotSettings, Target);
 }
 
 bool UIkkiMissileLauncherComponent::CanGuideToLockedTarget() const
 {
 	return Aim.IsValid() && Aim->IsLockedTargetInAimWithin(Settings.Range, Settings.AimHalfAngle);
+}
+
+bool UIkkiMissileLauncherComponent::IsMissingTarget() const
+{
+	if (Settings.TurnRate > 0.f || CanGuideToLockedTarget())
+	{
+		return false;
+	}
+	const UIkkiBombingComponent* Bombing = GetOwner()->FindComponentByClass<UIkkiBombingComponent>();
+	return !Bombing || !Bombing->IsActive();
 }

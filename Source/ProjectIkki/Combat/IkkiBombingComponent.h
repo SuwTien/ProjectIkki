@@ -28,6 +28,8 @@ public:
 	/** Pilote : tire une salve si un bombardement est actif. Faux sinon : le missile part normalement. */
 	bool TryFire();
 
+	bool IsActive() const { return FindActiveSkill() != nullptr; }
+
 private:
 	UFUNCTION(Server, Reliable)
 	void ServerSalvo(FVector_NetQuantize Location, FRotator Rotation);

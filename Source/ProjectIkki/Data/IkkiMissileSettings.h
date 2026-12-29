@@ -21,7 +21,7 @@ struct PROJECTIKKI_API FIkkiMissileSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Missile")
 	float Speed = 16000.f;
 
-	/** Vitesse de virage du missile vers sa cible, en degrés/s. 0 = non guidé, il file tout droit. */
+	/** Vitesse de virage du missile vers sa cible, en degrés/s. 0 = non guidé : il file droit vers l'endroit où était la cible au tir, et ne part pas sans cible. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Missile")
 	float TurnRate = 180.f;
 
