@@ -22,12 +22,9 @@ UIkkiTurretModelComponent::UIkkiTurretModelComponent()
 void UIkkiTurretModelComponent::CreateParts(UObject* InOwner, const UIkkiTurretComponent& InTurret)
 {
 	SetRelativeLocation(FVector(0.f, 0.f, InTurret.Settings.PivotHeight));
-	UStaticMeshComponent* Dome = UIkkiVisualLibrary::CreateBlock(InOwner, this, TEXT("TurretDome"), FVector::ZeroVector, FVector(1.3f, 1.3f, 1.f), false);
-	Dome->SetStaticMesh(UIkkiVisualLibrary::GetBasicShape(TEXT("Sphere")));
 	const float Length = InTurret.Settings.BarrelLength;
 	UStaticMeshComponent* Barrel = UIkkiVisualLibrary::CreateBlock(InOwner, this, TEXT("TurretBarrel"), FVector(Length * 0.5f, 0.f, 0.f),
 		FVector(Length / TurretShapeSize, TurretBarrelWidth, TurretBarrelWidth), false);
-	Dome->SetVisibleFlag(false);
 	Barrel->SetVisibleFlag(false);
 }
 

@@ -7,8 +7,8 @@
 class UIkkiTurretComponent;
 
 /**
- * Tourelle visible sur l'avion, en formes simples pour l'instant : cachée hors du mode tourelle,
- * elle tourne avec le canon sur toutes les machines. Visuel seulement, sans collision.
+ * Canon de la tourelle visible sur l'avion, une forme simple pour l'instant : caché hors du mode tourelle,
+ * il tourne sur toutes les machines. Visuel seulement, sans collision.
  */
 UCLASS(ClassGroup = (Ikki))
 class PROJECTIKKI_API UIkkiTurretModelComponent : public USceneComponent
