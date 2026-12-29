@@ -613,6 +613,7 @@
 - Ced (29/12, 00h47), après essai : vitesse du strafe et nez à 15° « impeccables ». Tonneau encore un peu rapide : 0,7 s au lieu de 0,6, même écart sur le côté (12,15 m/s). L'esquive dure 0,1 s de plus. À tester.
 - Ced (29/12, 01h19), après essai : tonneau encore « un chouïa » plus lent : 0,8 s au lieu de 0,7, même écart sur le côté (10,65 m/s). À tester.
 - Ced (29/12, 13h36) : en virage à la souris, l'avion paraît encore très plat ; une petite inclinaison de plus, 5 à 10° au plus, surtout sur la fin. Précision (13h37) : une fois bien penché, il lève un peu le nez, à droite comme à gauche. Penché à 80°, lever le nez le fait pointer vers l'intérieur du virage : c'est ce que fait le modèle. Fait : 10° au plus (`MaxVisualYaw`), surtout en fin de mouvement (`VisualYawCurve`), visuel seulement, vu aussi par les autres joueurs. Validé par Ced (13h39) : « c'est top ».
+- Ced (29/12, 13h40) : quand on commence à tirer la souris, l'avion ne se penche pas assez vite, on dirait qu'il strafe. Fait : en virage à la souris seulement, il penche plus fort dès un petit mouvement (`TurnBankCurve` 0,45 au lieu de 0,6) et un tiers plus vite (`TurnBankInterpSpeed` 8 au lieu de 6). Strafe, nez et angles inchangés. À tester.
 
 ## Étape 37 : préfixes, suffixes et enchantements (28/12/2026, à tester par Ced)
 - Demandé par Ced (14h05) : coder d'abord les tables et la mécanique, équilibrer quand les compétences et le reste seront là. Tout se règle dans Excel : `Affixes.csv`, `ChancesAffixes.csv`, `Enchantements.csv`, `NiveauxEnchantement.csv`.

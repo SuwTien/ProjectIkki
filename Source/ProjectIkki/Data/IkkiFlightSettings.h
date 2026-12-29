@@ -60,11 +60,19 @@ struct PROJECTIKKI_API FIkkiFlightSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pilotage")
 	float VisualYawCurve = 1.5f;
 
-	/** Précocité de l'inclinaison (virages, montées et descentes) : 1 = suit la souris, plus petit = penche fort dès un petit mouvement. */
+	/** Précocité du roulis dans un virage à la souris : 1 = suit la souris, plus petit = penche fort dès un petit mouvement. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pilotage")
+	float TurnBankCurve = 0.45f;
+
+	/** Rapidité de ce roulis (plus grand = plus vif). Le strafe a la sienne. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pilotage")
+	float TurnBankInterpSpeed = 8.f;
+
+	/** Précocité du nez qui se lève ou plonge (montées et descentes) : 1 = suit la souris, plus petit = penche fort dès un petit mouvement. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pilotage")
 	float BankCurve = 0.6f;
 
-	/** Rapidité avec laquelle l'avion prend son inclinaison (le strafe a la sienne). */
+	/** Rapidité du nez du modèle, et du retour à plat en formation ou à l'atterrissage. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pilotage")
 	float BankInterpSpeed = 6.f;
 
