@@ -84,26 +84,26 @@ PROVOCATION;10;Provocation;T;PROVOCATION;350;9;25;F0A030;Les mobs proches l'atta
 PROVOCATION;20;Provocation;T;PROVOCATION;400;10;25;F0A030;Les mobs proches l'attaquent lui, plus ses alliés.;20;;8000;;shouting;;;;;OUI
 PROVOCATION;30;Provocation;T;PROVOCATION;450;11;25;F0A030;Les mobs proches l'attaquent lui, plus ses alliés.;20;;15000;;shouting;;;;;OUI
 PROVOCATION;40;Provocation;T;PROVOCATION;500;12;25;F0A030;Les mobs proches l'attaquent lui, plus ses alliés.;20;;25000;;shouting;;;;;OUI
-SOIN;1;Soin;S;REPARATION;80;0;0;40C060;Répare un avion tout de suite : le tien ou celui d'un autre joueur.;30;;400;;heart-bottle;;JOUEUR;;;
-SOIN;10;Soin;S;REPARATION;120;0;0;40C060;Répare un avion tout de suite : le tien ou celui d'un autre joueur.;30;;3000;;heart-bottle;;JOUEUR;;;
-SOIN;20;Soin;S;REPARATION;160;0;0;40C060;Répare un avion tout de suite : le tien ou celui d'un autre joueur.;30;;8000;;heart-bottle;;JOUEUR;;;
-SOIN;30;Soin;S;REPARATION;200;0;0;40C060;Répare un avion tout de suite : le tien ou celui d'un autre joueur.;30;;15000;;heart-bottle;;JOUEUR;;;
-SOIN;40;Soin;S;REPARATION;250;0;0;40C060;Répare un avion tout de suite : le tien ou celui d'un autre joueur.;30;;25000;;heart-bottle;;JOUEUR;;;
-REPARATION_BOUCLIER;1;Réparation;S;BOUCLIER_RENDU;80;;3;40B0D0;Rend du bouclier : le tien ou celui d'un autre joueur.;30;;400;;auto-repair;;JOUEUR;;;OUI
-REPARATION_BOUCLIER;10;Réparation;S;BOUCLIER_RENDU;120;;3;40B0D0;Rend du bouclier : le tien ou celui d'un autre joueur.;30;;3000;;auto-repair;;JOUEUR;;;OUI
-REPARATION_BOUCLIER;20;Réparation;S;BOUCLIER_RENDU;160;;3;40B0D0;Rend du bouclier : le tien ou celui d'un autre joueur.;30;;8000;;auto-repair;;JOUEUR;;;OUI
-REPARATION_BOUCLIER;30;Réparation;S;BOUCLIER_RENDU;200;;3;40B0D0;Rend du bouclier : le tien ou celui d'un autre joueur.;30;;15000;;auto-repair;;JOUEUR;;;OUI
-REPARATION_BOUCLIER;40;Réparation;S;BOUCLIER_RENDU;250;;3;40B0D0;Rend du bouclier : le tien ou celui d'un autre joueur.;30;;25000;;auto-repair;;JOUEUR;;;OUI
-SOIN_GROUPE;1;Soin de groupe;S;REPARATION;50;;20;60E080;Rend de la vie à toute la formation.;50;;800;;healing;;FORMATION;;;OUI
-SOIN_GROUPE;10;Soin de groupe;S;REPARATION;75;;20;60E080;Rend de la vie à toute la formation.;50;;3000;;healing;;FORMATION;;;OUI
-SOIN_GROUPE;20;Soin de groupe;S;REPARATION;100;;20;60E080;Rend de la vie à toute la formation.;50;;8000;;healing;;FORMATION;;;OUI
-SOIN_GROUPE;30;Soin de groupe;S;REPARATION;125;;20;60E080;Rend de la vie à toute la formation.;50;;15000;;healing;;FORMATION;;;OUI
-SOIN_GROUPE;40;Soin de groupe;S;REPARATION;150;;20;60E080;Rend de la vie à toute la formation.;50;;25000;;healing;;FORMATION;;;OUI
-REPARATION_GROUPE;1;Réparation de groupe;S;BOUCLIER_RENDU;50;;20;60C8E8;Rend du bouclier à toute la formation.;50;;800;;shield-reflect;;FORMATION;;;OUI
-REPARATION_GROUPE;10;Réparation de groupe;S;BOUCLIER_RENDU;75;;20;60C8E8;Rend du bouclier à toute la formation.;50;;3000;;shield-reflect;;FORMATION;;;OUI
-REPARATION_GROUPE;20;Réparation de groupe;S;BOUCLIER_RENDU;100;;20;60C8E8;Rend du bouclier à toute la formation.;50;;8000;;shield-reflect;;FORMATION;;;OUI
-REPARATION_GROUPE;30;Réparation de groupe;S;BOUCLIER_RENDU;125;;20;60C8E8;Rend du bouclier à toute la formation.;50;;15000;;shield-reflect;;FORMATION;;;OUI
-REPARATION_GROUPE;40;Réparation de groupe;S;BOUCLIER_RENDU;150;;20;60C8E8;Rend du bouclier à toute la formation.;50;;25000;;shield-reflect;;FORMATION;;;OUI
+SOIN;1;Réparation;S;REPARATION;80;0;0.2;40C060;Rend de la vie tout de suite : à toi ou à un autre joueur.;30;;400;;auto-repair;;JOUEUR;;;
+SOIN;10;Réparation;S;REPARATION;120;0;0.2;40C060;Rend de la vie tout de suite : à toi ou à un autre joueur.;30;;3000;;auto-repair;;JOUEUR;;;
+SOIN;20;Réparation;S;REPARATION;160;0;0.2;40C060;Rend de la vie tout de suite : à toi ou à un autre joueur.;30;;8000;;auto-repair;;JOUEUR;;;
+SOIN;30;Réparation;S;REPARATION;200;0;0.2;40C060;Rend de la vie tout de suite : à toi ou à un autre joueur.;30;;15000;;auto-repair;;JOUEUR;;;
+SOIN;40;Réparation;S;REPARATION;250;0;0.2;40C060;Rend de la vie tout de suite : à toi ou à un autre joueur.;30;;25000;;auto-repair;;JOUEUR;;;
+REPARATION_BOUCLIER;1;Soin;S;BOUCLIER_RENDU;80;;0.2;40B0D0;Rend du bouclier tout de suite : à toi ou à un autre joueur.;30;;400;;heart-bottle;;JOUEUR;;;
+REPARATION_BOUCLIER;10;Soin;S;BOUCLIER_RENDU;120;;0.2;40B0D0;Rend du bouclier tout de suite : à toi ou à un autre joueur.;30;;3000;;heart-bottle;;JOUEUR;;;
+REPARATION_BOUCLIER;20;Soin;S;BOUCLIER_RENDU;160;;0.2;40B0D0;Rend du bouclier tout de suite : à toi ou à un autre joueur.;30;;8000;;heart-bottle;;JOUEUR;;;
+REPARATION_BOUCLIER;30;Soin;S;BOUCLIER_RENDU;200;;0.2;40B0D0;Rend du bouclier tout de suite : à toi ou à un autre joueur.;30;;15000;;heart-bottle;;JOUEUR;;;
+REPARATION_BOUCLIER;40;Soin;S;BOUCLIER_RENDU;250;;0.2;40B0D0;Rend du bouclier tout de suite : à toi ou à un autre joueur.;30;;25000;;heart-bottle;;JOUEUR;;;
+SOIN_GROUPE;1;Réparation de groupe;S;REPARATION;50;;2;60E080;Rend de la vie à toute la formation.;50;;800;;healing;;FORMATION;;;
+SOIN_GROUPE;10;Réparation de groupe;S;REPARATION;75;;2;60E080;Rend de la vie à toute la formation.;50;;3000;;healing;;FORMATION;;;
+SOIN_GROUPE;20;Réparation de groupe;S;REPARATION;100;;2;60E080;Rend de la vie à toute la formation.;50;;8000;;healing;;FORMATION;;;
+SOIN_GROUPE;30;Réparation de groupe;S;REPARATION;125;;2;60E080;Rend de la vie à toute la formation.;50;;15000;;healing;;FORMATION;;;
+SOIN_GROUPE;40;Réparation de groupe;S;REPARATION;150;;2;60E080;Rend de la vie à toute la formation.;50;;25000;;healing;;FORMATION;;;
+REPARATION_GROUPE;1;Soin de groupe;S;BOUCLIER_RENDU;50;;2;60C8E8;Rend du bouclier à toute la formation.;50;;800;;shield-reflect;;FORMATION;;;
+REPARATION_GROUPE;10;Soin de groupe;S;BOUCLIER_RENDU;75;;2;60C8E8;Rend du bouclier à toute la formation.;50;;3000;;shield-reflect;;FORMATION;;;
+REPARATION_GROUPE;20;Soin de groupe;S;BOUCLIER_RENDU;100;;2;60C8E8;Rend du bouclier à toute la formation.;50;;8000;;shield-reflect;;FORMATION;;;
+REPARATION_GROUPE;30;Soin de groupe;S;BOUCLIER_RENDU;125;;2;60C8E8;Rend du bouclier à toute la formation.;50;;15000;;shield-reflect;;FORMATION;;;
+REPARATION_GROUPE;40;Soin de groupe;S;BOUCLIER_RENDU;150;;2;60C8E8;Rend du bouclier à toute la formation.;50;;25000;;shield-reflect;;FORMATION;;;
 ATTAQUE_EQUIPE;1;Attaque d'équipe;S;ATTAQUE;10;30;30;F06050;Toute la formation frappe plus fort et plus juste.;50;;800;;crossed-swords;;FORMATION;;5;OUI
 ATTAQUE_EQUIPE;10;Attaque d'équipe;S;ATTAQUE;12;30;30;F06050;Toute la formation frappe plus fort et plus juste.;50;;3000;;crossed-swords;;FORMATION;;7;OUI
 ATTAQUE_EQUIPE;20;Attaque d'équipe;S;ATTAQUE;14;30;30;F06050;Toute la formation frappe plus fort et plus juste.;50;;8000;;crossed-swords;;FORMATION;;9;OUI

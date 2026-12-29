@@ -176,6 +176,7 @@ FString UIkkiSkillCatalog::GetEffectText(const FIkkiSkillDefinition& Skill)
 	switch (Skill.Effect)
 	{
 	case EIkkiSkillEffect::Repair: return FString::Printf(TEXT("Rend %d points de vie"), Power);
+	case EIkkiSkillEffect::ShieldRepair: return FString::Printf(TEXT("Rend %d points de bouclier"), Power);
 	case EIkkiSkillEffect::AttackBuff: return FString::Printf(TEXT("+%d %% de d\u00E9g\u00E2ts pendant %d s"), Power, Duration);
 	case EIkkiSkillEffect::DefenseBuff: return FString::Printf(TEXT("-%d %% de d\u00E9g\u00E2ts re\u00E7us pendant %d s"), Power, Duration);
 	case EIkkiSkillEffect::EvasionBuff: return FString::Printf(TEXT("%d %% de chances d'esquiver un tir pendant %d s"), Power, Duration);

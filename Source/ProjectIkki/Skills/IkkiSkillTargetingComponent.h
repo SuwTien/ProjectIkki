@@ -10,7 +10,7 @@ struct FIkkiSkillDefinition;
 
 /**
  * Choix de la cible d'une compétence, sur le contrôleur du joueur (rien sur le serveur).
- * La touche d'une compétence qui ne vise que soi la lance tout de suite. Sinon la souris se libère :
+ * La touche d'une compétence sur soi ou sur toute la formation la lance tout de suite. Sinon la souris se libère :
  * on clique sur une bulle de la formation ou sur un joueur à l'écran, ou on appuie sur la touche « sur soi »
  * (UIkkiInputSetup::SelfCast). La même touche une deuxième fois annule.
  * Le HUD dit quel joueur est sous la souris ; le serveur revérifie tout (UIkkiSkillComponent).
@@ -23,7 +23,7 @@ class PROJECTIKKI_API UIkkiSkillTargetingComponent : public UActorComponent
 public:
 	UIkkiSkillTargetingComponent();
 
-	/** Touche de la barre (0..9). bCanChoose faux (une fenêtre est ouverte) : seulement les compétences sur soi. */
+	/** Touche de la barre (0..9). bCanChoose faux (une fenêtre est ouverte) : seulement les compétences sans cible à choisir. */
 	void PressSlot(int32 Index, bool bCanChoose);
 
 	/** Clic : lance sur le joueur sous la souris, ou annule s'il n'y a personne. */

@@ -2,18 +2,15 @@
 
 #include "Combat/IkkiHealthComponent.h"
 #include "Combat/IkkiTurretComponent.h"
-#include "Core/IkkiPlayerState.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "Flight/IkkiLandingComponent.h"
 #include "Flight/IkkiManeuverComponent.h"
-#include "Formation/IkkiFormations.h"
 #include "GameFramework/Controller.h"
 #include "GameFramework/GameStateBase.h"
 #include "GameFramework/Pawn.h"
 #include "Inventory/IkkiLoadoutComponent.h"
 #include "Net/UnrealNetwork.h"
-#include "Network/IkkiWarpComponent.h"
 #include "Progression/IkkiProgressionRules.h"
 #include "Skills/IkkiFluxComponent.h"
 #include "Skills/IkkiSkillBar.h"
@@ -23,20 +20,6 @@ namespace
 {
 	/** Le serveur range les buffs finis quelques fois par seconde. */
 	constexpr float SkillRefreshInterval = 0.2f;
-	/** Portée sur un joueur hors de sa formation, en cm. */
-	constexpr float SkillPlayerTargetRange = 200000.f;
-	constexpr float SkillTargetMessageDuration = 3.f;
-
-	/** Serveur : dit au joueur visé qui lui lance quoi. */
-	void TellTarget(const AActor& Caster, const AActor& Target, const FIkkiSkillDefinition& Skill)
-	{
-		const APawn* CasterPawn = Cast<APawn>(&Caster);
-		const APawn* TargetPawn = Cast<APawn>(&Target);
-		if (CasterPawn && CasterPawn->GetPlayerState())
-		{
-			UIkkiWarpComponent::ShowMessageTo(TargetPawn, FString::Printf(TEXT("%s vous lance %s."), *CasterPawn->GetPlayerState()->GetPlayerName(), *Skill.Name), SkillTargetMessageDuration);
-		}
-	}
 }
 
 UIkkiSkillComponent::UIkkiSkillComponent()
@@ -98,27 +81,6 @@ const FIkkiSkillDefinition* UIkkiSkillComponent::FindReadySlotSkill(int32 Index)
 	return Skill && (!FluxGauge || FluxGauge->GetFlux() >= Skill->FluxCost) ? Skill : nullptr;
 }
 
-bool UIkkiSkillComponent::CanTarget(const AActor& Caster, const AActor& Target, EIkkiSkillTarget Rule)
-{
-	if (&Caster == &Target)
-	{
-		return true;
-	}
-	const APawn* CasterPawn = Cast<APawn>(&Caster);
-	const APawn* TargetPawn = Cast<APawn>(&Target);
-	const UIkkiHealthComponent* Health = Target.FindComponentByClass<UIkkiHealthComponent>();
-	if (Rule == EIkkiSkillTarget::Self || !CasterPawn || !TargetPawn || !Health || Health->IsDead() || !Target.FindComponentByClass<UIkkiSkillComponent>())
-	{
-		return false;
-	}
-	if (IkkiFormations::AreTogether(CasterPawn->GetPlayerState<AIkkiPlayerState>(), TargetPawn->GetPlayerState<AIkkiPlayerState>()))
-	{
-		return true;
-	}
-	return Rule == EIkkiSkillTarget::Player
-		&& FVector::DistSquared(Caster.GetActorLocation(), Target.GetActorLocation()) <= FMath::Square(SkillPlayerTargetRange);
-}
-
 void UIkkiSkillComponent::UseSkill(FName SkillId, AActor* Target)
 {
 	// Une manœuvre se fait ici, chez le pilote, sans attendre la réponse du serveur : elle sert à esquiver.
@@ -167,7 +129,9 @@ bool UIkkiSkillComponent::TryUseSkill(FName SkillId, AActor* Target)
 		return Toggle(*Skill);
 	}
 	// Cible partie, abattue ou trop loin entre-temps : rien n'est dépensé.
-	if (!Target || !CanTarget(*GetOwner(), *Target, Skill->Target))
+	TArray<AActor*> Targets;
+	GatherTargets(Skill->Target, Target, Targets);
+	if (Targets.IsEmpty())
 	{
 		return false;
 	}
@@ -177,11 +141,9 @@ bool UIkkiSkillComponent::TryUseSkill(FName SkillId, AActor* Target)
 	{
 		return false;
 	}
-	Target->FindComponentByClass<UIkkiSkillComponent>()->Apply(*Skill, Skill->Id, *GetOwner());
-	if (Target != GetOwner())
+	for (AActor* Receiver : Targets)
 	{
-		TellTarget(*GetOwner(), *Target, *Skill);
-		Target->ForceNetUpdate();
+		LaunchOn(*Receiver, *Skill);
 	}
 
 	const float Now = GetNetTime();
@@ -223,14 +185,9 @@ void UIkkiSkillComponent::Apply(const FIkkiSkillDefinition& Skill, FName SourceI
 	{
 		return; // S'active avec sa touche seulement (Toggle), pas par un groupe.
 	}
-	if (Skill.Effect == EIkkiSkillEffect::Repair)
+	if (Skill.IsHeal())
 	{
-		if (Health)
-		{
-			// Bonus de soin de l'avion qui lance.
-			const UIkkiLoadoutComponent* Healer = Caster.FindComponentByClass<UIkkiLoadoutComponent>();
-			Health->Heal(Skill.Power * (1.f + (Healer ? Healer->GetShipSheet().Healing : 0.f) / 100.f));
-		}
+		ApplyHeal(Skill, Caster);
 		return;
 	}
 	// Buff : relancé, il repart pour toute sa durée (pas de cumul de la même compétence).

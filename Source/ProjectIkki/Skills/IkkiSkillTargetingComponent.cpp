@@ -52,7 +52,7 @@ void UIkkiSkillTargetingComponent::PressSlot(int32 Index, bool bCanChoose)
 		Cancel(); // Deuxième appui : on renonce.
 		return;
 	}
-	if (Skill->Target == EIkkiSkillTarget::Self)
+	if (!Skill->NeedsTargetChoice())
 	{
 		Skills->UseSkill(Skill->Id, GetOwnPawn());
 		return;

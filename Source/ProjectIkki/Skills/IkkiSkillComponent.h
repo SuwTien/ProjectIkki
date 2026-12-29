@@ -127,6 +127,12 @@ private:
 
 	/** Serveur : vérifie puis lance. Faux si la compétence est refusée. */
 	bool TryUseSkill(FName SkillId, AActor* Target);
+	/** Avions qui reçoivent la compétence : la cible choisie, ou toute la formation. Vide = personne à portée. */
+	void GatherTargets(EIkkiSkillTarget Rule, AActor* Chosen, TArray<AActor*>& OutTargets) const;
+	/** Serveur : lance l'effet sur cet avion, et prévient son pilote si c'est un autre joueur. */
+	void LaunchOn(AActor& Target, const FIkkiSkillDefinition& Skill);
+	/** Serveur : rend de la vie ou du bouclier à cet avion, avec le bonus de soin de Caster. */
+	void ApplyHeal(const FIkkiSkillDefinition& Skill, const AActor& Caster);
 	/** Première compétence en marche qui convient, au rang acheté, ou nullptr. */
 	const FIkkiSkillDefinition* FindActive(TFunctionRef<bool(const FIkkiSkillDefinition&)> Fits) const;
 	/** Vrai si on peut l'arrêter, ou s'il reste au moins une seconde de Flux pour la mettre en marche. */

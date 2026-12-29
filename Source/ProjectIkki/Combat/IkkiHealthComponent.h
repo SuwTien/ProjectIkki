@@ -31,6 +31,9 @@ public:
 	/** Serveur : rend des points de vie (sans dépasser le maximum). */
 	void Heal(float Amount);
 
+	/** Serveur : rend du bouclier de l'avion (sans dépasser le maximum). */
+	void HealHullShield(float Amount);
+
 	/** Serveur : ce qui remonte tout seul (vie, et bouclier de l'avion), sans dépasser les maximums. */
 	void Regenerate(float HealthPoints, float HullShieldPoints);
 

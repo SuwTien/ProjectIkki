@@ -9,6 +9,8 @@ enum class EIkkiSkillEffect : uint8
 	None,
 	/** REPARATION : rend Puissance points de vie, tout de suite. */
 	Repair,
+	/** BOUCLIER_RENDU : rend Puissance points de bouclier à l'avion, tout de suite. */
+	ShieldRepair,
 	/** ATTAQUE : +Puissance % de dégâts (canon et missiles) pendant Durée. */
 	AttackBuff,
 	/** DEFENSE : -Puissance % de dégâts reçus pendant Durée. */
@@ -48,8 +50,6 @@ enum class EIkkiSkillEffect : uint8
 	Dome,
 	/** PROVOCATION : les mobs à moins de Puissance mètres l'attaquent pendant Durée. */
 	Taunt,
-	/** BOUCLIER_RENDU : rend Puissance points de bouclier, tout de suite. */
-	ShieldRepair,
 	/** FLUX_RENDU : rend Puissance de Flux, tout de suite. */
 	FluxGift,
 	/** MARCHE_ARRIERE : S fait reculer au lieu de ralentir. */
@@ -65,7 +65,7 @@ enum class EIkkiSkillTarget : uint8
 	Member,
 	/** JOUEUR : soi, un membre de sa formation, ou n'importe quel joueur assez proche. */
 	Player,
-	/** FORMATION : toute sa formation d'un coup, sans choisir. Pas encore codé en vol. */
+	/** FORMATION : soi et toute sa formation d'un coup, sans choisir, à toute distance sur la même map. */
 	Formation
 };
 
@@ -118,6 +118,10 @@ struct FIkkiSkillDefinition
 	bool IsBombing() const { return Effect == EIkkiSkillEffect::GroundBombs || Effect == EIkkiSkillEffect::AirBombs; }
 	/** Vrai si on l'active et la désactive avec sa touche ; FluxCost est alors un coût par seconde. */
 	bool IsToggle() const { return IsBombing() || Effect == EIkkiSkillEffect::Turret || Effect == EIkkiSkillEffect::FreeRolls; }
+	/** Vrai si elle rend de la vie ou du bouclier, tout de suite. */
+	bool IsHeal() const { return Effect == EIkkiSkillEffect::Repair || Effect == EIkkiSkillEffect::ShieldRepair; }
+	/** Vrai si sa touche demande de choisir un joueur. */
+	bool NeedsTargetChoice() const { return Target == EIkkiSkillTarget::Member || Target == EIkkiSkillTarget::Player; }
 	/** Vrai si l'effet dure (buff) ; faux s'il est immédiat (réparation), un mouvement, ou s'il s'active et se désactive. */
-	bool IsBuff() const { return !IsManeuver() && !IsToggle() && Effect != EIkkiSkillEffect::Repair && Effect != EIkkiSkillEffect::None; }
+	bool IsBuff() const { return !IsManeuver() && !IsToggle() && !IsHeal() && Effect != EIkkiSkillEffect::None; }
 };

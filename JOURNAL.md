@@ -738,3 +738,9 @@
 - Ced (13h29), après essai : « j'aime bien », mais encore un peu plus près à basse vitesse. Fait : 7 m plus proche à vitesse lente au lieu de 4,5 m ; vitesse normale inchangée (à tester).
 - Ced (13h30), pas sûr de lui : le délai entre la souris et la caméra est bien, mais un petit peu plus court, plus nerveux. Fait : environ 0,36 s au lieu de 0,5 s (`TurnLookSpeed` 5,5 au lieu de 4 ; à tester, remettre 4 si c'était mieux avant).
 - Ced (13h33), après essai : « vraiment excellent », la distance à vitesse lente lui plaît ; rapprocher un petit peu les autres. Fait : 6 m plus proche à vitesse normale au lieu de 4,5, et 2,5 m plus proche à vitesse rapide et en boost ; vitesse lente inchangée (à tester).
+
+## Étape 42 : les quatre soins du Support (29/12/2026, à tester par Ced)
+- Demandé par Ced (13h45) : Réparation rend de la vie, Soin rend du bouclier (les noms étaient inversés dans la liste du 28/12), et chacun a une version pour toute la formation. Les soins individuels se lancent sur n'importe quel avion cliqué à l'écran, sur un nom de la formation à gauche, ou sur soi avec la touche à gauche du 1.
+- Ced (13h46) : recharge de 0,2 s pour les soins individuels, 2 s pour ceux de groupe.
+- Les identifiants du tableau n'ont pas changé (`SOIN` = Réparation, `REPARATION_BOUCLIER` = Soin) : un rang déjà acheté reste acheté.
+- Choix de Claude, provisoires : les soins de groupe partent tout de suite avec leur touche, soignent aussi celui qui lance, et marchent à toute distance sur la map ; seul, ils ne soignent que soi. Points rendus et Flux du tableau inchangés (80 à 250 pour 30 de Flux ; en groupe 50 à 150 pour 50). Le bonus de soin de l'avion compte aussi pour le bouclier.

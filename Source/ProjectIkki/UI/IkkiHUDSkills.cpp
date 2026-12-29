@@ -68,7 +68,7 @@ void AIkkiHUD::DrawSkillBar(const APawn& ViewedPawn)
 			const float BuffLeft = Skills->GetBuffTimeLeft(Skill->Id);
 			const bool bToggledOn = Skills->IsToggledOn(Skill->Id);
 			const bool bEnoughFlux = bToggledOn || !FluxGauge || FluxGauge->GetFlux() >= Skill->FluxCost;
-			const bool bReady = Rank > 0 && bEnoughFlux && CooldownLeft <= 0.f;
+			const bool bReady = Rank > 0 && bEnoughFlux && (CooldownLeft <= 0.f || Duration < 1.f);
 
 			// Prête : image et trait à pleine couleur. Pas achetée, en recharge ou pas assez de Flux : éteinte.
 			// Buff en cours : trait blanc.
@@ -96,8 +96,8 @@ void AIkkiHUD::DrawSkillBar(const APawn& ViewedPawn)
 			{
 				Paint.Rect(Corner + FVector2D(4.f, 4.f), HudSkillBox - FVector2D(8.f, 8.f), FLinearColor(0.15f, 0.05f, 0.3f, 0.6f));
 			}
-			// Recharge : un voile sombre qui se retire, et les secondes restantes.
-			if (CooldownLeft > 0.f && Duration > 0.f)
+			// Recharge : un voile sombre qui se retire, et les secondes restantes. Moins d'une seconde (soins) : rien, ça clignoterait.
+			if (CooldownLeft > 0.f && Duration >= 1.f)
 			{
 				const float Covered = (HudSkillSize - 8.f) * FMath::Clamp(CooldownLeft / Duration, 0.f, 1.f);
 				Paint.Rect(Corner + FVector2D(4.f, 4.f), FVector2D(HudSkillSize - 8.f, Covered), IkkiUiStyle::Background().CopyWithNewOpacity(0.75f));
