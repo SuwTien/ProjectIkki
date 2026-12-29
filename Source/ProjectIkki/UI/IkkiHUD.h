@@ -13,7 +13,7 @@ class UIkkiSkillTargetingComponent;
 
 /**
  * HUD dessiné sur le Canvas (CONCEPTION.md, section 4) :
- * - grand cercle où se déplace le curseur de la souris ;
+ * - curseur de la souris, qui va dans tout l'écran, et grand cercle : l'avion y tourne de plus en plus vite, au maximum dès le bord ;
  * - cercle de visée au centre de l'écran, rouge quand une cible à portée est dedans ;
  * - carré sur les cibles dans le grand cercle, flèche au bord pour les autres ;
  * - gros triangle rouge et vie sur la cible ciblée (Maj) ; traînées du canon ;
@@ -55,7 +55,8 @@ private:
 	void DrawNameTags(const APawn& ViewedPawn);
 	/** Bottom : milieu du bas du texte. Size : taille des lettres pour un écran de 1080 lignes. */
 	void DrawNameTag(const FString& Text, const FVector2D& Bottom, const FLinearColor& Color, float Size);
-	void DrawSteerCircle(const UIkkiFlightComponent& Flight);
+	/** Curseur de la souris : blanc, ou vert quand une compétence attend sa cible. */
+	void DrawPointer(const UIkkiFlightComponent& Flight);
 	void DrawAimCircle(const APawn& ViewedPawn);
 	/** Mode tourelle : où pointe le canon tant qu'il n'a pas rejoint le viseur. */
 	void DrawTurretCannon(const APawn& ViewedPawn);
@@ -80,7 +81,7 @@ private:
 	void DrawFlightMessages(const APawn& ViewedPawn);
 	/** Les autres membres de la formation du joueur (en ville et en vol). */
 	void DrawFormation();
-	/** Pendant le choix d'une cible : consigne, cercle autour des avions qu'on peut viser (le sien compris), pointeur. */
+	/** Pendant le choix d'une cible : consigne, cercle autour des avions qu'on peut viser (le sien compris). */
 	void DrawSkillTargets(const UIkkiSkillTargetingComponent& Targeting);
 	const UIkkiSkillTargetingComponent* GetActiveTargeting() const;
 	/** Bulle d'un membre : nom, vie, bouclier. Retourne sa hauteur. */
@@ -116,6 +117,10 @@ private:
 	/** Part de la hauteur de l'écran occupée par le grand cercle (diamètre). */
 	UPROPERTY(EditAnywhere, Category = "Ikki")
 	float SteerCircleHeightFraction = 0.8f;
+
+	/** Curseur de la souris, en pixels. */
+	UPROPERTY(EditAnywhere, Category = "Ikki")
+	float PointerRadius = 9.f;
 
 	/** Au-delà de cette distance (cm), pas de carré ni de flèche (sauf cible verrouillée ou qui nous vise) : 200 mobs par zone. */
 	UPROPERTY(EditAnywhere, Category = "Ikki")

@@ -1,7 +1,10 @@
 #include "Skills/IkkiSkillTargetingComponent.h"
 
+#include "Camera/IkkiCameraComponent.h"
+#include "Combat/IkkiTurretComponent.h"
 #include "Core/IkkiPlayerState.h"
 #include "Flight/IkkiFlightComponent.h"
+#include "Flight/IkkiLandingComponent.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "Skills/IkkiSkillComponent.h"
@@ -73,7 +76,7 @@ void UIkkiSkillTargetingComponent::PressSlot(int32 Index, bool bCanChoose)
 	{
 		if (!IsChoosing())
 		{
-			// Le pointeur part de là où la souris dirige l'avion.
+			// Le pointeur à part, s'il sert, part de là où la souris dirige l'avion.
 			const UIkkiFlightComponent* Flight = GetFlight();
 			Pointer = Flight ? Flight->GetSteerCursor() : FVector2D::ZeroVector;
 		}
@@ -84,33 +87,31 @@ void UIkkiSkillTargetingComponent::PressSlot(int32 Index, bool bCanChoose)
 	}
 }
 
-void UIkkiSkillTargetingComponent::MovePointer(const FVector2D& MouseDelta, bool bPiloting)
+bool UIkkiSkillTargetingComponent::HasOwnPointer() const
 {
-	UIkkiFlightComponent* Flight = GetFlight();
-	const AIkkiHUD* Hud = GetIkkiHud();
-	if (!Flight || !Hud)
+	const APawn* Pawn = GetOwnPawn();
+	const UIkkiCameraComponent* Camera = Pawn ? Pawn->FindComponentByClass<UIkkiCameraComponent>() : nullptr;
+	return IsChoosing() && ((Camera && Camera->IsLookBackHeld()) || UIkkiTurretComponent::IsTurretOn(Pawn) || UIkkiLandingComponent::IsLanding(Pawn));
+}
+
+void UIkkiSkillTargetingComponent::MovePointer(const FVector2D& MouseDelta, const FVector2D& Limit)
+{
+	if (const UIkkiFlightComponent* Flight = GetFlight())
 	{
-		return;
+		Pointer = Flight->MoveCursor(Pointer, MouseDelta, Limit);
 	}
-	if (bPiloting && Pointer.SizeSquared() <= 1.f)
-	{
-		Pointer = Flight->GetSteerCursor(); // Le vol a pu le recentrer (choc, volte-face).
-	}
-	const FVector2D Limit = Hud->GetPointerLimit();
-	Pointer += MouseDelta * Flight->Settings.MouseSensitivity;
-	Pointer.X = FMath::Clamp(Pointer.X, -Limit.X, Limit.X);
-	Pointer.Y = FMath::Clamp(Pointer.Y, -Limit.Y, Limit.Y);
-	if (bPiloting)
-	{
-		// Hors du grand cercle, l'avion tourne au maximum de ce côté.
-		Flight->SetSteerCursor(Pointer);
-	}
+}
+
+FVector2D UIkkiSkillTargetingComponent::GetPointer() const
+{
+	const UIkkiFlightComponent* Flight = GetFlight();
+	return Flight && !HasOwnPointer() ? Flight->GetSteerCursor() : Pointer;
 }
 
 void UIkkiSkillTargetingComponent::ConfirmAtPointer()
 {
 	const AIkkiHUD* Hud = GetIkkiHud();
-	const AIkkiPlayerState* Picked = Hud ? Hud->FindPlayerAt(Hud->SteerToScreen(Pointer)) : nullptr;
+	const AIkkiPlayerState* Picked = Hud ? Hud->FindPlayerAt(Hud->SteerToScreen(GetPointer())) : nullptr;
 	if (Picked && CanPick(Picked->GetPawn()))
 	{
 		Launch(Picked->GetPawn());

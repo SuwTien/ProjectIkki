@@ -17,8 +17,7 @@ namespace
 	/** Rayon du cercle cliquable autour d'un joueur, en pixels. */
 	constexpr float TargetPickRadius = 36.f;
 	/** Pareil pour son propre avion, bien plus gros à l'écran : part de la hauteur de l'écran. */
-	constexpr float TargetOwnPickHeight = 0.09f;
-	constexpr float TargetPointerRadius = 9.f;
+	constexpr float TargetOwnPickHeight = 0.07f;
 }
 
 const UIkkiSkillTargetingComponent* AIkkiHUD::GetActiveTargeting() const
@@ -73,8 +72,4 @@ void AIkkiHUD::DrawSkillTargets(const UIkkiSkillTargetingComponent& Targeting)
 		const FVector2D Half(Radius, Radius);
 		ClickablePlayers.Emplace(FBox2D(OnScreen - Half, OnScreen + Half), Player);
 	}
-
-	const FVector2D Pointer = SteerToScreen(Targeting.GetPointer());
-	DrawCircle(Pointer, TargetPointerRadius, FLinearColor::White, 16);
-	DrawCross(Pointer, TargetPointerRadius * 1.6f, FLinearColor::White);
 }

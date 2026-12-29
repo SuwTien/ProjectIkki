@@ -26,18 +26,15 @@ void UIkkiFlightComponent::SetVisualRoot(USceneComponent* InVisualRoot)
 	VisualRoot = InVisualRoot;
 }
 
-void UIkkiFlightComponent::AddSteerInput(const FVector2D& MouseDelta)
+void UIkkiFlightComponent::AddSteerInput(const FVector2D& MouseDelta, const FVector2D& Limit)
 {
-	SetSteerCursor(SteerCursor + MouseDelta * Settings.MouseSensitivity);
+	SteerCursor = MoveCursor(SteerCursor, MouseDelta, Limit);
 }
 
-void UIkkiFlightComponent::SetSteerCursor(const FVector2D& Cursor)
+FVector2D UIkkiFlightComponent::MoveCursor(const FVector2D& Cursor, const FVector2D& MouseDelta, const FVector2D& Limit) const
 {
-	SteerCursor = Cursor;
-	if (SteerCursor.SizeSquared() > 1.f)
-	{
-		SteerCursor.Normalize();
-	}
+	const FVector2D Moved = Cursor + MouseDelta * Settings.MouseSensitivity;
+	return FVector2D(FMath::Clamp(Moved.X, -Limit.X, Limit.X), FMath::Clamp(Moved.Y, -Limit.Y, Limit.Y));
 }
 
 void UIkkiFlightComponent::SetThrottle(EIkkiThrottle InThrottle)
@@ -244,7 +241,9 @@ FVector2D UIkkiFlightComponent::GetEffectiveSteer() const
 		const float Magnitude = FMath::Max(0.f, (FMath::Abs(Value) - Settings.DeadZone) / (1.f - Settings.DeadZone));
 		return FMath::Sign(Value) * Magnitude;
 	};
-	return FVector2D(Shape(SteerCursor.X), Shape(SteerCursor.Y));
+	// Hors du grand cercle : virage maximal, dans la direction du curseur.
+	const FVector2D InCircle = SteerCursor.SizeSquared() > 1.f ? SteerCursor.GetSafeNormal() : SteerCursor;
+	return FVector2D(Shape(InCircle.X), Shape(InCircle.Y));
 }
 
 void UIkkiFlightComponent::UpdateSpeed(float DeltaTime)

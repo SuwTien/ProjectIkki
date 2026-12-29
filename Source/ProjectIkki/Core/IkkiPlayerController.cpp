@@ -28,6 +28,7 @@
 #include "Network/IkkiWarpComponent.h"
 #include "Town/IkkiWalkComponent.h"
 #include "UI/IkkiGameWindow.h"
+#include "UI/IkkiHUD.h"
 #include "Inventory/IkkiInventory.h"
 #include "Skills/IkkiSkillTargetingComponent.h"
 #include "UI/Menu/IkkiMenuScreen.h"
@@ -178,19 +179,18 @@ void AIkkiPlayerController::OnSteer(const FInputActionValue& Value)
 	UIkkiTurretComponent* Turret = GetPawnComponent<UIkkiTurretComponent>();
 	UIkkiCameraComponent* CameraControl = GetPawnComponent<UIkkiCameraComponent>();
 	UIkkiLandingComponent* Landing = GetPawnComponent<UIkkiLandingComponent>();
-	const bool bTurret = Turret && Turret->IsDeployed();
-	const bool bLookBack = CameraControl && CameraControl->IsLookBackHeld();
-	const bool bLanded = Landing && Landing->IsActive();
+	const AIkkiHUD* Hud = GetHUD<AIkkiHUD>();
+	const FVector2D CursorLimit = Hud ? Hud->GetPointerLimit() : FVector2D::UnitVector;
 
-	// Choix d'une cible : la souris mène le pointeur, et l'avion continue de la suivre s'il est en vol normal.
-	if (SkillTargeting->IsChoosing())
+	// Choix d'une cible alors que la souris sert à autre chose qu'à piloter : elle ne mène que le pointeur.
+	if (SkillTargeting->HasOwnPointer())
 	{
-		SkillTargeting->MovePointer(Value.Get<FVector2D>() * MouseSensitivity, !bTurret && !bLookBack && !bLanded);
+		SkillTargeting->MovePointer(Value.Get<FVector2D>() * MouseSensitivity, CursorLimit);
 		return;
 	}
 
 	// Mode tourelle : la souris vise, R maintenu ou non.
-	if (bTurret)
+	if (Turret && Turret->IsDeployed())
 	{
 		if (!IsWindowOpen())
 		{
@@ -200,14 +200,14 @@ void AIkkiPlayerController::OnSteer(const FInputActionValue& Value)
 	}
 
 	// Vue arrière : la souris tourne la caméra au lieu de diriger l'avion.
-	if (bLookBack)
+	if (CameraControl && CameraControl->IsLookBackHeld())
 	{
 		CameraControl->AddOrbitInput(Value.Get<FVector2D>());
 		return;
 	}
 
 	// Posé, ou en train de se poser : la souris tourne le Tank, ou la vue des autres.
-	if (bLanded)
+	if (Landing && Landing->IsActive())
 	{
 		if (!IsWindowOpen())
 		{
@@ -218,7 +218,7 @@ void AIkkiPlayerController::OnSteer(const FInputActionValue& Value)
 
 	if (UIkkiFlightComponent* Flight = GetPawnComponent<UIkkiFlightComponent>())
 	{
-		Flight->AddSteerInput(Value.Get<FVector2D>() * MouseSensitivity);
+		Flight->AddSteerInput(Value.Get<FVector2D>() * MouseSensitivity, CursorLimit);
 	}
 }
 

@@ -52,7 +52,7 @@ void AIkkiHUD::DrawHUD()
 	}
 	SteerRadius = 0.5f * SteerCircleHeightFraction * Canvas->ClipY;
 
-	DrawSteerCircle(*Flight);
+	DrawCircle(ScreenCenter, SteerRadius, IkkiUiStyle::Line().CopyWithNewOpacity(0.35f));
 	DrawTracers(*ViewedPawn);
 	DrawMissileTrails();
 	DrawAimCircle(*ViewedPawn);
@@ -67,17 +67,20 @@ void AIkkiHUD::DrawHUD()
 	{
 		DrawSkillTargets(*Targeting);
 	}
+	DrawPointer(*Flight); // En dernier : il passe par-dessus la liste de la formation.
 }
 
-void AIkkiHUD::DrawSteerCircle(const UIkkiFlightComponent& Flight)
+void AIkkiHUD::DrawPointer(const UIkkiFlightComponent& Flight)
 {
-	DrawCircle(ScreenCenter, SteerRadius, IkkiUiStyle::Line().CopyWithNewOpacity(0.35f));
-
-	if (UIkkiTurretComponent::IsTurretOn(Flight.GetOwner()) || UIkkiLandingComponent::IsLanding(Flight.GetOwner()))
+	const UIkkiSkillTargetingComponent* Targeting = GetActiveTargeting();
+	if (!Targeting && (UIkkiTurretComponent::IsTurretOn(Flight.GetOwner()) || UIkkiLandingComponent::IsLanding(Flight.GetOwner())))
 	{
 		return; // La souris tourne la vue : pas de curseur.
 	}
-	DrawCross(SteerToScreen(Flight.GetSteerCursor()), 10.f, IkkiHudColors::Yellow);
+	const FVector2D Pointer = SteerToScreen(Targeting ? Targeting->GetPointer() : Flight.GetSteerCursor());
+	const FLinearColor Color = Targeting ? IkkiHudColors::Green : FLinearColor::White;
+	DrawCircle(Pointer, PointerRadius, Color, 16);
+	DrawCross(Pointer, PointerRadius * 1.6f, Color);
 }
 
 void AIkkiHUD::DrawAimCircle(const APawn& ViewedPawn)

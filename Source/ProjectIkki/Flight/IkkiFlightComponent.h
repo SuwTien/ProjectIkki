@@ -24,8 +24,8 @@ DECLARE_MULTICAST_DELEGATE_TwoParams(FIkkiOnImpact, const FHitResult& /*Hit*/, f
 /**
  * Vol de base : vitesse (trois régimes), direction à la souris, inclinaison dans les virages.
  *
- * La souris déplace un curseur virtuel dans un cercle (-1 à 1 sur chaque axe).
- * Plus le curseur est loin du centre, plus l'avion tourne vite ; il reste là où on le laisse.
+ * La souris déplace un curseur virtuel dans tout l'écran ; il reste là où on le laisse.
+ * Plus il est loin du centre, plus l'avion tourne vite, jusqu'au bord du grand cercle (1) ; au-delà, virage maximal.
  * C'est le seul composant qui déplace l'avion : il ajoute la glissade du strafe et du tonneau,
  * le boost, le bonus du rase-mottes et les manœuvres (volte-face, saut arrière), et gère les chocs.
  * L'orientation est un quaternion libre : boucles complètes et vol sur le dos possibles.
@@ -49,18 +49,18 @@ public:
 	/** Partie visuelle de l'avion, qui reçoit l'inclinaison. */
 	void SetVisualRoot(USceneComponent* InVisualRoot);
 
-	/** Mouvement brut de la souris depuis la dernière image. */
-	void AddSteerInput(const FVector2D& MouseDelta);
+	/** Mouvement brut de la souris depuis la dernière image. Limit : bord de l'écran, en rayons du grand cercle. */
+	void AddSteerInput(const FVector2D& MouseDelta, const FVector2D& Limit);
+
+	/** Déplace un curseur avec la souris sans sortir de l'écran (celui du vol, ou celui du choix d'une cible). */
+	FVector2D MoveCursor(const FVector2D& Cursor, const FVector2D& MouseDelta, const FVector2D& Limit) const;
 
 	void SetThrottle(EIkkiThrottle InThrottle);
 
 	/** Vue arrière : l'avion va tout droit, le curseur reste où il est et reprend au retour. */
 	void SetSteerSuspended(bool bSuspended);
 
-	/** Place le curseur directement ; hors du cercle, il est ramené au bord. */
-	void SetSteerCursor(const FVector2D& Cursor);
-
-	/** Position du curseur virtuel dans le cercle de pilotage (-1 à 1, Y positif = vers le haut). */
+	/** Position du curseur virtuel (1 = bord du cercle de pilotage, Y positif = vers le haut). Il peut en sortir, jusqu'aux bords de l'écran. */
 	FVector2D GetSteerCursor() const { return SteerCursor; }
 
 	FQuat GetOrientation() const { return Orientation; }
