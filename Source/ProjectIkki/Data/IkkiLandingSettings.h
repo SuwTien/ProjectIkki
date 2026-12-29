@@ -42,24 +42,28 @@ struct PROJECTIKKI_API FIkkiLandingSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Decollage")
 	float VerticalTakeOffHeight = 5000.f;
 
-	/** Au sol : vitesse en avant (Z), en arrière (S) et sur le côté (Q, D), et accélération. En avant, le Tank prend plutôt la vitesse normale de son moteur. */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Sol")
-	float ForwardSpeed = 3000.f;
-
+	/** Tank au sol : vitesse en arrière (S) et sur le côté (Q, D). En avant (Z), c'est la vitesse normale de son moteur. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Sol")
 	float BackwardSpeed = 1500.f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Sol")
 	float SideSpeed = 1500.f;
 
-	/** Les avions qui ne sont pas des Tanks roulent lentement sur leur pad : part des vitesses ci-dessus. */
+	/** Les autres avions sur leur pad : vitesse en avant (Z) et en arrière (S), en cm/s. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Sol")
-	float PadSpeedFactor = 0.3f;
+	float PadForwardSpeed = 900.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Sol")
+	float PadBackwardSpeed = 450.f;
+
+	/** Ils tournent avec Q et D, en degrés/s. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Sol")
+	float PadTurnRate = 90.f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Sol")
 	float GroundAcceleration = 4000.f;
 
-	/** Vitesse maximale à laquelle l'avion posé tourne sur lui-même avec la souris, en degrés/s. */
+	/** Vitesse maximale à laquelle le Tank posé tourne sur lui-même avec la souris, en degrés/s. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Sol")
 	float TurnRate = 180.f;
 

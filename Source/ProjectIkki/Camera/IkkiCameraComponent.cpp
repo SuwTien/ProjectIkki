@@ -50,7 +50,16 @@ void UIkkiCameraComponent::SetAimOffset(bool bActive, const FVector2D& Degrees)
 	bAimOffset = bActive;
 	if (!bLookBackHeld)
 	{
-		TargetYaw = bActive ? Degrees.X : 0.f;
+		if (bActive)
+		{
+			// Par le plus court : la vue peut faire plusieurs tours sans revenir en arrière.
+			TargetYaw += FMath::FindDeltaAngleDegrees(TargetYaw, static_cast<float>(Degrees.X));
+		}
+		else
+		{
+			CurrentYaw = FRotator::NormalizeAxis(CurrentYaw);
+			TargetYaw = 0.f;
+		}
 		TargetPitch = bActive ? Degrees.Y : 0.f;
 	}
 }

@@ -194,7 +194,7 @@ void AIkkiPlayerController::OnSteer(const FInputActionValue& Value)
 		return;
 	}
 
-	// Posé, ou en train de se poser : la souris tourne le Tank ou la vue.
+	// Posé, ou en train de se poser : la souris tourne le Tank, ou la vue des autres.
 	UIkkiLandingComponent* Landing = GetPawnComponent<UIkkiLandingComponent>();
 	if (Landing && Landing->IsActive())
 	{
