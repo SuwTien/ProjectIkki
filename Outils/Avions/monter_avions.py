@@ -14,11 +14,12 @@ from mathutils import Matrix, Vector
 sys.dont_write_bytecode = True  # Pas de dossier __pycache__ dans le dépôt.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from hybrides import HYBRIDS
+from quaternius import QUATERNIUS, load_ship
 
 # Un avion de plus = une ligne ici, une dans Data/Avions.csv, et son nom dans la colonne Avion des vaisseaux.
 # Nom du fichier = classe + niveau du vaisseau (chasseur_1, chasseur_10...) : repère seulement, le niveau lu par le jeu est celui de Vaisseaux.csv.
 # Nom du fichier : (modèle d'origine, image de l'animation, pièces gardées ; None = pas d'animation, toutes les pièces visibles).
-# Les hybrides, montés pièce par pièce, sont dans hybrides.py.
+# Les hybrides, montés pièce par pièce, sont dans hybrides.py ; les vaisseaux des mobs, dans quaternius.py.
 KIT = "star_sparrow_modular_spaceship.glb"
 SHIPS = {
     "chasseur_1": (KIT, 220, None),
@@ -32,6 +33,7 @@ SHIP_LENGTH = 6.0  # Mètres, dans la plus grande dimension horizontale.
 
 folder, output, *wanted = sys.argv[sys.argv.index("--") + 1:]
 SHIPS.update({name: (KIT, None, pieces) for name, pieces in HYBRIDS.items()})
+SHIPS.update({name: (name, None, None) for name in QUATERNIUS})
 assert set(wanted) <= set(SHIPS), "Avion inconnu"
 os.makedirs(output, exist_ok=True)
 scene = bpy.context.scene
@@ -66,8 +68,11 @@ for name, (source, frame, kept) in SHIPS.items():
     if source != loaded:
         bpy.ops.object.select_all(action="SELECT")
         bpy.ops.object.delete()
-        bpy.ops.import_scene.gltf(filepath=os.path.join(os.path.abspath(folder), source))
-        parts = [o for o in scene.objects if o.type == "MESH"]
+        if source in QUATERNIUS:
+            parts = load_ship(folder, source)
+        else:
+            bpy.ops.import_scene.gltf(filepath=os.path.join(os.path.abspath(folder), source))
+            parts = [o for o in scene.objects if o.type == "MESH"]
         loaded = source
     copies = []
     for part, place in list_pieces(parts, frame, kept):

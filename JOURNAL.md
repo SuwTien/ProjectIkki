@@ -831,3 +831,8 @@
 
 ## Guide des maps (29/12/2026)
 - Demandé par Ced (22h53) : la méthode de l'archipel par écrit, pour que d'autres maps soient faites de la même façon. `Outils/Maps/GUIDE_MAPS.md`, et l'aperçu hors d'Unreal rangé dans `Outils/Maps/apercu/`.
+
+## Étape 44d : premiers mobs de l'archipel (29/12/2026, à tester par Ced)
+- Demandé par Ced (22h58, 23h03) : pour la première map, n'utiliser que le pack de vaisseaux de Quaternius (CC0, 11 vaisseaux), et commencer par lui.
+- Fait : un mob volant peut avoir un modèle 3D (colonne Modele de `Mobs.csv`, qui nomme une ligne d'`Avions.csv`). Trois vaisseaux d'abord : Luciole (Bob, niveau 1, en essaim, fuit), Vautour (Spitfire, niveau 3, riposte), Galion (Imperial, niveau 8, environ 36 m, riposte au missile).
+- Choix de Claude, provisoires : noms, niveaux et nombres ; personne n'attaque en premier sur cette map ; groupes placés au hasard, pas encore par coin ; flammes des réacteurs fixes, ajoutées au modèle. Pour les retirer de la map : enlever les lignes `3;` de `Data/Peuplement.csv`.

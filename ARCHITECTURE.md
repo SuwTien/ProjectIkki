@@ -80,7 +80,7 @@
 | `FIkkiWeaponStats` | Les stats d'une arme telles qu'écrites dans `Canons.csv` et `Missiles.csv` (m, km/h, s, degrés). |
 | `FIkkiAimSettings` | Visée d'une arme : demi-angle du cercle central, portée. |
 | `FIkkiNetSettings` | Réseau : envois par seconde, retard d'affichage des autres, prolongation max, distance de téléportation. |
-| `FIkkiMobSettings` | Fiche d'un type de mob volant (Id, nom, vie, vitesse, balade, hauteurs, réapparition, couleur, taille, butin), lue dans `Data/Mobs.csv`. |
+| `FIkkiMobSettings` | Fiche d'un type de mob volant (Id, nom, vie, vitesse, balade, hauteurs, réapparition, couleur, taille, butin, modèle 3D), lue dans `Data/Mobs.csv`. Colonne Modele = Id d'une ligne de `Data/Avions.csv`, vide = silhouette en blocs. |
 | `UIkkiMobCatalog` (`Mobs/`) | Sous-système : fiches `Data/Mobs.csv` et peuplement `Data/Peuplement.csv` (Zone;Mob;Groupes;TailleMin;TailleMax;Rayon). L'arène fait apparaître des groupes autour de points au hasard. |
 | `FIkkiTerrainSettings` | Relief : taille, finesse de la grille, hauteur max, tailles des collines, part de plaines, zone plate du départ, graine. |
 | `FIkkiCameraSettings` | Caméra : rapidité du passage, sensibilité de rotation, angle haut/bas maximal, retard en vue normale, petite rotation dans les virages (`TurnLook...`). |
@@ -131,7 +131,7 @@
 | `UIkkiMissileHitComponent` (`Combat/`) | Sur l'avion. **Seul endroit** qui dit quelle machine décide qu'un missile de joueur ou son explosion blesse : le serveur pour un mob, la machine du pilote visé pour un avion (son tonneau compte tel qu'il le voit ; elle l'annonce au serveur). |
 | `UIkkiMobShotReceiverComponent` (`Combat/`) | Sur l'avion : annonce au serveur qu'un tir de mob l'a touché. |
 | `FIkkiMobRoam` (`Mobs/`) | Où un mob se balade : autour du point de son groupe (rayon), ou partout ; fuite loin du tireur, plus vite. |
-| `AIkkiFlyingMob` | Mob volant (Type VOLANT) : silhouette d'avion, au-dessus du relief. |
+| `AIkkiFlyingMob` | Mob volant (Type VOLANT), au-dessus du relief : modèle 3D de sa fiche (`UIkkiHullComponent`, comme les avions), sinon silhouette en blocs. |
 | `AIkkiGroundMob` | Mob au sol (Type SOL) : bête trapue posée sur le relief (reconstruit chez chacun), suit la pente. |
 | `FIkkiMobLeg` | Un bout de chemin (départ, arrivée, heure de départ du serveur, durée) ; `GetLocation(Now)` avec départ et arrivée en douceur. Seul ce bout passe par le réseau. |
 | `IkkiMobWander` | Choix du prochain bout (serveur) : arrivée dans la zone loin du bord, chemin au-dessus du plus haut relief rencontré (sinon d'abord monter), sans traverser le décor fixe. Point de réapparition. |

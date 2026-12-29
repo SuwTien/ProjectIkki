@@ -40,6 +40,10 @@ struct PROJECTIKKI_API FIkkiMobSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Mob")
 	FString Name;
 
+	/** Modèle 3D d'un mob volant : Id d'une ligne de Data/Avions.csv (colonne Modele de Mobs.csv ; vide = silhouette en blocs). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Mob")
+	FName Hull;
+
 	/** Volant ou au sol. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Mob")
 	EIkkiMobMovement Movement = EIkkiMobMovement::Flying;

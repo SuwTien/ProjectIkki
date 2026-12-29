@@ -10,3 +10,6 @@ chasseur_support_1;/Game/Avions/chasseur_support_1/StaticMeshes/chasseur_support
 bombardier_tank_1;/Game/Avions/bombardier_tank_1/StaticMeshes/bombardier_tank_1.bombardier_tank_1;600
 bombardier_support_1;/Game/Avions/bombardier_support_1/StaticMeshes/bombardier_support_1.bombardier_support_1;600
 support_tank_1;/Game/Avions/support_tank_1/StaticMeshes/support_tank_1.support_tank_1;600
+mob_bob;/Game/Avions/mob_bob/StaticMeshes/mob_bob.mob_bob;600
+mob_spitfire;/Game/Avions/mob_spitfire/StaticMeshes/mob_spitfire.mob_spitfire;600
+mob_imperial;/Game/Avions/mob_imperial/StaticMeshes/mob_imperial.mob_imperial;600

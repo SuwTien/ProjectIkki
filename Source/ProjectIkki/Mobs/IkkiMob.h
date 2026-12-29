@@ -73,6 +73,9 @@ protected:
 	UPROPERTY(Replicated)
 	FIkkiMobLeg Leg;
 
+	/** Silhouette en blocs de la variante. */
+	const TArray<TObjectPtr<UStaticMeshComponent>>& GetBlocks() const { return Blocks; }
+
 	FIkkiMobSettings Settings;
 	float ZoneHalfSize = 0.f;
 	/** Où il se balade (autour du point de son groupe) et s'il fuit. */
