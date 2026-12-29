@@ -94,7 +94,7 @@
 | `UIkkiNameTagRules` (`NameTags/`) | Sous-système : tailles et distances des noms (`Data/Etiquettes.csv`, une ligne par genre : VILLE, VOL, MOB) et couleur selon l'écart de niveau mob - joueur (`Data/CouleursNiveau.csv`). |
 | `UIkkiAimComponent` (`Combat/`) | Visée arcade et ciblage (Maj) : cible du cône central de la vue et à portée ; garde la cible ciblée jusqu'à la portée. Indépendant de l'écran (refaisable par le serveur). |
 | `UIkkiCannonComponent` (`Combat/`) | Canon (clic gauche maintenu) : rafale ; cible ciblée dans le cercle = un tirage par balle (`IkkiHitRoll`), précision entière à portée du canon, réduite plus loin (`RangeLoss`) jusqu'à la portée canon du radar. Garde les traînées pour le HUD. En ligne : le tireur décide de la touche, `ServerFire` (fiable) fait vérifier la portée du radar (marge x1,5) et appliquer les dégâts par le serveur, `MulticastShot` montre la balle aux autres. |
-| `UIkkiHealthComponent` (`Combat/`) | Points de vie (répliqués), `OnDeath`. Seule la machine qui fait autorité sur l'acteur les change (serveur pour les avions, chaque joueur pour ses cibles d'entraînement locales). |
+| `UIkkiHealthComponent` (`Combat/`) | Points de vie (répliqués), `OnDeath`. Seule la machine qui fait autorité sur l'acteur les change (le serveur). |
 | `IkkiHitRoll` (`Combat/`) | **Seul endroit** du tirage « est-ce que ça touche » d'un tir de joueur : arme + précision du pilote - évasion de la cible, 10 % au minimum (sauf cible trop loin). `GetChanceAtDistance` : perte de précision au-delà de la portée du canon. |
 | `UIkkiMissileLauncherComponent` (`Combat/`) | Clic droit : tire un `AIkkiMissile` si rechargé, guidé vers la cible ciblée si elle est dans l'angle d'acquisition au tir. Arme non guidée (Tank) : droit vers l'endroit où est la cible si elle est dans l'angle, sinon droit devant. Les tirs d'un même appui finissent toujours avant la recharge. Tirs x munitions selon l'arme, tirs doublés par la Frénésie. Bombardement actif : chaque tir passe par `UIkkiBombingComponent`. En ligne : le pilote voit son missile tout de suite, `ServerMissile` puis `MulticastMissile` en lancent une copie sur chaque machine, avec le même tirage de touche. |
 | `AIkkiMissile` (`Combat/`) | Missile : suit sa cible (virage limité) ou va tout droit ; touche à moins de `HitRadius` ; perdu si la cible fait un tonneau à moins de `DodgeDistance` ; disparaît contre le décor ou en fin de vie. Missile explosif (`BlastRadius` > 0) : chacun explose seul, au plus près du premier ennemi passé dans son rayon, contre le décor ou au bout de sa portée ; une cible en tonneau l'esquive et il continue vers les suivantes. Traînée lue par le HUD. |
@@ -106,19 +106,18 @@
 | `UIkkiTargetableComponent` (`Combat/`) | Marque un acteur comme cible ; `GetAllTargets` les liste. `IsTargetingPlayer` servira pour la grosse flèche. |
 | `AIkkiRaceCourse` (`World/`) | Course : place les anneaux d'un tracé fixe, suit le tour du joueur local (départ/arrivée = anneau 0, ordre obligatoire, tours enchaînés), dernier et meilleur temps. |
 | `AIkkiRaceGate` (`World/`) | Anneau de blocs sans collision ; vert si prochain ; `HasBeenCrossed` teste un passage. |
-| `AIkkiTrainingTarget` (`World/`) | Cible d'entraînement immobile en blocs orange ; 200 points de vie, disparaît à zéro, réapparaît après 5 s. |
 
 ### World/
 | Classe | Rôle |
 |---|---|
-| `AIkkiTestArena` | Terrain d'essai : sol de 20 km avec relief (`UIkkiTerrainComponent`), bords (`UIkkiZoneBoundsComponent`), piliers (instances) posés sur le relief, lumière + ciel si absents ; le serveur y fait apparaître les mobs volants. `GetHalfSize` donne la limite de la zone. Place cinq cibles d'entraînement et la course. |
+| `AIkkiTestArena` | Terrain d'essai : sol de 20 km avec relief (`UIkkiTerrainComponent`), bords (`UIkkiZoneBoundsComponent`), piliers (instances) posés sur le relief, lumière + ciel si absents ; le serveur y fait apparaître les mobs volants. `GetHalfSize` donne la limite de la zone. Place aussi la course. |
 | `AIkkiWarpPortal` | Portail (anneau, réduit en ville par son échelle ; violet vers une zone, doré vers la ville, bleu vers l'accueil, pour changer de personnage). L'avion ou le personnage local qui le traverse appelle `UIkkiWarpComponent::RequestWarp`. |
 | `AIkkiLandingPad` | Pad d'atterrissage : bloc de 120 x 80 m, près des portails (`Data/Pads.csv` : Zone;X;Y;Cap, en mètres et degrés). `IsParkedOnPad` (serveur compris) autorise le rachat et le changement de pièces, jamais du vaisseau. Créé par l'arène sur chaque machine, sans réseau. |
 | `IkkiZones` (`IkkiZoneCatalog`) | Zones lues dans `Data/Zones.csv` (une ligne par zone, dans l'ordre ; `FIkkiZoneSettings` : nom, graine, hauteur, taille des collines, plaines, plateaux et falaises, trois couleurs du sol par hauteur, soleil, brume, Ville = proposée par le warp shop, Ouverte = accessible dès le départ) et leurs portails dans `Data/Portails.csv` (Zone;Vers;X;Y en mètres ; Zone = numéro ou VILLE, Vers = numéro, VILLE ou ACCUEIL). `IkkiZones::Town` = la ville, `IkkiZones::Menu` = l'accueil. `GetDestinationName`. |
 | `UIkkiZoneUnlocks` (+ `UIkkiZoneUnlockSave`) | Sous-système : maps ouvertes au personnage choisi (colonne Ouverte, plus celles débloquées, une sauvegarde par personnage). `IsUnlocked`, `Unlock` (à appeler par les futures missions). Seul le warp shop le consulte ; les portails, non. |
 | `IkkiZoneLighting` | Soleil (hauteur, direction, couleur, force), ciel et brume de la zone ; crée ce qui manque, propre à chaque machine. |
 | `AIkkiCharacterPreview` | Personnage de l'accueil : `AIkkiTownCharacter` sur un socle éclairé, qui tourne lentement. |
-| `AIkkiLootCrate` | Caisse de butin qui tourne là où un mob (caisse partagée, serveur) ou une cible (caisse locale) est tombé ; le premier avion à moins de 30 m la ramasse ; disparaît après 60 s. `Drop(World, Lieu, Source, bShared)`. |
+| `AIkkiLootCrate` | Caisse de butin qui tourne là où un mob est tombé (créée par le serveur) ; le premier avion à moins de 30 m la ramasse ; disparaît après 60 s. `Drop(World, Lieu, Source)`. |
 | `UIkkiZoneBoundsComponent` | Bords de la zone : quatre murs invisibles et un plafond (4,5 km), bloquants comme le décor ; l'avion rebondit dessus (le plafond fait redescendre le nez). Construits sur chaque machine. |
 | `UIkkiTerrainComponent` | Sol avec relief généré par le code (bruit de Perlin sur 3 tailles, plaines plates, départ plat). Même réglages = même terrain sur toutes les machines. `GetHeightAt(X, Y)`. Collision BlockAll. Réglages : `FIkkiTerrainSettings`. |
 
@@ -127,7 +126,7 @@
 |---|---|
 | `AIkkiMob` | Base des mobs (abstraite) : se balade sans tirer, ciblable (Maj), vie, couleur et taille de sa fiche, butin et réapparition. Serveur : choisit les chemins, décide de la mort. Chaque machine calcule la position à partir du chemin recopié. |
 | `UIkkiMobAttackComponent` | Sur un mob : comportement (PACIFIQUE, RIPOSTE, AGRESSIF) et attaque (`Data/Attaques.csv`). Serveur : choisit la cible, tire, valide les touches annoncées. Cible recopiée (flèche rouge). |
-| `AIkkiMobShot` (`Combat/`) | Tir de mob (briques BOULE, MISSILE à tête chercheuse, KAMIKAZE = le mob lui-même), propre à chaque machine. La machine du joueur visé décide de la touche (tonneau = esquive) et l'annonce. |
+| `AIkkiMobShot` (`Combat/`) | Tir de mob (briques BOULE, MISSILE à tête chercheuse, KAMIKAZE = tir invisible que suit le mob lui-même, `AIkkiMob::StartCharge`, pour rester ciblable et destructible), propre à chaque machine. La machine du joueur visé décide de la touche (tonneau = esquive) et l'annonce. |
 | `UIkkiMissileHitComponent` (`Combat/`) | Sur l'avion. **Seul endroit** qui dit quelle machine décide qu'un missile de joueur ou son explosion blesse : le serveur pour un mob, la machine du pilote visé pour un avion (son tonneau compte tel qu'il le voit ; elle l'annonce au serveur). |
 | `UIkkiMobShotReceiverComponent` (`Combat/`) | Sur l'avion : annonce au serveur qu'un tir de mob l'a touché. |
 | `FIkkiMobRoam` (`Mobs/`) | Où un mob se balade : autour du point de son groupe (rayon), ou partout ; fuite loin du tireur, plus vite. |
@@ -202,7 +201,7 @@
 | `IkkiItemEffects` | **Seul endroit** qui dit ce que fait la Valeur d'un objet : canon/missile = dégâts, moteur = vitesse normale en km/h, vaisseau = vie en plus, électronique = radar, portées canon et missiles (`FIkkiRadarStats`, `SetRadar`). `SetEngine` donne à l'avion les vitesses, maniabilités et boost du moteur monté. `SetWeapon` donne toutes les stats d'une arme au canon ou au lance-missiles, `GetEffects` donne les lignes chiffrées de la fiche au survol, `GetEffectText` l'effet principal en une ligne. `AddWeaponBonuses` ajoute à une arme la cadence et la précision de l'avion, puis ses propres bonus. |
 | `UIkkiLoadoutComponent` | Sur l'avion : le pilote envoie son équipement, son niveau et ses points au serveur (au départ et à chaque changement) ; le serveur garde ce qui est permis (`IkkiLoadoutCheck::Validate`) et recopie à tous ; chaque machine applique la fiche de l'avion, les points et les pièces aux composants (vol, vie, bouclier, canon, missiles, visée). `GetStatValue(Stat)` = avion + points. |
 | `FIkkiLoadout`, `IkkiLoadoutCheck` (`IkkiLoadout.h`) | Ce qui est envoyé (classe, pièces, niveau du pilote, points, compétences) et sa vérification par le serveur. |
-| `SIkkiTestButtons` | Onglet Niveau et stats : boutons d'essai (niveaux, crédits), absents des releases. |
+| `SIkkiTestButtons` | Onglet Niveau et stats : boutons d'essai (niveaux, crédits, cartes), présents aussi dans les releases pour l'instant (tests à deux), à retirer avant une vraie sortie. |
 | `UIkkiShipSheets` (+ `FIkkiShipSheet`) | Sous-système : `Data/Fiches.csv`, une ligne par vaisseau (même Id que `Vaisseaux.csv`) : les huit stats sans point, recharge du Flux, poids, vitesse, maniabilité, soin, puis les huit coefficients (colonnes x...) et la lourdeur du virage (`Lourdeur` : retard de la direction, du roulis, du nez et de la caméra). **Seul endroit** qui calcule une stat : avion + points x valeur d'un point x coefficient. |
 | `IkkiShipSheetInfo` (`UI/Inventory/`) | La fiche en lignes de texte, pour la fiche au survol. En grand : `IkkiStatComparison`. |
 
@@ -293,7 +292,7 @@ Souris / Z / S / Q / D / X / R → `UIkkiInputSetup` (actions) → `AIkkiPlayerC
 ## Réseau (étape 9)
 - **Chacun pilote le sien sans attendre** : le vol tourne sur la machine du joueur, qui envoie son état. Le serveur relaie, sans resimuler. Pas de mouvement répliqué par Unreal (`SetReplicateMovement(false)`).
 - **Les autres avions** suivent les états reçus (interpolation) : vol, réapparition et tirs ne tournent pas pour eux.
-- **Terrain** : l'arène est répliquée (toujours pertinente), puis chaque machine construit le même relief, les mêmes piliers, cibles et anneaux. Lumières non répliquées (une par machine).
+- **Terrain** : l'arène est répliquée (toujours pertinente), puis chaque machine construit le même relief, les mêmes piliers et anneaux. Lumières non répliquées (une par machine).
 - **Canon en ligne (9b)** : les avions ont `Health` et `Targetable`. Avion abattu : le serveur remet la vie et demande au pilote de réapparaître (`UIkkiRecoveryComponent::ClientRespawn`).
-- **Pas encore en ligne** : missiles (un missile local ne blesse pas un autre joueur), cibles d'entraînement (chacun a les siennes). Pas encore de vérification anti-triche des positions reçues.
+- **Pas encore en ligne** : missiles (un missile local ne blesse pas un autre joueur). Pas encore de vérification anti-triche des positions reçues.
 - Tester dans l'éditeur : menu à côté de Play, « Number of Players » = 2, « Net Mode » = « Play As Listen Server ».

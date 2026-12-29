@@ -6,7 +6,7 @@
 #include "IkkiTargetableComponent.generated.h"
 
 /**
- * Marque un acteur comme cible possible (cible d'entraînement, plus tard ennemis).
+ * Marque un acteur comme cible possible (mob, avion d'un joueur).
  * Le HUD dessine un carré ou une flèche dessus ; la visée le cherche.
  */
 UCLASS(ClassGroup = (Ikki), meta = (BlueprintSpawnableComponent))
@@ -15,7 +15,7 @@ class PROJECTIKKI_API UIkkiTargetableComponent : public UActorComponent
 	GENERATED_BODY()
 
 public:
-	/** Vrai si cette cible nous vise (grosse flèche). Toujours faux pour les cibles d'entraînement. */
+	/** Vrai si cette cible nous vise (grosse flèche). */
 	bool IsTargetingPlayer() const { return bTargetingPlayer; }
 
 	/** Mis par le mob, sur chaque machine : vrai s'il vise l'avion de cette machine. */

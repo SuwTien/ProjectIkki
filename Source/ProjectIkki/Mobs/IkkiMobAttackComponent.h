@@ -42,10 +42,15 @@ private:
 	APawn* FindNearestPlayer() const;
 	void UpdateTarget();
 	void Fire(APawn& Victim);
+	bool IsCharging() const;
 
 	/** Tous les machines : un tir part (chacune le fait voler). */
 	UFUNCTION(NetMulticast, Unreliable)
 	void MulticastFire(FVector_NetQuantize Start, FVector_NetQuantize Velocity, int32 ShotId, APawn* Victim);
+
+	/** Toutes les machines : le mob lui-même part (KAMIKAZE). Fiable : sans ce message, il resterait sur place chez un joueur. */
+	UFUNCTION(NetMulticast, Reliable)
+	void MulticastCharge(FVector_NetQuantize Start, FVector_NetQuantize Velocity, int32 ShotId, APawn* Victim);
 
 	/** Cible actuelle, recopiée : la flèche rouge du HUD chez le joueur visé. */
 	UPROPERTY(Replicated)

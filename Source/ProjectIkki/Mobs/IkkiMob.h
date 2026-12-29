@@ -14,6 +14,7 @@ class UIkkiTargetableComponent;
 class UIkkiTerrainComponent;
 class UIkkiMobAttackComponent;
 class UIkkiNameTagComponent;
+class AIkkiMobShot;
 
 /**
  * Base des mobs : se balade de point en point, sans tirer. On peut le cibler et l'abattre ; il lâche son butin
@@ -32,7 +33,13 @@ public:
 	/** Serveur, avant FinishSpawning : fiche, relief de la zone, coin de balade (groupe) et graine du hasard. */
 	void Setup(const FIkkiMobSettings& InSettings, UIkkiTerrainComponent* InTerrain, float InZoneHalfSize, const FIkkiMobRoam& InRoam, int32 Seed);
 
-	/** Serveur : le mob se jette sur sa cible (brique KAMIKAZE) : il disparaît sans butin, puis réapparaît. */
+	/** Chaque machine : le mob fonce lui-même (brique KAMIKAZE). Il suit ce tir, toujours visible, ciblable et destructible. */
+	void StartCharge(AIkkiMobShot& Shot);
+	/** Chaque machine : la charge est finie ici (touché, décor, bout de course). Le serveur retire le mob ; ailleurs il est caché en attendant. */
+	void EndCharge();
+	bool IsCharging() const;
+
+	/** Serveur : fin de la charge, le mob disparaît sans butin, puis réapparaît. */
 	void Sacrifice();
 
 	/** Serveur : les autres mobs du même groupe (entraide). */
@@ -90,6 +97,9 @@ private:
 
 	/** Serveur : dernier à l'avoir touché, qui gagne l'expérience s'il l'abat. */
 	TWeakObjectPtr<AActor> LastAttacker;
+
+	/** Tir qui porte le mob pendant sa charge, propre à chaque machine. */
+	TWeakObjectPtr<AIkkiMobShot> ChargeShot;
 
 	/** Abattu, en attente de réapparition. */
 	UPROPERTY(ReplicatedUsing = OnRep_Down)

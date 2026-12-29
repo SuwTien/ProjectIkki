@@ -27,7 +27,7 @@ public:
 
 	/**
 	 * À appeler dans un constructeur : crée un bloc (cube de base, 100 cm de côté) attaché à Parent.
-	 * Sert aux silhouettes provisoires en blocs (avion, cibles d'entraînement).
+	 * Sert aux silhouettes provisoires en blocs (avion, mobs).
 	 */
 	static UStaticMeshComponent* CreateBlock(UObject* Owner, USceneComponent* Parent, const TCHAR* Name,
 		const FVector& Location, const FVector& Scale, bool bBlocksCollision);

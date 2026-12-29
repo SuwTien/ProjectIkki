@@ -34,7 +34,7 @@ AIkkiLootCrate::AIkkiLootCrate()
 	InitialLifeSpan = CrateLifetime;
 }
 
-void AIkkiLootCrate::Drop(UWorld* World, const FVector& Location, FName Source, bool bShared)
+void AIkkiLootCrate::Drop(UWorld* World, const FVector& Location, FName Source)
 {
 	const UGameInstance* GameInstance = World ? World->GetGameInstance() : nullptr;
 	const UIkkiLootCatalog* Catalog = GameInstance ? GameInstance->GetSubsystem<UIkkiLootCatalog>() : nullptr;
@@ -52,8 +52,6 @@ void AIkkiLootCrate::Drop(UWorld* World, const FVector& Location, FName Source, 
 	const FTransform Transform(Location);
 	AIkkiLootCrate* Crate = World->SpawnActorDeferred<AIkkiLootCrate>(AIkkiLootCrate::StaticClass(), Transform);
 	Crate->Loot = Loot;
-	Crate->bShared = bShared;
-	Crate->SetReplicates(bShared);
 	Crate->FinishSpawning(Transform);
 }
 
@@ -77,7 +75,7 @@ void AIkkiLootCrate::Tick(float DeltaSeconds)
 		AddActorWorldOffset(ToPlane.GetSafeNormal() * Step);
 	}
 
-	// Seule la machine qui a créé la caisse décide (le serveur pour une caisse partagée).
+	// Seul le serveur, qui a créé la caisse, décide.
 	if (!HasAuthority() || Loot.IsEmpty())
 	{
 		return;
@@ -99,14 +97,13 @@ APawn* AIkkiLootCrate::FindPicker() const
 
 APawn* AIkkiLootCrate::FindNearestPlane(float Radius) const
 {
-	// Caisse locale (cible d'entraînement) : seulement l'avion de cette machine. Avion abattu (caché) : non.
+	// Avion abattu (caché) : non.
 	APawn* Best = nullptr;
 	float BestDistSq = FMath::Square(Radius);
 	for (TActorIterator<AIkkiAircraftPawn> It(GetWorld()); It; ++It)
 	{
-		const bool bAllowed = (bShared || It->IsLocallyControlled()) && !It->IsHidden();
 		const float DistSq = FVector::DistSquared(It->GetActorLocation(), GetActorLocation());
-		if (bAllowed && DistSq <= BestDistSq)
+		if (!It->IsHidden() && DistSq <= BestDistSq)
 		{
 			Best = *It;
 			BestDistSq = DistSq;

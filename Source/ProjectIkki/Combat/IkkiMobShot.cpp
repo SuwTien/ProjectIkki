@@ -1,6 +1,7 @@
 #include "Combat/IkkiMobShot.h"
 
 #include "Combat/IkkiMobShotReceiverComponent.h"
+#include "Mobs/IkkiMob.h"
 #include "Mobs/IkkiMobAttackComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Core/IkkiVisualLibrary.h"
@@ -57,6 +58,16 @@ void AIkkiMobShot::BeginPlay()
 	UIkkiVisualLibrary::ApplyColor(Ball, FLinearColor(1.f, 0.35f, 0.05f));
 }
 
+void AIkkiMobShot::EndPlay(const EEndPlayReason::Type Reason)
+{
+	// Touché, décor ou bout de course : la charge du mob est finie sur cette machine.
+	if (AIkkiMob* Mob = Reason == EEndPlayReason::Destroyed ? ChargingMob.Get() : nullptr)
+	{
+		Mob->EndCharge();
+	}
+	Super::EndPlay(Reason);
+}
+
 void AIkkiMobShot::ApplyLook(EIkkiMobAttackType Type)
 {
 	if (Type == EIkkiMobAttackType::Missile)
@@ -65,33 +76,15 @@ void AIkkiMobShot::ApplyLook(EIkkiMobAttackType Type)
 		UIkkiVisualLibrary::ApplyColor(Ball, FLinearColor(1.f, 0.9f, 0.2f));
 		return;
 	}
-	const AActor* Mob = Source.IsValid() ? Source->GetOwner() : nullptr;
+	AIkkiMob* Mob = Source.IsValid() ? Cast<AIkkiMob>(Source->GetOwner()) : nullptr;
 	if (Type == EIkkiMobAttackType::Kamikaze && Mob)
 	{
-		// Le mob lui-même qui fonce : on recopie sa silhouette (ses blocs), et il touche plus large s'il est gros.
+		// Le mob lui-même qui fonce : il suit ce tir invisible, et il touche plus large s'il est gros.
 		HitRadius *= FMath::Max(1.f, Mob->GetActorScale3D().X);
-		CopyLookOf(*Mob);
+		Ball->SetVisibility(false);
+		ChargingMob = Mob;
+		Mob->StartCharge(*this);
 	}
-}
-
-void AIkkiMobShot::CopyLookOf(const AActor& Mob)
-{
-	Ball->SetVisibility(false);
-	TInlineComponentArray<UStaticMeshComponent*> MobBlocks(&Mob);
-	for (const UStaticMeshComponent* Block : MobBlocks)
-	{
-		UStaticMeshComponent* Copy = NewObject<UStaticMeshComponent>(this);
-		Copy->SetStaticMesh(Block->GetStaticMesh());
-		Copy->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-		Copy->SetupAttachment(GetRootComponent());
-		Copy->SetRelativeTransform(Block->GetComponentTransform().GetRelativeTransform(Mob.GetActorTransform()));
-		for (int32 Index = 0; Index < Block->GetNumMaterials(); ++Index)
-		{
-			Copy->SetMaterial(Index, Block->GetMaterial(Index));
-		}
-		Copy->RegisterComponent();
-	}
-	SetActorScale3D(Mob.GetActorScale3D());
 }
 
 void AIkkiMobShot::Steer(float DeltaSeconds)

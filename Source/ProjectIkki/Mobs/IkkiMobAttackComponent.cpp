@@ -120,7 +120,7 @@ void UIkkiMobAttackComponent::TickComponent(float DeltaTime, ELevelTick TickType
 		Targetable->SetTargetingPlayer(Target && Target->IsLocallyControlled());
 	}
 
-	if (!GetOwner()->HasAuthority() || Temper == EIkkiMobTemper::Peaceful)
+	if (!GetOwner()->HasAuthority() || Temper == EIkkiMobTemper::Peaceful || IsCharging())
 	{
 		return;
 	}
@@ -138,6 +138,12 @@ void UIkkiMobAttackComponent::TickComponent(float DeltaTime, ELevelTick TickType
 	}
 }
 
+bool UIkkiMobAttackComponent::IsCharging() const
+{
+	const AIkkiMob* Mob = Cast<AIkkiMob>(GetOwner());
+	return Mob && Mob->IsCharging();
+}
+
 void UIkkiMobAttackComponent::Fire(APawn& Victim)
 {
 	// Visée arcade : là où sera l'avion s'il garde son cap (une fois), pour qu'on doive virer pour esquiver.
@@ -147,7 +153,8 @@ void UIkkiMobAttackComponent::Fire(APawn& Victim)
 	const float TravelTime = FVector::Dist(Here, VictimLocation) / FMath::Max(1.f, Attack.ShotSpeed);
 	const FVector Aim = VictimLocation + TargetVelocity * TravelTime;
 	const FVector Direction = (Aim - Here).GetSafeNormal();
-	const FVector Start = Here + Direction * MobShotMuzzleOffset * GetOwner()->GetActorScale3D().X;
+	const bool bCharge = Attack.Type == EIkkiMobAttackType::Kamikaze; // C'est le mob lui-même qui part, d'où il est.
+	const FVector Start = bCharge ? Here : Here + Direction * MobShotMuzzleOffset * GetOwner()->GetActorScale3D().X;
 
 	const int32 ShotId = NextShotId++;
 	const float Now = GetWorld()->GetTimeSeconds();
@@ -160,18 +167,23 @@ void UIkkiMobAttackComponent::Fire(APawn& Victim)
 			It.RemoveCurrent();
 		}
 	}
-	MulticastFire(Start, Direction * Attack.ShotSpeed, ShotId, &Victim);
-	GetOwner()->ForceNetUpdate();
-	if (Attack.Type == EIkkiMobAttackType::Kamikaze)
+	if (bCharge)
 	{
-		if (AIkkiMob* Mob = Cast<AIkkiMob>(GetOwner()))
-		{
-			Mob->Sacrifice(); // C'est le mob lui-même qui part.
-		}
+		MulticastCharge(Start, Direction * Attack.ShotSpeed, ShotId, &Victim);
 	}
+	else
+	{
+		MulticastFire(Start, Direction * Attack.ShotSpeed, ShotId, &Victim);
+	}
+	GetOwner()->ForceNetUpdate();
 }
 
 void UIkkiMobAttackComponent::MulticastFire_Implementation(FVector_NetQuantize Start, FVector_NetQuantize Velocity, int32 ShotId, APawn* Victim)
+{
+	AIkkiMobShot::Launch(GetWorld(), Start, Velocity, Attack, this, ShotId, Victim);
+}
+
+void UIkkiMobAttackComponent::MulticastCharge_Implementation(FVector_NetQuantize Start, FVector_NetQuantize Velocity, int32 ShotId, APawn* Victim)
 {
 	AIkkiMobShot::Launch(GetWorld(), Start, Velocity, Attack, this, ShotId, Victim);
 }
@@ -184,6 +196,16 @@ void UIkkiMobAttackComponent::ConfirmHit(int32 ShotId, APawn* Victim)
 		return;
 	}
 	PendingShots.Remove(ShotId); // Un tir ne touche qu'une fois.
+	AIkkiMob* Kamikaze = Attack.Type == EIkkiMobAttackType::Kamikaze ? Cast<AIkkiMob>(GetOwner()) : nullptr;
+	if (Kamikaze)
+	{
+		const UIkkiHealthComponent* MobHealth = Kamikaze->FindComponentByClass<UIkkiHealthComponent>();
+		if (MobHealth && MobHealth->IsDead())
+		{
+			return; // Abattu juste avant d'arriver.
+		}
+		Kamikaze->Sacrifice();
+	}
 	if (UIkkiHealthComponent* Health = Victim->FindComponentByClass<UIkkiHealthComponent>())
 	{
 		Health->ApplyDamage(Attack.Damage, GetOwner());

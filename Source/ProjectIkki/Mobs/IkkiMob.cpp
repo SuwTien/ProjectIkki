@@ -1,6 +1,7 @@
 #include "Mobs/IkkiMob.h"
 
 #include "Combat/IkkiHealthComponent.h"
+#include "Combat/IkkiMobShot.h"
 #include "Combat/IkkiTargetableComponent.h"
 #include "Mobs/IkkiMobAttackComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -135,6 +136,12 @@ void AIkkiMob::Tick(float DeltaSeconds)
 		return;
 	}
 
+	if (const AIkkiMobShot* Shot = ChargeShot.Get())
+	{
+		SetActorLocationAndRotation(Shot->GetActorLocation(), Shot->GetActorRotation());
+		return;
+	}
+
 	const float Now = GetNetTime();
 	if (HasAuthority() && Leg.IsFinished(Now))
 	{
@@ -189,7 +196,30 @@ void AIkkiMob::HandleDeath(AActor* DeadActor)
 	UIkkiXpReceiverComponent::GiveXp(LastAttacker.Get(), Settings.Xp);
 	LastAttacker.Reset();
 	// Caisse un peu au-dessus : celle d'un mob au sol reste attrapable en rase-mottes.
-	AIkkiLootCrate::Drop(GetWorld(), GetActorLocation() + FVector(0.f, 0.f, MobLootDropHeight), Settings.LootSource, true);
+	AIkkiLootCrate::Drop(GetWorld(), GetActorLocation() + FVector(0.f, 0.f, MobLootDropHeight), Settings.LootSource);
+}
+
+void AIkkiMob::StartCharge(AIkkiMobShot& Shot)
+{
+	ChargeShot = &Shot;
+}
+
+bool AIkkiMob::IsCharging() const
+{
+	return ChargeShot.IsValid();
+}
+
+void AIkkiMob::EndCharge()
+{
+	ChargeShot.Reset();
+	if (HasAuthority())
+	{
+		Sacrifice();
+	}
+	else
+	{
+		SetActorHiddenInGame(true); // Le serveur confirme avec bDown, puis le fait réapparaître.
+	}
 }
 
 void AIkkiMob::Sacrifice()
@@ -268,6 +298,12 @@ void AIkkiMob::Reappear()
 
 void AIkkiMob::ApplyDown()
 {
+	// Abattu ou arrivé en pleine charge : le tir qui le portait s'arrête avec lui.
+	if (AIkkiMobShot* Shot = bDown ? ChargeShot.Get() : nullptr)
+	{
+		ChargeShot.Reset();
+		Shot->Destroy();
+	}
 	SetActorHiddenInGame(bDown);
 	SetActorEnableCollision(!bDown);
 }

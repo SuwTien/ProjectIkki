@@ -20,7 +20,6 @@ namespace
 void SIkkiTestButtons::Construct(const FArguments& InArgs)
 {
 	GameInstance = InArgs._GameInstance;
-#if !UE_BUILD_SHIPPING
 	ChildSlot
 	[
 		SNew(SVerticalBox)
@@ -46,7 +45,6 @@ void SIkkiTestButtons::Construct(const FArguments& InArgs)
 			.OnClicked(FSimpleDelegate::CreateSP(this, &SIkkiTestButtons::GainCards))
 		]
 	];
-#endif
 }
 
 void SIkkiTestButtons::GainLevels()

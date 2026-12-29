@@ -7,7 +7,7 @@
 /**
  * Seul endroit qui dit quelle machine décide qu'un missile de joueur (ou son explosion) blesse, et qui l'applique.
  * Chaque missile vole sur toutes les machines ; toutes appellent ApplyHit, une seule compte :
- * - mob : le serveur ; cible d'entraînement : la machine à qui elle appartient ;
+ * - mob : le serveur ;
  * - avion d'un joueur : la machine de son pilote, pour que son tonneau et ses virages comptent tels qu'il les voit. Elle l'annonce au serveur.
  */
 UCLASS(ClassGroup = (Ikki), meta = (BlueprintSpawnableComponent))

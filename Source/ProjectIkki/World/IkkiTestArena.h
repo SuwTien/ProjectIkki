@@ -47,7 +47,6 @@ protected:
 private:
 	void BuildPillars();
 	FVector GetPortalLocation(const FIkkiPortalSpot& Spot) const;
-	void SpawnTrainingTargets();
 	void SpawnPortals();
 	/** Pads d'atterrissage (Data/Pads.csv), posés sur le relief. */
 	void SpawnPads();

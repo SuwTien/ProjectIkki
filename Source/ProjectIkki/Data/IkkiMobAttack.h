@@ -13,7 +13,7 @@ enum class EIkkiMobAttackType : uint8
 	Orb,
 	/** MISSILE : tir à tête chercheuse qui vire vers l'avion (colonne Virage) ; un tonneau près de lui le fait décrocher. */
 	Missile,
-	/** KAMIKAZE : le mob fonce lui-même sur l'avion et explose (il disparaît, sans butin, puis réapparaît). */
+	/** KAMIKAZE : le mob fonce lui-même sur l'avion et explose ; on peut le verrouiller et l'abattre pendant qu'il fonce. Arrivé ou raté, il disparaît sans butin, puis réapparaît. */
 	Kamikaze
 };
 

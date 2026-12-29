@@ -85,7 +85,7 @@ void UIkkiCannonComponent::FireOnce()
 	const FVector MissEnd = ViewLocation + ViewDirection * FMath::Max(Settings.Range, GetLockedTargetDistance()); // Une balle perdue va aussi loin que la cible.
 	AddTracerTo(HitActor, MissEnd);
 
-	// Cible locale (cible d'entraînement, propre à chaque joueur) ou tireur qui est aussi le serveur : dégâts tout de suite.
+	// Le tireur est aussi le serveur : dégâts tout de suite.
 	if (HitActor && HitActor->HasAuthority())
 	{
 		if (UIkkiHealthComponent* Health = HitActor->FindComponentByClass<UIkkiHealthComponent>())
@@ -99,7 +99,7 @@ void UIkkiCannonComponent::FireOnce()
 		return;
 	}
 
-	// Un acteur non répliqué (cible d'entraînement) n'existe pas chez les autres : on envoie une balle perdue à sa place.
+	// Un acteur non répliqué n'existe pas chez les autres : on envoie une balle perdue à sa place.
 	AActor* SharedHit = (HitActor && HitActor->GetIsReplicated()) ? HitActor : nullptr;
 	const FVector SharedEnd = HitActor && !SharedHit ? HitActor->GetActorLocation() : MissEnd;
 	if (GetOwner()->HasAuthority())

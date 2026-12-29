@@ -4,7 +4,6 @@
 #include "World/IkkiLandingPad.h"
 #include "World/IkkiRaceCourse.h"
 #include "World/IkkiTerrainComponent.h"
-#include "World/IkkiTrainingTarget.h"
 #include "World/IkkiWarpPortal.h"
 #include "World/IkkiZoneBoundsComponent.h"
 #include "World/IkkiZoneCatalog.h"
@@ -45,7 +44,7 @@ void AIkkiTestArena::BeginPlay()
 {
 	Super::BeginPlay();
 
-	// Le relief de la zone d'abord : piliers, cibles, anneaux et portails se posent dessus.
+	// Le relief de la zone d'abord : piliers, anneaux et portails se posent dessus.
 	const FIkkiZoneSettings& Zone = IkkiZones::Get(ZoneIndex);
 	Terrain->Settings.ApplyZone(Zone);
 	Terrain->BuildTerrain();
@@ -54,7 +53,6 @@ void AIkkiTestArena::BeginPlay()
 	Bounds->Build(Terrain->GetHalfSize());
 	BuildPillars();
 	IkkiZoneLighting::Apply(GetWorld(), Zone);
-	SpawnTrainingTargets();
 	SpawnPortals();
 	SpawnPads();
 	GetWorld()->SpawnActor<AIkkiRaceCourse>();
@@ -186,23 +184,6 @@ float AIkkiTestArena::GetHalfSize() const
 UIkkiTerrainComponent* AIkkiTestArena::GetTerrain() const
 {
 	return Terrain;
-}
-
-void AIkkiTestArena::SpawnTrainingTargets()
-{
-	// Quelques cibles devant le point de départ (qui regarde vers +X), à des hauteurs variées.
-	static const FVector Locations[] = {
-		FVector(30000.f, 0.f, 5000.f),
-		FVector(45000.f, -8000.f, 6500.f),
-		FVector(45000.f, 9000.f, 3500.f),
-		FVector(70000.f, -2000.f, 9000.f),
-		FVector(-20000.f, 15000.f, 5000.f),
-	};
-	for (const FVector& Location : Locations)
-	{
-		const FVector OnGround = Location + FVector(0.f, 0.f, Terrain->GetHeightAt(Location.X, Location.Y));
-		GetWorld()->SpawnActor<AIkkiTrainingTarget>(OnGround, FRotator(0.f, 180.f, 0.f));
-	}
 }
 
 void AIkkiTestArena::RemovePillarsNear(const FVector& Location, float Radius)

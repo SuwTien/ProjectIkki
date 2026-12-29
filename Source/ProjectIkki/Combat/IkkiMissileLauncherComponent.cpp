@@ -110,7 +110,7 @@ void UIkkiMissileLauncherComponent::LaunchMissile(float SideOffset)
 		return;
 	}
 
-	// Une cible d'entraînement n'existe pas chez les autres : ils voient le missile partir tout droit.
+	// Une cible non répliquée n'existerait pas chez les autres : ils voient le missile partir tout droit.
 	AActor* SharedTarget = TargetActor && TargetActor->GetIsReplicated() ? TargetActor : nullptr;
 	if (GetOwner()->HasAuthority())
 	{

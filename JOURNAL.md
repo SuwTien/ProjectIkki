@@ -766,3 +766,10 @@
 - Ced a réglé la `Lourdeur` dans Excel : 120 pour les Bombardiers, 140 pour les Supports, 160 pour les Tanks, niveaux 1 et 10. Chasseurs et hybrides restent à 100.
 - Lancée 40 s sur l'accueil, sans affichage, Steam ni son : pas de plantage, mémoire stable, sauvegardes inchangées (copiées avant). Fichiers du paquet contrôlés, crédits compris. Rien n'a été vu à l'écran ni en vol dans la release, ni essayé à deux. Ced l'envoie lui-même sur itch.io.
 - À deux, il faut la 0.25 des deux côtés.
+
+## Retours du test à deux sur la release 0.25 (29/12/2026, branche claude/project-thread-fmzs29, à tester par Ced)
+- Demandés par Ced (19h57) après un essai avec son frère.
+- Les trois boutons d'essai (+10 niveaux, +50000 crédits, +20 cartes) sont aussi dans les releases pour l'instant, pour leurs tests. À retirer avant une vraie sortie.
+- Les cinq avions immobiles du tout début sont retirés de la carte (`AIkkiTrainingTarget` supprimé, lignes CIBLE de `Data/Butin.csv` aussi). Les missiles touchent bien les mobs, dit Ced.
+- Mobs qui foncent (Frelon, KAMIKAZE) impossibles à verrouiller : au départ de la charge, le vrai mob était caché et une copie sans vie ni cible fonçait à sa place. Maintenant c'est le mob lui-même qui fonce : il garde le verrouillage, son nom et sa vie, et on peut l'abattre en pleine charge.
+- Choix de Claude : abattu pendant sa charge, il donne son butin et son expérience comme d'habitude ; s'il touche ou s'il rate, toujours rien. Le tonneau et l'évasion marchent comme avant.

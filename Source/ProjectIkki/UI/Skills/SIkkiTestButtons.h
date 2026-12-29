@@ -5,7 +5,10 @@
 
 class UGameInstance;
 
-/** Boutons d'essai (onglet Niveau et stats) : gagner des niveaux, des crédits et des cartes d'un coup. Jamais dans les releases. */
+/**
+ * Boutons d'essai (onglet Niveau et stats) : gagner des niveaux, des crédits et des cartes d'un coup.
+ * Aussi dans les releases pour l'instant, pour les tests de Ced avec son frère (29/12) : à retirer avant une vraie sortie.
+ */
 class PROJECTIKKI_API SIkkiTestButtons : public SCompoundWidget
 {
 public:
