@@ -36,7 +36,7 @@ ALandscape* UIkkiMapBuilder::CreateLandscape(UObject* WorldContext, const FStrin
 	TMap<FGuid, TArray<FLandscapeImportLayerInfo>> PaintLayers;
 	PaintLayers.Add(FGuid(), TArray<FLandscapeImportLayerInfo>());
 	Landscape->Import(FGuid::NewGuid(), 0, 0, Count - 1, Count - 1, SectionsPerComponent, QuadsPerSection,
-		HeightData, nullptr, PaintLayers, ELandscapeImportAlphamapType::Additive);
+		HeightData, TEXT(""), PaintLayers, ELandscapeImportAlphamapType::Additive, TArrayView<const FLandscapeLayer>());
 
 	Landscape->BodyInstance.SetCollisionProfileName(TEXT("BlockAll"));
 	Landscape->GetLandscapeInfo()->UpdateLayerInfoMap(Landscape);

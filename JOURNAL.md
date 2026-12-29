@@ -788,3 +788,7 @@
 - Plan validé par Ced (20h17) : « franchement, le plan me plaît beaucoup ».
 - Fait : le niveau `/Game/Maps/Archipel` (relief, couleurs selon la hauteur et la pente, mer animée, lumière), et le code pour qu'une zone soit un niveau. Les deux autres maps restent fabriquées par le code.
 - Choix de Claude, provisoires : nom « Archipel du Levant », 10 km de côté ; l'avion rebondit sur la mer et personne ne s'y pose ; le portail de la Vallée verte qui menait à la ville mène à l'archipel ; pas de course ni de mobs sur cette map pour l'instant (étapes suivantes).
+- Sur le PC de Ced : compilé (éditeur et jeu Shipping), niveau `Content/Maps/Archipel.umap` créé (5,8 Mo, 64 morceaux de paysage, un calque modifiable, sans World Partition). Vu en images, prises en jeu : vol, plage, lagon, îles ; vues du canyon, du volcan et de toute la carte prises dans l'éditeur.
+- Réglé d'après ces images : couleur de la brume (noire par défaut, elle faisait une bande sombre à l'horizon) et densité plus faible, ciel plus clair, mer moins éclatante au loin et jusqu'à l'horizon (200 km), couches des falaises irrégulières, lave dans tout le cratère, grain fin de près.
+- Mesuré hors écran en 1920 x 1080 sur le PC de Ced (RTX 2080 Ti) : 3,7 ms de carte graphique par image sur l'archipel. Pas essayé : à deux, dans une release, passage des portails.
+- `HighResShot` montre un relief en escalier (il force le niveau de détail du paysage) : prendre les images en jeu avec `shot`.

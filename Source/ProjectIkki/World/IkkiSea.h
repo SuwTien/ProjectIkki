@@ -24,7 +24,7 @@ public:
 
 	/** Côté du plan d'eau, en cm : bien plus grand que la zone, pour que la mer aille jusqu'à l'horizon. */
 	UPROPERTY(EditAnywhere, Category = "Ikki")
-	float Size = 6000000.f;
+	float Size = 20000000.f;
 
 private:
 	void ApplySize();

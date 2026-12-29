@@ -31,14 +31,15 @@ GROUND = NOISE + """
 float3 p = LWCToFloat(P) / 100.0;
 float h = p.z, slope = sqrt(saturate(1 - N.z * N.z)) / max(N.z, 0.05);
 float n = T.Fbm(p.xy / 160.0) - 0.5, d = T.Fbm(p.xy / 14.0) - 0.5;
+d += (T.Fbm(p.xy / 3.5) - 0.5) * 1.3 * saturate(1 - PixelD / 40000.0); // Grain fin, de près seulement : de loin il scintillerait.
 float3 c = lerp(T.Rgb(125, 187, 82), T.Rgb(84, 150, 64), smoothstep(-0.2, 0.2, n));
 c = lerp(c, T.Rgb(169, 189, 92), smoothstep(150, 420, h) * 0.7) * (1 + d * 0.35);
-float strata = 0.5 + 0.5 * sin(h / 5.0 + n * 6 + d * 2);
+float strata = 0.6 * T.Value(float2(h / 13.0 + n * 3, 1.5)) + 0.4 * T.Value(float2(h / 4.5 + n * 3, 8.5)); // Couches d'épaisseur inégale.
 float3 rock = lerp(T.Rgb(217, 199, 166), T.Rgb(150, 125, 100), strata * 0.8) * (1 + d * 0.3);
 float cliff = smoothstep(0.55, 0.95, slope + d * 0.3);
-float volcano = 1 - smoothstep(1450, 1650, length(p.xy - float2(900, -3050)));
+float center = length(p.xy - float2(900, -3050)), volcano = 1 - smoothstep(1450, 1650, center);
 float3 lava = T.Rgb(76, 65, 70) * (1 + d * 0.5);
-c = lerp(c, lava, volcano * smoothstep(300, 620, h + n * 320));
+c = lerp(c, lava, volcano * max(smoothstep(300, 620, h + n * 320), 1 - smoothstep(950, 1150, center + n * 150))); // Le cratère et sa brèche restent en lave.
 c = lerp(c, lerp(rock, T.Rgb(110, 88, 80), volcano), cliff);
 c = lerp(c, T.Rgb(224, 219, 208), (1 - volcano) * (1 - step(-2500, p.x)) * smoothstep(560, 720, h + n * 240) * 0.8);
 c = lerp(T.Rgb(241, 220, 164) * (1 + d * 0.12), c, smoothstep(9, 15, h + n * 10));
@@ -60,13 +61,13 @@ float e = 0.12;
 float2 g = float2(T.Value(a + float2(e, 0)) - T.Value(a - float2(e, 0)), T.Value(a + float2(0, e)) - T.Value(a - float2(0, e))) * 1.1
  + float2(T.Value(b + float2(e, 0)) - T.Value(b - float2(e, 0)), T.Value(b + float2(0, e)) - T.Value(b - float2(0, e))) * 0.7;
 float3 n = normalize(float3(-g * calm, 1)), v = normalize(cam - p), l = normalize(Sun);
-float fresnel = 0.03 + 0.6 * pow(1 - saturate(dot(n, v)), 5);
+float fresnel = 0.02 + 0.4 * pow(1 - saturate(dot(n, v)), 5);
 float3 r = reflect(-v, n);
-float3 sky = lerp(float3(0.60, 0.80, 0.87), float3(0.04, 0.21, 0.63), pow(saturate(r.z), 0.55));
+float3 sky = lerp(float3(0.26, 0.52, 0.74), float3(0.04, 0.21, 0.63), pow(saturate(r.z), 0.55));
 c = lerp(c, sky, fresnel) + float3(1, 0.85, 0.55) * pow(saturate(dot(r, l)), 180) * 1.2;
 float swash = 1.2 * sin(Time * 0.7 + 6.0 * T.Value(q / 60.0));
 float foam = 1 - smoothstep(0.0, 2.6, depth + swash * 0.5 + 2.4 * (T.Fbm(q / 9.0) - 0.5));
-foam += 0.3 * smoothstep(0.62, 0.72, sin(depth * 1.3 - Time * 0.6 + 5 * T.Fbm(q / 60.0))) * (1 - smoothstep(3, 9, depth));
+foam += 0.22 * smoothstep(0.55, 0.85, sin(depth * 1.3 - Time * 0.6 + 5 * T.Fbm(q / 60.0))) * (1 - smoothstep(3, 9, depth));
 foam *= 1 - smoothstep(3500, 7000, dist);
 c = lerp(c, float3(0.9, 0.97, 0.95), saturate(foam) * 0.85);
 return float4(c * Light, saturate(max(0.55 + depth / 9.0, foam)));
@@ -109,6 +110,7 @@ def make_ground():
     color = custom(m, GROUND, {
         "P": node(m, unreal.MaterialExpressionWorldPosition, -800, 0),
         "N": node(m, unreal.MaterialExpressionPixelNormalWS, -800, 150),
+        "PixelD": node(m, unreal.MaterialExpressionPixelDepth, -800, 300),
     }, unreal.CustomMaterialOutputType.CMOT_FLOAT3)
     mel.connect_material_property(color, "", unreal.MaterialProperty.MP_BASE_COLOR)
     mel.connect_material_property(node(m, unreal.MaterialExpressionConstant, -400, 200, r=0.95), "", unreal.MaterialProperty.MP_ROUGHNESS)
@@ -130,7 +132,7 @@ def make_sea(sun_direction):
         "PixelD": node(m, unreal.MaterialExpressionPixelDepth, -800, 270),
         "Time": node(m, unreal.MaterialExpressionTime, -800, 360),
         "Sun": sun,
-        "Light": node(m, unreal.MaterialExpressionScalarParameter, -800, 600, parameter_name="Luminosite", default_value=3.0),
+        "Light": node(m, unreal.MaterialExpressionScalarParameter, -800, 600, parameter_name="Luminosite", default_value=2.4),
     }, unreal.CustomMaterialOutputType.CMOT_FLOAT4)
     rgb = node(m, unreal.MaterialExpressionComponentMask, -150, 0, r=True, g=True, b=True, a=False)
     alpha = node(m, unreal.MaterialExpressionComponentMask, -150, 120, r=False, g=False, b=False, a=True)
@@ -174,13 +176,15 @@ def main():
     sun.set_editor_property("light_color", unreal.Color(r=255, g=240, b=214, a=255))
     sun.set_editor_property("atmosphere_sun_light", True)
     sun.set_editor_property("dynamic_shadow_distance_movable_light", 300000.0)
-    spawn(unreal.SkyAtmosphere, label="Ciel")
+    air = spawn(unreal.SkyAtmosphere, label="Ciel").get_component_by_class(unreal.SkyAtmosphereComponent)
+    air.set_editor_property("sky_luminance_factor", unreal.LinearColor(1.7, 2.0, 2.4, 1.0))  # Ciel plus clair et plus bleu.
     sky = spawn(unreal.SkyLight, (0, 0, 50000), label="Lumiere du ciel").get_component_by_class(unreal.SkyLightComponent)
     sky.set_mobility(unreal.ComponentMobility.MOVABLE)
     sky.set_editor_property("real_time_capture", True)
     fog = spawn(unreal.ExponentialHeightFog, label="Brume").get_component_by_class(unreal.ExponentialHeightFogComponent)
-    fog.set_editor_property("fog_density", 0.006)
+    fog.set_editor_property("fog_density", 0.0035)
     fog.set_editor_property("fog_height_falloff", 0.05)
+    fog.set_editor_property("fog_inscattering_luminance", unreal.LinearColor(0.45, 0.68, 0.95, 1.0))  # Noire par défaut : bande sombre à l'horizon.
 
     # Départ quand on lance Play directement dans ce niveau : derrière la plage, face à la mer.
     spawn(unreal.PlayerStart, (-360000, 30000, 12000), label="Depart")
