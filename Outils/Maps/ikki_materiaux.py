@@ -14,6 +14,17 @@ struct FIkkiNoise {
 } T;
 """
 
+# Brume derrière la limite ouest de l'archipel, la même pour la montagne lointaine et la mer (à ajouter après NOISE).
+# De 0 (rien) à 1 (tout est caché) ; p en mètres. Les sommets en sortent plus tard que les vallées.
+MIST = """
+struct FIkkiMist {
+ float At(float3 p) {
+  float away = length(max(abs(p.xy) - 5000, 0)) + 1100 * (T.Fbm(p.xy / 1300.0) - 0.5) * smoothstep(0, 900, length(max(abs(p.xy) - 5000, 0)));
+  return smoothstep(250, 3300, away - 1.3 * max(p.z, 0)) * (1 - smoothstep(-2600, 600, p.x)); }
+ float3 Color() { return float3(0.42, 0.60, 0.78) * 1.0; }
+} Mist;
+"""
+
 
 def node(material, cls, x, y, **props):
     expression = mel.create_material_expression(material, cls, x, y)

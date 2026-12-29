@@ -11,7 +11,7 @@ import sys
 import unreal
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from ikki_materiaux import NOISE, custom, finish, mel, new_material, node
+from ikki_materiaux import MIST, NOISE, custom, finish, mel, new_material, node
 
 FOLDER = "/Game/Maps"
 LEVEL = FOLDER + "/Archipel"
@@ -39,7 +39,7 @@ return c;
 """
 
 # Mer : couleur selon la profondeur, petites vagues, reflet du ciel et du soleil, écume au bord. Une seule passe, sans éclairage.
-SEA = NOISE + """
+SEA = NOISE + MIST + """
 float3 p = LWCToFloat(P), cam = LWCToFloat(C);
 float bottom = cam.z + (p.z - cam.z) * SceneD / max(PixelD, 1.0);
 float depth = max((p.z - bottom) / 100.0, 0.0), dist = length(cam - p) / 100.0;
@@ -64,7 +64,8 @@ float foam = 1 - smoothstep(0.0, 2.6, depth + swash * 0.5 + 2.4 * (T.Fbm(q / 9.0
 foam += 0.22 * smoothstep(0.55, 0.85, sin(depth * 1.3 - Time * 0.6 + 5 * T.Fbm(q / 60.0))) * (1 - smoothstep(3, 9, depth));
 foam *= 1 - smoothstep(3500, 7000, dist);
 c = lerp(c, float3(0.9, 0.97, 0.95), saturate(foam) * 0.85);
-return float4(c * Light, saturate(max(0.55 + depth / 9.0, foam)));
+float mist = Mist.At(float3(q, 0));
+return float4(lerp(c * Light, Mist.Color(), mist), saturate(max(max(0.55 + depth / 9.0, foam), mist)));
 """
 
 
@@ -156,4 +157,5 @@ def main():
     unreal.log("ARCHIPEL : niveau créé")
 
 
-main()
+if __name__ == "__main__":
+    main()

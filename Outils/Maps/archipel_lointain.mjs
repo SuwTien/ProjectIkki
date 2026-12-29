@@ -11,7 +11,7 @@ const HALF = 5000, COUNT = 1009, STEP = 2 * HALF / (COUNT - 1), SCALE_Z = 500; /
 const REACH = 9000;         // largeur du décor au-delà du bord
 const DEEP = -45;           // plus bas, la mer cache tout
 const TREES = 1300;         // les forêts continuent jusque-là
-const SKIRT = [40, 15];     // bande glissée sous la map (largeur, profondeur) : cache les fentes quand le paysage se simplifie au loin
+const SKIRT = [1, 60];      // rideau presque vertical sous le bord (largeur, profondeur) : cache les fentes quand le paysage se simplifie au loin, sans jamais ressortir
 
 const relief = fs.readFileSync(process.argv[2]);
 const outside = (x, y) => Math.hypot(Math.max(0, Math.abs(x) - HALF), Math.max(0, Math.abs(y) - HALF));
