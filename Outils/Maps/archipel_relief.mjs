@@ -24,7 +24,7 @@ export function height(x,y){
    const a=Math.atan2(y-VOLCAN.y,x-VOLCAN.x);c*=1+.10*Math.sin(a*9+2*fbm(x/400,y/400))*ss(.15,.5,q)*(1-ss(.8,1,q));
    const rim=VOLCAN.h*.86;if(q<.36){const cr=ss(.13,.31,q);c=Math.min(c,300+(rim-300)*cr+40*fbm(x/150,y/150))}
    // brèche au sud-ouest pour entrer en volant
-   const da=Math.atan2(Math.sin(a+2.0),Math.cos(a+2.0));if(q<.62)c=Math.min(c,300+3200*Math.max(0,Math.abs(da)*q-.055));
+   const da=Math.atan2(Math.sin(a+2.0),Math.cos(a+2.0));if(q<.62)c=Math.min(c,300+1500*Math.max(0,Math.abs(da)*q-.05));
    up(c)}}
  // Grande île à l'est : plateau à falaises, coupé par un canyon inondé
  {const wb=520*fbm(x/900+3,y/900+8,4),dx=(wx+wb-3250)/1450,dy=(wy+wb*.8-450)/1750,m=1-Math.hypot(dx,dy)+.10*fbm(x/500+6,y/500,3);

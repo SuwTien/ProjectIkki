@@ -6,25 +6,16 @@ J:\\UNREAL\\UE_5.9\\Engine\\Binaries\\Win64\\UnrealEditor.exe <projet>/ProjectIk
 Repères : 1 unité = 1 cm, X = est, Y = sud, mer à Z = 0.
 """
 import os
+import sys
 
 import unreal
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from ikki_materiaux import NOISE, custom, finish, mel, new_material, node
 
 FOLDER = "/Game/Maps"
 LEVEL = FOLDER + "/Archipel"
 COUNT, SIDE, SCALE_Z = 1009, 1000000.0, 500.0
-
-mel = unreal.MaterialEditingLibrary
-
-# Bruit partagé par les deux matériaux (une structure, car un nœud Custom ne contient qu'un corps de fonction).
-NOISE = """
-struct FIkkiNoise {
- float Hash(float2 p) { p = frac(p * float2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return frac((p.x + p.y) * p.x); }
- float Value(float2 p) { float2 i = floor(p), f = frac(p); f = f * f * (3 - 2 * f);
-  return lerp(lerp(Hash(i), Hash(i + float2(1, 0)), f.x), lerp(Hash(i + float2(0, 1)), Hash(i + float2(1, 1)), f.x), f.y); }
- float Fbm(float2 p) { return 0.5 * Value(p) + 0.3 * Value(p * 2.03 + 7.1) + 0.2 * Value(p * 4.12 + 3.7); }
- float3 Rgb(float r, float g, float b) { return pow(float3(r, g, b) / 255.0, 2.2); }
-} T;
-"""
 
 # Sol : la couleur suit la hauteur et la pente, donc elle s'adapte toute seule quand on sculpte.
 GROUND = NOISE + """
@@ -74,39 +65,8 @@ return float4(c * Light, saturate(max(0.55 + depth / 9.0, foam)));
 """
 
 
-def node(material, cls, x, y, **props):
-    expression = mel.create_material_expression(material, cls, x, y)
-    for key, value in props.items():
-        expression.set_editor_property(key, value)
-    return expression
-
-
-def custom(material, code, inputs, output):
-    """Nœud Custom : inputs = {nom: expression}."""
-    expression = node(material, unreal.MaterialExpressionCustom, -400, 0, code=code, output_type=output)
-    pins = []
-    for name in inputs:
-        pin = unreal.CustomInput()
-        pin.set_editor_property("input_name", name)
-        pins.append(pin)
-    expression.set_editor_property("inputs", pins)
-    for name, source in inputs.items():
-        mel.connect_material_expressions(source, "", expression, name)
-    return expression
-
-
-def new_material(name):
-    return unreal.AssetToolsHelpers.get_asset_tools().create_asset(name, FOLDER, unreal.Material, unreal.MaterialFactoryNew())
-
-
-def finish(material):
-    mel.recompile_material(material)
-    unreal.EditorAssetLibrary.save_loaded_asset(material)
-    return material
-
-
 def make_ground():
-    m = new_material("M_ArchipelSol")
+    m = new_material("M_ArchipelSol", FOLDER)
     color = custom(m, GROUND, {
         "P": node(m, unreal.MaterialExpressionWorldPosition, -800, 0),
         "N": node(m, unreal.MaterialExpressionPixelNormalWS, -800, 150),
@@ -119,7 +79,7 @@ def make_ground():
 
 
 def make_sea(sun_direction):
-    m = new_material("M_ArchipelMer")
+    m = new_material("M_ArchipelMer", FOLDER)
     m.set_editor_property("blend_mode", unreal.BlendMode.BLEND_TRANSLUCENT)
     m.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_UNLIT)
     m.set_editor_property("compute_fog_per_pixel", True)  # Un seul très grand plan : la brume par sommet serait fausse.

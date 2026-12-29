@@ -792,3 +792,9 @@
 - Réglé d'après ces images : couleur de la brume (noire par défaut, elle faisait une bande sombre à l'horizon) et densité plus faible, ciel plus clair, mer moins éclatante au loin et jusqu'à l'horizon (200 km), couches des falaises irrégulières, lave dans tout le cratère, grain fin de près.
 - Mesuré hors écran en 1920 x 1080 sur le PC de Ced (RTX 2080 Ti) : 3,7 ms de carte graphique par image sur l'archipel. Pas essayé : à deux, dans une release, passage des portails.
 - `HighResShot` montre un relief en escalier (il force le niveau de détail du paysage) : prendre les images en jeu avec `shot`.
+
+## Étape 44b : le décor de l'archipel (29/12/2026, à tester par Ced)
+- Ced (20h50), après essai de l'étape 44a : « c'est pas mal comme départ, j'aime bien » ; il voudrait que ce soit plus joli.
+- Fait : 50 aiguilles, 5 arches, l'épave d'un porte-avions et environ 18 000 arbres (palmiers sur les plages, arbres ronds, sapins en hauteur). Toutes les formes sont créées pour le jeu : aucun modèle tiers, donc aucun crédit à ajouter. Brèche du volcan élargie et adoucie.
+- Choix de Claude, provisoires : on traverse les arbres sans dégât, mais on se cogne aux rochers et à l'épave.
+- Ensuite, proposé à Ced : textures du sol, nuages, mer plus fine, fumée et lave du volcan ; puis les mobs coin par coin et la course.
