@@ -676,3 +676,4 @@
 - La Valeur des pièces électroniques ne sert plus au radar du Chasseur ; viseur, relais de soins et bouclier actif n'ont toujours pas leur effet propre.
 - Cercle de visée : rouge à portée du canon, orange à portée des missiles, et maintenant jaune quand seul le canon peut toucher, de loin (choix de Claude).
 - Les tirs des mobs ne changent pas. Rien n'a été essayé à deux.
+- Ced (01h57) : 60 missiles, ça part trop vite, il en veut environ 1000. La réserve de tous les avions passe à 1000 (`Ravitaillement.csv`). Le prix ne change pas : 15 crédits pour refaire le plein complet.
