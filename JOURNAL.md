@@ -801,3 +801,7 @@
 - Posé dans le niveau sur le PC de Ced et réglé d'après des images : crêtes du volcan adoucies (elles faisaient des dents de scie), eau sombre contre les rochers et l'épave (turquoise réservé aux plages), feuillages plus clairs.
 - Vérifié : les 50 aiguilles, les 5 arches et l'épave bloquent, l'ouverture des arches est libre, les 18 780 arbres n'ont pas de collision. Vol de 60 s sans erreur. Carte graphique : 5,1 ms par image au départ, 5,0 ms au-dessus de la forêt la plus dense (3,7 ms avant le décor).
 - Piège : une mesure de collision par script juste après le chargement du niveau ne trouve aucun rocher (formes encore en préparation) ; attendre quelques secondes.
+
+## Essai : troncs solides dans l'archipel (29/12/2026, à tester par Ced)
+- Ced (21h12), après essai de l'étape 44b : les arbres s'affichent bien ; les traverser ne le dérange pas forcément. Il veut quand même essayer de percuter les troncs, le feuillage restant traversable.
+- Fait : des capsules suivent chaque tronc. Percuter un tronc compte comme n'importe quel obstacle (rebond, un sixième de la vie) et les troncs arrêtent aussi les missiles. Facile à retirer : `SOLID = False` dans `Outils/Maps/troncs.py`, puis relancer le script.

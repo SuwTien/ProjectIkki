@@ -302,5 +302,6 @@ Souris / Z / S / Q / D / X / R → `UIkkiInputSetup` (actions) → `AIkkiPlayerC
 - `Archipel` : première map, modifiable à la main dans l'éditeur (sculpter, poser du décor). Play depuis ce niveau : on y vole tout de suite. Un niveau est binaire : une seule personne le modifie à la fois.
 - `Outils/Maps/creer_archipel.py` en a fait la première version, à partir du relief `archipel.r16` (calculé par `archipel_relief.mjs`). Il refuse de tourner si le niveau existe.
 - `Outils/Maps/poser_decor.py` y a posé le décor (`Content/Maps/Decor/`) : aiguilles, arches et épave sont des acteurs à déplacer (dossier Decor de la liste) ; les arbres se peignent et s'effacent avec l'outil Feuillage. Formes créées pour le jeu par `decor_formes.mjs`, places par `decor_places.mjs`, aides de matériaux dans `ikki_materiaux.py`.
+- `Outils/Maps/troncs.py` rend solides les troncs des arbres peints, feuillage traversable (`UIkkiTreeCollision`, module `IkkiEditor`) ; `SOLID = False` pour revenir en arrière.
 - Module `IkkiEditor` (éditeur seulement) : `UIkkiMapBuilder::CreateLandscape`, pour ce script.
 - Les décors d'autres auteurs vont dans `CREDITS.md` ; leurs fichiers restent hors du dépôt public.
