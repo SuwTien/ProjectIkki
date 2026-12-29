@@ -633,3 +633,11 @@
 - Ced (01h02) : la réact arrivera à peu près à 50 au maximum. Plafond mis à 50 dans `Stats.csv` (80 avant) ; tout sera équilibré à la fin.
 - Ced (01h09), après essai : « pas mal du tout ». Dans les fiches, le bonus s'écrit à côté de la stat qu'il améliore (« Temps de recharge 2 s -5,5 % », « Dégâts par munition 150 +2 % »), préfixe, suffixe et enchantements additionnés, sans lignes en plus ni provenance. Pareil chez l'Enchanteur. Une stat que la pièce n'a pas (évasion sur un moteur) garde sa ligne. La fiche du canon montre maintenant le temps entre deux tirs (125 ms) au lieu de la cadence (8 par seconde), pour que la réact en moins se lise dans le bon sens : choix de Claude.
 - Ced (01h08) : 4 s de recharge pour les missiles, c'est trop long : 2 s. L'explosif du bombardier, plus lent, passe de 5,5 à 3 s (choix de Claude). Les missiles tirent donc deux fois plus souvent ; dégâts et munitions à revoir à l'équilibrage.
+
+## Étape 38 : les missiles du Tank et du Bombardier explosent à proximité (29/12/2026, à tester par Ced)
+- Demandé par Ced (01h24) : si un ennemi est assez près, le missile explose, sauf si la cible fait un tonneau. Dans une salve (8 missiles tout droit, par exemple), chaque missile explose de son côté. Dégâts de zone.
+- Le missile explose au plus près de l'ennemi, pas dès le bord du rayon, et aussi contre le sol ou le décor. Une cible en tonneau à moins de 30 m l'esquive pour de bon ; il continue et peut exploser sur une autre (règle de Ced du 28/12).
+- Rayon : colonne Explosion de `Missiles.csv`, 15 m comme écrit à l'étape 33.
+- Choix de Claude, provisoires : 70 % des dégâts au bord du rayon ; l'explosion part toujours, mais l'évasion d'un joueur peut lui éviter les dégâts (un tirage par cible) ; ni le tireur ni sa formation ne sont touchés ; boule de feu orange, sans son.
+- La compétence de bombardement (salve de 8) n'est pas codée. Une arme à plusieurs munitions par tir (colonne Munitions) profite déjà de la règle.
+- Comme avant, les missiles ne sont pas encore en ligne : ceux d'un joueur qui a rejoint une partie ne blessent pas les mobs.

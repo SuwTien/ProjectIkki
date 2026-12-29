@@ -25,6 +25,6 @@ struct FIkkiWeaponStats
 	float Reload = 1.5f;
 	float Speed = 576.f;
 	float TurnRate = 180.f;
-	/** Missile : rayon d'explosion en m (0 = aucun). Seulement affiché pour l'instant, le jeu ne s'en sert pas encore. */
+	/** Missile : rayon d'explosion en m (0 = aucun) : explose seul près d'un ennemi. */
 	float BlastRadius = 0.f;
 };

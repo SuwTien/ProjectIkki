@@ -11,7 +11,10 @@ class UIkkiTargetableComponent;
 /**
  * Missile : avance tout droit, ou suit sa cible s'il en a une (cible ciblée au moment du tir).
  * Quand il passe assez près de la cible, un tirage dit s'il touche (IkkiHitRoll) ; un tonneau de la cible au dernier moment
- * le fait perdre (il ne touche plus personne). Disparaît au bout de sa durée de vie
+ * le fait perdre (il ne touche plus personne).
+ * Missile explosif (BlastRadius > 0, Bombardier et Tank) : chacun surveille seul ce qu'il croise et explose au plus près du premier
+ * ennemi passé dans son rayon, ou contre le décor (IkkiBlast). Un tonneau l'esquive, mais il continue vers les cibles suivantes.
+ * Disparaît au bout de sa durée de vie
  * ou contre le décor. Garde quelques positions passées pour la traînée dessinée par le HUD.
  */
 UCLASS()
@@ -33,6 +36,9 @@ protected:
 private:
 	void SteerTowardTarget(float DeltaTime);
 	bool CheckTargetHit(const FVector& PreviousLocation);
+	/** Missile explosif : vrai si un ennemi est au plus près sur le trajet de cette image ; OutCenter = où exploser. */
+	bool CheckProximity(const FVector& PreviousLocation, FVector& OutCenter);
+	void Explode(const FVector& Center);
 	void AddTrailPoint();
 
 	UPROPERTY(VisibleAnywhere, Category = "Ikki")
@@ -40,6 +46,9 @@ private:
 
 	FIkkiMissileSettings Settings;
 	TWeakObjectPtr<UIkkiTargetableComponent> Target;
+	/** Missile explosif : ennemis dans le rayon dont il s'approche encore, avec la dernière distance ; et ceux qui l'ont esquivé. */
+	TMap<TWeakObjectPtr<const UIkkiTargetableComponent>, float> Approaching;
+	TSet<TWeakObjectPtr<const UIkkiTargetableComponent>> Dodged;
 	FVector Velocity = FVector::ZeroVector;
 	float Age = 0.f;
 

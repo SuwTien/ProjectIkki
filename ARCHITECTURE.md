@@ -95,7 +95,9 @@
 | `UIkkiHealthComponent` (`Combat/`) | Points de vie (répliqués), `OnDeath`. Seule la machine qui fait autorité sur l'acteur les change (serveur pour les avions, chaque joueur pour ses cibles d'entraînement locales). |
 | `IkkiHitRoll` (`Combat/`) | **Seul endroit** du tirage « est-ce que ça touche » d'un tir de joueur : arme + précision du pilote - évasion de la cible, 10 % au minimum. |
 | `UIkkiMissileLauncherComponent` (`Combat/`) | Clic droit : tire un `AIkkiMissile` si rechargé, guidé vers la cible ciblée si elle est dans l'angle d'acquisition au tir. Tirs x munitions selon l'arme, tirs doublés par la Frénésie. |
-| `AIkkiMissile` (`Combat/`) | Missile : suit sa cible (virage limité) ou va tout droit ; touche à moins de `HitRadius` ; perdu si la cible fait un tonneau à moins de `DodgeDistance` ; disparaît contre le décor ou en fin de vie. Traînée lue par le HUD. |
+| `AIkkiMissile` (`Combat/`) | Missile : suit sa cible (virage limité) ou va tout droit ; touche à moins de `HitRadius` ; perdu si la cible fait un tonneau à moins de `DodgeDistance` ; disparaît contre le décor ou en fin de vie. Missile explosif (`BlastRadius` > 0) : chacun explose seul, au plus près du premier ennemi passé dans son rayon ou contre le décor ; une cible en tonneau l'esquive et il continue vers les suivantes. Traînée lue par le HUD. |
+| `IkkiBlast` (`Combat/`) | **Seul endroit** des règles d'explosion : qui est un ennemi (ni le tireur, ni sa formation), dégâts à tous ceux du rayon (70 % au bord), tonneau = rien, un tirage par cible (`IkkiHitRoll`). |
+| `AIkkiExplosion` (`Combat/`) | L'image d'une explosion (boule de feu de 0,4 s), propre à chaque machine, sans dégâts. |
 | `UIkkiTargetableComponent` (`Combat/`) | Marque un acteur comme cible ; `GetAllTargets` les liste. `IsTargetingPlayer` servira pour la grosse flèche. |
 | `AIkkiRaceCourse` (`World/`) | Course : place les anneaux d'un tracé fixe, suit le tour du joueur local (départ/arrivée = anneau 0, ordre obligatoire, tours enchaînés), dernier et meilleur temps. |
 | `AIkkiRaceGate` (`World/`) | Anneau de blocs sans collision ; vert si prochain ; `HasBeenCrossed` teste un passage. |

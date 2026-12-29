@@ -1,9 +1,9 @@
 #include "Combat/IkkiMissile.h"
 
+#include "Combat/IkkiBlast.h"
 #include "Combat/IkkiHealthComponent.h"
 #include "Combat/IkkiHitRoll.h"
 #include "Combat/IkkiTargetableComponent.h"
-#include "Flight/IkkiRollComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Core/IkkiVisualLibrary.h"
 #include "Engine/World.h"
@@ -55,6 +55,10 @@ void AIkkiMissile::Tick(float DeltaTime)
 	}
 	if (GetWorld()->LineTraceSingleByObjectType(Hit, Start, End, FCollisionObjectQueryParams(ECC_WorldStatic), Params))
 	{
+		if (Settings.BlastRadius > 0.f)
+		{
+			Explode(Hit.ImpactPoint);
+		}
 		Destroy();
 		return;
 	}
@@ -68,10 +72,65 @@ void AIkkiMissile::Tick(float DeltaTime)
 		AddTrailPoint();
 	}
 
-	if (CheckTargetHit(Start))
+	if (Settings.BlastRadius > 0.f)
+	{
+		FVector Center;
+		if (CheckProximity(Start, Center))
+		{
+			Explode(Center);
+			Destroy();
+		}
+	}
+	else if (CheckTargetHit(Start))
 	{
 		Destroy();
 	}
+}
+
+void AIkkiMissile::Explode(const FVector& Center)
+{
+	IkkiBlast::Explode(*GetWorld(), Center, { Settings.BlastRadius, Settings.Damage, Settings.HitChance, GetInstigator() });
+}
+
+bool AIkkiMissile::CheckProximity(const FVector& PreviousLocation, FVector& OutCenter)
+{
+	const FVector Location = GetActorLocation();
+	float FirstPassed = TNumericLimits<float>::Max();
+	TArray<UIkkiTargetableComponent*> Targets;
+	UIkkiTargetableComponent::GetAllTargets(GetWorld(), Targets);
+	for (const UIkkiTargetableComponent* Enemy : Targets)
+	{
+		if (!IkkiBlast::IsEnemy(GetInstigator(), *Enemy) || Dodged.Contains(Enemy))
+		{
+			continue;
+		}
+		const FVector Closest = FMath::ClosestPointOnSegment(Enemy->GetTargetLocation(), PreviousLocation, Location);
+		const float Distance = FVector::Dist(Enemy->GetTargetLocation(), Closest);
+		// Tonneau à temps : cette cible l'a esquivé pour de bon, les suivantes non.
+		if (Distance <= FMath::Max(Settings.DodgeDistance, Settings.BlastRadius) && IkkiBlast::IsDodging(*Enemy))
+		{
+			Dodged.Add(Enemy);
+			continue;
+		}
+
+		// Il n'explose pas au bord du rayon mais au plus près : dès que la distance ne diminue plus.
+		const float* LastDistance = Approaching.Find(Enemy);
+		const bool bInRadius = Distance <= Settings.BlastRadius;
+		if ((bInRadius && !Closest.Equals(Location)) || (LastDistance && Distance >= *LastDistance))
+		{
+			const float Passed = FVector::Dist(PreviousLocation, Closest);
+			if (Passed < FirstPassed)
+			{
+				FirstPassed = Passed;
+				OutCenter = Closest;
+			}
+		}
+		else if (bInRadius)
+		{
+			Approaching.Add(Enemy, Distance);
+		}
+	}
+	return FirstPassed < TNumericLimits<float>::Max();
 }
 
 void AIkkiMissile::SteerTowardTarget(float DeltaTime)
@@ -110,8 +169,7 @@ bool AIkkiMissile::CheckTargetHit(const FVector& PreviousLocation)
 	const float Distance = FMath::PointDistToSegment(TargetComponent->GetTargetLocation(), PreviousLocation, GetActorLocation());
 
 	// Tonneau à temps : le missile est perdu, il file tout droit et ne touchera plus personne.
-	const UIkkiRollComponent* Roll = TargetComponent->GetOwner()->FindComponentByClass<UIkkiRollComponent>();
-	if (Roll && Roll->IsRolling() && Distance <= Settings.DodgeDistance)
+	if (Distance <= Settings.DodgeDistance && IkkiBlast::IsDodging(*TargetComponent))
 	{
 		Target.Reset();
 		return false;

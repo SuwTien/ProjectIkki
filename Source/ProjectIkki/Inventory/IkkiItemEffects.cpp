@@ -100,6 +100,7 @@ void IkkiItemEffects::SetWeapon(const FIkkiItemDefinition& Item, FIkkiMissileSet
 	Settings.Cooldown = Item.Weapon.Reload;
 	Settings.Speed = Item.Weapon.Speed * ItemEffectKmhToCmPerSecond;
 	Settings.TurnRate = Item.Weapon.TurnRate;
+	Settings.BlastRadius = Item.Weapon.BlastRadius * ItemEffectMToCm;
 }
 
 void IkkiItemEffects::AddWeaponBonuses(float FireRate, const FIkkiStatDefinition& FireRateStat, float Precision, const FIkkiBonusTotals& Weapon, FIkkiCannonSettings& Settings)

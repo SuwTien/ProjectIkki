@@ -33,6 +33,10 @@ struct PROJECTIKKI_API FIkkiMissileSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Missile")
 	float HitRadius = 500.f;
 
+	/** Rayon d'explosion, en cm : explose seul près d'un ennemi et blesse tous ceux du rayon. 0 = missile normal, une seule cible. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Missile")
+	float BlastRadius = 0.f;
+
 	/**
 	 * Si la cible fait un tonneau quand le missile est à moins de cette distance, le missile est perdu :
 	 * il ne suit plus personne et ne touchera plus (CONCEPTION.md : un tonneau à temps esquive toujours).
