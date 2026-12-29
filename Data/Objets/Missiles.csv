@@ -1,7 +1,7 @@
 ﻿Id;Nom;Classe;Niveau;Valeur;Prix;Couleur;Description;Icone;Lettres;Tirs;Munitions;Toucher;Portee;Angle;Recharge;Vitesse;Braquage;Explosion
 MISSILE_1;Missile standard;CS;1;120;400;F0F0F0;Missile de base;missile-swarm;-;1;1;75;1000;25;2;800;35;
 MISSILE_10;Missile standard;CS;10;150;2000;6A8FC0;Missile de base;missile-swarm;-;1;1;80;1200;30;2;900;40;
-MISSILE_B1;Missile explosif;B;1;145;400;F0F0F0;File tout droit et explose près de ce qu'il croise;rocket;B;1;1;100;1000;25;3;650;0;15
-MISSILE_B10;Missile explosif;B;10;180;2000;6A8FC0;File tout droit et explose près de ce qu'il croise;rocket;B;1;1;100;1200;30;3;750;0;15
+MISSILE_B1;Missile explosif;B;1;145;400;F0F0F0;File tout droit et explose près de ce qu'il croise;rocket;B;2;2;100;1000;25;3;650;0;15
+MISSILE_B10;Missile explosif;B;10;180;2000;6A8FC0;File tout droit et explose près de ce qu'il croise;rocket;B;2;2;100;1200;30;3;750;0;15
 MISSILE_T1;Roquette lourde;T;1;175;400;F0F0F0;File tout droit et explose près de ce qu'elle croise;rocket;T;1;1;100;1000;25;2;800;0;15
 MISSILE_T10;Roquette lourde;T;10;220;2000;6A8FC0;File tout droit et explose près de ce qu'elle croise;rocket;T;1;1;100;1200;30;2;900;0;15
