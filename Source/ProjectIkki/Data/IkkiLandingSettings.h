@@ -52,6 +52,10 @@ struct PROJECTIKKI_API FIkkiLandingSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Sol")
 	float SideSpeed = 1500.f;
 
+	/** Les avions qui ne sont pas des Tanks roulent lentement sur leur pad : part des vitesses ci-dessus. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Sol")
+	float PadSpeedFactor = 0.3f;
+
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Sol")
 	float GroundAcceleration = 4000.f;
 

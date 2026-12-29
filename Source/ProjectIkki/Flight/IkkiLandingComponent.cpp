@@ -260,8 +260,13 @@ FIkkiLandingStep UIkkiLandingComponent::DriveOnGround(float DeltaTime)
 		const UIkkiStrafeComponent* Strafe = GetOwner()->FindComponentByClass<UIkkiStrafeComponent>();
 		Input.Y = Strafe ? Strafe->GetInput() : 0.0;
 	}
-	// Seul le Tank peut quitter le pad.
-	const AIkkiLandingPad* Bounds = IsTank() ? nullptr : AIkkiLandingPad::FindUnder(GetWorld(), GetOwner()->GetActorLocation(), Settings.MaxHeight);
+	// Seul le Tank peut quitter le pad ; les autres y roulent doucement.
+	const AIkkiLandingPad* Bounds = nullptr;
+	if (!IsTank())
+	{
+		Bounds = AIkkiLandingPad::FindUnder(GetWorld(), GetOwner()->GetActorLocation(), Settings.MaxHeight);
+		Input *= Settings.PadSpeedFactor;
+	}
 	return Drive.Advance(*GetOwner(), Settings, Input, GetBelly(), Bounds, DeltaTime);
 }
 
