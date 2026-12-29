@@ -30,13 +30,15 @@ void AIkkiHUD::DrawMissileTrails()
 	for (TActorIterator<AIkkiMissile> It(GetWorld()); It; ++It)
 	{
 		const TArray<FVector>& Trail = It->GetTrail();
+		const FLinearColor Color = It->IsExplosive() ? FLinearColor(1.f, 0.55f, 0.1f, 0.9f) : FLinearColor(0.9f, 0.9f, 0.9f, 0.7f);
+		const float Thickness = It->IsExplosive() ? 5.f : 3.f;
 		for (int32 Index = 1; Index < Trail.Num(); ++Index)
 		{
-			DrawWorldLine(Trail[Index - 1], Trail[Index], FLinearColor(0.9f, 0.9f, 0.9f, 0.7f), 3.f);
+			DrawWorldLine(Trail[Index - 1], Trail[Index], Color, Thickness);
 		}
 		if (Trail.Num() > 0)
 		{
-			DrawWorldLine(Trail.Last(), It->GetActorLocation(), FLinearColor(0.9f, 0.9f, 0.9f, 0.7f), 3.f);
+			DrawWorldLine(Trail.Last(), It->GetActorLocation(), Color, Thickness);
 		}
 	}
 }

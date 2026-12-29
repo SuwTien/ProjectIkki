@@ -95,9 +95,9 @@ void UIkkiBombingComponent::SpawnSalvo(const FIkkiSkillDefinition& Skill, const 
 	Shot.TurnRate = 0.f;
 	// Sans cible : pas de précision, une explosion touche tous ceux du rayon (sauf évasion ou tonneau).
 	Shot.HitChance = 100.f;
+	Shot.Speed = bGround ? Settings.GroundSpeed : Settings.AirSpeed;
 	if (bGround)
 	{
-		Shot.Speed = Settings.GroundSpeed;
 		Shot.BlastRadius = Settings.GroundBlastRadius;
 	}
 	else if (Shot.BlastRadius <= 0.f)

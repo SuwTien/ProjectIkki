@@ -29,6 +29,9 @@ public:
 	/** Fait apparaître un missile et le lance. Target peut être nullptr (tir tout droit). */
 	static void Spawn(APawn& Shooter, const FVector& Start, const FVector& Direction, const FIkkiMissileSettings& Settings, UIkkiTargetableComponent* Target);
 
+	/** Vrai s'il explose à proximité : plus gros, traînée orange. */
+	bool IsExplosive() const { return Settings.BlastRadius > 0.f; }
+
 	const TArray<FVector>& GetTrail() const { return Trail; }
 
 protected:

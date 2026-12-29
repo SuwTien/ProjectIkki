@@ -13,6 +13,8 @@ namespace
 {
 	constexpr int32 MaxTrailPoints = 12;
 	constexpr float TrailInterval = 0.04f;
+	/** Taille d'un missile explosif par rapport à un missile normal. */
+	constexpr float ExplosiveMissileScale = 2.f;
 }
 
 AIkkiMissile::AIkkiMissile()
@@ -40,6 +42,7 @@ void AIkkiMissile::Launch(const FIkkiMissileSettings& InSettings, UIkkiTargetabl
 	if (Settings.BlastRadius > 0.f)
 	{
 		Settings.Lifetime = Settings.Range / FMath::Max(1.f, Settings.Speed); // Missile explosif : il s'arrête au bout de sa portée.
+		SetActorScale3D(FVector(ExplosiveMissileScale));
 	}
 	Target = InTarget;
 	Velocity = Direction.GetSafeNormal() * Settings.Speed;
