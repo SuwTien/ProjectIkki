@@ -4,6 +4,7 @@
 #include "Combat/IkkiBombingComponent.h"
 #include "Combat/IkkiMissile.h"
 #include "Combat/IkkiTargetableComponent.h"
+#include "Core/IkkiNetLibrary.h"
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
 #include "Skills/IkkiSkillComponent.h"
@@ -19,6 +20,7 @@ namespace
 UIkkiMissileLauncherComponent::UIkkiMissileLauncherComponent()
 {
 	PrimaryComponentTick.bCanEverTick = true;
+	SetIsReplicatedByDefault(true);
 }
 
 void UIkkiMissileLauncherComponent::BeginPlay()
@@ -83,30 +85,69 @@ FVector UIkkiMissileLauncherComponent::GetLaunchPoint(const FTransform& Pose, fl
 
 void UIkkiMissileLauncherComponent::LaunchMissile(float SideOffset)
 {
-	APawn* OwningActor = Cast<APawn>(GetOwner());
-	if (!OwningActor)
+	const FTransform& Pose = GetOwner()->GetActorTransform();
+	const FVector Start = GetLaunchPoint(Pose, SideOffset);
+
+	// Comme le canon : la cible verrouillée ne compte que si elle est dans l'angle d'acquisition et à portée au moment du tir.
+	const UIkkiTargetableComponent* Target = CanGuideToLockedTarget() ? Aim->GetLockedTarget() : nullptr;
+	FVector Direction = GetOwner()->GetActorForwardVector();
+	if (Target && Settings.TurnRate <= 0.f)
+	{
+		// Non guidé : droit vers l'endroit où est la cible, sans anticiper ; sans cible, droit devant (Ced).
+		Direction = (Target->GetTargetLocation() - GetLaunchPoint(Pose, 0.f)).GetSafeNormal();
+	}
+	AActor* TargetActor = Target ? Target->GetOwner() : nullptr;
+	const float Luck = FMath::FRand();
+	SpawnMissile(Start, Direction, TargetActor, Luck);
+	if (GetNetMode() == NM_Standalone)
 	{
 		return;
 	}
-	const FVector Start = GetLaunchPoint(OwningActor->GetActorTransform(), SideOffset);
 
-	// Attaque de l'arme, de l'avion et des buffs : dégâts en plus.
+	// Une cible d'entraînement n'existe pas chez les autres : ils voient le missile partir tout droit.
+	AActor* SharedTarget = TargetActor && TargetActor->GetIsReplicated() ? TargetActor : nullptr;
+	if (GetOwner()->HasAuthority())
+	{
+		MulticastMissile(Start, Direction, SharedTarget, Luck);
+	}
+	else
+	{
+		ServerMissile(Start, Direction, SharedTarget, Luck);
+	}
+}
+
+void UIkkiMissileLauncherComponent::ServerMissile_Implementation(FVector_NetQuantize Start, FVector_NetQuantizeNormal Direction, AActor* Target, float Luck)
+{
+	if (IkkiNet::IsPlausibleShotOrigin(*GetOwner(), Start))
+	{
+		MulticastMissile(Start, Direction, Target, Luck);
+	}
+}
+
+void UIkkiMissileLauncherComponent::MulticastMissile_Implementation(FVector_NetQuantize Start, FVector_NetQuantizeNormal Direction, AActor* Target, float Luck)
+{
+	if (!IkkiNet::IsLocallySimulated(GetOwner()))
+	{
+		SpawnMissile(Start, Direction, Target, Luck); // Le pilote a déjà le sien.
+	}
+}
+
+void UIkkiMissileLauncherComponent::SpawnMissile(const FVector& Start, const FVector& Direction, AActor* Target, float Luck)
+{
+	APawn* Shooter = Cast<APawn>(GetOwner());
+	if (!Shooter)
+	{
+		return;
+	}
+	// Attaque de l'arme, de l'avion et des buffs : dégâts en plus. L'équipement et les buffs sont connus de toutes les machines.
 	FIkkiMissileSettings ShotSettings = Settings;
-	ShotSettings.Damage = UIkkiSkillComponent::GetBuffStats(OwningActor).GetDamage(Settings.Damage, Settings.AttackBonus);
+	ShotSettings.Damage = UIkkiSkillComponent::GetBuffStats(Shooter).GetDamage(Settings.Damage, Settings.AttackBonus);
 	if (ShotSettings.TurnRate > 0.f)
 	{
 		ShotSettings.BlastRadius = 0.f; // Missile guidé (Bombardier compris) : un impact normal sur sa cible ; son explosion sert aux bombardements.
 	}
-
-	// Comme le canon : la cible verrouillée ne compte que si elle est dans l'angle d'acquisition et à portée au moment du tir.
-	UIkkiTargetableComponent* Target = CanGuideToLockedTarget() ? Aim->GetLockedTarget() : nullptr;
-	FVector Direction = OwningActor->GetActorForwardVector();
-	if (Target && ShotSettings.TurnRate <= 0.f)
-	{
-		// Non guidé : droit vers l'endroit où est la cible, sans anticiper ; sans cible, droit devant (Ced).
-		Direction = Target->GetTargetLocation() - GetLaunchPoint(OwningActor->GetActorTransform(), 0.f);
-	}
-	AIkkiMissile::Spawn(*OwningActor, Start, Direction, ShotSettings, Target);
+	UIkkiTargetableComponent* Targetable = Target ? Target->FindComponentByClass<UIkkiTargetableComponent>() : nullptr;
+	AIkkiMissile::Spawn(*Shooter, Start, Direction, ShotSettings, Targetable, Luck);
 }
 
 bool UIkkiMissileLauncherComponent::CanGuideToLockedTarget() const

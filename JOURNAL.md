@@ -684,3 +684,9 @@
 - Demandée par Ced (02h07). Faite depuis 2ff30fb, 297 Mo : la 0.21, plus le saut arrière et la volte-face, l'inclinaison de l'avion et le tonneau à 0,8 s, les enchantements et les cartes de préfixe et de suffixe, les missiles explosifs du Tank et du Bombardier, les deux bombardements, la réserve de 1000 missiles, la précision du canon selon la distance et le radar à deux portées.
 - Lancée 40 s sur l'accueil, sans affichage, Steam ni son : pas de plantage, mémoire stable, sauvegardes inchangées (copiées avant). Fichiers du paquet contrôlés, crédits compris. Rien n'a été vu à l'écran ni en vol dans la release, ni essayé à deux. Ced l'envoie lui-même sur itch.io.
 - Connu : les missiles du clic droit d'un joueur qui a rejoint une partie ne blessent pas les mobs (les bombardements, si).
+
+## Missiles du clic droit en ligne (29/12/2026, à tester par Ced à deux)
+- Demandé par Ced (02h15), à partir de la release 0.22. Les missiles du clic droit n'existaient que sur l'écran du tireur : ceux d'un joueur qui a rejoint la partie ne blessaient pas les mobs, et personne ne voyait ceux des autres.
+- Chaque missile vole maintenant sur toutes les machines, pour tous les avions, les six roquettes du Tank comprises. Le tireur voit le sien tout de suite.
+- Contre un mob, c'est le serveur qui décide. La chance de toucher est tirée une seule fois, par le tireur, et partagée : son écran montre presque toujours le même résultat.
+- Contre l'avion d'un joueur, c'est l'écran de celui qui est visé qui décide, comme pour les tirs des mobs : un tonneau fait à temps chez lui esquive. Avant, l'hôte ne voyait pas les tonneaux des autres : ses missiles les touchaient quand même. Vaut aussi pour les bombardements.

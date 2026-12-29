@@ -28,6 +28,7 @@
 #include "Inventory/IkkiLoadoutComponent.h"
 #include "Inventory/IkkiLootReceiverComponent.h"
 #include "Combat/IkkiMobShotReceiverComponent.h"
+#include "Combat/IkkiMissileHitComponent.h"
 #include "Network/IkkiNetSyncComponent.h"
 #include "Progression/IkkiXpReceiverComponent.h"
 #include "Skills/IkkiFluxComponent.h"
@@ -102,6 +103,7 @@ AIkkiAircraftPawn::AIkkiAircraftPawn()
 	// Butin des caisses ramassées (crédits, objets) vers l'inventaire du joueur.
 	LootReceiver = CreateDefaultSubobject<UIkkiLootReceiverComponent>(TEXT("LootReceiver"));
 	MobShotReceiver = CreateDefaultSubobject<UIkkiMobShotReceiverComponent>(TEXT("MobShotReceiver"));
+	MissileHit = CreateDefaultSubobject<UIkkiMissileHitComponent>(TEXT("MissileHit"));
 	CrashDamage = CreateDefaultSubobject<UIkkiCrashDamageComponent>(TEXT("CrashDamage"));
 
 	// Compétences (barre 1 à 0) et buffs.

@@ -12,8 +12,6 @@
 
 namespace
 {
-	/** Écart accepté par le serveur entre l'avion qu'il voit et celui du pilote, en cm. */
-	constexpr float BombingPoseTolerance = 30000.f;
 	constexpr int32 BombingMaxRounds = 50;
 }
 
@@ -52,7 +50,7 @@ bool UIkkiBombingComponent::TryFire()
 void UIkkiBombingComponent::ServerSalvo_Implementation(FVector_NetQuantize Location, FRotator Rotation)
 {
 	const FIkkiSkillDefinition* Skill = FindActiveSkill();
-	if (Skill && FVector::DistSquared(Location, GetOwner()->GetActorLocation()) <= FMath::Square(BombingPoseTolerance))
+	if (Skill && IkkiNet::IsPlausibleShotOrigin(*GetOwner(), Location))
 	{
 		MulticastSalvo(Skill->Id, static_cast<uint8>(Skill->Rank), Location, Rotation);
 	}
@@ -120,6 +118,6 @@ void UIkkiBombingComponent::SpawnSalvo(const FIkkiSkillDefinition& Skill, const 
 		const float Opening = ConeHalfAngle * (SideIndex % 2 == 0 ? 1.f : 0.5f);
 		const FRotator Spread(Opening * FMath::Sin(Around), Side * Opening * FMath::Cos(Around), 0.f);
 		const FVector Direction = Axes.RotateVector(Spread.Vector());
-		AIkkiMissile::Spawn(*Shooter, UIkkiMissileLauncherComponent::GetLaunchPoint(Pose, Side * PlaneSide * Settings.LaunchPointOffset), Direction, Shot, nullptr);
+		AIkkiMissile::Spawn(*Shooter, UIkkiMissileLauncherComponent::GetLaunchPoint(Pose, Side * PlaneSide * Settings.LaunchPointOffset), Direction, Shot, nullptr, 0.f); // Il explose : un tirage par cible, pas de chance commune.
 	}
 }

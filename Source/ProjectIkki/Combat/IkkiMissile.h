@@ -15,6 +15,7 @@ class UIkkiTargetableComponent;
  * le fait perdre (il ne touche plus personne).
  * Missile explosif (BlastRadius > 0 : Tank, et bombardements du Bombardier) : chacun surveille seul ce qu'il croise et explose au plus près du premier
  * ennemi passé dans son rayon, contre le décor, ou au bout de sa portée (IkkiBlast). Un tonneau l'esquive, mais il continue vers les cibles suivantes.
+ * En ligne, chaque machine a sa copie, lancée pareil (UIkkiMissileLauncherComponent) ; laquelle blesse : UIkkiMissileHitComponent.
  * Disparaît au bout de sa durée de vie
  * ou contre le décor. Garde quelques positions passées pour la traînée dessinée par le HUD.
  */
@@ -26,8 +27,11 @@ class PROJECTIKKI_API AIkkiMissile : public AActor
 public:
 	AIkkiMissile();
 
-	/** Fait apparaître un missile et le lance. Target peut être nullptr (tir tout droit). */
-	static void Spawn(APawn& Shooter, const FVector& Start, const FVector& Direction, const FIkkiMissileSettings& Settings, UIkkiTargetableComponent* Target);
+	/**
+	 * Fait apparaître un missile sur cette machine et le lance. Target peut être nullptr (tir tout droit).
+	 * Luck = tirage de sa touche (0 à 1), le même sur toutes les machines ; un missile explosif ne s'en sert pas.
+	 */
+	static void Spawn(APawn& Shooter, const FVector& Start, const FVector& Direction, const FIkkiMissileSettings& Settings, UIkkiTargetableComponent* Target, float Luck);
 
 	/** Vrai s'il explose à proximité : plus gros, traînée orange. */
 	bool IsExplosive() const { return Settings.BlastRadius > 0.f; }
@@ -56,6 +60,7 @@ private:
 	TSet<TWeakObjectPtr<const UIkkiTargetableComponent>> Dodged;
 	FVector Velocity = FVector::ZeroVector;
 	float Age = 0.f;
+	float Luck = 0.f;
 
 	TArray<FVector> Trail;
 	float TrailTimer = 0.f;

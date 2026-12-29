@@ -1,8 +1,8 @@
 #include "Combat/IkkiBlast.h"
 
 #include "Combat/IkkiExplosion.h"
-#include "Combat/IkkiHealthComponent.h"
 #include "Combat/IkkiHitRoll.h"
+#include "Combat/IkkiMissileHitComponent.h"
 #include "Combat/IkkiTargetableComponent.h"
 #include "Core/IkkiPlayerState.h"
 #include "Engine/World.h"
@@ -48,9 +48,6 @@ void IkkiBlast::Explode(UWorld& World, const FVector& Center, const FIkkiBlast& 
 		{
 			continue;
 		}
-		if (UIkkiHealthComponent* Health = Target->GetOwner()->FindComponentByClass<UIkkiHealthComponent>())
-		{
-			Health->ApplyDamage(Blast.Damage * FMath::Lerp(1.f, BlastEdgeDamageFactor, Distance / Blast.Radius), Blast.Shooter);
-		}
+		UIkkiMissileHitComponent::ApplyHit(*Target->GetOwner(), Blast.Damage * FMath::Lerp(1.f, BlastEdgeDamageFactor, Distance / Blast.Radius), Blast.Shooter);
 	}
 }

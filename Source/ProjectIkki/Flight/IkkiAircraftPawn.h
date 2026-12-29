@@ -30,6 +30,7 @@ class UIkkiNameTagComponent;
 class UIkkiLoadoutComponent;
 class UIkkiLootReceiverComponent;
 class UIkkiMobShotReceiverComponent;
+class UIkkiMissileHitComponent;
 class UIkkiConditionComponent;
 class UIkkiCrashDamageComponent;
 class UIkkiSkillComponent;
@@ -136,6 +137,9 @@ private:
 
 	UPROPERTY(VisibleAnywhere, Category = "Ikki")
 	TObjectPtr<UIkkiMobShotReceiverComponent> MobShotReceiver;
+
+	UPROPERTY(VisibleAnywhere, Category = "Ikki")
+	TObjectPtr<UIkkiMissileHitComponent> MissileHit;
 
 	/** Compétences : barre 1 à 0, buffs. */
 	UPROPERTY(VisibleAnywhere, Category = "Ikki")

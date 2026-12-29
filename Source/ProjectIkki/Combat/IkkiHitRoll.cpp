@@ -22,5 +22,10 @@ float IkkiHitRoll::GetChanceAtDistance(float HitChance, float Distance, float Ra
 
 bool IkkiHitRoll::Roll(float HitChance, const AActor& Target)
 {
-	return FMath::FRand() < GetChance(HitChance, Target);
+	return RollWithLuck(HitChance, Target, FMath::FRand());
+}
+
+bool IkkiHitRoll::RollWithLuck(float HitChance, const AActor& Target, float Luck)
+{
+	return Luck < GetChance(HitChance, Target);
 }

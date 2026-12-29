@@ -1,8 +1,8 @@
 #include "Combat/IkkiMissile.h"
 
 #include "Combat/IkkiBlast.h"
-#include "Combat/IkkiHealthComponent.h"
 #include "Combat/IkkiHitRoll.h"
+#include "Combat/IkkiMissileHitComponent.h"
 #include "Combat/IkkiTargetableComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Core/IkkiVisualLibrary.h"
@@ -24,7 +24,7 @@ AIkkiMissile::AIkkiMissile()
 	Body = UIkkiVisualLibrary::CreateBlock(this, GetRootComponent(), TEXT("Body"), FVector::ZeroVector, FVector(1.6f, 0.25f, 0.25f), false);
 }
 
-void AIkkiMissile::Spawn(APawn& Shooter, const FVector& Start, const FVector& Direction, const FIkkiMissileSettings& Settings, UIkkiTargetableComponent* Target)
+void AIkkiMissile::Spawn(APawn& Shooter, const FVector& Start, const FVector& Direction, const FIkkiMissileSettings& Settings, UIkkiTargetableComponent* Target, float Luck)
 {
 	FActorSpawnParameters Params;
 	Params.Owner = &Shooter;
@@ -32,6 +32,7 @@ void AIkkiMissile::Spawn(APawn& Shooter, const FVector& Start, const FVector& Di
 	Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 	if (AIkkiMissile* Missile = Shooter.GetWorld()->SpawnActor<AIkkiMissile>(Start, Direction.Rotation(), Params))
 	{
+		Missile->Luck = Luck;
 		Missile->Launch(Settings, Target, Direction);
 	}
 }
@@ -204,15 +205,12 @@ bool AIkkiMissile::CheckTargetHit(const FVector& PreviousLocation)
 		return false;
 	}
 	// Arrivé sur la cible : un seul tirage (précision moins évasion). Raté, il passe à côté et file tout droit.
-	if (!IkkiHitRoll::Roll(Settings.HitChance, *TargetComponent->GetOwner()))
+	if (!IkkiHitRoll::RollWithLuck(Settings.HitChance, *TargetComponent->GetOwner(), Luck))
 	{
 		Target.Reset();
 		return false;
 	}
-	if (UIkkiHealthComponent* Health = TargetComponent->GetOwner()->FindComponentByClass<UIkkiHealthComponent>())
-	{
-		Health->ApplyDamage(Settings.Damage, GetInstigator());
-	}
+	UIkkiMissileHitComponent::ApplyHit(*TargetComponent->GetOwner(), Settings.Damage, GetInstigator());
 	return true;
 }
 

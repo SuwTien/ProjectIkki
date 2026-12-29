@@ -18,4 +18,7 @@ namespace IkkiHitRoll
 
 	/** Un tirage : vrai si le tir touche. */
 	PROJECTIKKI_API bool Roll(float HitChance, const AActor& Target);
+
+	/** Pareil avec un tirage déjà fait (Luck, de 0 à 1), partagé par toutes les machines pour qu'elles voient le même résultat. */
+	PROJECTIKKI_API bool RollWithLuck(float HitChance, const AActor& Target, float Luck);
 }

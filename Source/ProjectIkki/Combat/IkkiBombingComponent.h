@@ -12,7 +12,7 @@ struct FIkkiSkillDefinition;
  * devient une salve sans cible : munitions de l'arme + Nombre de la compétence, dégâts + Puissance %.
  * La salve part des deux côtés de l'avion et s'ouvre en petit cône. Aérien : droit devant le nez. Au sol : vers le sol,
  * toujours au même angle, même si l'avion est à l'envers. Chaque projectile est un AIkkiMissile qui explose de son côté.
- * En ligne : le pilote voit sa salve tout de suite ; celle du serveur blesse, les autres joueurs la voient aussi.
+ * En ligne : le pilote voit sa salve tout de suite ; les autres joueurs la voient aussi. Qui blesse : UIkkiMissileHitComponent.
  */
 UCLASS(ClassGroup = (Ikki), meta = (BlueprintSpawnableComponent))
 class PROJECTIKKI_API UIkkiBombingComponent : public UActorComponent
