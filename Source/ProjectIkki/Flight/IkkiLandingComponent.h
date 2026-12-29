@@ -12,7 +12,7 @@ class UIkkiFlightComponent;
 
 /**
  * Se poser et redécoller (touche C). Un avion se pose sur un pad qu'il survole (AIkkiLandingPad) ;
- * un Tank (hybrides compris) se pose partout et roule au sol (FIkkiGroundDrive).
+ * un Tank (hybrides compris) se pose partout. Posés, tous roulent (FIkkiGroundDrive) : le Tank où il veut, les autres sur leur pad.
  * Ne déplace rien : UIkkiFlightComponent appelle Advance() et va à la place donnée.
  * Ne tourne que chez le pilote ; les autres voient le mouvement par les positions reçues, comme le reste du vol.
  */
@@ -46,7 +46,7 @@ public:
 	/** Pareil pour n'importe quel acteur : on peut y ravitailler et changer ses pièces. */
 	static bool IsOnPad(const AActor* Actor);
 
-	/** Mouvement brut de la souris, quand IsActive : tourne le Tank ou la vue. */
+	/** Mouvement brut de la souris, quand IsActive : tourne l'avion posé, ou la vue. */
 	void AddLookInput(const FVector2D& MouseDelta);
 
 	/** Place de l'avion à cette image. Appelé une fois par image par le vol, seulement si IsActive. */
@@ -95,7 +95,7 @@ private:
 	FVector LastVelocity = FVector::ZeroVector;
 
 	FIkkiGroundDrive Drive;
-	/** Vue par rapport au nez (droite, haut), et rotation du Tank pas encore faite, en degrés. */
+	/** Vue par rapport au nez (droite, haut), et rotation au sol pas encore faite, en degrés. */
 	FVector2D View = FVector2D::ZeroVector;
 	float PendingTurn = 0.f;
 

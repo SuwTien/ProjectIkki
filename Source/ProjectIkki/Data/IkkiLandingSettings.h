@@ -3,7 +3,7 @@
 #include "CoreMinimal.h"
 #include "IkkiLandingSettings.generated.h"
 
-/** Réglages pour se poser, rouler au sol (Tank) et redécoller. Unités : cm, s, degrés. */
+/** Réglages pour se poser, rouler au sol et redécoller. Unités : cm, s, degrés. */
 USTRUCT(BlueprintType)
 struct PROJECTIKKI_API FIkkiLandingSettings
 {
@@ -42,7 +42,7 @@ struct PROJECTIKKI_API FIkkiLandingSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Decollage")
 	float VerticalTakeOffHeight = 5000.f;
 
-	/** Tank au sol : vitesse en avant (Z), en arrière (S) et sur le côté (Q, D), et accélération. */
+	/** Au sol : vitesse en avant (Z), en arrière (S) et sur le côté (Q, D), et accélération. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Sol")
 	float ForwardSpeed = 3000.f;
 
@@ -52,10 +52,14 @@ struct PROJECTIKKI_API FIkkiLandingSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Sol")
 	float SideSpeed = 1500.f;
 
+	/** Les avions qui ne sont pas des Tanks roulent lentement sur leur pad : part des vitesses ci-dessus. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Sol")
+	float PadSpeedFactor = 0.3f;
+
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Sol")
 	float GroundAcceleration = 4000.f;
 
-	/** Vitesse maximale à laquelle le Tank tourne sur lui-même avec la souris, en degrés/s. */
+	/** Vitesse maximale à laquelle l'avion posé tourne sur lui-même avec la souris, en degrés/s. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Sol")
 	float TurnRate = 180.f;
 

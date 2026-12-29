@@ -4,6 +4,7 @@
 #include "Engine/HitResult.h"
 #include "Flight/IkkiGroundQuery.h"
 #include "GameFramework/Actor.h"
+#include "World/IkkiLandingPad.h"
 
 namespace
 {
@@ -47,7 +48,7 @@ FVector FIkkiGroundDrive::LimitByWalls(const AActor& Actor, const FIkkiLandingSe
 	return bCorner ? FVector::ZeroVector : Allowed;
 }
 
-FIkkiLandingStep FIkkiGroundDrive::Advance(const AActor& Actor, const FIkkiLandingSettings& Settings, const FVector2D& Input, float Belly, float DeltaTime)
+FIkkiLandingStep FIkkiGroundDrive::Advance(const AActor& Actor, const FIkkiLandingSettings& Settings, const FVector2D& Input, float Belly, const AIkkiLandingPad* Bounds, float DeltaTime)
 {
 	const FVector Current = Actor.GetActorLocation();
 	const FRotator Heading(0.f, Yaw, 0.f);
@@ -59,6 +60,12 @@ FIkkiLandingStep FIkkiGroundDrive::Advance(const AActor& Actor, const FIkkiLandi
 	if (!Delta.IsNearlyZero())
 	{
 		Delta = LimitByWalls(Actor, Settings, Delta, Belly);
+		if (Bounds)
+		{
+			// Au bord du pad : l'avion s'arrête ou longe le bord. Jamais plus loin qu'un pas normal, même posé trop près du bord.
+			const FVector Inside = Bounds->ClampInside(Current + Delta) - Current;
+			Delta = FVector(Inside.X, Inside.Y, 0.0).GetClampedToMaxSize(Delta.Size());
+		}
 	}
 
 	auto FindGround = [&Actor, &Current](const FVector& Move, FHitResult& OutHit)

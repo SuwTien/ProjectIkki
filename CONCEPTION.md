@@ -251,7 +251,7 @@ Chaque étape est petite. Ced la teste sur son PC avant de passer à la suivante
 
 30. **Ravitaillement** (Ced, 26/12) : racheter sa vie, son bouclier, son Flux et ses munitions, vraiment pas cher au début.
    - 30a. L'état de l'avion est gardé d'une map à l'autre, les armes ont des munitions, chaque avion a son bouclier ; au retour en ville, une fenêtre propose le rachat s'il manque quelque chose. Prix et quantités dans `Data/Ravitaillement.csv`.
-   - 30b. **Se poser** (Ced, 29/12, étape 41) : touche C. Le Tank se pose partout et roule au sol ; les autres seulement sur des pads, de gros blocs rectangulaires qu'il faut survoler. Un pad près des warps de chaque map (`Data/Pads.csv`) : même fenêtre de rachat qu'à l'arrivée en ville, et on y change ses pièces, mais pas son vaisseau (en ville seulement).
+   - 30b. **Se poser** (Ced, 29/12, étape 41) : touche C. Le Tank se pose partout et roule au sol ; les autres seulement sur des pads, de gros blocs rectangulaires qu'il faut survoler, et ils roulent dessus sans pouvoir les quitter. Un pad près des warps de chaque map (`Data/Pads.csv`) : même fenêtre de rachat qu'à l'arrivée en ville, et on y change ses pièces, mais pas son vaisseau (en ville seulement).
 
 31. **Vaisseaux à acheter** (Ced, 27/12) : à la place des armures, on achète des vaisseaux, chacun avec ses stats ; il faut l'argent **et** le niveau.
    - 31a. Boutique et hangar : les 4 armures deviennent 4 vaisseaux, livrés avec leurs pièces de base ; chaque vaisseau garde les siennes. Les armures déjà possédées sont converties.
