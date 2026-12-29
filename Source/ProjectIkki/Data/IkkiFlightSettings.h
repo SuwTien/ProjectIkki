@@ -28,6 +28,10 @@ struct PROJECTIKKI_API FIkkiFlightSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Vitesse")
 	float Acceleration = 4000.f;
 
+	/** Pour passer de la marche avant à la marche arrière et revenir, en cm/s² (compétence MARCHE_ARRIERE). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Vitesse")
+	float ReverseAcceleration = 8000.f;
+
 	/** Maniabilité : virage maximal (lacet et tangage) à vitesse lente, en degrés/s. Entre deux vitesses, elle glisse de l'une à l'autre. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pilotage")
 	float SlowTurnRate = 60.f;

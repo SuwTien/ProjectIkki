@@ -14,6 +14,7 @@ class UIkkiHorizonComponent;
 class UIkkiLandingComponent;
 class UIkkiManeuverComponent;
 class UIkkiRollComponent;
+class UIkkiSkillComponent;
 class UIkkiStrafeComponent;
 class UIkkiTurretComponent;
 struct FIkkiFormationStep;
@@ -71,6 +72,7 @@ public:
 	/** Lacet du modèle affiché, en degrés. */
 	float GetVisualYaw() const;
 
+	/** Vitesse vers l'avant, en cm/s ; négative en marche arrière. */
 	float GetSpeed() const { return Speed; }
 	EIkkiThrottle GetThrottle() const { return Throttle; }
 
@@ -84,6 +86,8 @@ protected:
 private:
 	float GetTargetSpeed() const;
 	float GetAcceleration() const;
+	/** Vrai si S fait reculer maintenant : compétence Marche arrière en marche, S maintenu, pas de boost. */
+	bool WantsReverse() const;
 	/** Virage maximal à la vitesse du moment, en degrés/s. */
 	float GetTurnRate() const;
 	FVector2D GetEffectiveSteer() const;
@@ -106,6 +110,8 @@ private:
 	/** Mode tourelle : freine vite, se remet à plat et reste en l'air. */
 	void Hover(float DeltaTime);
 	void HandleImpact(const FHitResult& Hit);
+	/** Contre le sol ou le plafond : l'avion s'en éloigne, le nez (ou la queue, en marche arrière) remonte ou redescend. */
+	void BounceOffFloor(bool bGround, bool bReversing);
 
 	TWeakObjectPtr<USceneComponent> VisualRoot;
 
@@ -125,6 +131,9 @@ private:
 
 	/** Mode tourelle facultatif : l'avion se fige. */
 	TWeakObjectPtr<UIkkiTurretComponent> Turret;
+
+	/** Compétences facultatives : la marche arrière. */
+	TWeakObjectPtr<UIkkiSkillComponent> Skills;
 
 	/** Atterrissage facultatif : il donne la place de l'avion tant qu'il est actif. */
 	TWeakObjectPtr<UIkkiLandingComponent> Landing;

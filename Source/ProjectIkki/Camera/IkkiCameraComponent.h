@@ -50,6 +50,9 @@ public:
 	/** Saut arrière : la caméra colle à l'avion, sans retard de position. */
 	void SetTightFollow(bool bTight) { bTightFollow = bTight; }
 
+	/** Marche arrière : pareil ; en retard, la caméra se retrouverait dans l'avion qui recule. */
+	void SetReverseFollow(bool bReverse) { bReverseFollow = bReverse; }
+
 	/** Avion posé ou qui se pose : la caméra reste au-dessus de lui, et se rapproche au lieu de passer sous le sol. */
 	void SetGroundView(bool bActive);
 
@@ -85,6 +88,7 @@ private:
 	bool bLookBackHeld = false;
 	bool bAimOffset = false;
 	bool bTightFollow = false;
+	bool bReverseFollow = false;
 
 	/** Avion posé, et avancement de ce passage (0 à 1). */
 	bool bGroundView = false;

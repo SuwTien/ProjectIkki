@@ -35,6 +35,9 @@ enum class EIkkiSkillEffect : uint8
 	GroundBombs,
 	/** BOMBES_AIR : pareil, tout droit devant l'avion. */
 	AirBombs,
+	/** MARCHE_ARRIERE : tant qu'elle est active, S fait reculer à la vitesse normale du moteur au lieu de ralentir ;
+	 *  le boost fait toujours avancer (UIkkiFlightComponent). La colonne Flux est un coût par seconde. */
+	Reverse,
 
 	// Briques du tableau qui ne font encore rien en vol : leurs lignes sont marquées Bientot, donc pas en vente.
 	/** TONNEAUX : tonneaux sans recharge tant qu'elle est active ; la colonne Flux est alors un coût par seconde. */
@@ -51,9 +54,7 @@ enum class EIkkiSkillEffect : uint8
 	/** PROVOCATION : les mobs à moins de Puissance mètres l'attaquent pendant Durée. */
 	Taunt,
 	/** FLUX_RENDU : rend Puissance de Flux, tout de suite. */
-	FluxGift,
-	/** MARCHE_ARRIERE : S fait reculer au lieu de ralentir. */
-	Reverse
+	FluxGift
 };
 
 /** Qui une compétence peut viser (colonne Cible). Sans cible choisie, elle va toujours sur soi. */
@@ -117,7 +118,7 @@ struct FIkkiSkillDefinition
 	/** Vrai si elle change les tirs de missiles en salves (UIkkiBombingComponent). */
 	bool IsBombing() const { return Effect == EIkkiSkillEffect::GroundBombs || Effect == EIkkiSkillEffect::AirBombs; }
 	/** Vrai si on l'active et la désactive avec sa touche ; FluxCost est alors un coût par seconde. */
-	bool IsToggle() const { return IsBombing() || Effect == EIkkiSkillEffect::Turret || Effect == EIkkiSkillEffect::FreeRolls; }
+	bool IsToggle() const { return IsBombing() || Effect == EIkkiSkillEffect::Turret || Effect == EIkkiSkillEffect::FreeRolls || Effect == EIkkiSkillEffect::Reverse; }
 	/** Vrai si elle rend de la vie ou du bouclier, tout de suite. */
 	bool IsHeal() const { return Effect == EIkkiSkillEffect::Repair || Effect == EIkkiSkillEffect::ShieldRepair; }
 	/** Vrai si sa touche demande de choisir un joueur. */

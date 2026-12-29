@@ -112,6 +112,9 @@ public:
 	/** Mode tourelle en marche, au rang acheté, ou nullptr. */
 	const FIkkiSkillDefinition* FindActiveTurret() const;
 
+	/** Vrai si la marche arrière est en marche : S fait reculer. */
+	bool IsReverseOn() const;
+
 	/** Heure du serveur, connue de tous. */
 	float GetNetTime() const;
 

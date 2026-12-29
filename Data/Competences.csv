@@ -124,8 +124,8 @@ RECHARGE_FLUX;10;Recharge de Flux;S;FLUX_RENDU;125;;170;B080FF;Rend du Flux à u
 RECHARGE_FLUX;20;Recharge de Flux;S;FLUX_RENDU;150;;160;B080FF;Rend du Flux à un allié. Très forte, donc rare.;40;;8000;;battery-plus;;JOUEUR;;;OUI
 RECHARGE_FLUX;30;Recharge de Flux;S;FLUX_RENDU;175;;150;B080FF;Rend du Flux à un allié. Très forte, donc rare.;40;;15000;;battery-plus;;JOUEUR;;;OUI
 RECHARGE_FLUX;40;Recharge de Flux;S;FLUX_RENDU;200;;140;B080FF;Rend du Flux à un allié. Très forte, donc rare.;40;;25000;;battery-plus;;JOUEUR;;;OUI
-MARCHE_ARRIERE;1;Marche arrière;S;MARCHE_ARRIERE;0;;10;A0C0C0;Tant qu'elle est active, S fait reculer au lieu de ralentir.;20;;400;;anticlockwise-rotation;;;;;OUI
-MARCHE_ARRIERE;10;Marche arrière;S;MARCHE_ARRIERE;0;;9;A0C0C0;Tant qu'elle est active, S fait reculer au lieu de ralentir.;18;;3000;;anticlockwise-rotation;;;;;OUI
-MARCHE_ARRIERE;20;Marche arrière;S;MARCHE_ARRIERE;0;;8;A0C0C0;Tant qu'elle est active, S fait reculer au lieu de ralentir.;16;;8000;;anticlockwise-rotation;;;;;OUI
-MARCHE_ARRIERE;30;Marche arrière;S;MARCHE_ARRIERE;0;;7;A0C0C0;Tant qu'elle est active, S fait reculer au lieu de ralentir.;14;;15000;;anticlockwise-rotation;;;;;OUI
-MARCHE_ARRIERE;40;Marche arrière;S;MARCHE_ARRIERE;0;;6;A0C0C0;Tant qu'elle est active, S fait reculer au lieu de ralentir.;12;;25000;;anticlockwise-rotation;;;;;OUI
+MARCHE_ARRIERE;1;Marche arrière;S;MARCHE_ARRIERE;0;;0;A0C0C0;S fait reculer à la vitesse normale du moteur. Le boost fait toujours avancer.;8;;400;;anticlockwise-rotation;;;;;
+MARCHE_ARRIERE;10;Marche arrière;S;MARCHE_ARRIERE;0;;0;A0C0C0;S fait reculer à la vitesse normale du moteur. Le boost fait toujours avancer.;7;;3000;;anticlockwise-rotation;;;;;
+MARCHE_ARRIERE;20;Marche arrière;S;MARCHE_ARRIERE;0;;0;A0C0C0;S fait reculer à la vitesse normale du moteur. Le boost fait toujours avancer.;6;;8000;;anticlockwise-rotation;;;;;
+MARCHE_ARRIERE;30;Marche arrière;S;MARCHE_ARRIERE;0;;0;A0C0C0;S fait reculer à la vitesse normale du moteur. Le boost fait toujours avancer.;5;;15000;;anticlockwise-rotation;;;;;
+MARCHE_ARRIERE;40;Marche arrière;S;MARCHE_ARRIERE;0;;0;A0C0C0;S fait reculer à la vitesse normale du moteur. Le boost fait toujours avancer.;4;;25000;;anticlockwise-rotation;;;;;

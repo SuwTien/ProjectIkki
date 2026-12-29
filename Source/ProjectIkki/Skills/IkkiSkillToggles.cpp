@@ -27,6 +27,11 @@ const FIkkiSkillDefinition* UIkkiSkillComponent::FindActiveTurret() const
 	return FindActive([](const FIkkiSkillDefinition& Skill) { return Skill.Effect == EIkkiSkillEffect::Turret; });
 }
 
+bool UIkkiSkillComponent::IsReverseOn() const
+{
+	return FindActive([](const FIkkiSkillDefinition& Skill) { return Skill.Effect == EIkkiSkillEffect::Reverse; }) != nullptr;
+}
+
 const FIkkiSkillDefinition* UIkkiSkillComponent::FindActive(TFunctionRef<bool(const FIkkiSkillDefinition&)> Fits) const
 {
 	for (const FIkkiActiveBuff& Buff : ActiveBuffs)

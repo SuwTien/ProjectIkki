@@ -80,7 +80,7 @@ bool UIkkiRecoveryComponent::IsStuck(const FVector& Location, float DeltaTime)
 	}
 
 	// Bloqué : on avance de moins de 20 % de ce que la vitesse devrait donner.
-	const float Expected = FlightComponent->GetSpeed() * DeltaTime;
+	const float Expected = FMath::Abs(FlightComponent->GetSpeed()) * DeltaTime;
 	const float Moved = FVector::Dist(Location, LastLocation);
 	StuckTime = (Moved < 0.2f * Expected) ? StuckTime + DeltaTime : 0.f;
 	return StuckTime > StuckDelay;

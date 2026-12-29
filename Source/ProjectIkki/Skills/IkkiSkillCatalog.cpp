@@ -185,6 +185,7 @@ FString UIkkiSkillCatalog::GetEffectText(const FIkkiSkillDefinition& Skill)
 	case EIkkiSkillEffect::GroundBombs: return FString::Printf(TEXT("Missiles vers le sol, sans viser : +%d munitions par tir, +%d %% de d\u00E9g\u00E2ts"), Skill.Count, Power);
 	case EIkkiSkillEffect::AirBombs: return FString::Printf(TEXT("Missiles droit devant, sans viser : +%d munitions par tir, +%d %% de d\u00E9g\u00E2ts"), Skill.Count, Power);
 	case EIkkiSkillEffect::Turret: return FString::Printf(TEXT("Immobile, canon \u00E0 360\u00B0 qui suit la cible, +%d %% de d\u00E9g\u00E2ts au canon"), Power);
+	case EIkkiSkillEffect::Reverse: return TEXT("S fait reculer \u00E0 la vitesse normale du moteur");
 	case EIkkiSkillEffect::HalfTurn: return TEXT("Demi-tour sur place");
 	case EIkkiSkillEffect::BackJump: return FString::Printf(TEXT("Recule de %d m en %d s, puis repart"), Power, Duration);
 	case EIkkiSkillEffect::Group:

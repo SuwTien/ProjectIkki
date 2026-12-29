@@ -14,6 +14,7 @@
 #include "Flight/IkkiStrafeComponent.h"
 #include "Formation/IkkiFormationFlightComponent.h"
 #include "GameFramework/Actor.h"
+#include "Skills/IkkiSkillComponent.h"
 
 UIkkiFlightComponent::UIkkiFlightComponent()
 {
@@ -98,6 +99,7 @@ void UIkkiFlightComponent::BeginPlay()
 	GroundSkim = GetOwner()->FindComponentByClass<UIkkiGroundSkimComponent>();
 	Maneuver = GetOwner()->FindComponentByClass<UIkkiManeuverComponent>();
 	Turret = GetOwner()->FindComponentByClass<UIkkiTurretComponent>();
+	Skills = GetOwner()->FindComponentByClass<UIkkiSkillComponent>();
 	Landing = GetOwner()->FindComponentByClass<UIkkiLandingComponent>();
 	FormationFlight = GetOwner()->FindComponentByClass<UIkkiFormationFlightComponent>();
 	CameraControl = GetOwner()->FindComponentByClass<UIkkiCameraComponent>();
@@ -127,6 +129,7 @@ void UIkkiFlightComponent::TickComponent(float DeltaTime, ELevelTick TickType, F
 	{
 		Camera->SetTurnLook(FVector2D::ZeroVector);
 		Camera->SetCloseFollow(0.f);
+		Camera->SetReverseFollow(false);
 	}
 
 	// Avant la tourelle : posé, le mode tourelle garde l'avion au sol.
@@ -146,9 +149,10 @@ void UIkkiFlightComponent::TickComponent(float DeltaTime, ELevelTick TickType, F
 
 	if (UIkkiCameraComponent* Camera = CameraControl.Get())
 	{
-		Camera->SetCloseFollow(Speed < Settings.NormalSpeed
-			? FMath::GetMappedRangeValueClamped(FVector2D(Settings.SlowSpeed, Settings.NormalSpeed), FVector2D(3.f, 2.f), Speed)
-			: FMath::GetMappedRangeValueClamped(FVector2D(Settings.NormalSpeed, Settings.FastSpeed), FVector2D(2.f, 1.f), Speed));
+		const float Pace = FMath::Abs(Speed);
+		Camera->SetCloseFollow(Pace < Settings.NormalSpeed
+			? FMath::GetMappedRangeValueClamped(FVector2D(Settings.SlowSpeed, Settings.NormalSpeed), FVector2D(3.f, 2.f), Pace)
+			: FMath::GetMappedRangeValueClamped(FVector2D(Settings.NormalSpeed, Settings.FastSpeed), FVector2D(2.f, 1.f), Pace));
 	}
 
 	FIkkiFormationStep Step;
@@ -160,12 +164,26 @@ void UIkkiFlightComponent::TickComponent(float DeltaTime, ELevelTick TickType, F
 	}
 
 	UpdateSpeed(DeltaTime);
+	if (UIkkiCameraComponent* Camera = CameraControl.Get())
+	{
+		Camera->SetReverseFollow(Speed < 0.f);
+	}
 	UpdateRotation(DeltaTime);
 	Move(DeltaTime);
 }
 
+bool UIkkiFlightComponent::WantsReverse() const
+{
+	return Throttle == EIkkiThrottle::Slow && !(Boost.IsValid() && Boost->IsBoosting()) && Skills.IsValid() && Skills->IsReverseOn();
+}
+
 float UIkkiFlightComponent::GetTargetSpeed() const
 {
+	if (WantsReverse())
+	{
+		return -Settings.NormalSpeed;
+	}
+
 	float Target = Settings.NormalSpeed;
 	if (Boost.IsValid() && Boost->IsBoosting())
 	{
@@ -186,15 +204,20 @@ float UIkkiFlightComponent::GetTargetSpeed() const
 
 float UIkkiFlightComponent::GetAcceleration() const
 {
-	return (Boost.IsValid() && Boost->IsBoosting()) ? Boost->Settings.BoostAcceleration : Settings.Acceleration;
+	if (Boost.IsValid() && Boost->IsBoosting())
+	{
+		return Boost->Settings.BoostAcceleration;
+	}
+	return Speed < 0.f || WantsReverse() ? Settings.ReverseAcceleration : Settings.Acceleration;
 }
 
 float UIkkiFlightComponent::GetTurnRate() const
 {
 	// Selon la vitesse réelle, pas la touche : la maniabilité change en douceur pendant qu'on accélère ou qu'on freine.
+	// En reculant, il tourne comme en avançant à la même vitesse.
 	if (Speed <= Settings.NormalSpeed)
 	{
-		return FMath::GetMappedRangeValueClamped(FVector2D(Settings.SlowSpeed, Settings.NormalSpeed), FVector2D(Settings.SlowTurnRate, Settings.NormalTurnRate), Speed);
+		return FMath::GetMappedRangeValueClamped(FVector2D(Settings.SlowSpeed, Settings.NormalSpeed), FVector2D(Settings.SlowTurnRate, Settings.NormalTurnRate), FMath::Abs(Speed));
 	}
 	if (Speed <= Settings.FastSpeed || !Boost.IsValid())
 	{
@@ -369,7 +392,7 @@ void UIkkiFlightComponent::Hover(float DeltaTime)
 	VisualYaw = FMath::FInterpTo(VisualYaw, 0.f, DeltaTime, Limits.LevelSpeed);
 	ApplyRotation();
 
-	if (Speed > 0.f)
+	if (Speed != 0.f)
 	{
 		FHitResult Hit;
 		SweepMove(GetOwner()->GetActorForwardVector() * Speed * DeltaTime, Hit);
@@ -428,6 +451,7 @@ void UIkkiFlightComponent::HandleImpact(const FHitResult& Hit)
 
 	// Un choc arrête le saut arrière.
 	const bool bBackward = Maneuver.IsValid() && Maneuver->IsJumpingBack();
+	const bool bReversing = !bBackward && Speed < 0.f;
 	if (bBackward)
 	{
 		Maneuver->StopManeuver();
@@ -438,23 +462,17 @@ void UIkkiFlightComponent::HandleImpact(const FHitResult& Hit)
 		StrafeComponent->ResetStrafe();
 	}
 
-	// Contre le sol (surface plutôt horizontale) : à plat, le nez remonte et le curseur ne pique plus.
-	if (Hit.Normal.Z > 0.5f)
+	// Surface plutôt horizontale : le sol ou le plafond de la zone.
+	if (FMath::Abs(Hit.Normal.Z) > 0.5f)
 	{
-		const FRotator Current = Orientation.Rotator();
-		Orientation = FRotator(FMath::Max(Current.Pitch, Settings.GroundBouncePitch), Current.Yaw, 0.f).Quaternion();
-		SteerCursor.Y = FMath::Max(SteerCursor.Y, 0.f);
-		GetOwner()->SetActorRotation(Orientation);
+		BounceOffFloor(Hit.Normal.Z > 0.f, bReversing);
 		return;
 	}
 
-	// Contre le plafond de la zone : le nez redescend.
-	if (Hit.Normal.Z < -0.5f)
+	// Mur touché en marche arrière : l'avion est repoussé vers l'avant, sans changer de cap.
+	if (bReversing)
 	{
-		const FRotator Current = Orientation.Rotator();
-		Orientation = FRotator(FMath::Min(Current.Pitch, -Settings.GroundBouncePitch), Current.Yaw, Current.Roll).Quaternion();
-		SteerCursor.Y = FMath::Min(SteerCursor.Y, 0.f);
-		GetOwner()->SetActorRotation(Orientation);
+		Speed = Frontal > Settings.WallBounceMinFrontal ? -Speed : Speed;
 		return;
 	}
 
@@ -469,4 +487,22 @@ void UIkkiFlightComponent::HandleImpact(const FHitResult& Hit)
 		SteerCursor.X = 0.f;
 		GetOwner()->SetActorRotation(Orientation);
 	}
+}
+
+void UIkkiFlightComponent::BounceOffFloor(bool bGround, bool bReversing)
+{
+	const FRotator Current = Orientation.Rotator();
+	const float NewRoll = bGround ? 0.f : Current.Roll; // Au sol, l'avion se remet aussi à plat.
+	// En avant, s'éloigner du sol = nez en haut ; en arrière, c'est l'inverse. Le curseur ne ramène plus vers l'obstacle.
+	if (bGround != bReversing)
+	{
+		Orientation = FRotator(FMath::Max(Current.Pitch, Settings.GroundBouncePitch), Current.Yaw, NewRoll).Quaternion();
+		SteerCursor.Y = FMath::Max(SteerCursor.Y, 0.f);
+	}
+	else
+	{
+		Orientation = FRotator(FMath::Min(Current.Pitch, -Settings.GroundBouncePitch), Current.Yaw, NewRoll).Quaternion();
+		SteerCursor.Y = FMath::Min(SteerCursor.Y, 0.f);
+	}
+	GetOwner()->SetActorRotation(Orientation);
 }

@@ -86,12 +86,12 @@ void AIkkiHUD::DrawSpeedPanel(const APawn& ViewedPawn, const UIkkiFlightComponen
 	Paint.Panel(Corner, FlightPanelSize, IkkiUiStyle::Line());
 
 	// Vitesse en grand, et le bonus de rase-mottes à côté.
-	const FString Speed = FString::FromInt(FMath::RoundToInt(Flight.GetSpeed() * 0.036f));
+	const FString Speed = FString::FromInt(FMath::RoundToInt(FMath::Abs(Flight.GetSpeed()) * 0.036f));
 	Paint.Text(Speed, FVector2D(Left, Corner.Y + 6.f), IkkiUiStyle::TitleFont(), IkkiUiStyle::Text());
 	const float UnitLeft = Left + Paint.Measure(Speed, IkkiUiStyle::TitleFont()).X + 8.f;
 	Paint.Text(TEXT("km/h"), FVector2D(UnitLeft, Corner.Y + 32.f), IkkiUiStyle::SmallFont(), IkkiUiStyle::TextDim());
 	const UIkkiGroundSkimComponent* Skim = ViewedPawn.FindComponentByClass<UIkkiGroundSkimComponent>();
-	const int32 SkimBonus = Skim && !UIkkiLandingComponent::IsLanding(&ViewedPawn) ? FMath::RoundToInt(Skim->GetSpeedBonus() * 0.036f) : 0;
+	const int32 SkimBonus = Skim && Flight.GetSpeed() >= 0.f && !UIkkiLandingComponent::IsLanding(&ViewedPawn) ? FMath::RoundToInt(Skim->GetSpeedBonus() * 0.036f) : 0;
 	if (SkimBonus > 0)
 	{
 		Paint.Text(FString::Printf(TEXT("+%d rase-mottes"), SkimBonus), FVector2D(UnitLeft, Corner.Y + 13.f), IkkiUiStyle::SmallFont(), IkkiHudColors::Yellow);
@@ -108,7 +108,7 @@ void AIkkiHUD::DrawSpeedPanel(const APawn& ViewedPawn, const UIkkiFlightComponen
 		Paint.Rect(FVector2D(Left + Notch * (NotchWidth + 6.f), Corner.Y + 76.f), FVector2D(NotchWidth, 8.f),
 			Notch <= Throttle ? IkkiUiStyle::Line() : IkkiUiStyle::Card().CopyWithNewOpacity(0.7f));
 	}
-	Paint.Text(ThrottleNames[Throttle], FVector2D(Right, Corner.Y + 69.f), IkkiUiStyle::SmallFont(), IkkiUiStyle::Text(), 1.f);
+	Paint.Text(Flight.GetSpeed() < 0.f ? TEXT("arri\u00E8re") : ThrottleNames[Throttle], FVector2D(Right, Corner.Y + 69.f), IkkiUiStyle::SmallFont(), IkkiUiStyle::Text(), 1.f);
 
 	constexpr float CooldownWidth = 168.f;
 	const float AmmoTop = Corner.Y + 150.f;

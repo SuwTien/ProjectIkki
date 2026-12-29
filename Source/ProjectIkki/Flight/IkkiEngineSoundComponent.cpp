@@ -36,7 +36,7 @@ void UIkkiEngineSoundComponent::CreateSounds()
 float UIkkiEngineSoundComponent::GetRegime() const
 {
 	const FIkkiFlightSettings& Speeds = Flight->Settings;
-	const float Offset = Flight->GetSpeed() - Speeds.NormalSpeed;
+	const float Offset = FMath::Abs(Flight->GetSpeed()) - Speeds.NormalSpeed;
 	const float Range = Offset >= 0.f ? Speeds.FastSpeed - Speeds.NormalSpeed : Speeds.NormalSpeed - Speeds.SlowSpeed;
 	return FMath::Clamp(Offset / FMath::Max(Range, 1.f), -1.f, 1.f);
 }

@@ -743,4 +743,9 @@
 - Demandé par Ced (13h45) : Réparation rend de la vie, Soin rend du bouclier (les noms étaient inversés dans la liste du 28/12), et chacun a une version pour toute la formation. Les soins individuels se lancent sur n'importe quel avion cliqué à l'écran, sur un nom de la formation à gauche, ou sur soi avec la touche à gauche du 1.
 - Ced (13h46) : recharge de 0,2 s pour les soins individuels, 2 s pour ceux de groupe.
 - Les identifiants du tableau n'ont pas changé (`SOIN` = Réparation, `REPARATION_BOUCLIER` = Soin) : un rang déjà acheté reste acheté.
+- Compilé sans erreur sur le PC de Ced, pas encore essayé en jeu.
 - Choix de Claude, provisoires : les soins de groupe partent tout de suite avec leur touche, soignent aussi celui qui lance, et marchent à toute distance sur la map ; seul, ils ne soignent que soi. Points rendus et Flux du tableau inchangés (80 à 250 pour 30 de Flux ; en groupe 50 à 150 pour 50). Le bonus de soin de l'avion compte aussi pour le bouclier.
+
+## Étape 43 : marche arrière du Support (29/12/2026, à tester par Ced)
+- Demandé par Ced (13h48) : la compétence s'active et se désactive avec sa touche. Active, S fait reculer à la vitesse normale du moteur ; sans S, l'avion avance à la vitesse normale. Le boost fait avancer même avec S maintenu.
+- Choix de Claude, provisoires : Z reste la vitesse rapide ; 8 de Flux par seconde au premier rang, 4 au dernier, sans recharge ; environ 1,2 s pour passer de l'avant à l'arrière (`ReverseAcceleration`) ; pas de bonus de rase-mottes en reculant ; un mur touché en reculant repousse l'avion vers l'avant.
