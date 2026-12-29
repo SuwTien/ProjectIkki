@@ -3,6 +3,7 @@
 
 #include "Characters/IkkiPlaceMemory.h"
 #include "Engine/GameInstance.h"
+#include "Flight/IkkiLandingComponent.h"
 #include "Kismet/KismetSystemLibrary.h"
 #include "Network/IkkiWarpComponent.h"
 #include "Inventory/IkkiInventory.h"
@@ -153,6 +154,10 @@ void AIkkiPlayerController::OnInteract()
 	{
 		CloseWindow();
 	}
+	else if (UIkkiLandingComponent::IsOnPad(GetPawn()))
+	{
+		OpenSupplyWindow();
+	}
 	else
 	{
 		OpenAimedShop();
@@ -191,6 +196,34 @@ void AIkkiPlayerController::OfferSupplies()
 	{
 		return;
 	}
+	OpenSupplyWindow();
+}
+
+void AIkkiPlayerController::OnLand()
+{
+	UIkkiLandingComponent* Landing = GetPawnComponent<UIkkiLandingComponent>();
+	if (!Landing || HasQuestion())
+	{
+		return;
+	}
+	if (Landing->IsActive())
+	{
+		CloseWindow(); // On décolle : plus de rachat ni de changement de pièces.
+	}
+	Landing->OnLandedOnPad.BindUObject(this, &AIkkiPlayerController::OfferPadSupplies);
+	Landing->Toggle();
+}
+
+void AIkkiPlayerController::OfferPadSupplies()
+{
+	if (!IsWindowOpen() && GetGameInstance()->GetSubsystem<UIkkiAircraftCondition>()->NeedsSupply())
+	{
+		OpenSupplyWindow();
+	}
+}
+
+void AIkkiPlayerController::OpenSupplyWindow()
+{
 	const FIkkiTownShop* Shop = IkkiShops::GetAll().FindByPredicate([](const FIkkiTownShop& Other) { return Other.Kind == EIkkiShopKind::Supply; });
 	AircraftContent.Reset();
 	OpenWindow([this, Shop]() -> TSharedRef<SWidget>

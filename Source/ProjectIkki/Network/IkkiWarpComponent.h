@@ -43,6 +43,9 @@ public:
 	UFUNCTION(Client, Reliable)
 	void ClientShowMessage(const FString& Text, float Duration);
 
+	/** Message au joueur qui pilote cet avion ou ce personnage ; sans effet s'il n'y en a pas. */
+	static void ShowMessageTo(const APawn* Pawn, const FString& Text, float Duration);
+
 protected:
 	virtual void BeginPlay() override;
 

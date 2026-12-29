@@ -35,7 +35,14 @@ private:
 	/** Pilote : note l'état actuel. */
 	void Record();
 	/** Pilote : remonte chaque arme au moins à cette part. */
-	void EnsureAmmo(float MinRatio);
+	void EnsureAmmo(float MinCannon, float MinMissile);
+
+	/** Pilote : rachat sur un pad, à mettre dans l'avion. */
+	void ApplyPurchase();
+
+	/** Serveur : rachat ; refusé si l'avion n'est pas sur un pad. Ne fait que remonter. */
+	UFUNCTION(Server, Reliable)
+	void ServerResupply(float HealthRatio, float ShieldRatio, float FluxRatio);
 
 	UFUNCTION(Server, Reliable)
 	void ServerRestore(float HealthRatio, float ShieldRatio, float FluxRatio);
@@ -46,6 +53,9 @@ private:
 
 	bool bSent = false;
 	bool bWasDead = false;
+	/** Pilote : jusqu'à cette heure, vie, bouclier et Flux rachetés attendent la réponse du serveur et ne sont pas notés. */
+	double VitalsHeldUntil = 0.0;
+	FDelegateHandle BoughtHandle;
 	float TimeToSave = 0.f;
 	float TimeToRegenerate = 0.f;
 };

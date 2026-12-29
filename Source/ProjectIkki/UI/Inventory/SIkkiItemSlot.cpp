@@ -173,7 +173,7 @@ TOptional<FIkkiInfoCard> SIkkiItemSlot::MakeInfo() const
 	}
 	else if (bPart && FitsAircraft(*Item))
 	{
-		Info.Notes.Add({ bCanEquip ? TEXT("Double-clic : monter cette pi\u00E8ce") : TEXT("\u00C0 monter en ville") });
+		Info.Notes.Add({ bCanEquip ? TEXT("Double-clic : monter cette pi\u00E8ce") : TEXT("\u00C0 monter en ville ou sur un pad") });
 	}
 	if (bAllowSell && !SlotRef.IsEquipment())
 	{

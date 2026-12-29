@@ -18,6 +18,7 @@ class UIkkiGroundSkimComponent;
 class UIkkiMissileLauncherComponent;
 class UIkkiHorizonComponent;
 class UIkkiHullComponent;
+class UIkkiLandingComponent;
 class UIkkiRecoveryComponent;
 class UIkkiRollComponent;
 class UIkkiBombingComponent;
@@ -99,6 +100,10 @@ private:
 	/** Volte-face et saut arrière (compétences). */
 	UPROPERTY(VisibleAnywhere, Category = "Ikki")
 	TObjectPtr<UIkkiManeuverComponent> Maneuver;
+
+	/** Se poser sur un pad (ou partout, pour le Tank) et redécoller. */
+	UPROPERTY(VisibleAnywhere, Category = "Ikki")
+	TObjectPtr<UIkkiLandingComponent> Landing;
 
 	UPROPERTY(VisibleAnywhere, Category = "Ikki")
 	TObjectPtr<UIkkiBombingComponent> Bombing;

@@ -111,6 +111,7 @@ UIkkiAircraftCondition::EBuyResult UIkkiAircraftCondition::Buy(EIkkiSupply Suppl
 {
 	const EBuyResult Result = Fill(Supply);
 	Save();
+	OnBought.Broadcast();
 	return Result;
 }
 
@@ -129,6 +130,7 @@ UIkkiAircraftCondition::EBuyResult UIkkiAircraftCondition::BuyAll()
 		}
 	}
 	Save();
+	OnBought.Broadcast();
 	if (!bMissing)
 	{
 		return EBuyResult::Filled;

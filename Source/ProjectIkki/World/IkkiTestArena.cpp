@@ -1,6 +1,7 @@
 #include "World/IkkiTestArena.h"
 
 #include "Mobs/IkkiMobCatalog.h"
+#include "World/IkkiLandingPad.h"
 #include "World/IkkiRaceCourse.h"
 #include "World/IkkiTerrainComponent.h"
 #include "World/IkkiTrainingTarget.h"
@@ -55,6 +56,7 @@ void AIkkiTestArena::BeginPlay()
 	IkkiZoneLighting::Apply(GetWorld(), Zone);
 	SpawnTrainingTargets();
 	SpawnPortals();
+	SpawnPads();
 	GetWorld()->SpawnActor<AIkkiRaceCourse>();
 	if (HasAuthority())
 	{
@@ -129,6 +131,29 @@ void AIkkiTestArena::SpawnPortals()
 		AIkkiWarpPortal* Portal = GetWorld()->SpawnActorDeferred<AIkkiWarpPortal>(AIkkiWarpPortal::StaticClass(), Transform);
 		Portal->SetDestination(Spot.Destination);
 		Portal->FinishSpawning(Transform);
+	}
+}
+
+void AIkkiTestArena::SpawnPads()
+{
+	for (const FIkkiPadSpot& Spot : IkkiZones::GetPads(ZoneIndex))
+	{
+		const float Radius = FVector2D(AIkkiLandingPad::HalfLength, AIkkiLandingPad::HalfWidth).Size();
+		const float Top = Terrain->GetMaxHeightAround(Spot.Position.X, Spot.Position.Y, Radius) + PadClearance;
+		const FTransform Transform(FRotator(0.f, Spot.Yaw, 0.f), FVector(Spot.Position.X, Spot.Position.Y, Top));
+
+		// Le bloc descend jusque sous le sol, même au coin le plus bas.
+		float Lowest = Top;
+		for (const FVector2D& Corner : { FVector2D(1.f, 1.f), FVector2D(1.f, -1.f), FVector2D(-1.f, 1.f), FVector2D(-1.f, -1.f) })
+		{
+			const FVector Foot = Transform.TransformPosition(FVector(Corner.X * AIkkiLandingPad::HalfLength, Corner.Y * AIkkiLandingPad::HalfWidth, 0.f));
+			Lowest = FMath::Min(Lowest, Terrain->GetHeightAt(Foot.X, Foot.Y));
+		}
+		RemovePillarsNear(Transform.GetLocation(), Radius * 2.f);
+
+		AIkkiLandingPad* Pad = GetWorld()->SpawnActorDeferred<AIkkiLandingPad>(AIkkiLandingPad::StaticClass(), Transform);
+		Pad->SetDepth(Top - Lowest + PadClearance);
+		Pad->FinishSpawning(Transform);
 	}
 }
 

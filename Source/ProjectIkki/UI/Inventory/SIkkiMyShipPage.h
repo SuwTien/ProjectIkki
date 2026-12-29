@@ -17,7 +17,7 @@ class PROJECTIKKI_API SIkkiMyShipPage : public SCompoundWidget
 public:
 	SLATE_BEGIN_ARGS(SIkkiMyShipPage) : _GameInstance(nullptr), _CanEquip(false) {}
 		SLATE_ARGUMENT(UGameInstance*, GameInstance)
-		/** Vrai en ville ; en vol on regarde et on range le sac, sans toucher aux pièces de l'avion. */
+		/** Vrai en ville et sur un pad ; en vol on regarde et on range le sac, sans toucher aux pièces de l'avion. */
 		SLATE_ARGUMENT(bool, CanEquip)
 	SLATE_END_ARGS()
 

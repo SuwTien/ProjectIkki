@@ -76,6 +76,8 @@ private:
 	void OnBoostPressed();
 	void OnBoostReleased();
 
+	/** C : se poser ou décoller. */
+	void OnLand();
 	void OnToggleHorizon();
 	void OnRelevelPressed();
 	void OnRelevelReleased();
@@ -100,7 +102,7 @@ private:
 	void OnSkillWindow();
 	void OnFormation();
 	void OnFormationFlight();
-	/** E : ouvre la boutique visée, ou ferme la fenêtre ouverte. */
+	/** E : ouvre la boutique visée (ou le rachat, posé sur un pad), ou ferme la fenêtre ouverte. */
 	void OnInteract();
 	/** Touche 1 à 0 : la case de la barre qui correspond à l'action. */
 	void OnSkillSlot(const FInputActionInstance& Instance);
@@ -119,6 +121,9 @@ private:
 
 	/** À l'arrivée en ville : propose de ravitailler l'avion s'il lui manque quelque chose. */
 	void OfferSupplies();
+	/** Posé sur un pad : la même fenêtre qu'en ville, s'il manque quelque chose. */
+	void OfferPadSupplies();
+	void OpenSupplyWindow();
 	FTimerHandle ArrivalTimer;
 
 	/** Réponse attendue par la question ouverte (vide sinon). */

@@ -34,6 +34,7 @@ namespace
 			{ &UIkkiInputSetup::StrafeLeft, TEXT("IA_StrafeLeft"), EInputActionValueType::Boolean, EKeys::Q, TEXT("Glisser \u00E0 gauche (double appui : tonneau)") },
 			{ &UIkkiInputSetup::StrafeRight, TEXT("IA_StrafeRight"), EInputActionValueType::Boolean, EKeys::D, TEXT("Glisser \u00E0 droite (double appui : tonneau)") },
 			{ &UIkkiInputSetup::Boost, TEXT("IA_Boost"), EInputActionValueType::Boolean, EKeys::SpaceBar, TEXT("Boost") },
+			{ &UIkkiInputSetup::Land, TEXT("IA_Land"), EInputActionValueType::Boolean, EKeys::C, TEXT("Se poser (pad, ou partout en Tank), d\u00E9coller") },
 			{ &UIkkiInputSetup::ToggleHorizon, TEXT("IA_ToggleHorizon"), EInputActionValueType::Boolean, EKeys::X, TEXT("Horizon auto / mode libre") },
 			{ &UIkkiInputSetup::Relevel, TEXT("IA_Relevel"), EInputActionValueType::Boolean, EKeys::R, TEXT("Vue arri\u00E8re, remise \u00E0 plat") },
 			{ &UIkkiInputSetup::Zoom, TEXT("IA_Zoom"), EInputActionValueType::Axis1D, EKeys::MouseWheelAxis, TEXT("Zoom (pendant la vue arri\u00E8re)") },
@@ -44,7 +45,7 @@ namespace
 			{ &UIkkiInputSetup::SkillWindow, TEXT("IA_SkillWindow"), EInputActionValueType::Boolean, EKeys::K, TEXT("Comp\u00E9tences") },
 			{ &UIkkiInputSetup::Formation, TEXT("IA_Formation"), EInputActionValueType::Boolean, EKeys::F, TEXT("Formation") },
 			{ &UIkkiInputSetup::FormationFlight, TEXT("IA_FormationFlight"), EInputActionValueType::Boolean, EKeys::G, TEXT("S'accrocher au chef de la formation, ou se d\u00E9crocher") },
-			{ &UIkkiInputSetup::Interact, TEXT("IA_Interact"), EInputActionValueType::Boolean, EKeys::E, TEXT("Ouvrir une boutique, en ville (ou clic gauche)") },
+			{ &UIkkiInputSetup::Interact, TEXT("IA_Interact"), EInputActionValueType::Boolean, EKeys::E, TEXT("Ouvrir une boutique en ville (ou clic gauche), ravitailler sur un pad") },
 			{ &UIkkiInputSetup::Menu, TEXT("IA_Menu"), EInputActionValueType::Boolean, EKeys::Escape, TEXT("Menu, ou fermer la fen\u00EAtre") },
 		};
 		return Rows;

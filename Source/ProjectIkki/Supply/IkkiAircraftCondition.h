@@ -35,6 +35,9 @@ public:
 	int32 GetPrice(EIkkiSupply Supply) const;
 	int32 GetTotalPrice() const;
 
+	/** Après chaque achat : l'avion posé sur un pad reprend tout de suite cet état (UIkkiConditionComponent). */
+	FSimpleMulticastDelegate OnBought;
+
 	enum class EBuyResult : uint8 { Filled, PartlyFilled, NoCredits };
 
 	/** Refait le plein, ou ce que les crédits permettent. */

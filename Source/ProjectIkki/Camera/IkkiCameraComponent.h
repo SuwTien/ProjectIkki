@@ -43,6 +43,9 @@ public:
 	/** Saut arrière : la caméra colle à l'avion, sans retard de position. */
 	void SetTightFollow(bool bTight) { bTightFollow = bTight; }
 
+	/** Avion posé ou qui se pose : la caméra se rapproche au lieu de passer sous le sol. */
+	void SetGroundView(bool bActive);
+
 	/** Molette, utilisée seulement pendant la vue arrière : positif = rapprocher. */
 	void AddZoomInput(float WheelDelta);
 

@@ -10,6 +10,7 @@
 #include "Flight/IkkiGroundSkimComponent.h"
 #include "Combat/IkkiTurretComponent.h"
 #include "Flight/IkkiHorizonComponent.h"
+#include "Flight/IkkiLandingComponent.h"
 #include "Flight/IkkiRollComponent.h"
 #include "Formation/IkkiFormationFlightComponent.h"
 #include "GameFramework/Pawn.h"
@@ -90,7 +91,7 @@ void AIkkiHUD::DrawSpeedPanel(const APawn& ViewedPawn, const UIkkiFlightComponen
 	const float UnitLeft = Left + Paint.Measure(Speed, IkkiUiStyle::TitleFont()).X + 8.f;
 	Paint.Text(TEXT("km/h"), FVector2D(UnitLeft, Corner.Y + 32.f), IkkiUiStyle::SmallFont(), IkkiUiStyle::TextDim());
 	const UIkkiGroundSkimComponent* Skim = ViewedPawn.FindComponentByClass<UIkkiGroundSkimComponent>();
-	const int32 SkimBonus = Skim ? FMath::RoundToInt(Skim->GetSpeedBonus() * 0.036f) : 0;
+	const int32 SkimBonus = Skim && !UIkkiLandingComponent::IsLanding(&ViewedPawn) ? FMath::RoundToInt(Skim->GetSpeedBonus() * 0.036f) : 0;
 	if (SkimBonus > 0)
 	{
 		Paint.Text(FString::Printf(TEXT("+%d rase-mottes"), SkimBonus), FVector2D(UnitLeft, Corner.Y + 13.f), IkkiUiStyle::SmallFont(), IkkiHudColors::Yellow);

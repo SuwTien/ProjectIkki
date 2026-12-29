@@ -4,6 +4,7 @@
 #include "Engine/GameViewportClient.h"
 #include "Engine/World.h"
 #include "GameFramework/GameModeBase.h"
+#include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "Kismet/GameplayStatics.h"
 #include "Network/IkkiWarpVoteComponent.h"
@@ -112,6 +113,15 @@ void UIkkiWarpComponent::ClientEndVote_Implementation(const FString& Reason, flo
 		Controller->CancelQuestion();
 	}
 	ClientShowMessage_Implementation(Reason, Duration);
+}
+
+void UIkkiWarpComponent::ShowMessageTo(const APawn* Pawn, const FString& Text, float Duration)
+{
+	const AController* Controller = Pawn ? Pawn->GetController() : nullptr;
+	if (UIkkiWarpComponent* Messages = Controller ? Controller->FindComponentByClass<UIkkiWarpComponent>() : nullptr)
+	{
+		Messages->ClientShowMessage(Text, Duration);
+	}
 }
 
 void UIkkiWarpComponent::ClientShowMessage_Implementation(const FString& Text, float Duration)

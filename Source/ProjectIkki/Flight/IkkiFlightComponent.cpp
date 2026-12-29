@@ -8,6 +8,7 @@
 #include "Flight/IkkiBoostComponent.h"
 #include "Flight/IkkiGroundSkimComponent.h"
 #include "Flight/IkkiHorizonComponent.h"
+#include "Flight/IkkiLandingComponent.h"
 #include "Flight/IkkiManeuverComponent.h"
 #include "Flight/IkkiRollComponent.h"
 #include "Flight/IkkiStrafeComponent.h"
@@ -70,6 +71,10 @@ void UIkkiFlightComponent::ResetState(const FVector& Location, float NewYaw)
 	{
 		FormationComponent->Stop();
 	}
+	if (UIkkiLandingComponent* LandingComponent = Landing.Get())
+	{
+		LandingComponent->Cancel();
+	}
 	SetFollowing(false);
 
 	GetOwner()->SetActorLocationAndRotation(Location, Orientation);
@@ -92,6 +97,7 @@ void UIkkiFlightComponent::BeginPlay()
 	GroundSkim = GetOwner()->FindComponentByClass<UIkkiGroundSkimComponent>();
 	Maneuver = GetOwner()->FindComponentByClass<UIkkiManeuverComponent>();
 	Turret = GetOwner()->FindComponentByClass<UIkkiTurretComponent>();
+	Landing = GetOwner()->FindComponentByClass<UIkkiLandingComponent>();
 	FormationFlight = GetOwner()->FindComponentByClass<UIkkiFormationFlightComponent>();
 	CameraControl = GetOwner()->FindComponentByClass<UIkkiCameraComponent>();
 
@@ -112,6 +118,14 @@ void UIkkiFlightComponent::TickComponent(float DeltaTime, ELevelTick TickType, F
 	// L'avion d'un autre joueur ne vole pas ici : il suit les positions reçues (UIkkiNetSyncComponent).
 	if (!IkkiNet::IsLocallySimulated(GetOwner()))
 	{
+		return;
+	}
+
+	// Avant la tourelle : posé, le mode tourelle garde l'avion au sol.
+	if (Landing.IsValid() && Landing->IsActive())
+	{
+		SetFollowing(false);
+		FollowLanding(DeltaTime);
 		return;
 	}
 
@@ -301,6 +315,19 @@ void UIkkiFlightComponent::FollowFormation(const FIkkiFormationStep& Step, float
 		const FIkkiFormationFlightSettings& Limits = FormationFlight->Settings;
 		Camera->SetAimOffset(true, FVector2D(Aim.X * Limits.MaxAimYaw, (Settings.bInvertPitch ? -Aim.Y : Aim.Y) * Limits.MaxAimPitch));
 	}
+}
+
+void UIkkiFlightComponent::FollowLanding(float DeltaTime)
+{
+	SteerCursor = FVector2D::ZeroVector; // En repartant, l'avion va tout droit.
+	const FIkkiLandingStep Step = Landing->Advance(DeltaTime);
+	Orientation = Step.Rotation;
+	Speed = Step.Speed;
+	Bank = FMath::FInterpTo(Bank, 0.f, DeltaTime, Settings.BankInterpSpeed);
+	VisualPitch = FMath::FInterpTo(VisualPitch, 0.f, DeltaTime, Settings.BankInterpSpeed);
+	ApplyRotation();
+	// Sans test de collision : la sphère de l'avion, plus grosse que lui, toucherait le sol. L'atterrissage teste lui-même les obstacles.
+	GetOwner()->SetActorLocation(Step.Location);
 }
 
 void UIkkiFlightComponent::Hover(float DeltaTime)

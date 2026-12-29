@@ -80,6 +80,14 @@ void UIkkiCameraComponent::SetFreeView(bool bActive, const FRotator& WorldRotati
 	TargetPitch = bLookBackHeld ? CurrentPitch : 0.f;
 }
 
+void UIkkiCameraComponent::SetGroundView(bool bActive)
+{
+	if (USpringArmComponent* SpringArm = Arm.Get())
+	{
+		SpringArm->bDoCollisionTest = bActive;
+	}
+}
+
 FRotator UIkkiCameraComponent::GetViewRotation() const
 {
 	return Arm.IsValid() ? Arm->GetSocketRotation(USpringArmComponent::SocketName) : GetOwner()->GetActorRotation();

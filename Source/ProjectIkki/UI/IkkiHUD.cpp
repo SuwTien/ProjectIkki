@@ -15,6 +15,7 @@
 #include "Flight/IkkiFlightComponent.h"
 #include "Flight/IkkiGroundSkimComponent.h"
 #include "Flight/IkkiHorizonComponent.h"
+#include "Flight/IkkiLandingComponent.h"
 #include "Flight/IkkiRollComponent.h"
 #include "Core/IkkiPlayerState.h"
 #include "GameFramework/Pawn.h"
@@ -72,7 +73,7 @@ void AIkkiHUD::DrawSteerCircle(const UIkkiFlightComponent& Flight)
 {
 	DrawCircle(ScreenCenter, SteerRadius, IkkiUiStyle::Line().CopyWithNewOpacity(0.35f));
 
-	if (UIkkiTurretComponent::IsTurretOn(Flight.GetOwner()))
+	if (UIkkiTurretComponent::IsTurretOn(Flight.GetOwner()) || UIkkiLandingComponent::IsLanding(Flight.GetOwner()))
 	{
 		return; // La souris tourne la vue : pas de curseur.
 	}

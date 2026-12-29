@@ -12,6 +12,8 @@ namespace
 {
 	/** Couleur de base des matériaux glTF importés : multiplie la texture. */
 	const FName HullTintParameter(TEXT("BaseColorFactor"));
+	/** Au moins ça : un modèle centré trop bas ne doit pas entrer dans le sol. En cm. */
+	constexpr float HullMinBellyDepth = 40.f;
 }
 
 UIkkiHullComponent::UIkkiHullComponent()
@@ -43,6 +45,13 @@ void UIkkiHullComponent::SetHull(FName HullId, const FLinearColor& Tint)
 	}
 	UE_LOG(LogIkkiHull, Log, TEXT("Coque %s : %s"), *HullId.ToString(), Model ? *Model->GetPathName() : TEXT("silhouette en blocs"));
 	RefreshPlaceholder();
+}
+
+float UIkkiHullComponent::GetBellyDepth() const
+{
+	const UStaticMesh* Model = GetStaticMesh();
+	const float Depth = Model ? static_cast<float>(-Model->GetBoundingBox().Min.Z * GetRelativeScale3D().Z) : 0.f;
+	return FMath::Max(Depth, HullMinBellyDepth);
 }
 
 void UIkkiHullComponent::ApplyTint(const FLinearColor& Tint)

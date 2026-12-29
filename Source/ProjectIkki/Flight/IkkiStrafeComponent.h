@@ -25,6 +25,9 @@ public:
 	/** -1 = gauche (Q), 0 = rien, 1 = droite (D). */
 	void SetStrafeInput(float Direction);
 
+	/** Touche tenue : -1 = gauche, 0 = rien, 1 = droite (le Tank au sol s'en sert aussi). */
+	float GetInput() const { return Input; }
+
 	/** Vitesse latérale actuelle, en cm/s (positive = vers la droite de l'avion). */
 	float GetLateralSpeed() const { return LateralSpeed; }
 

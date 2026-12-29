@@ -50,6 +50,10 @@ public:
 	UPROPERTY()
 	TObjectPtr<UInputAction> Boost;
 
+	/** C : se poser, décoller. */
+	UPROPERTY()
+	TObjectPtr<UInputAction> Land;
+
 	/** X : horizon automatique / mode libre. */
 	UPROPERTY()
 	TObjectPtr<UInputAction> ToggleHorizon;

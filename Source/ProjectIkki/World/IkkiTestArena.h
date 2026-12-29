@@ -49,6 +49,8 @@ private:
 	FVector GetPortalLocation(const FIkkiPortalSpot& Spot) const;
 	void SpawnTrainingTargets();
 	void SpawnPortals();
+	/** Pads d'atterrissage (Data/Pads.csv), posés sur le relief. */
+	void SpawnPads();
 	/** Serveur seulement : les mobs sont recopiés aux joueurs. */
 	void SpawnMobs();
 	/** Serveur : un groupe de mobs autour d'un point au hasard. */
@@ -68,6 +70,10 @@ private:
 	/** Hauteur libre sous un portail, au-dessus du plus haut relief proche, en cm. */
 	UPROPERTY(EditAnywhere, Category = "Ikki")
 	float PortalClearance = 3000.f;
+
+	/** Hauteur du dessus d'un pad au-dessus du plus haut relief sous lui, en cm. */
+	UPROPERTY(EditAnywhere, Category = "Ikki")
+	float PadClearance = 500.f;
 
 	/** Distance entre le portail du retour et l'avion qui arrive par lui, en cm. */
 	UPROPERTY(EditAnywhere, Category = "Ikki")

@@ -81,6 +81,15 @@ struct PROJECTIKKI_API FIkkiZoneSettings
 	bool bOpenFromStart = false;
 };
 
+/** Un pad d'atterrissage d'une zone (Data/Pads.csv). */
+struct FIkkiPadSpot
+{
+	/** Position au sol, en cm, depuis le centre de la zone. */
+	FVector2D Position = FVector2D::ZeroVector;
+	/** Cap de sa longueur, en degrés. */
+	float Yaw = 0.f;
+};
+
 /** Un portail d'une zone (Data/Portails.csv) : sa place et où il mène. */
 USTRUCT(BlueprintType)
 struct PROJECTIKKI_API FIkkiPortalSpot

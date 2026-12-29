@@ -20,6 +20,7 @@
 #include "Skills/IkkiSkillOwnership.h"
 #include "Supply/IkkiSupplyRules.h"
 #include "UI/NameTags/IkkiNameTagComponent.h"
+#include "World/IkkiLandingPad.h"
 
 namespace
 {
@@ -154,9 +155,11 @@ void UIkkiLoadoutComponent::ServerSetLoadout_Implementation(const FIkkiLoadout& 
 	{
 		return;
 	}
-	// En vol, l'avion et ses pièces restent ceux du départ : on ne les change qu'en ville. Niveau, points et compétences suivent.
+	// En vol, l'avion et ses pièces restent ceux du départ. Posé sur un pad, les pièces changent, jamais le vaisseau (Ced).
+	// Niveau, points et compétences suivent toujours.
 	FIkkiLoadout Allowed = Requested;
-	if (!Loadout.GetShipId().IsNone())
+	const bool bSameShip = Requested.GetShipId() == Loadout.GetShipId();
+	if (!Loadout.GetShipId().IsNone() && !(bSameShip && AIkkiLandingPad::IsParkedOnPad(*GetOwner())))
 	{
 		Allowed.Equipped = Loadout.Equipped;
 	}

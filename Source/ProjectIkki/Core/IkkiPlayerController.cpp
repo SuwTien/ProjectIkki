@@ -16,6 +16,7 @@
 #include "Flight/IkkiBoostComponent.h"
 #include "Flight/IkkiFlightComponent.h"
 #include "Flight/IkkiHorizonComponent.h"
+#include "Flight/IkkiLandingComponent.h"
 #include "Flight/IkkiRollComponent.h"
 #include "Flight/IkkiStrafeComponent.h"
 #include "Formation/IkkiFormationComponent.h"
@@ -138,6 +139,7 @@ void AIkkiPlayerController::SetupInputComponent()
 	Input->BindAction(InputSetup->StrafeRight, ETriggerEvent::Completed, this, &AIkkiPlayerController::OnStrafeRightReleased);
 	Input->BindAction(InputSetup->Boost, ETriggerEvent::Started, this, &AIkkiPlayerController::OnBoostPressed);
 	Input->BindAction(InputSetup->Boost, ETriggerEvent::Completed, this, &AIkkiPlayerController::OnBoostReleased);
+	Input->BindAction(InputSetup->Land, ETriggerEvent::Started, this, &AIkkiPlayerController::OnLand);
 	Input->BindAction(InputSetup->ToggleHorizon, ETriggerEvent::Started, this, &AIkkiPlayerController::OnToggleHorizon);
 	Input->BindAction(InputSetup->Relevel, ETriggerEvent::Started, this, &AIkkiPlayerController::OnRelevelPressed);
 	Input->BindAction(InputSetup->Relevel, ETriggerEvent::Completed, this, &AIkkiPlayerController::OnRelevelReleased);
@@ -189,6 +191,17 @@ void AIkkiPlayerController::OnSteer(const FInputActionValue& Value)
 	if (CameraControl && CameraControl->IsLookBackHeld())
 	{
 		CameraControl->AddOrbitInput(Value.Get<FVector2D>());
+		return;
+	}
+
+	// Posé, ou en train de se poser : la souris tourne le Tank ou la vue.
+	UIkkiLandingComponent* Landing = GetPawnComponent<UIkkiLandingComponent>();
+	if (Landing && Landing->IsActive())
+	{
+		if (!IsWindowOpen() && !SkillTargeting->IsChoosing())
+		{
+			Landing->AddLookInput(Value.Get<FVector2D>() * MouseSensitivity);
+		}
 		return;
 	}
 

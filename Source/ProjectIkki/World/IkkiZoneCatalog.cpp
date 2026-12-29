@@ -19,6 +19,9 @@ namespace
 	/** Portails.csv : Zone;Vers;X;Y (Zone et Vers = numéro de zone ou VILLE, Vers = aussi ACCUEIL ; X et Y en mètres depuis le centre). */
 	enum EPortalColumn : int32 { PortalColZone, PortalColTo, PortalColX, PortalColY, PortalColumnCount };
 
+	/** Pads.csv : Zone;X;Y;Cap (X et Y en mètres depuis le centre, Cap en degrés). */
+	enum EPadColumn : int32 { PadColZone, PadColX, PadColY, PadColYaw, PadColumnCount };
+
 	constexpr float ZoneMetersToCm = 100.f;
 
 	FLinearColor ParseZoneColor(const FString& Hex)
@@ -37,6 +40,7 @@ namespace
 		TArray<FIkkiZoneSettings> Zones;
 		TArray<TArray<FIkkiPortalSpot>> Portals;
 		TArray<FIkkiPortalSpot> TownPortals;
+		TArray<TArray<FIkkiPadSpot>> Pads;
 	};
 
 	/** Case Zone ou Vers de Portails.csv : numéro à partir de 1, VILLE ou ACCUEIL. */
@@ -120,6 +124,23 @@ namespace
 		}
 	}
 
+	void ReadPads(FIkkiZoneTables& Tables)
+	{
+		Tables.Pads.SetNum(Tables.Zones.Num());
+		TArray<TArray<FString>> Rows;
+		IkkiCsv::ReadRows(IkkiCsv::GetDataPath(TEXT("Pads.csv")), Rows);
+		for (const TArray<FString>& Fields : Rows)
+		{
+			const int32 Zone = Fields.Num() >= PadColumnCount ? ParsePlace(Fields[PadColZone]) : IkkiZones::NoZone;
+			if (Tables.Pads.IsValidIndex(Zone))
+			{
+				FIkkiPadSpot& Spot = Tables.Pads[Zone].AddDefaulted_GetRef();
+				Spot.Position = FVector2D(IkkiCsv::ParseFloat(Fields[PadColX]), IkkiCsv::ParseFloat(Fields[PadColY])) * ZoneMetersToCm;
+				Spot.Yaw = IkkiCsv::ParseFloat(Fields[PadColYaw]);
+			}
+		}
+	}
+
 	const FIkkiZoneTables& GetZoneTables()
 	{
 		static const FIkkiZoneTables Tables = []()
@@ -127,6 +148,7 @@ namespace
 			FIkkiZoneTables Result;
 			ReadZones(Result);
 			ReadPortals(Result);
+			ReadPads(Result);
 			UE_LOG(LogIkkiZones, Log, TEXT("%d zones lues"), Result.Zones.Num());
 			return Result;
 		}();
@@ -163,4 +185,10 @@ TArray<FIkkiPortalSpot> IkkiZones::GetPortals(int32 Index)
 	}
 	const TArray<TArray<FIkkiPortalSpot>>& Portals = GetZoneTables().Portals;
 	return Portals.IsValidIndex(Index) ? Portals[Index] : TArray<FIkkiPortalSpot>();
+}
+
+TArray<FIkkiPadSpot> IkkiZones::GetPads(int32 Index)
+{
+	const TArray<TArray<FIkkiPadSpot>>& Pads = GetZoneTables().Pads;
+	return Pads.IsValidIndex(Index) ? Pads[Index] : TArray<FIkkiPadSpot>();
 }

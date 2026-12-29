@@ -1,0 +1,104 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Components/ActorComponent.h"
+#include "Data/IkkiLandingSettings.h"
+#include "Flight/IkkiGroundDrive.h"
+#include "Flight/IkkiLandingStep.h"
+#include "IkkiLandingComponent.generated.h"
+
+class UIkkiCameraComponent;
+class UIkkiFlightComponent;
+
+/**
+ * Se poser et redécoller (touche C). Un avion se pose sur un pad qu'il survole (AIkkiLandingPad) ;
+ * un Tank (hybrides compris) se pose partout et roule au sol (FIkkiGroundDrive).
+ * Ne déplace rien : UIkkiFlightComponent appelle Advance() et va à la place donnée.
+ * Ne tourne que chez le pilote ; les autres voient le mouvement par les positions reçues, comme le reste du vol.
+ */
+UCLASS(ClassGroup = (Ikki), meta = (BlueprintSpawnableComponent))
+class PROJECTIKKI_API UIkkiLandingComponent : public UActorComponent
+{
+	GENERATED_BODY()
+
+public:
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ikki")
+	FIkkiLandingSettings Settings;
+
+	/** L'avion vient de se poser sur un pad (fenêtre de rachat). */
+	FSimpleDelegate OnLandedOnPad;
+
+	/** Touche C : se poser, ou redécoller (aussi pendant la descente). Un message dit pourquoi si ce n'est pas possible. */
+	void Toggle();
+
+	/** Fin immédiate, sans décoller (réapparition). */
+	void Cancel();
+
+	/** Vrai de la descente à la fin du décollage : le vol normal est suspendu. */
+	bool IsActive() const { return Phase != EPhase::Flying; }
+
+	/** Pareil pour n'importe quel acteur ; faux s'il ne sait pas se poser. */
+	static bool IsLanding(const AActor* Actor);
+
+	bool IsLanded() const { return Phase == EPhase::Landed; }
+	bool IsLandedOnPad() const;
+
+	/** Pareil pour n'importe quel acteur : on peut y ravitailler et changer ses pièces. */
+	static bool IsOnPad(const AActor* Actor);
+
+	/** Mouvement brut de la souris, quand IsActive : tourne le Tank ou la vue. */
+	void AddLookInput(const FVector2D& MouseDelta);
+
+	/** Place de l'avion à cette image. Appelé une fois par image par le vol, seulement si IsActive. */
+	FIkkiLandingStep Advance(float DeltaTime);
+
+	/** Touches utiles maintenant (HUD) ; vide s'il n'y a rien à dire. */
+	FString GetHint() const;
+
+protected:
+	virtual void BeginPlay() override;
+
+private:
+	enum class EPhase : uint8 { Flying, Descending, Landed, TakingOff };
+
+	/** Courbe suivie en descente et au décollage : elle part à la vitesse de l'avion et arrive à la vitesse voulue. */
+	struct FPath
+	{
+		FVector Start = FVector::ZeroVector;
+		FVector StartTangent = FVector::ZeroVector;
+		FVector End = FVector::ZeroVector;
+		FVector EndTangent = FVector::ZeroVector;
+		FQuat StartRotation = FQuat::Identity;
+		FQuat EndRotation = FQuat::Identity;
+		float Duration = 1.f;
+		float Elapsed = 0.f;
+	};
+
+	void TryLand();
+	void TakeOff(const FVector& Velocity);
+	void Touchdown();
+	FIkkiLandingStep FollowPath(float DeltaTime);
+	/** Au sol : touches et souris, puis FIkkiGroundDrive. */
+	FIkkiLandingStep DriveOnGround(float DeltaTime);
+	void LeaveGround();
+
+	bool IsTank() const;
+	float GetBelly() const;
+	/** Cap du nez, juste même sur le dos. */
+	float GetHeading() const;
+	void Tell(const FString& Text) const;
+
+	EPhase Phase = EPhase::Flying;
+	FPath Path;
+	/** Vitesse rendue au vol à la fin du décollage. */
+	float TakeOffSpeed = 0.f;
+	FVector LastVelocity = FVector::ZeroVector;
+
+	FIkkiGroundDrive Drive;
+	/** Vue par rapport au nez (droite, haut), et rotation du Tank pas encore faite, en degrés. */
+	FVector2D View = FVector2D::ZeroVector;
+	float PendingTurn = 0.f;
+
+	TWeakObjectPtr<UIkkiFlightComponent> Flight;
+	TWeakObjectPtr<UIkkiCameraComponent> Camera;
+};

@@ -102,7 +102,7 @@ Clavier **AZERTY, touches ZQSD** (pas les flèches). Confirmé par Ced : Q/D = s
 
 Quatre classes comme esprit de départ : **chasseur**, **bombardier**, **support** et **tank**. Lettres provisoires : **C** chasseur, **B** bombardier, **S** support, **T** tank (pas prioritaire).
 
-**L'armure (la coque) donne la classe** (Ced, 21/12) : armure de tank = avion tank, avec les skills de tank ; armure de bombardier = skills de bombardier, etc. Le moteur et l'électronique doivent être de la même classe. Canon standard pour chasseur, bombardier et support, canon à part pour le tank ; missiles guidés pour chasseur et support, missiles non guidés à part pour le bombardier et pour le tank (Ced, 28/12). On ne change de coque ni de pièces qu'en ville, avec la touche I ou au hangar (pas en vol ; pièces : Ced, 27/12), et une armure est toujours montée (accord de Ced, 21/12). **Depuis le 27/12, les armures sont devenues des vaisseaux** qu'on achète et qu'on garde au hangar (étape 31).
+**L'armure (la coque) donne la classe** (Ced, 21/12) : armure de tank = avion tank, avec les skills de tank ; armure de bombardier = skills de bombardier, etc. Le moteur et l'électronique doivent être de la même classe. Canon standard pour chasseur, bombardier et support, canon à part pour le tank ; missiles guidés pour chasseur et support, missiles non guidés à part pour le bombardier et pour le tank (Ced, 28/12). On ne change de coque qu'en ville, avec la touche I ou au hangar ; les pièces, en ville ou posé sur un pad (pas en vol ; Ced, 27/12 et 29/12), et une armure est toujours montée (accord de Ced, 21/12). **Depuis le 27/12, les armures sont devenues des vaisseaux** qu'on achète et qu'on garde au hangar (étape 31).
 
 **Classes non figées** : on n'est pas enfermé dans le type choisi au départ. En **changeant de coque**, le joueur peut changer le type de son avion et **redistribuer ses points** dans ce nouveau type.
 
@@ -251,7 +251,7 @@ Chaque étape est petite. Ced la teste sur son PC avant de passer à la suivante
 
 30. **Ravitaillement** (Ced, 26/12) : racheter sa vie, son bouclier, son Flux et ses munitions, vraiment pas cher au début.
    - 30a. L'état de l'avion est gardé d'une map à l'autre, les armes ont des munitions, chaque avion a son bouclier ; au retour en ville, une fenêtre propose le rachat s'il manque quelque chose. Prix et quantités dans `Data/Ravitaillement.csv`.
-   - 30b. Plus tard : des pads dans les maps, où se poser pour ravitailler.
+   - 30b. **Se poser** (Ced, 29/12, étape 41) : touche C. Le Tank se pose partout et roule au sol ; les autres seulement sur des pads, de gros blocs rectangulaires qu'il faut survoler. Un pad près des warps de chaque map (`Data/Pads.csv`) : même fenêtre de rachat qu'à l'arrivée en ville, et on y change ses pièces, mais pas son vaisseau (en ville seulement).
 
 31. **Vaisseaux à acheter** (Ced, 27/12) : à la place des armures, on achète des vaisseaux, chacun avec ses stats ; il faut l'argent **et** le niveau.
    - 31a. Boutique et hangar : les 4 armures deviennent 4 vaisseaux, livrés avec leurs pièces de base ; chaque vaisseau garde les siennes. Les armures déjà possédées sont converties.

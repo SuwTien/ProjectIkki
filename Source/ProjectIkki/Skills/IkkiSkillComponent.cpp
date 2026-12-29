@@ -5,6 +5,7 @@
 #include "Core/IkkiPlayerState.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
+#include "Flight/IkkiLandingComponent.h"
 #include "Flight/IkkiManeuverComponent.h"
 #include "Formation/IkkiFormations.h"
 #include "GameFramework/Controller.h"
@@ -31,11 +32,9 @@ namespace
 	{
 		const APawn* CasterPawn = Cast<APawn>(&Caster);
 		const APawn* TargetPawn = Cast<APawn>(&Target);
-		const AController* Controller = TargetPawn ? TargetPawn->GetController() : nullptr;
-		UIkkiWarpComponent* Messages = Controller ? Controller->FindComponentByClass<UIkkiWarpComponent>() : nullptr;
-		if (Messages && CasterPawn && CasterPawn->GetPlayerState())
+		if (CasterPawn && CasterPawn->GetPlayerState())
 		{
-			Messages->ClientShowMessage(FString::Printf(TEXT("%s vous lance %s."), *CasterPawn->GetPlayerState()->GetPlayerName(), *Skill.Name), SkillTargetMessageDuration);
+			UIkkiWarpComponent::ShowMessageTo(TargetPawn, FString::Printf(TEXT("%s vous lance %s."), *CasterPawn->GetPlayerState()->GetPlayerName(), *Skill.Name), SkillTargetMessageDuration);
 		}
 	}
 }
@@ -126,7 +125,8 @@ void UIkkiSkillComponent::UseSkill(FName SkillId, AActor* Target)
 	const FIkkiSkillDefinition* Skill = FindOwnedSkill(SkillId);
 	UIkkiManeuverComponent* Maneuver = Skill && Skill->IsManeuver() ? GetOwner()->FindComponentByClass<UIkkiManeuverComponent>() : nullptr;
 	const UIkkiHealthComponent* Health = GetOwner()->FindComponentByClass<UIkkiHealthComponent>();
-	if (Maneuver && (!Maneuver->CanStart() || UIkkiTurretComponent::IsTurretOn(GetOwner()) || (Health && Health->IsDead())))
+	if (Maneuver && (!Maneuver->CanStart() || UIkkiTurretComponent::IsTurretOn(GetOwner())
+		|| UIkkiLandingComponent::IsLanding(GetOwner()) || (Health && Health->IsDead())))
 	{
 		return;
 	}

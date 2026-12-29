@@ -4,7 +4,7 @@
 #include "Data/IkkiZoneSettings.h"
 
 /**
- * Les zones du jeu, lues dans Data/Zones.csv, et leurs portails, lus dans Data/Portails.csv.
+ * Les zones du jeu, lues dans Data/Zones.csv, leurs portails (Data/Portails.csv) et leurs pads (Data/Pads.csv).
  * Dans les tableaux, les zones sont numérotées à partir de 1 (comme Peuplement.csv) ; dans le code, index 0 = zone 1.
  */
 namespace IkkiZones
@@ -16,6 +16,9 @@ namespace IkkiZones
 
 	/** Portails posés dans cette zone, ou en ville (Town). */
 	PROJECTIKKI_API TArray<FIkkiPortalSpot> GetPortals(int32 Index);
+
+	/** Pads d'atterrissage de cette zone. */
+	PROJECTIKKI_API TArray<FIkkiPadSpot> GetPads(int32 Index);
 
 	/** Nom d'une destination de portail : zone, ville ou accueil. */
 	PROJECTIKKI_API FString GetDestinationName(int32 Destination);

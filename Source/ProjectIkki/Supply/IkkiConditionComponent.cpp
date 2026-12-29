@@ -12,6 +12,7 @@
 #include "Skills/IkkiFluxComponent.h"
 #include "Supply/IkkiAircraftCondition.h"
 #include "Supply/IkkiSupplyRules.h"
+#include "World/IkkiLandingPad.h"
 
 namespace
 {
@@ -23,6 +24,9 @@ namespace
 
 	/** Munitions minimales après avoir été abattu : sans crédits, on n'est jamais désarmé pour de bon. */
 	constexpr float ConditionRespawnAmmo = 0.25f;
+
+	/** Attente de la réponse du serveur après un rachat, en s : sans elle, l'ancienne vie reviendrait dans la fenêtre. */
+	constexpr double ConditionPurchaseHold = 1.0;
 
 	UIkkiAircraftCondition* GetStoredCondition(const UActorComponent& Component)
 	{
@@ -102,22 +106,27 @@ void UIkkiConditionComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	// L'état a été noté à la dernière image. bSent : seulement chez le pilote.
 	if (bSent && bRestored)
 	{
-		if (const UIkkiAircraftCondition* Condition = GetStoredCondition(*this))
+		if (UIkkiAircraftCondition* Condition = GetStoredCondition(*this))
 		{
 			Condition->Save();
 		}
+	}
+	if (UIkkiAircraftCondition* Condition = BoughtHandle.IsValid() ? GetStoredCondition(*this) : nullptr)
+	{
+		Condition->OnBought.Remove(BoughtHandle);
 	}
 	Super::EndPlay(EndPlayReason);
 }
 
 void UIkkiConditionComponent::Restore()
 {
-	const UIkkiAircraftCondition* Condition = GetStoredCondition(*this);
+	UIkkiAircraftCondition* Condition = GetStoredCondition(*this);
 	if (!Condition)
 	{
 		return;
 	}
 	bSent = true;
+	BoughtHandle = Condition->OnBought.AddUObject(this, &UIkkiConditionComponent::ApplyPurchase);
 	TimeToSave = ConditionSaveInterval;
 	if (UIkkiCannonComponent* Cannon = GetOwner()->FindComponentByClass<UIkkiCannonComponent>())
 	{
@@ -149,6 +158,35 @@ void UIkkiConditionComponent::ServerRestore_Implementation(float HealthRatio, fl
 	GetOwner()->ForceNetUpdate();
 }
 
+void UIkkiConditionComponent::ApplyPurchase()
+{
+	const UIkkiAircraftCondition* Condition = GetStoredCondition(*this);
+	const UIkkiHealthComponent* Health = GetOwner()->FindComponentByClass<UIkkiHealthComponent>();
+	if (!Condition || !bRestored || (Health && Health->IsDead()))
+	{
+		return;
+	}
+	EnsureAmmo(Condition->GetRatio(EIkkiSupply::Cannon), Condition->GetRatio(EIkkiSupply::Missile));
+	VitalsHeldUntil = GetWorld()->GetTimeSeconds() + ConditionPurchaseHold;
+	ServerResupply(Condition->GetRatio(EIkkiSupply::Health), Condition->GetRatio(EIkkiSupply::Shield), Condition->GetRatio(EIkkiSupply::Flux));
+}
+
+void UIkkiConditionComponent::ServerResupply_Implementation(float HealthRatio, float ShieldRatio, float FluxRatio)
+{
+	if (!bRestored || !AIkkiLandingPad::IsParkedOnPad(*GetOwner()))
+	{
+		return;
+	}
+	if (UIkkiHealthComponent* Health = GetOwner()->FindComponentByClass<UIkkiHealthComponent>())
+	{
+		Health->RestoreRatios(FMath::Max(HealthRatio, Health->GetHealthRatio()), FMath::Max(ShieldRatio, Health->GetHullShieldRatio()));
+	}
+	if (UIkkiFluxComponent* Flux = GetOwner()->FindComponentByClass<UIkkiFluxComponent>())
+	{
+		Flux->RestoreRatio(FMath::Max(FluxRatio, Flux->GetFlux() / FMath::Max(1.f, Flux->GetMaxFlux())));
+	}
+}
+
 void UIkkiConditionComponent::Record()
 {
 	UIkkiAircraftCondition* Condition = GetStoredCondition(*this);
@@ -160,16 +198,19 @@ void UIkkiConditionComponent::Record()
 	const bool bDead = Health->IsDead();
 	if (bWasDead && !bDead)
 	{
-		EnsureAmmo(ConditionRespawnAmmo);
+		EnsureAmmo(ConditionRespawnAmmo, ConditionRespawnAmmo);
 	}
 	bWasDead = bDead;
 
 	// Abattu : noté comme à la réapparition (vie et bouclier pleins), au cas où l'on quitte juste avant.
-	Condition->SetRatio(EIkkiSupply::Health, bDead ? 1.f : Health->GetHealthRatio());
-	Condition->SetRatio(EIkkiSupply::Shield, bDead ? 1.f : Health->GetHullShieldRatio());
-	if (const UIkkiFluxComponent* Flux = GetOwner()->FindComponentByClass<UIkkiFluxComponent>())
+	if (GetWorld()->GetTimeSeconds() >= VitalsHeldUntil)
 	{
-		Condition->SetRatio(EIkkiSupply::Flux, Flux->GetFlux() / FMath::Max(1.f, Flux->GetMaxFlux()));
+		Condition->SetRatio(EIkkiSupply::Health, bDead ? 1.f : Health->GetHealthRatio());
+		Condition->SetRatio(EIkkiSupply::Shield, bDead ? 1.f : Health->GetHullShieldRatio());
+		if (const UIkkiFluxComponent* Flux = GetOwner()->FindComponentByClass<UIkkiFluxComponent>())
+		{
+			Condition->SetRatio(EIkkiSupply::Flux, Flux->GetFlux() / FMath::Max(1.f, Flux->GetMaxFlux()));
+		}
 	}
 	if (const UIkkiCannonComponent* Cannon = GetOwner()->FindComponentByClass<UIkkiCannonComponent>())
 	{
@@ -181,9 +222,9 @@ void UIkkiConditionComponent::Record()
 	}
 }
 
-void UIkkiConditionComponent::EnsureAmmo(float MinRatio)
+void UIkkiConditionComponent::EnsureAmmo(float MinCannon, float MinMissile)
 {
-	auto Ensure = [MinRatio](FIkkiAmmo& Ammo)
+	auto Ensure = [](FIkkiAmmo& Ammo, float MinRatio)
 	{
 		if (Ammo.GetRatio() < MinRatio)
 		{
@@ -192,10 +233,10 @@ void UIkkiConditionComponent::EnsureAmmo(float MinRatio)
 	};
 	if (UIkkiCannonComponent* Cannon = GetOwner()->FindComponentByClass<UIkkiCannonComponent>())
 	{
-		Ensure(Cannon->Ammo);
+		Ensure(Cannon->Ammo, MinCannon);
 	}
 	if (UIkkiMissileLauncherComponent* Launcher = GetOwner()->FindComponentByClass<UIkkiMissileLauncherComponent>())
 	{
-		Ensure(Launcher->Ammo);
+		Ensure(Launcher->Ammo, MinMissile);
 	}
 }

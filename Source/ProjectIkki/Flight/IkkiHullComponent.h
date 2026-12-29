@@ -23,6 +23,9 @@ public:
 	/** Silhouette à montrer quand il n'y a pas de modèle. */
 	void SetPlaceholder(const TArray<TObjectPtr<UStaticMeshComponent>>& Blocks);
 
+	/** Distance du centre de l'avion au dessous de ce qui est affiché, en cm : sa hauteur une fois posé. */
+	float GetBellyDepth() const;
+
 private:
 	/** Colore tous les matériaux du modèle. */
 	void ApplyTint(const FLinearColor& Tint);

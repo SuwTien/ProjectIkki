@@ -38,7 +38,7 @@ public:
 		SLATE_ARGUMENT(bool, AllowSell)
 		/** Vrai dans la fenêtre du coffre commun : double-clic passe l'objet du sac au coffre, ou l'inverse. */
 		SLATE_ARGUMENT(bool, ChestOpen)
-		/** Faux en vol : les pièces de l'avion ne se changent qu'en ville ; ranger le sac reste permis. */
+		/** Faux en vol : les pièces de l'avion ne se changent qu'en ville ou sur un pad ; ranger le sac reste permis. */
 		SLATE_ARGUMENT(bool, CanEquip)
 		/** Filtre facultatif : un objet refusé est estompé, mais reste à sa place et utilisable. */
 		SLATE_ARGUMENT(TFunction<bool(const FIkkiItemDefinition&)>, IsShown)

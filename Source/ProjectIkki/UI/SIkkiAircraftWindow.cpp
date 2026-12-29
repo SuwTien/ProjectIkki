@@ -1,6 +1,7 @@
 #include "UI/SIkkiAircraftWindow.h"
 
 #include "Engine/GameInstance.h"
+#include "Flight/IkkiLandingComponent.h"
 #include "GameFramework/Pawn.h"
 #include "Town/IkkiWalkComponent.h"
 #include "UI/Inventory/SIkkiMyShipPage.h"
@@ -21,12 +22,13 @@ void SIkkiAircraftWindow::Construct(const FArguments& InArgs)
 	bAtHangar = InArgs._AtHangar;
 
 	// On change de vaisseau et de pièces partout en ville (à pied), pas seulement chez le marchand du hangar ; jamais en vol.
+	// Posé sur un pad : les pièces seulement, pas le vaisseau (Ced).
 	bInTown = bAtHangar || (InArgs._Pawn && InArgs._Pawn->FindComponentByClass<UIkkiWalkComponent>());
 
 	SAssignNew(Tabs, SIkkiTabs).OnTabSelected(FIkkiOnTabSelected::CreateSP(this, &SIkkiAircraftWindow::HandleTabSelected));
 	Tabs->AddTab(FText::FromString(TEXT("Vaisseaux")), SAssignNew(ShipsBox, SBox));
 	Tabs->AddTab(FText::FromString(TEXT("Mon avion (I)")),
-		SNew(SIkkiMyShipPage).GameInstance(InArgs._GameInstance).CanEquip(bInTown));
+		SNew(SIkkiMyShipPage).GameInstance(InArgs._GameInstance).CanEquip(bInTown || UIkkiLandingComponent::IsOnPad(InArgs._Pawn)));
 	Tabs->AddTab(FText::FromString(TEXT("Comp\u00E9tences (K)")), SAssignNew(SkillsBox, SBox));
 	Tabs->AddTab(FText::FromString(TEXT("Niveau et stats")),
 		SNew(SIkkiStatsPage).GameInstance(InArgs._GameInstance).Pawn(InArgs._Pawn).AtHangar(InArgs._AtHangar));

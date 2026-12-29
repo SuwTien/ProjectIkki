@@ -44,7 +44,7 @@ protected:
 private:
 	bool bHeld = false;
 
-	/** Mode tourelle : l'avion est figé, la réserve n'est pas dépensée. */
+	/** Mode tourelle, ou avion qui se pose, posé ou qui décolle : la réserve n'est pas dépensée. */
 	bool bBlocked = false;
 
 	/** Réserve vidée à zéro : plus de boost avant le seuil de reprise (Settings.RestartFraction). */

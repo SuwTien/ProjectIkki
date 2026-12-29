@@ -1,6 +1,7 @@
 #include "UI/IkkiHUD.h"
 
 #include "Engine/Canvas.h"
+#include "Flight/IkkiLandingComponent.h"
 #include "Flight/IkkiRecoveryComponent.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
@@ -17,6 +18,8 @@ namespace
 {
 	/** Sous le cadran, au-dessus de la formation. */
 	constexpr float MessagesTop = 336.f;
+	/** Touches pour se poser et décoller, juste au-dessus du boost. */
+	constexpr float LandingHintTop = 895.f;
 }
 
 void AIkkiHUD::DrawFlightMessages(const APawn& ViewedPawn)
@@ -43,6 +46,11 @@ void AIkkiHUD::DrawFlightMessages(const APawn& ViewedPawn)
 	else
 	{
 		Paint.Chip(XpMessage, Position, IkkiUiStyle::Accent());
+	}
+
+	if (const UIkkiLandingComponent* Landing = ViewedPawn.FindComponentByClass<UIkkiLandingComponent>())
+	{
+		Paint.Chip(Landing->GetHint(), FVector2D(Middle, LandingHintTop), IkkiUiStyle::Accent(), 0.5f);
 	}
 
 	// Abattu : gros « GAME OVER » bien centré, clin d'œil aux vieux jeux (Ced), et le compte à rebours dessous.

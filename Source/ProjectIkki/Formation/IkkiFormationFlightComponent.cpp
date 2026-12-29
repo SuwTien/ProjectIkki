@@ -3,6 +3,7 @@
 #include "Combat/IkkiTurretComponent.h"
 #include "Core/IkkiPlayerState.h"
 #include "Flight/IkkiFlightComponent.h"
+#include "Flight/IkkiLandingComponent.h"
 #include "Formation/IkkiFormations.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
@@ -72,6 +73,11 @@ void UIkkiFormationFlightComponent::Toggle()
 	if (UIkkiTurretComponent::IsTurretOn(GetOwner()))
 	{
 		Tell(TEXT("Quittez d'abord le mode tourelle."));
+		return;
+	}
+	if (UIkkiLandingComponent::IsLanding(GetOwner()))
+	{
+		Tell(TEXT("D\u00E9collez d'abord (C)."));
 		return;
 	}
 	FString Problem;
@@ -166,10 +172,5 @@ void UIkkiFormationFlightComponent::SetLeaderSync(UIkkiNetSyncComponent* NewSync
 
 void UIkkiFormationFlightComponent::Tell(const FString& Text) const
 {
-	const APawn* Own = Cast<APawn>(GetOwner());
-	const AController* Controller = Own ? Own->GetController() : nullptr;
-	if (UIkkiWarpComponent* Messages = Controller ? Controller->FindComponentByClass<UIkkiWarpComponent>() : nullptr)
-	{
-		Messages->ClientShowMessage(Text, FormationFlightMessageDuration);
-	}
+	UIkkiWarpComponent::ShowMessageTo(Cast<APawn>(GetOwner()), Text, FormationFlightMessageDuration);
 }

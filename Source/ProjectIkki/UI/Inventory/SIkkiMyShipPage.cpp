@@ -157,7 +157,7 @@ void SIkkiMyShipPage::RefreshStats()
 		return;
 	}
 	FString Caption = bCanEquip ? TEXT("Tout s'additionne : l'avion, tes points et tes pi\u00E8ces")
-		: TEXT("En vol, on ne change pas ses pi\u00E8ces : reviens en ville");
+		: TEXT("En vol, on ne change pas ses pi\u00E8ces : pose-toi sur un pad ou reviens en ville");
 	TArray<FIkkiItemInstance> Equipped = Inventory->GetEquippedItems();
 	const TArray<FIkkiStatLine> Current = IkkiStatBreakdown::Make(*GameInstance, Equipped);
 	TArray<FIkkiStatLine> Preview;
@@ -167,7 +167,7 @@ void SIkkiMyShipPage::RefreshStats()
 		const FString Name = IkkiItemBonusMath::MakeName(GameInstance.Get(), *Part, Hovered.Bonuses);
 		if (Inventory->FitsAircraft(*Part))
 		{
-			Caption = FString::Printf(TEXT("Si tu montes : %s (%s)"), *Name, bCanEquip ? TEXT("double-clic") : TEXT("en ville seulement"));
+			Caption = FString::Printf(TEXT("Si tu montes : %s (%s)"), *Name, bCanEquip ? TEXT("double-clic") : TEXT("en ville ou sur un pad"));
 			Equipped[static_cast<int32>(Part->Type)] = Hovered;
 			Preview = IkkiStatBreakdown::Make(*GameInstance, Equipped);
 		}
