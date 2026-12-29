@@ -1,7 +1,7 @@
 ﻿Id;Nom;ParPoint;Unite;Note;Maximum;Signe
 ATTAQUE;Attaque;0,5;%;;;
 PRECISION;Précision;0,2;%;;;
-CADENCE;Réact;0,2;%;;80;MOINS
+CADENCE;Réact;0,2;%;;50;MOINS
 EVASION;Évasion;0,2;%;;80;
 DEFENSE;Défense;0,2;%;;80;
 VIE;Vie;5;;;;
