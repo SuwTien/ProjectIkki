@@ -33,7 +33,7 @@ Avion du vaisseau Tank. Modifications : tourné, centré, mis à l'échelle et c
 
 ## Vaisseaux des mobs
 « [LowPoly Spaceships Pack](https://opengameart.org/content/lowpoly-spaceships-pack) » (Ultimate Spaceships, mai 2021), par [Quaternius](https://quaternius.com), licence [CC0 1.0 (domaine public)](https://creativecommons.org/publicdomain/zero/1.0/).
-Utilisés : Bob (Luciole), Spitfire (Vautour), Imperial (Galion). Modifications (`Outils/Avions/quaternius.py`) : tournés, centrés, mis à l'échelle. Les fichiers ne sont pas dans ce dépôt, comme les avions : décompresser le pack dans `import/mobs/quaternius/`, puis `monter_avions.py` et `importer_avions.py` avec `mob_bob mob_spitfire mob_imperial`.
+Utilisés : Bob (Luciole), Dispatcher (Libellule), Spitfire (Vautour), Omen (Harpon), Challenger (Rapace), Pancake (Méduse), Executioner (Bourreau), Striker (Comète), Zenith (Salamandre), Insurgent (Forteresse), Imperial (Galion, Brasier). Modifications (`Outils/Avions/quaternius.py`) : tournés, centrés, mis à l'échelle. Les fichiers ne sont pas dans ce dépôt, comme les avions : décompresser le pack dans `import/mobs/quaternius/`, puis `monter_avions.py` et `importer_avions.py` avec `mob_bob mob_spitfire mob_imperial`.
 
 ## Textures du sol de l'archipel
 « [Terrain textures pack (from Stunt Rally 2.3)](https://opengameart.org/content/terrain-textures-pack-from-stunt-rally-23) », adapté par CryHam pour Stunt Rally et publié par BrightSoul, à partir des textures de [Nobiax / yughues](https://opengameart.org/users/yughues) (« Free tiling textures pack »). Licence [CC0 1.0 (domaine public)](https://creativecommons.org/publicdomain/zero/1.0/).

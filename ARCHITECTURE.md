@@ -82,7 +82,7 @@
 | `FIkkiAimSettings` | Visée d'une arme : demi-angle du cercle central, portée. |
 | `FIkkiNetSettings` | Réseau : envois par seconde, retard d'affichage des autres, prolongation max, distance de téléportation. |
 | `FIkkiMobSettings` | Fiche d'un type de mob volant (Id, nom, vie, vitesse, balade, hauteurs, réapparition, couleur, taille, butin, modèle 3D), lue dans `Data/Mobs.csv`. Colonne Modele = Id d'une ligne de `Data/Avions.csv`, vide = silhouette en blocs. |
-| `UIkkiMobCatalog` (`Mobs/`) | Sous-système : fiches `Data/Mobs.csv` et peuplement `Data/Peuplement.csv` (Zone;Mob;Groupes;TailleMin;TailleMax;Rayon). L'arène fait apparaître des groupes autour de points au hasard. |
+| `UIkkiMobCatalog` (`Mobs/`) | Sous-système : fiches `Data/Mobs.csv` et peuplement `Data/Peuplement.csv` (Zone;Mob;Groupes;TailleMin;TailleMax;Rayon;X;Y;Etendue). L'arène fait apparaître des groupes autour de points au hasard, dans le coin de la map donné par X;Y;Etendue (vide = toute la zone). |
 | `FIkkiTerrainSettings` | Relief : taille, finesse de la grille, hauteur max, tailles des collines, part de plaines, zone plate du départ, graine. |
 | `FIkkiCameraSettings` | Caméra : rapidité du passage, sensibilité de rotation, angle haut/bas maximal, retard en vue normale, petite rotation dans les virages (`TurnLook...`). |
 
