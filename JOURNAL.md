@@ -718,3 +718,8 @@
 - Ced (12h43) : un pad près des warps, où racheter munitions, Flux, vie et bouclier, et changer toutes ses pièces, mais pas l'armure (le vaisseau) : pour elle, il faut aller en ville. Ced (12h45) : la même fenêtre qu'en arrivant en ville. Elle s'ouvre toute seule une fois posé, s'il manque quelque chose ; E la rouvre. Le serveur vérifie que l'avion est bien sur un pad.
 - Choix de Claude, provisoires (`FIkkiLandingSettings`, `Data/Pads.csv`) : pads de 120 x 80 m, à 200 m environ de chaque portail (deux dans la Vallée verte, un dans le Canyon rouge) ; on se pose depuis 400 m de haut au plus ; les hybrides avec Tank se posent partout aussi. Tank au sol : Z avance (108 km/h), S recule, Q et D glissent sur le côté, la souris le tourne ; il épouse la pente, ne grimpe pas au-delà de 50° et tombe s'il roule dans le vide. Boost, tonneau, manœuvres et formation coupés au sol. Les armes et le mode tourelle marchent ; en mode tourelle, le Tank ne roule plus.
 - Connu : si le chef d'une formation se pose, les avions accrochés à lui le suivent jusqu'au sol ; G pour se décrocher.
+
+## Caméra qui accompagne les virages (29/12/2026, à tester par Ced)
+- Demandé par Ced (12h59) : la caméra reste fixe vers l'avion ; une petite rotation du côté où on tourne, haut, bas, gauche, droite, progressive et pas violente.
+- Choix de Claude, provisoires (`FIkkiCameraSettings`) : 6° au plus à gauche et à droite, 4° en haut et en bas, selon la position du curseur. L'avion se décale donc un peu de l'autre côté de l'écran. Rien en vue arrière, en tourelle, au sol ni en formation.
+- Le viseur reste au centre de l'écran, donc il regarde lui aussi un peu plus vers l'intérieur du virage.

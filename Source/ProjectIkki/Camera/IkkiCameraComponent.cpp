@@ -1,5 +1,6 @@
 #include "Camera/IkkiCameraComponent.h"
 
+#include "Camera/CameraComponent.h"
 #include "GameFramework/Actor.h"
 #include "GameFramework/SpringArmComponent.h"
 
@@ -12,6 +13,7 @@ void UIkkiCameraComponent::BeginPlay()
 {
 	Super::BeginPlay();
 	Arm = GetOwner()->FindComponentByClass<USpringArmComponent>();
+	View = GetOwner()->FindComponentByClass<UCameraComponent>();
 	LookBackDistance = Settings.LookBackArmLength;
 	if (Arm.IsValid())
 	{
@@ -118,9 +120,21 @@ void UIkkiCameraComponent::AddOrbitInput(const FVector2D& MouseDelta)
 	TargetPitch = FMath::Clamp(TargetPitch + PitchSign * MouseDelta.Y * Settings.OrbitSensitivity, -Settings.MaxOrbitPitch, Settings.MaxOrbitPitch);
 }
 
+void UIkkiCameraComponent::UpdateTurnLook(float DeltaTime)
+{
+	TurnLookEased = FMath::Vector2DInterpTo(TurnLookEased, TurnLookTarget, DeltaTime, Settings.TurnLookSpeed);
+	TurnLook = FMath::Vector2DInterpTo(TurnLook, TurnLookEased, DeltaTime, Settings.TurnLookSpeed);
+	if (UCameraComponent* Camera = View.Get())
+	{
+		// La caméra elle-même, pas le bras : le bras tournerait autour de l'avion, qui resterait figé au centre.
+		Camera->SetRelativeRotation(FRotator(TurnLook.Y * Settings.TurnLookPitch, TurnLook.X * Settings.TurnLookYaw, 0.f));
+	}
+}
+
 void UIkkiCameraComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
 {
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
+	UpdateTurnLook(DeltaTime);
 
 	USpringArmComponent* SpringArm = Arm.Get();
 	if (!SpringArm)

@@ -5,6 +5,7 @@
 #include "Data/IkkiCameraSettings.h"
 #include "IkkiCameraComponent.generated.h"
 
+class UCameraComponent;
 class USpringArmComponent;
 
 /**
@@ -30,6 +31,9 @@ public:
 
 	/** Vol en formation : la vue s'écarte du nez pour viser, en degrés (droite, haut). Inactif : vue normale. */
 	void SetAimOffset(bool bActive, const FVector2D& Degrees);
+
+	/** Virage en cours, de -1 à 1 (droite, haut) : la vue tourne un peu de ce côté, en douceur. Zéro : elle revient. */
+	void SetTurnLook(const FVector2D& Turn) { TurnLookTarget = Turn; }
 
 	/** Mode tourelle : la caméra regarde dans cette direction du monde, sans suivre le nez de l'avion. Inactif : retour en vue normale. */
 	void SetFreeView(bool bActive, const FRotator& WorldRotation);
@@ -57,7 +61,15 @@ protected:
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 
 private:
+	void UpdateTurnLook(float DeltaTime);
+
 	TWeakObjectPtr<USpringArmComponent> Arm;
+	TWeakObjectPtr<UCameraComponent> View;
+
+	/** Rotation dans les virages : voulue, puis lissée deux fois pour partir et s'arrêter sans à-coup. */
+	FVector2D TurnLookTarget = FVector2D::ZeroVector;
+	FVector2D TurnLookEased = FVector2D::ZeroVector;
+	FVector2D TurnLook = FVector2D::ZeroVector;
 
 	bool bLookBackHeld = false;
 	bool bAimOffset = false;

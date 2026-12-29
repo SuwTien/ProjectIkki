@@ -33,7 +33,7 @@
 | `UIkkiBoostComponent` | Boost (Espace maintenu) avec réserve qui se recharge après un délai. |
 | `UIkkiEngineSoundComponent` | Sons de son propre avion : réacteur permanent (bouge un peu avec la vitesse) et souffle du boost (coup doux au départ, souffle tenu ensuite). Lit le vol, ne le change pas. Réglages : `FIkkiEngineSoundSettings`. |
 | `UIkkiGroundSkimComponent` | Rase-mottes : mesure la hauteur sous l'avion et donne un bonus de vitesse près du sol. |
-| `UIkkiCameraComponent` (`Camera/`) | R maintenu : vue arrière (bras de caméra tourné de 180°, passage rapide), la souris tourne la caméra sur 360°. Le contrôleur suspend en même temps la direction de l'avion et lance la remise à plat. |
+| `UIkkiCameraComponent` (`Camera/`) | R maintenu : vue arrière (bras de caméra tourné de 180°, passage rapide), la souris tourne la caméra sur 360°. Le contrôleur suspend en même temps la direction de l'avion et lance la remise à plat. En vol libre, la vue tourne un peu vers le côté où l'avion tourne (`SetTurnLook`, donné par le vol). |
 | `UIkkiHullComponent` | Coque visible de l'avion : modèle 3D nommé par le vaisseau piloté (colonne Avion de `Vaisseaux.csv`), posé par `UIkkiLoadoutComponent` sur chaque machine ; sans modèle, silhouette en blocs. Colonne Teinte : couleur posée sur les matériaux du modèle (paramètre glTF `BaseColorFactor`). Visuel seulement. |
 | `UIkkiHullCatalog` | Sous-système : lit `Data/Avions.csv` (Id;Modele;Longueur en cm). Un avion = un fichier 3D ; plusieurs vaisseaux peuvent nommer le même. |
 | `UIkkiLandingComponent` | Se poser et décoller (C) : sur un pad survolé (`AIkkiLandingPad`), ou partout pour un Tank (hybrides compris), qui roule ensuite au sol (`FIkkiGroundDrive` : Z, S, Q, D, souris pour tourner). Donne la place à chaque image, le vol y va ; chez le pilote seulement. Boost, tonneau, manœuvres et formation coupés pendant ce temps. Réglages : `FIkkiLandingSettings`. |
@@ -83,7 +83,7 @@
 | `FIkkiMobSettings` | Fiche d'un type de mob volant (Id, nom, vie, vitesse, balade, hauteurs, réapparition, couleur, taille, butin), lue dans `Data/Mobs.csv`. |
 | `UIkkiMobCatalog` (`Mobs/`) | Sous-système : fiches `Data/Mobs.csv` et peuplement `Data/Peuplement.csv` (Zone;Mob;Groupes;TailleMin;TailleMax;Rayon). L'arène fait apparaître des groupes autour de points au hasard. |
 | `FIkkiTerrainSettings` | Relief : taille, finesse de la grille, hauteur max, tailles des collines, part de plaines, zone plate du départ, graine. |
-| `FIkkiCameraSettings` | Caméra : rapidité du passage, sensibilité de rotation, angle haut/bas maximal, retard en vue normale. |
+| `FIkkiCameraSettings` | Caméra : rapidité du passage, sensibilité de rotation, angle haut/bas maximal, retard en vue normale, petite rotation dans les virages (`TurnLook...`). |
 
 ### UI/
 | Classe | Rôle |
