@@ -760,3 +760,9 @@
 - Demandé par Ced (13h48) : la compétence s'active et se désactive avec sa touche. Active, S fait reculer à la vitesse normale du moteur ; sans S, l'avion avance à la vitesse normale. Le boost fait avancer même avec S maintenu.
 - Choix de Claude, provisoires : Z reste la vitesse rapide ; 8 de Flux par seconde au premier rang, 4 au dernier, sans recharge ; environ 1,2 s pour passer de l'avant à l'arrière (`ReverseAcceleration`) ; pas de bonus de rase-mottes en reculant ; un mur touché en reculant repousse l'avion vers l'avant.
 - Ced (13h55), après essai : la transition entre l'avant et l'arrière lui a d'abord paru un peu lente, « mais en vrai non, c'est pas mal ». On n'y touche pas.
+
+## Release 0.25 (29/12/2026)
+- Demandée par Ced (14h25). Faite depuis e08778b, 297 Mo : la 0.24, plus l'atterrissage et les pads, le Tank qui roule au sol, la caméra et l'inclinaison en virage, les quatre soins et la marche arrière du Support, le curseur permanent et la lourdeur par vaisseau.
+- Ced a réglé la `Lourdeur` dans Excel : 120 pour les Bombardiers, 140 pour les Supports, 160 pour les Tanks, niveaux 1 et 10. Chasseurs et hybrides restent à 100.
+- Lancée 40 s sur l'accueil, sans affichage, Steam ni son : pas de plantage, mémoire stable, sauvegardes inchangées (copiées avant). Fichiers du paquet contrôlés, crédits compris. Rien n'a été vu à l'écran ni en vol dans la release, ni essayé à deux. Ced l'envoie lui-même sur itch.io.
+- À deux, il faut la 0.25 des deux côtés.
