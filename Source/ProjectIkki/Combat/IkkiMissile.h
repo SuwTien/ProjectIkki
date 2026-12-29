@@ -5,6 +5,7 @@
 #include "Data/IkkiMissileSettings.h"
 #include "IkkiMissile.generated.h"
 
+class APawn;
 class UStaticMeshComponent;
 class UIkkiTargetableComponent;
 
@@ -25,8 +26,8 @@ class PROJECTIKKI_API AIkkiMissile : public AActor
 public:
 	AIkkiMissile();
 
-	/** À appeler juste après l'apparition. Target peut être nullptr (tir tout droit). */
-	void Launch(const FIkkiMissileSettings& InSettings, UIkkiTargetableComponent* InTarget, const FVector& Direction);
+	/** Fait apparaître un missile et le lance. Target peut être nullptr (tir tout droit). */
+	static void Spawn(APawn& Shooter, const FVector& Start, const FVector& Direction, const FIkkiMissileSettings& Settings, UIkkiTargetableComponent* Target);
 
 	const TArray<FVector>& GetTrail() const { return Trail; }
 
@@ -34,6 +35,7 @@ protected:
 	virtual void Tick(float DeltaTime) override;
 
 private:
+	void Launch(const FIkkiMissileSettings& InSettings, UIkkiTargetableComponent* InTarget, const FVector& Direction);
 	void SteerTowardTarget(float DeltaTime);
 	bool CheckTargetHit(const FVector& PreviousLocation);
 	/** Missile explosif : vrai si un ennemi est au plus près sur le trajet de cette image ; OutCenter = où exploser. */

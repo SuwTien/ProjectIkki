@@ -1,5 +1,6 @@
 #include "Skills/IkkiSkillComponent.h"
 
+#include "Combat/IkkiBombingComponent.h"
 #include "Combat/IkkiHealthComponent.h"
 #include "Core/IkkiPlayerState.h"
 #include "Engine/GameInstance.h"
@@ -209,6 +210,14 @@ void UIkkiSkillComponent::Apply(const FIkkiSkillDefinition& Skill, FName SourceI
 	if (Skill.IsManeuver())
 	{
 		return; // Le mouvement est fait par la machine du pilote (UseSkill).
+	}
+	if (Skill.IsBombing())
+	{
+		if (UIkkiBombingComponent* Bombing = GetOwner()->FindComponentByClass<UIkkiBombingComponent>())
+		{
+			Bombing->Launch(Skill);
+		}
+		return;
 	}
 	if (Skill.Effect == EIkkiSkillEffect::Repair)
 	{

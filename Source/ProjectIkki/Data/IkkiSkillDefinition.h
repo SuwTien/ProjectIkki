@@ -28,15 +28,16 @@ enum class EIkkiSkillEffect : uint8
 	/** SAUT_ARRIERE : recule de Puissance mètres pendant Durée, puis repart en avant. */
 	BackJump,
 
+	/** BOMBES_SOL : salve vers le sol, toujours au même angle : munitions du missile monté + Nombre, dégâts + Puissance % (UIkkiBombingComponent). */
+	GroundBombs,
+	/** BOMBES_AIR : pareil, tout droit devant l'avion. */
+	AirBombs,
+
 	// Briques du tableau qui ne font encore rien en vol : leurs lignes sont marquées Bientot, donc pas en vente.
 	/** TONNEAUX : tonneaux sans recharge tant qu'elle est active ; la colonne Flux est alors un coût par seconde. */
 	FreeRolls,
 	/** CADENCE : le canon tire Puissance % plus vite pendant Durée. */
 	FireRateBuff,
-	/** BOMBES_SOL : Nombre bombes tombent, Puissance dégâts chacune. */
-	GroundBombs,
-	/** BOMBES_AIR : Nombre missiles tout droit, qui traversent ce qu'ils touchent, Puissance dégâts chacun. */
-	AirBombs,
 	/** MINES : Nombre mines lâchées derrière, Puissance dégâts chacune. */
 	Mines,
 	/** TOURELLE : immobile, une grosse arme à Puissance dégâts par tir pendant Durée. */
@@ -82,7 +83,7 @@ struct FIkkiSkillDefinition
 	EIkkiSkillTarget Target = EIkkiSkillTarget::Self;
 	/** Points de vie rendus, ou pourcentage du buff, selon l'effet. */
 	float Power = 0.f;
-	/** Bombes, missiles ou mines lancés d'un coup (colonne Nombre) ; 0 = sans objet. */
+	/** Mines lancées d'un coup, ou munitions en plus de celles du missile monté pour un bombardement (colonne Nombre) ; 0 = sans objet. */
 	int32 Count = 0;
 	/** Précision en plus, en % (colonne Precision) ; 0 = sans objet. */
 	float Precision = 0.f;
@@ -111,6 +112,8 @@ struct FIkkiSkillDefinition
 	bool FitsClass(const FString& ShipClasses) const { return IkkiClassListFits(AircraftClasses, ShipClasses); }
 	/** Vrai si l'effet est un mouvement de l'avion, fait par la machine du pilote (UIkkiManeuverComponent). */
 	bool IsManeuver() const { return Effect == EIkkiSkillEffect::HalfTurn || Effect == EIkkiSkillEffect::BackJump; }
-	/** Vrai si l'effet dure (buff) ; faux s'il est immédiat (réparation) ou un mouvement. */
-	bool IsBuff() const { return !IsManeuver() && Effect != EIkkiSkillEffect::Repair && Effect != EIkkiSkillEffect::None; }
+	/** Vrai si la compétence lâche une salve (UIkkiBombingComponent). */
+	bool IsBombing() const { return Effect == EIkkiSkillEffect::GroundBombs || Effect == EIkkiSkillEffect::AirBombs; }
+	/** Vrai si l'effet dure (buff) ; faux s'il est immédiat (réparation, bombardement) ou un mouvement. */
+	bool IsBuff() const { return !IsManeuver() && !IsBombing() && Effect != EIkkiSkillEffect::Repair && Effect != EIkkiSkillEffect::None; }
 };

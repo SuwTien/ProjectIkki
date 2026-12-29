@@ -6,6 +6,7 @@
 #include "Combat/IkkiCrashDamageComponent.h"
 #include "Combat/IkkiHealthComponent.h"
 #include "Combat/IkkiTargetableComponent.h"
+#include "Combat/IkkiBombingComponent.h"
 #include "Combat/IkkiMissileLauncherComponent.h"
 #include "Camera/IkkiCameraComponent.h"
 #include "Components/SphereComponent.h"
@@ -85,6 +86,7 @@ AIkkiAircraftPawn::AIkkiAircraftPawn()
 	Aim = CreateDefaultSubobject<UIkkiAimComponent>(TEXT("Aim"));
 	Cannon = CreateDefaultSubobject<UIkkiCannonComponent>(TEXT("Cannon"));
 	MissileLauncher = CreateDefaultSubobject<UIkkiMissileLauncherComponent>(TEXT("MissileLauncher"));
+	Bombing = CreateDefaultSubobject<UIkkiBombingComponent>(TEXT("Bombing"));
 	NetSync = CreateDefaultSubobject<UIkkiNetSyncComponent>(TEXT("NetSync"));
 
 	// Les autres joueurs peuvent cibler et abattre cet avion.

@@ -65,7 +65,11 @@ void UIkkiMissileLauncherComponent::FireVolley()
 
 void UIkkiMissileLauncherComponent::LaunchMissile(float SideOffset)
 {
-	const AActor* OwningActor = GetOwner();
+	APawn* OwningActor = Cast<APawn>(GetOwner());
+	if (!OwningActor)
+	{
+		return;
+	}
 	const FVector Forward = OwningActor->GetActorForwardVector();
 	const FVector Start = OwningActor->GetActorLocation() + Forward * 350.f - OwningActor->GetActorUpVector() * 80.f
 		+ OwningActor->GetActorRightVector() * SideOffset;
@@ -74,19 +78,9 @@ void UIkkiMissileLauncherComponent::LaunchMissile(float SideOffset)
 	FIkkiMissileSettings ShotSettings = Settings;
 	ShotSettings.Damage = UIkkiSkillComponent::GetBuffStats(OwningActor).GetDamage(Settings.Damage, Settings.AttackBonus);
 
-	FActorSpawnParameters Params;
-	Params.Owner = GetOwner();
-	Params.Instigator = Cast<APawn>(GetOwner());
-	Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-	AIkkiMissile* Missile = GetWorld()->SpawnActor<AIkkiMissile>(Start, Forward.Rotation(), Params);
-	if (!Missile)
-	{
-		return;
-	}
-
 	// Comme le canon : guidé seulement si la cible verrouillée est dans l'angle d'acquisition et à portée au moment du tir.
 	const bool bGuided = CanGuideToLockedTarget();
-	Missile->Launch(ShotSettings, bGuided ? Aim->GetLockedTarget() : nullptr, Forward);
+	AIkkiMissile::Spawn(*OwningActor, Start, Forward, ShotSettings, bGuided ? Aim->GetLockedTarget() : nullptr);
 }
 
 bool UIkkiMissileLauncherComponent::CanGuideToLockedTarget() const

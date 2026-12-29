@@ -7,6 +7,7 @@
 #include "Components/StaticMeshComponent.h"
 #include "Core/IkkiVisualLibrary.h"
 #include "Engine/World.h"
+#include "GameFramework/Pawn.h"
 
 namespace
 {
@@ -19,6 +20,18 @@ AIkkiMissile::AIkkiMissile()
 	PrimaryActorTick.bCanEverTick = true;
 	SetRootComponent(CreateDefaultSubobject<USceneComponent>(TEXT("Root")));
 	Body = UIkkiVisualLibrary::CreateBlock(this, GetRootComponent(), TEXT("Body"), FVector::ZeroVector, FVector(1.6f, 0.25f, 0.25f), false);
+}
+
+void AIkkiMissile::Spawn(APawn& Shooter, const FVector& Start, const FVector& Direction, const FIkkiMissileSettings& Settings, UIkkiTargetableComponent* Target)
+{
+	FActorSpawnParameters Params;
+	Params.Owner = &Shooter;
+	Params.Instigator = &Shooter;
+	Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	if (AIkkiMissile* Missile = Shooter.GetWorld()->SpawnActor<AIkkiMissile>(Start, Direction.Rotation(), Params))
+	{
+		Missile->Launch(Settings, Target, Direction);
+	}
 }
 
 void AIkkiMissile::Launch(const FIkkiMissileSettings& InSettings, UIkkiTargetableComponent* InTarget, const FVector& Direction)

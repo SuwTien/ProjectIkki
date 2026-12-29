@@ -25,8 +25,8 @@ namespace
 		case EIkkiSkillEffect::EvasionBuff: OutName = TEXT("\u00C9vasion"); OutUnit = SkillPercent; break;
 		case EIkkiSkillEffect::FireRateBuff: OutName = TEXT("Cadence du canon"); OutUnit = SkillPercent; break;
 		case EIkkiSkillEffect::MultiMissile: OutName = TEXT("Salves par tir"); break;
-		case EIkkiSkillEffect::GroundBombs: OutName = TEXT("D\u00E9g\u00E2ts par bombe"); break;
-		case EIkkiSkillEffect::AirBombs: OutName = TEXT("D\u00E9g\u00E2ts par missile"); break;
+		case EIkkiSkillEffect::GroundBombs:
+		case EIkkiSkillEffect::AirBombs: OutName = TEXT("D\u00E9g\u00E2ts en plus"); OutUnit = SkillPercent; break;
 		case EIkkiSkillEffect::Mines: OutName = TEXT("D\u00E9g\u00E2ts par mine"); break;
 		case EIkkiSkillEffect::Turret: OutName = TEXT("D\u00E9g\u00E2ts par tir"); break;
 		case EIkkiSkillEffect::BackJump: OutName = TEXT("Recul"); OutUnit = TEXT("m"); break;
@@ -40,8 +40,8 @@ namespace
 	{
 		switch (Effect)
 		{
-		case EIkkiSkillEffect::GroundBombs: return TEXT("Bombes");
-		case EIkkiSkillEffect::AirBombs: return TEXT("Missiles");
+		case EIkkiSkillEffect::GroundBombs:
+		case EIkkiSkillEffect::AirBombs: return TEXT("Munitions en plus");
 		case EIkkiSkillEffect::Mines: return TEXT("Mines");
 		default: return TEXT("Nombre");
 		}

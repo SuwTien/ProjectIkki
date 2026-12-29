@@ -639,5 +639,12 @@
 - Le missile explose au plus près de l'ennemi, pas dès le bord du rayon, et aussi contre le sol ou le décor. Une cible en tonneau à moins de 30 m l'esquive pour de bon ; il continue et peut exploser sur une autre (règle de Ced du 28/12).
 - Rayon : colonne Explosion de `Missiles.csv`, 15 m comme écrit à l'étape 33.
 - Choix de Claude, provisoires : 70 % des dégâts au bord du rayon ; l'explosion part toujours, mais l'évasion d'un joueur peut lui éviter les dégâts (un tirage par cible) ; ni le tireur ni sa formation ne sont touchés ; boule de feu orange, sans son.
-- La compétence de bombardement (salve de 8) n'est pas codée. Une arme à plusieurs munitions par tir (colonne Munitions) profite déjà de la règle.
-- Comme avant, les missiles ne sont pas encore en ligne : ceux d'un joueur qui a rejoint une partie ne blessent pas les mobs.
+- Comme avant, les missiles du clic droit ne sont pas encore en ligne : ceux d'un joueur qui a rejoint une partie ne blessent pas les mobs.
+
+## Étape 38b : les deux bombardements du Bombardier (29/12/2026, à tester par Ced)
+- Demandé par Ced (01h26). Aérien : la salve part tout droit devant l'avion, sans autre direction possible. Au sol : elle part toujours vers le sol, même avion à l'envers, en chute « arcade » avec un angle qui ne change jamais. Chaque projectile explose de son côté, comme à l'étape 38.
+- Ced (01h27) : les deux compétences ajoutent des dégâts et des munitions à celles de l'arme. Une arme à 2 munitions avec un bombardement à +3 en tire 5.
+- En vente à la boutique des compétences : +3 munitions au premier rang, +8 au dernier (colonne Nombre de `Competences.csv`), comme l'étape 35. Les missiles actuels du Bombardier ont 1 munition par tir : la salve va donc de 4 à 9.
+- Dégâts en plus en pourcent, additionnés à l'attaque : +20 % au premier rang, +60 % au dernier (choix de Claude ; avant, la colonne Puissance était un nombre de dégâts). La salve ne coûte que du Flux, pas de missiles de la réserve.
+- Choix de Claude, provisoires (`FIkkiBombingSettings`) : chute à 60° sous l'horizon dans le cap de l'avion ; projectiles côte à côte, 10 m d'écart en l'air et 15 m au sol ; rayon du missile monté en l'air (15 m), 25 m au sol. La salve part dès l'appui sur la touche, sans « armer » la compétence (idée du 20/12, CONCEPTION.md section 4).
+- En ligne, les salves blessent les mobs même lancées par un joueur qui a rejoint la partie, et tout le monde les voit. Rien n'a été essayé à deux.
