@@ -10,6 +10,7 @@
 #include "Combat/IkkiTurretComponent.h"
 #include "Combat/IkkiTurretModelComponent.h"
 #include "Combat/IkkiBombingComponent.h"
+#include "Combat/IkkiMineLayerComponent.h"
 #include "Combat/IkkiMissileLauncherComponent.h"
 #include "Camera/IkkiCameraComponent.h"
 #include "Components/SphereComponent.h"
@@ -97,6 +98,7 @@ AIkkiAircraftPawn::AIkkiAircraftPawn()
 	Cannon = CreateDefaultSubobject<UIkkiCannonComponent>(TEXT("Cannon"));
 	MissileLauncher = CreateDefaultSubobject<UIkkiMissileLauncherComponent>(TEXT("MissileLauncher"));
 	Bombing = CreateDefaultSubobject<UIkkiBombingComponent>(TEXT("Bombing"));
+	MineLayer = CreateDefaultSubobject<UIkkiMineLayerComponent>(TEXT("MineLayer"));
 	Turret = CreateDefaultSubobject<UIkkiTurretComponent>(TEXT("Turret"));
 	TurretModel = CreateDefaultSubobject<UIkkiTurretModelComponent>(TEXT("TurretModel"));
 	TurretModel->SetupAttachment(Collision);

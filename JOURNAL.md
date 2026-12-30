@@ -999,3 +999,10 @@
 - Dans le tableau, Puissance est maintenant du réact, comme partout ailleurs (33 à 50 % de temps en moins entre deux balles) ; l'effet est le même qu'avec les anciens chiffres (50 à 100 % plus vite).
 - Question posée à Ced : compter la Rafale dans le plafond de 50 de réact ? En attendant, elle s'ajoute en plus.
 - Nouvelle maîtrise : +10 % de durée au niveau 100 (chiffre de Claude).
+
+## Étape 47g : Mines du Bombardier (30/12/2026, à tester par Ced)
+- 2 à 6 mines lâchées d'un coup derrière l'avion, une tous les 30 m, un peu à droite puis un peu à gauche. Chacune explose quand un ennemi passe à moins de 40 m et blesse tous ceux à moins de 60 m ; elle disparaît au bout de 20 s.
+- Dégâts du tableau (120 à 180) plus l'attaque de l'avion et des buffs. Ni le poseur ni sa formation ne les déclenchent ; un tonneau passe au travers.
+- Ne marche pas posé. Boule rouge en forme provisoire. Réglages : `FIkkiMineSettings`.
+- Nouvelle maîtrise : +10 % de dégâts au niveau 100 (chiffre de Claude).
+- Plus aucune compétence du tableau n'est marquée Bientot : les 26 sont codées.

@@ -3,13 +3,13 @@
 #include "CoreMinimal.h"
 #include "IkkiShotSource.generated.h"
 
-/** D'où vient un missile : un tir normal (SkillId vide), ou une salve de bombardement. Le missile le garde jusqu'à sa cible. */
+/** D'où vient un missile : un tir normal (SkillId vide), une salve de bombardement ou des mines. Le missile le garde jusqu'à sa cible. */
 USTRUCT()
 struct FIkkiShotSource
 {
 	GENERATED_BODY()
 
-	/** Bombardement qui l'a lancé. */
+	/** Bombardement ou mines qui l'ont lancé. */
 	UPROPERTY()
 	FName SkillId;
 

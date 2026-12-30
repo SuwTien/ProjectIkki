@@ -15,6 +15,7 @@ VOLTE_FACE;Volte-face;UTILISATION;CB;VOLTE_FACE;10;OUI;;;;;10;;return-arrow;-;60
 SAUT_ARRIERE;Saut arrière;UTILISATION;CB;SAUT_ARRIERE;10;OUI;;;;;10;;fast-backward-button;-;80A0FF;Monte à chaque utilisation en combat
 BOMBES_SOL;Bombardement au sol;SALVE;B;BOMBES_SOL;2;;10;;;;;;falling-bomb;-;D07040;Monte à chaque salve qui touche au moins un ennemi
 BOMBES_AIR;Bombardement aérien;SALVE;B;BOMBES_AIR;2;;10;;;;;;striking-arrows;-;E060A0;Monte à chaque salve qui touche au moins un ennemi
+MINES;Mines;SALVE;B;MINES;10;;;10;;;;;land-mine;-;A0A040;Monte quand tes mines touchent au moins un ennemi
 SURCHARGE;Surcharge;UTILISATION;B;SURCHARGE;20;OUI;10;;;;;;overdrive;-;C040E0;Monte à chaque utilisation en combat
 BOUCLIER;Bouclier;ABSORBE;T;BOUCLIER;0,1;;;10;;;;;energy-shield;-;40C0E0;Monte avec les dégâts que ton bouclier absorbe
 TOURELLE_ATTAQUE;Mode tourelle;TOURELLE;T;TOURELLE_ATTAQUE;0,2;;10;;;;;;sentry-gun;-;E07050;Monte à chaque balle qui touche en mode tourelle

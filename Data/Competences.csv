@@ -59,11 +59,11 @@ SURCHARGE;10;Surcharge;B;ATTAQUE;60;40;40;C040E0;Armes en surchauffe : dégâts 
 SURCHARGE;20;Surcharge;B;ATTAQUE;70;40;40;C040E0;Armes en surchauffe : dégâts très augmentés.;40;;8000;;overdrive;;;;;;
 SURCHARGE;30;Surcharge;B;ATTAQUE;80;40;40;C040E0;Armes en surchauffe : dégâts très augmentés.;40;;15000;;overdrive;;;;;;
 SURCHARGE;40;Surcharge;B;ATTAQUE;90;40;40;C040E0;Armes en surchauffe : dégâts très augmentés.;40;;25000;;overdrive;;;;;;
-MINES;1;Mines;B;MINES;120;;25;A0A040;Lâche des mines derrière lui, contre ceux qui le suivent.;30;;400;;land-mine;;;2;;OUI;
-MINES;10;Mines;B;MINES;135;;25;A0A040;Lâche des mines derrière lui, contre ceux qui le suivent.;30;;3000;;land-mine;;;3;;OUI;
-MINES;20;Mines;B;MINES;150;;25;A0A040;Lâche des mines derrière lui, contre ceux qui le suivent.;30;;8000;;land-mine;;;4;;OUI;
-MINES;30;Mines;B;MINES;165;;25;A0A040;Lâche des mines derrière lui, contre ceux qui le suivent.;30;;15000;;land-mine;;;5;;OUI;
-MINES;40;Mines;B;MINES;180;;25;A0A040;Lâche des mines derrière lui, contre ceux qui le suivent.;30;;25000;;land-mine;;;6;;OUI;
+MINES;1;Mines;B;MINES;120;;25;A0A040;Lâche des mines derrière lui, contre ceux qui le suivent.;30;;400;;land-mine;;;2;;;
+MINES;10;Mines;B;MINES;135;;25;A0A040;Lâche des mines derrière lui, contre ceux qui le suivent.;30;;3000;;land-mine;;;3;;;
+MINES;20;Mines;B;MINES;150;;25;A0A040;Lâche des mines derrière lui, contre ceux qui le suivent.;30;;8000;;land-mine;;;4;;;
+MINES;30;Mines;B;MINES;165;;25;A0A040;Lâche des mines derrière lui, contre ceux qui le suivent.;30;;15000;;land-mine;;;5;;;
+MINES;40;Mines;B;MINES;180;;25;A0A040;Lâche des mines derrière lui, contre ceux qui le suivent.;30;;25000;;land-mine;;;6;;;
 BOUCLIER;1;Bouclier;T;BOUCLIER;150;40;40;40C0E0;Un bouclier absorbe les dégâts avant ta vie.;40;;400;;energy-shield;;;;;;
 BOUCLIER;10;Bouclier;T;BOUCLIER;250;40;40;40C0E0;Un bouclier absorbe les dégâts avant ta vie.;40;;3000;;energy-shield;;;;;;
 BOUCLIER;20;Bouclier;T;BOUCLIER;350;40;40;40C0E0;Un bouclier absorbe les dégâts avant ta vie.;40;;8000;;energy-shield;;;;;;

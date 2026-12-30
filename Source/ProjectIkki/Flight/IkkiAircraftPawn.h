@@ -23,6 +23,7 @@ class UIkkiLandingComponent;
 class UIkkiRecoveryComponent;
 class UIkkiRollComponent;
 class UIkkiBombingComponent;
+class UIkkiMineLayerComponent;
 class UIkkiManeuverComponent;
 class UIkkiTurretComponent;
 class UIkkiTurretModelComponent;
@@ -114,6 +115,9 @@ private:
 
 	UPROPERTY(VisibleAnywhere, Category = "Ikki")
 	TObjectPtr<UIkkiBombingComponent> Bombing;
+
+	UPROPERTY(VisibleAnywhere, Category = "Ikki")
+	TObjectPtr<UIkkiMineLayerComponent> MineLayer;
 
 	UPROPERTY(VisibleAnywhere, Category = "Ikki")
 	TObjectPtr<UIkkiBoostComponent> Boost;

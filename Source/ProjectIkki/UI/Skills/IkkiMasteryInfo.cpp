@@ -30,6 +30,7 @@ namespace
 		case EIkkiSkillEffect::Repair:
 		case EIkkiSkillEffect::ShieldRepair: return TEXT("Vie et bouclier rendus");
 		case EIkkiSkillEffect::AttackBuff:
+		case EIkkiSkillEffect::Mines:
 		case EIkkiSkillEffect::GroundBombs:
 		case EIkkiSkillEffect::AirBombs:
 		case EIkkiSkillEffect::Turret: return TEXT("D\u00E9g\u00E2ts");

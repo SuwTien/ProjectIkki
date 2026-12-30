@@ -205,6 +205,7 @@ FString UIkkiSkillCatalog::GetEffectText(const FIkkiSkillDefinition& Skill)
 	case EIkkiSkillEffect::Taunt: return FString::Printf(TEXT("Les mobs \u00E0 moins de %d m t'attaquent toi pendant %d s"), Power, Duration);
 	case EIkkiSkillEffect::FreeRolls: return TEXT("Tonneaux sans recharge");
 	case EIkkiSkillEffect::FireRateBuff: return FString::Printf(TEXT("-%d %% de temps entre deux balles du canon pendant %d s"), Power, Duration);
+	case EIkkiSkillEffect::Mines: return FString::Printf(TEXT("L\u00E2che %d mines derri\u00E8re, %d d\u00E9g\u00E2ts chacune"), Skill.Count, Power);
 	case EIkkiSkillEffect::FluxGift: return FString::Printf(TEXT("Rend %d de Flux"), Power);
 	case EIkkiSkillEffect::Group:
 	{

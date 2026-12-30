@@ -2,6 +2,7 @@
 
 #include "GameFramework/PlayerController.h"
 #include "Combat/IkkiHealthComponent.h"
+#include "Combat/IkkiMineLayerComponent.h"
 #include "Combat/IkkiTurretComponent.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
@@ -141,6 +142,10 @@ bool UIkkiSkillComponent::TryUseSkill(FName SkillId, AActor* Target)
 	{
 		return Toggle(*Skill);
 	}
+	if (Skill->Effect == EIkkiSkillEffect::Mines && UIkkiLandingComponent::AreWeaponsOff(GetOwner()))
+	{
+		return false; // Posé : armes coupées.
+	}
 	// Cible partie, abattue ou trop loin entre-temps : rien n'est dépensé.
 	TArray<AActor*> Targets;
 	GatherTargets(Skill->Target, Target, Targets);
@@ -210,6 +215,14 @@ void UIkkiSkillComponent::Apply(const FIkkiSkillDefinition& Skill, FName SourceI
 		if (UIkkiFluxComponent* FluxGauge = GetOwner()->FindComponentByClass<UIkkiFluxComponent>())
 		{
 			FluxGauge->Give(Skill.GetPower());
+		}
+		return;
+	}
+	if (Skill.Effect == EIkkiSkillEffect::Mines)
+	{
+		if (UIkkiMineLayerComponent* MineLayer = GetOwner()->FindComponentByClass<UIkkiMineLayerComponent>())
+		{
+			MineLayer->Lay(Skill);
 		}
 		return;
 	}
