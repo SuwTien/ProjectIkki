@@ -268,6 +268,7 @@
 | `FIkkiShotSource` (`Combat/`) | D'où vient un missile (tir normal ou salve de bombardement numérotée), porté jusqu'à la touche. |
 | `FIkkiOwnedSkillSet` (`Skills/`) | Compétences achetées de l'avion, déjà améliorées par les maîtrises (`UIkkiLoadoutComponent::FindSkill`) : tout le jeu en vol lit celles-là, pas le catalogue. |
 | `SIkkiMasteriesPage` (`UI/Skills/`) | Onglet Maîtrises : niveau, barre, ce qui fait monter. |
+| `IkkiMasteryInfo` (`UI/Skills/`) | Remplit la fiche au survol d'une maîtrise : bonus au niveau du pilote, puis au niveau maximum. |
 - Les niveaux partent au serveur avec l'équipement (`FIkkiLoadout::Masteries`, bornés par `IkkiLoadoutCheck`) puis à tous. `ApplyLoadout` est dans `IkkiLoadoutComponentEffects.cpp`.
 
 ### Progression/ (étape 23 : niveaux et points)

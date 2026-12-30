@@ -898,7 +898,7 @@
 - Règles de Ced : ça monte en s'en servant, 100 niveaux, vite au début puis très long ; environ 10 % au niveau 100 (tonneau : 20 % de recharge) ; tout s'additionne ; gardé avec le pilote dans tous ses avions ; les quatre soins partagent une maîtrise, selon ce qui est vraiment rendu ; une maîtrise par sorte d'arme, cinq en tout.
 - `Data/Maitrises.csv` : une ligne par maîtrise. XP = ce que rapporte une unité (une balle, une seconde, un point rendu…). Combat = OUI : ne monte qu'en combat. Bonus au niveau 100 : Puissance (points ajoutés à la Puissance de `Competences.csv`), PuissancePourcent, Degats, Duree, Recharge et Flux (en moins). `Data/NiveauxMaitrise.csv` : l'XP de chaque niveau.
 - Chiffres de Claude, à régler : 235 XP jusqu'au niveau 10, 12 900 jusqu'au 50, 100 000 jusqu'au 100 (le boost rapporte 1 XP par seconde, donc 28 h de boost).
-- Choix de Claude : en combat = visé, touché, ou un ennemi touché depuis moins de 10 s ; un tonneau compte une fois, quel que soit le nombre de missiles évités ; une salve de bombardement compte une fois et ne monte pas la maîtrise du missile ; l'onglet éteint les maîtrises qui ne servent pas à l'avion piloté et ne montre pas ce qu'elles rapportent ; bouton « Test : +10 maîtrises » dans Niveau et stats.
+- Choix de Claude : en combat = visé, touché, ou un ennemi touché depuis moins de 10 s ; un tonneau compte une fois, quel que soit le nombre de missiles évités ; une salve de bombardement compte une fois et ne monte pas la maîtrise du missile ; l'onglet éteint les maîtrises qui ne servent pas à l'avion piloté ; bouton « Test : +10 maîtrises » dans Niveau et stats.
 - À savoir : la marche arrière coûte 8 Flux/s et le Support de niveau 1 en regagne 8 : sa réduction ne se verra que si son coût monte dans `Competences.csv`.
 - Pas encore : les compétences marquées Bientot, l'invisibilité et le scan, la perforation.
 
@@ -936,3 +936,7 @@
 - Ced (11h10) : « pas mal », un peu large mais ça passe ; police et taille gardées. Il veut garder cette fiche et seulement retoucher ce qui y est écrit.
 - Ced (11h13), posé sur un pad : lancer son buff d'attaque ou de défense ne changeait rien. Fait : les buffs en cours, les siens ou ceux d'un autre joueur, comptent dans les valeurs réelles et les totaux, avec leur ligne « en cours » ; la fiche ouverte se met à jour quand un buff démarre ou finit.
 - Ced (11h14) : dans les stats de l'avion, retirer ce qui n'est pas à l'armure (vitesses, maniabilité, dégâts, radar) : c'est dans la fiche au survol de chaque pièce. Fait dans le panneau de l'onglet Mon avion, qui garde les huit stats et gagne une colonne « Buffs », à jour en direct ; le total s'arrête au plafond.
+
+## Maîtrises : le bonus au survol (30/12/2026, à tester par Ced)
+- Ced (11h34) : l'étape 45 marche bien. Demandé : en passant la souris sur une maîtrise, une fiche avec le bonus apporté.
+- Fait : la fiche des objets, avec le bonus au niveau du pilote en vert (0 % tant que rien n'est gagné), puis celui du niveau 100. Une réduction (recharge, Flux) s'écrit avec un moins.

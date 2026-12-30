@@ -10,6 +10,9 @@
 #include "UI/Kit/IkkiUiStyle.h"
 #include "UI/Kit/SIkkiGauge.h"
 #include "UI/Kit/SIkkiIcon.h"
+#include "UI/Kit/SIkkiInfoToolTip.h"
+#include "UI/Skills/IkkiMasteryInfo.h"
+#include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/Text/STextBlock.h"
@@ -92,7 +95,15 @@ TSharedRef<SWidget> SIkkiMasteriesPage::MakeRow(const FIkkiMasteryDefinition& Ma
 			]
 		];
 	Row->SetRenderOpacity(FitsShip(Mastery.AircraftClasses) ? 1.f : MasteryDimmedOpacity);
-	return Row;
+	// Un fond invisible : la fiche s'ouvre sur toute la ligne, pas seulement sur ses textes.
+	return SNew(SBorder)
+		.BorderImage(IkkiUiStyle::SolidBrush())
+		.BorderBackgroundColor(FLinearColor::Transparent)
+		.Padding(0.f)
+		.ToolTip(SIkkiInfoToolTip::Make(FIkkiOnMakeInfo::CreateSP(this, &SIkkiMasteriesPage::MakeInfo, Mastery.Id)))
+		[
+			Row
+		];
 }
 
 FText SIkkiMasteriesPage::GetLevelText(FName MasteryId) const
@@ -105,6 +116,11 @@ float SIkkiMasteriesPage::GetProgress(FName MasteryId) const
 {
 	const UIkkiMasteries* Masteries = GameInstance.IsValid() ? GameInstance->GetSubsystem<UIkkiMasteries>() : nullptr;
 	return Masteries ? Masteries->GetProgress(MasteryId) : 0.f;
+}
+
+TOptional<FIkkiInfoCard> SIkkiMasteriesPage::MakeInfo(FName MasteryId) const
+{
+	return GameInstance.IsValid() ? IkkiMasteryInfo::Make(*GameInstance, MasteryId) : TOptional<FIkkiInfoCard>();
 }
 
 bool SIkkiMasteriesPage::FitsShip(const FString& Classes) const
