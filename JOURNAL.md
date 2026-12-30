@@ -888,3 +888,7 @@
 ## Étape 44i : flammes des réacteurs bien plus longues (30/12/2026, à tester par Ced)
 - Demandé par Ced (01h38) : réacteurs « excellents », mais au moins 2 fois plus longs.
 - Fait : 2,5 fois plus longues environ, à toutes les vitesses, sur les vaisseaux des joueurs et sur les mobs (`IkkiEngineFlameSettings.h`).
+- Vérifié en jeu, sur images : Chasseur, Tank et Chasseur-Bombardier en vitesse normale, rapide et boost, de derrière avec la caméra du joueur et de trois quarts (Tank au boost aussi de près) ; posés sur un pad ; Luciole, Galion, Forteresse. Flammes fondues sur toute la longueur, viseur dégagé, pad non touché. Rien à régler. 60 s sans erreur ; éditeur et version finale compilés.
+- Longueurs sur le Chasseur : normale 1,3 → 3,1 m (avant : calculé pour ses moteurs actuels), rapide 1,5 → 3,7 m, boost 3,6 → 9 m, posé 0,4 → 0,9 m.
+- À savoir : la longueur suit la largeur du réacteur. Le Tank en a de petits, entre ses ailes : 1 m environ en vol normal, 2,7 à 3,8 m au boost. Pour l'allonger lui seul : largeurs de `tank_1` dans `Data/Reacteurs.csv`.
+- Pas essayé : flammes d'un autre joueur (à deux), les autres hybrides, une release.
