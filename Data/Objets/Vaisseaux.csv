@@ -13,3 +13,89 @@ BLINDAGE_C10;Chasseur;C;10;;10000;6A8FC0;Encore plus vif, frappe plus fort;avion
 BLINDAGE_B10;Bombardier;B;10;;10000;6A8FC0;Plus gros dégâts, plus de vie;avion_bombardier_1;B;bombardier_1;8FC0FF
 BLINDAGE_S10;Support;S;10;;10000;6A8FC0;Meilleurs soins, meilleure défense;avion_support_1;S;support_1;8FC0FF
 BLINDAGE_T10;Tank;T;10;;10000;6A8FC0;Encore plus solide;avion_tank_1;T;tank_1;8FC0FF
+BLINDAGE_CB15;Chasseur-Bombardier;CB;15;;19000;5BA1A1;Vite sur la cible, frappe fort, encaisse mal;avion_chasseur_bombardier_1;CB;chasseur_bombardier_1;7FE0E0
+BLINDAGE_CT15;Chasseur-Tank;CT;15;;19000;5BA1A1;Attaque et tient bien, sans la vie du Tank;avion_chasseur_tank_1;CT;chasseur_tank_1;7FE0E0
+BLINDAGE_CS15;Chasseur-Support;CS;15;;19000;5BA1A1;Suit le groupe partout, soigne et se défend;avion_chasseur_support_1;CS;chasseur_support_1;7FE0E0
+BLINDAGE_BT15;Bombardier-Tank;BT;15;;19000;5BA1A1;Lent et très solide, frappe fort;avion_bombardier_tank_1;BT;bombardier_tank_1;7FE0E0
+BLINDAGE_BS15;Bombardier-Support;BS;15;;19000;5BA1A1;Attaque et soigne, moyen partout;avion_bombardier_support_1;BS;bombardier_support_1;7FE0E0
+BLINDAGE_TS15;Tank-Support;TS;15;;19000;5BA1A1;Protège et soigne, frappe peu;avion_support_tank_1;TS;support_tank_1;7FE0E0
+BLINDAGE_C20;Chasseur;C;20;;30000;836FB7;Rapide et agile, mais fragile;avion_chasseur_1;C;chasseur_1;B79BFF
+BLINDAGE_B20;Bombardier;B;20;;30000;836FB7;Gros dégâts, tient les coups;avion_bombardier_1;B;bombardier_1;B79BFF
+BLINDAGE_S20;Support;S;20;;30000;836FB7;Soigne et aide le groupe;avion_support_1;S;support_1;B79BFF
+BLINDAGE_T20;Tank;T;20;;30000;836FB7;Le plus solide;avion_tank_1;T;tank_1;B79BFF
+BLINDAGE_CB25;Chasseur-Bombardier;CB;25;;43000;9C73B7;Vite sur la cible, frappe fort, encaisse mal;avion_chasseur_bombardier_1;CB;chasseur_bombardier_1;D9A0FF
+BLINDAGE_CT25;Chasseur-Tank;CT;25;;43000;9C73B7;Attaque et tient bien, sans la vie du Tank;avion_chasseur_tank_1;CT;chasseur_tank_1;D9A0FF
+BLINDAGE_CS25;Chasseur-Support;CS;25;;43000;9C73B7;Suit le groupe partout, soigne et se défend;avion_chasseur_support_1;CS;chasseur_support_1;D9A0FF
+BLINDAGE_BT25;Bombardier-Tank;BT;25;;43000;9C73B7;Lent et très solide, frappe fort;avion_bombardier_tank_1;BT;bombardier_tank_1;D9A0FF
+BLINDAGE_BS25;Bombardier-Support;BS;25;;43000;9C73B7;Attaque et soigne, moyen partout;avion_bombardier_support_1;BS;bombardier_support_1;D9A0FF
+BLINDAGE_TS25;Tank-Support;TS;25;;43000;9C73B7;Protège et soigne, frappe peu;avion_support_tank_1;TS;support_tank_1;D9A0FF
+BLINDAGE_C30;Chasseur;C;30;;58000;B77295;Rapide et agile, mais fragile;avion_chasseur_1;C;chasseur_1;FF9FD0
+BLINDAGE_B30;Bombardier;B;30;;58000;B77295;Gros dégâts, tient les coups;avion_bombardier_1;B;bombardier_1;FF9FD0
+BLINDAGE_S30;Support;S;30;;58000;B77295;Soigne et aide le groupe;avion_support_1;S;support_1;FF9FD0
+BLINDAGE_T30;Tank;T;30;;58000;B77295;Le plus solide;avion_tank_1;T;tank_1;FF9FD0
+BLINDAGE_CB35;Chasseur-Bombardier;CB;35;;74000;B77878;Vite sur la cible, frappe fort, encaisse mal;avion_chasseur_bombardier_1;CB;chasseur_bombardier_1;FFA8A8
+BLINDAGE_CT35;Chasseur-Tank;CT;35;;74000;B77878;Attaque et tient bien, sans la vie du Tank;avion_chasseur_tank_1;CT;chasseur_tank_1;FFA8A8
+BLINDAGE_CS35;Chasseur-Support;CS;35;;74000;B77878;Suit le groupe partout, soigne et se défend;avion_chasseur_support_1;CS;chasseur_support_1;FFA8A8
+BLINDAGE_BT35;Bombardier-Tank;BT;35;;74000;B77878;Lent et très solide, frappe fort;avion_bombardier_tank_1;BT;bombardier_tank_1;FFA8A8
+BLINDAGE_BS35;Bombardier-Support;BS;35;;74000;B77878;Attaque et soigne, moyen partout;avion_bombardier_support_1;BS;bombardier_support_1;FFA8A8
+BLINDAGE_TS35;Tank-Support;TS;35;;74000;B77878;Protège et soigne, frappe peu;avion_support_tank_1;TS;support_tank_1;FFA8A8
+BLINDAGE_C40;Chasseur;C;40;;92000;B7574D;Rapide et agile, mais fragile;avion_chasseur_1;C;chasseur_1;FF7A6B
+BLINDAGE_B40;Bombardier;B;40;;92000;B7574D;Gros dégâts, tient les coups;avion_bombardier_1;B;bombardier_1;FF7A6B
+BLINDAGE_S40;Support;S;40;;92000;B7574D;Soigne et aide le groupe;avion_support_1;S;support_1;FF7A6B
+BLINDAGE_T40;Tank;T;40;;92000;B7574D;Le plus solide;avion_tank_1;T;tank_1;FF7A6B
+BLINDAGE_CB45;Chasseur-Bombardier;CB;45;;111000;B77E57;Vite sur la cible, frappe fort, encaisse mal;avion_chasseur_bombardier_1;CB;chasseur_bombardier_1;FFB07A
+BLINDAGE_CT45;Chasseur-Tank;CT;45;;111000;B77E57;Attaque et tient bien, sans la vie du Tank;avion_chasseur_tank_1;CT;chasseur_tank_1;FFB07A
+BLINDAGE_CS45;Chasseur-Support;CS;45;;111000;B77E57;Suit le groupe partout, soigne et se défend;avion_chasseur_support_1;CS;chasseur_support_1;FFB07A
+BLINDAGE_BT45;Bombardier-Tank;BT;45;;111000;B77E57;Lent et très solide, frappe fort;avion_bombardier_tank_1;BT;bombardier_tank_1;FFB07A
+BLINDAGE_BS45;Bombardier-Support;BS;45;;111000;B77E57;Attaque et soigne, moyen partout;avion_bombardier_support_1;BS;bombardier_support_1;FFB07A
+BLINDAGE_TS45;Tank-Support;TS;45;;111000;B77E57;Protège et soigne, frappe peu;avion_support_tank_1;TS;support_tank_1;FFB07A
+BLINDAGE_C50;Chasseur;C;50;;131000;B7732E;Rapide et agile, mais fragile;avion_chasseur_1;C;chasseur_1;FFA040
+BLINDAGE_B50;Bombardier;B;50;;131000;B7732E;Gros dégâts, tient les coups;avion_bombardier_1;B;bombardier_1;FFA040
+BLINDAGE_S50;Support;S;50;;131000;B7732E;Soigne et aide le groupe;avion_support_1;S;support_1;FFA040
+BLINDAGE_T50;Tank;T;50;;131000;B7732E;Le plus solide;avion_tank_1;T;tank_1;FFA040
+BLINDAGE_CB55;Chasseur-Bombardier;CB;55;;153000;B79050;Vite sur la cible, frappe fort, encaisse mal;avion_chasseur_bombardier_1;CB;chasseur_bombardier_1;FFC870
+BLINDAGE_CT55;Chasseur-Tank;CT;55;;153000;B79050;Attaque et tient bien, sans la vie du Tank;avion_chasseur_tank_1;CT;chasseur_tank_1;FFC870
+BLINDAGE_CS55;Chasseur-Support;CS;55;;153000;B79050;Suit le groupe partout, soigne et se défend;avion_chasseur_support_1;CS;chasseur_support_1;FFC870
+BLINDAGE_BT55;Bombardier-Tank;BT;55;;153000;B79050;Lent et très solide, frappe fort;avion_bombardier_tank_1;BT;bombardier_tank_1;FFC870
+BLINDAGE_BS55;Bombardier-Support;BS;55;;153000;B79050;Attaque et soigne, moyen partout;avion_bombardier_support_1;BS;bombardier_support_1;FFC870
+BLINDAGE_TS55;Tank-Support;TS;55;;153000;B79050;Protège et soigne, frappe peu;avion_support_tank_1;TS;support_tank_1;FFC870
+BLINDAGE_C60;Chasseur;C;60;;176000;B79B35;Rapide et agile, mais fragile;avion_chasseur_1;C;chasseur_1;FFD84A
+BLINDAGE_B60;Bombardier;B;60;;176000;B79B35;Gros dégâts, tient les coups;avion_bombardier_1;B;bombardier_1;FFD84A
+BLINDAGE_S60;Support;S;60;;176000;B79B35;Soigne et aide le groupe;avion_support_1;S;support_1;FFD84A
+BLINDAGE_T60;Tank;T;60;;176000;B79B35;Le plus solide;avion_tank_1;T;tank_1;FFD84A
+BLINDAGE_CB65;Chasseur-Bombardier;CB;65;;200000;A5AC57;Vite sur la cible, frappe fort, encaisse mal;avion_chasseur_bombardier_1;CB;chasseur_bombardier_1;E6F07A
+BLINDAGE_CT65;Chasseur-Tank;CT;65;;200000;A5AC57;Attaque et tient bien, sans la vie du Tank;avion_chasseur_tank_1;CT;chasseur_tank_1;E6F07A
+BLINDAGE_CS65;Chasseur-Support;CS;65;;200000;A5AC57;Suit le groupe partout, soigne et se défend;avion_chasseur_support_1;CS;chasseur_support_1;E6F07A
+BLINDAGE_BT65;Bombardier-Tank;BT;65;;200000;A5AC57;Lent et très solide, frappe fort;avion_bombardier_tank_1;BT;bombardier_tank_1;E6F07A
+BLINDAGE_BS65;Bombardier-Support;BS;65;;200000;A5AC57;Attaque et soigne, moyen partout;avion_bombardier_support_1;BS;bombardier_support_1;E6F07A
+BLINDAGE_TS65;Tank-Support;TS;65;;200000;A5AC57;Protège et soigne, frappe peu;avion_support_tank_1;TS;support_tank_1;E6F07A
+BLINDAGE_C70;Chasseur;C;70;;225000;77AC38;Rapide et agile, mais fragile;avion_chasseur_1;C;chasseur_1;A6F04F
+BLINDAGE_B70;Bombardier;B;70;;225000;77AC38;Gros dégâts, tient les coups;avion_bombardier_1;B;bombardier_1;A6F04F
+BLINDAGE_S70;Support;S;70;;225000;77AC38;Soigne et aide le groupe;avion_support_1;S;support_1;A6F04F
+BLINDAGE_T70;Tank;T;70;;225000;77AC38;Le plus solide;avion_tank_1;T;tank_1;A6F04F
+BLINDAGE_CB75;Chasseur-Bombardier;CB;75;;251000;5BAC73;Vite sur la cible, frappe fort, encaisse mal;avion_chasseur_bombardier_1;CB;chasseur_bombardier_1;7FF0A0
+BLINDAGE_CT75;Chasseur-Tank;CT;75;;251000;5BAC73;Attaque et tient bien, sans la vie du Tank;avion_chasseur_tank_1;CT;chasseur_tank_1;7FF0A0
+BLINDAGE_CS75;Chasseur-Support;CS;75;;251000;5BAC73;Suit le groupe partout, soigne et se défend;avion_chasseur_support_1;CS;chasseur_support_1;7FF0A0
+BLINDAGE_BT75;Bombardier-Tank;BT;75;;251000;5BAC73;Lent et très solide, frappe fort;avion_bombardier_tank_1;BT;bombardier_tank_1;7FF0A0
+BLINDAGE_BS75;Bombardier-Support;BS;75;;251000;5BAC73;Attaque et soigne, moyen partout;avion_bombardier_support_1;BS;bombardier_support_1;7FF0A0
+BLINDAGE_TS75;Tank-Support;TS;75;;251000;5BAC73;Protège et soigne, frappe peu;avion_support_tank_1;TS;support_tank_1;7FF0A0
+BLINDAGE_C80;Chasseur;C;80;;279000;4260B7;Rapide et agile, mais fragile;avion_chasseur_1;C;chasseur_1;5C86FF
+BLINDAGE_B80;Bombardier;B;80;;279000;4260B7;Gros dégâts, tient les coups;avion_bombardier_1;B;bombardier_1;5C86FF
+BLINDAGE_S80;Support;S;80;;279000;4260B7;Soigne et aide le groupe;avion_support_1;S;support_1;5C86FF
+BLINDAGE_T80;Tank;T;80;;279000;4260B7;Le plus solide;avion_tank_1;T;tank_1;5C86FF
+BLINDAGE_CB85;Chasseur-Bombardier;CB;85;;307000;8A78A7;Vite sur la cible, frappe fort, encaisse mal;avion_chasseur_bombardier_1;CB;chasseur_bombardier_1;C0A8E8
+BLINDAGE_CT85;Chasseur-Tank;CT;85;;307000;8A78A7;Attaque et tient bien, sans la vie du Tank;avion_chasseur_tank_1;CT;chasseur_tank_1;C0A8E8
+BLINDAGE_CS85;Chasseur-Support;CS;85;;307000;8A78A7;Suit le groupe partout, soigne et se défend;avion_chasseur_support_1;CS;chasseur_support_1;C0A8E8
+BLINDAGE_BT85;Bombardier-Tank;BT;85;;307000;8A78A7;Lent et très solide, frappe fort;avion_bombardier_tank_1;BT;bombardier_tank_1;C0A8E8
+BLINDAGE_BS85;Bombardier-Support;BS;85;;307000;8A78A7;Attaque et soigne, moyen partout;avion_bombardier_support_1;BS;bombardier_support_1;C0A8E8
+BLINDAGE_TS85;Tank-Support;TS;85;;307000;8A78A7;Protège et soigne, frappe peu;avion_support_tank_1;TS;support_tank_1;C0A8E8
+BLINDAGE_C90;Chasseur;C;90;;336000;9BA0A7;Rapide et agile, mais fragile;avion_chasseur_1;C;chasseur_1;D8DFE8
+BLINDAGE_B90;Bombardier;B;90;;336000;9BA0A7;Gros dégâts, tient les coups;avion_bombardier_1;B;bombardier_1;D8DFE8
+BLINDAGE_S90;Support;S;90;;336000;9BA0A7;Soigne et aide le groupe;avion_support_1;S;support_1;D8DFE8
+BLINDAGE_T90;Tank;T;90;;336000;9BA0A7;Le plus solide;avion_tank_1;T;tank_1;D8DFE8
+BLINDAGE_CB95;Chasseur-Bombardier;CB;95;;367000;B7B7B7;Vite sur la cible, frappe fort, encaisse mal;avion_chasseur_bombardier_1;CB;chasseur_bombardier_1;FFFFFF
+BLINDAGE_CT95;Chasseur-Tank;CT;95;;367000;B7B7B7;Attaque et tient bien, sans la vie du Tank;avion_chasseur_tank_1;CT;chasseur_tank_1;FFFFFF
+BLINDAGE_CS95;Chasseur-Support;CS;95;;367000;B7B7B7;Suit le groupe partout, soigne et se défend;avion_chasseur_support_1;CS;chasseur_support_1;FFFFFF
+BLINDAGE_BT95;Bombardier-Tank;BT;95;;367000;B7B7B7;Lent et très solide, frappe fort;avion_bombardier_tank_1;BT;bombardier_tank_1;FFFFFF
+BLINDAGE_BS95;Bombardier-Support;BS;95;;367000;B7B7B7;Attaque et soigne, moyen partout;avion_bombardier_support_1;BS;bombardier_support_1;FFFFFF
+BLINDAGE_TS95;Tank-Support;TS;95;;367000;B7B7B7;Protège et soigne, frappe peu;avion_support_tank_1;TS;support_tank_1;FFFFFF

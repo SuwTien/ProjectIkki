@@ -7,3 +7,39 @@ MOTEUR_C10;Réacteur nerveux;C;10;210;2200;6A8FC0;Accélère vite;turbine;C;105;
 MOTEUR_B10;Moteur de croisière;B;10;165;2000;6A8FC0;Endurant, peu rapide;turbine;B;80;290;490;56;63;38;21;5;10
 MOTEUR_S10;Moteur équilibré;S;10;180;2000;6A8FC0;Ni rapide ni lent;turbine;S;90;325;520;56;63;38;21;4;10
 MOTEUR_T10;Moteur de poussée;T;10;145;2000;6A8FC0;Lent mais solide;turbine;T;70;260;460;53;60;38;20;3,5;10
+MOTEUR_C20;Réacteur nerveux;C;20;214;6700;836FB7;Accélère vite;turbine;C;105;380;566;60,5;71;45,5;25,5;5,1;9,9
+MOTEUR_B20;Moteur de croisière;B;20;169;6100;836FB7;Endurant, peu rapide;turbine;B;80;295;496;56,5;64;38,5;21,5;5,1;9,9
+MOTEUR_S20;Moteur équilibré;S;20;184;6100;836FB7;Ni rapide ni lent;turbine;S;90;330;526;56,5;64;38,5;21,5;4,1;9,9
+MOTEUR_T20;Moteur de poussée;T;20;149;6100;836FB7;Lent mais solide;turbine;T;70;265;466;53,5;61;38,5;20,5;3,6;9,9
+MOTEUR_C30;Réacteur nerveux;C;30;218;12800;B77295;Accélère vite;turbine;C;105;385;572;61;72;46;26;5,2;9,8
+MOTEUR_B30;Moteur de croisière;B;30;173;11600;B77295;Endurant, peu rapide;turbine;B;80;300;502;57;65;39;22;5,2;9,8
+MOTEUR_S30;Moteur équilibré;S;30;188;11600;B77295;Ni rapide ni lent;turbine;S;90;335;532;57;65;39;22;4,2;9,8
+MOTEUR_T30;Moteur de poussée;T;30;153;11600;B77295;Lent mais solide;turbine;T;70;270;472;54;62;39;21;3,7;9,8
+MOTEUR_C40;Réacteur nerveux;C;40;222;20200;B7574D;Accélère vite;turbine;C;105;390;578;61,5;73;46,5;26,5;5,3;9,7
+MOTEUR_B40;Moteur de croisière;B;40;177;18400;B7574D;Endurant, peu rapide;turbine;B;80;305;508;57,5;66;39,5;22,5;5,3;9,7
+MOTEUR_S40;Moteur équilibré;S;40;192;18400;B7574D;Ni rapide ni lent;turbine;S;90;340;538;57,5;66;39,5;22,5;4,3;9,7
+MOTEUR_T40;Moteur de poussée;T;40;157;18400;B7574D;Lent mais solide;turbine;T;70;275;478;54,5;63;39,5;21,5;3,8;9,7
+MOTEUR_C50;Réacteur nerveux;C;50;226;28900;B7732E;Accélère vite;turbine;C;105;395;584;62;74;47;27;5,4;9,6
+MOTEUR_B50;Moteur de croisière;B;50;181;26300;B7732E;Endurant, peu rapide;turbine;B;80;310;514;58;67;40;23;5,4;9,6
+MOTEUR_S50;Moteur équilibré;S;50;196;26300;B7732E;Ni rapide ni lent;turbine;S;90;345;544;58;67;40;23;4,4;9,6
+MOTEUR_T50;Moteur de poussée;T;50;161;26300;B7732E;Lent mais solide;turbine;T;70;280;484;55;64;40;22;3,9;9,6
+MOTEUR_C60;Réacteur nerveux;C;60;230;38700;B79B35;Accélère vite;turbine;C;105;400;590;62,5;75;47,5;27,5;5,5;9,5
+MOTEUR_B60;Moteur de croisière;B;60;185;35200;B79B35;Endurant, peu rapide;turbine;B;80;315;520;58,5;68;40,5;23,5;5,5;9,5
+MOTEUR_S60;Moteur équilibré;S;60;200;35200;B79B35;Ni rapide ni lent;turbine;S;90;350;550;58,5;68;40,5;23,5;4,5;9,5
+MOTEUR_T60;Moteur de poussée;T;60;165;35200;B79B35;Lent mais solide;turbine;T;70;285;490;55,5;65;40,5;22,5;4;9,5
+MOTEUR_C70;Réacteur nerveux;C;70;234;49500;77AC38;Accélère vite;turbine;C;105;405;596;63;76;48;28;5,6;9,4
+MOTEUR_B70;Moteur de croisière;B;70;189;45000;77AC38;Endurant, peu rapide;turbine;B;80;320;526;59;69;41;24;5,6;9,4
+MOTEUR_S70;Moteur équilibré;S;70;204;45000;77AC38;Ni rapide ni lent;turbine;S;90;355;556;59;69;41;24;4,6;9,4
+MOTEUR_T70;Moteur de poussée;T;70;169;45000;77AC38;Lent mais solide;turbine;T;70;290;496;56;66;41;23;4,1;9,4
+MOTEUR_C80;Réacteur nerveux;C;80;238;61300;4260B7;Accélère vite;turbine;C;105;410;602;63,5;77;48,5;28,5;5,7;9,3
+MOTEUR_B80;Moteur de croisière;B;80;193;55700;4260B7;Endurant, peu rapide;turbine;B;80;325;532;59,5;70;41,5;24,5;5,7;9,3
+MOTEUR_S80;Moteur équilibré;S;80;208;55700;4260B7;Ni rapide ni lent;turbine;S;90;360;562;59,5;70;41,5;24,5;4,7;9,3
+MOTEUR_T80;Moteur de poussée;T;80;173;55700;4260B7;Lent mais solide;turbine;T;70;295;502;56,5;67;41,5;23,5;4,2;9,3
+MOTEUR_C90;Réacteur nerveux;C;90;242;74000;9BA0A7;Accélère vite;turbine;C;105;415;608;64;78;49;29;5,8;9,2
+MOTEUR_B90;Moteur de croisière;B;90;197;67300;9BA0A7;Endurant, peu rapide;turbine;B;80;330;538;60;71;42;25;5,8;9,2
+MOTEUR_S90;Moteur équilibré;S;90;212;67300;9BA0A7;Ni rapide ni lent;turbine;S;90;365;568;60;71;42;25;4,8;9,2
+MOTEUR_T90;Moteur de poussée;T;90;177;67300;9BA0A7;Lent mais solide;turbine;T;70;300;508;57;68;42;24;4,3;9,2
+MOTEUR_C100;Réacteur nerveux;C;100;246;87600;B7AC7E;Accélère vite;turbine;C;105;420;614;64,5;79;49,5;29,5;5,9;9,1
+MOTEUR_B100;Moteur de croisière;B;100;201;79600;B7AC7E;Endurant, peu rapide;turbine;B;80;335;544;60,5;72;42,5;25,5;5,9;9,1
+MOTEUR_S100;Moteur équilibré;S;100;216;79600;B7AC7E;Ni rapide ni lent;turbine;S;90;370;574;60,5;72;42,5;25,5;4,9;9,1
+MOTEUR_T100;Moteur de poussée;T;100;181;79600;B7AC7E;Lent mais solide;turbine;T;70;305;514;57,5;69;42,5;24,5;4,4;9,1

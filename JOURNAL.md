@@ -955,3 +955,8 @@
 ## Boutique des compétences : filtres (30/12/2026, à tester par Ced)
 - Demandé par Ced (12h01) : « Tous » ne montre que les compétences communes à tous les avions ; l'onglet d'un avion, seulement les siennes. Remplace son choix du 28/12 (les communes dans chaque filtre).
 - Une compétence partagée par deux avions (Volte-face, Saut arrière) sort dans les deux onglets. Celles d'un autre avion que le sien ne sont plus grisées ; restent grisées celles dont il n'a pas le niveau et les « Bientôt ».
+
+## Tableaux jusqu'au niveau 100 (30/12/2026, à tester par Ced)
+- Demandé par Ced (12h07), chiffres de départ de Claude acceptés (12h14) : les 100 vaisseaux (purs jusqu'au niveau 90, hybrides jusqu'au 95) et les canons, missiles, moteurs et radars jusqu'au niveau 100. Rien n'a changé pour les objets des niveaux 1, 5 et 10.
+- Un point de pilote en défense ou en évasion donne 0,1 % au lieu de 0,2 (`Stats.csv`), pour rester vers 80 tout compris : au niveau 90, buffs d'équipe comptés et sans le dôme, évasion du Chasseur 81, défense du Support 82, du Tank 86.
+- Les courbes se règlent dans le classeur `tableaux-niveau-100.xlsx` du dossier partagé. Prix provisoires, jusqu'à 367 000 crédits : les gains des mobs ne suivent pas encore.

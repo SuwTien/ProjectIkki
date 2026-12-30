@@ -7,3 +7,39 @@ ELEC_C10;Radar de chasse;C;10;50;1800;6A8FC0;Portée de ciblage plus grande;rada
 ELEC_B10;Viseur de bombardement;B;10;35;2000;6A8FC0;Bombardement plus précis;radar-sweep;B;1000;1300
 ELEC_S10;Relais de soins;S;10;70;3000;6A8FC0;Répare les alliés proches;radar-sweep;S;1000;1300
 ELEC_T10;Bouclier actif;T;10;60;3200;6A8FC0;Absorbe une partie des dégâts;radar-sweep;T;1200;1300
+ELEC_C20;Radar de chasse;C;20;55;5500;836FB7;Portée de ciblage plus grande;radar-sweep;C;1330;1860
+ELEC_B20;Viseur de bombardement;B;20;40;6100;836FB7;Bombardement plus précis;radar-sweep;B;1030;1360
+ELEC_S20;Relais de soins;S;20;80;9100;836FB7;Répare les alliés proches;radar-sweep;S;1030;1360
+ELEC_T20;Bouclier actif;T;20;70;9700;836FB7;Absorbe une partie des dégâts;radar-sweep;T;1230;1360
+ELEC_C30;Radar de chasse;C;30;60;10400;B77295;Portée de ciblage plus grande;radar-sweep;C;1360;1920
+ELEC_B30;Viseur de bombardement;B;30;45;11600;B77295;Bombardement plus précis;radar-sweep;B;1060;1420
+ELEC_S30;Relais de soins;S;30;90;17400;B77295;Répare les alliés proches;radar-sweep;S;1060;1420
+ELEC_T30;Bouclier actif;T;30;80;18600;B77295;Absorbe une partie des dégâts;radar-sweep;T;1260;1420
+ELEC_C40;Radar de chasse;C;40;65;16500;B7574D;Portée de ciblage plus grande;radar-sweep;C;1390;1980
+ELEC_B40;Viseur de bombardement;B;40;50;18400;B7574D;Bombardement plus précis;radar-sweep;B;1090;1480
+ELEC_S40;Relais de soins;S;40;100;27600;B7574D;Répare les alliés proches;radar-sweep;S;1090;1480
+ELEC_T40;Bouclier actif;T;40;90;29400;B7574D;Absorbe une partie des dégâts;radar-sweep;T;1290;1480
+ELEC_C50;Radar de chasse;C;50;70;23600;B7732E;Portée de ciblage plus grande;radar-sweep;C;1420;2040
+ELEC_B50;Viseur de bombardement;B;50;55;26300;B7732E;Bombardement plus précis;radar-sweep;B;1120;1540
+ELEC_S50;Relais de soins;S;50;110;39400;B7732E;Répare les alliés proches;radar-sweep;S;1120;1540
+ELEC_T50;Bouclier actif;T;50;100;42000;B7732E;Absorbe une partie des dégâts;radar-sweep;T;1320;1540
+ELEC_C60;Radar de chasse;C;60;75;31600;B79B35;Portée de ciblage plus grande;radar-sweep;C;1450;2100
+ELEC_B60;Viseur de bombardement;B;60;60;35200;B79B35;Bombardement plus précis;radar-sweep;B;1150;1600
+ELEC_S60;Relais de soins;S;60;120;52700;B79B35;Répare les alliés proches;radar-sweep;S;1150;1600
+ELEC_T60;Bouclier actif;T;60;110;56300;B79B35;Absorbe une partie des dégâts;radar-sweep;T;1350;1600
+ELEC_C70;Radar de chasse;C;70;80;40500;77AC38;Portée de ciblage plus grande;radar-sweep;C;1480;2160
+ELEC_B70;Viseur de bombardement;B;70;65;45000;77AC38;Bombardement plus précis;radar-sweep;B;1180;1660
+ELEC_S70;Relais de soins;S;70;130;67500;77AC38;Répare les alliés proches;radar-sweep;S;1180;1660
+ELEC_T70;Bouclier actif;T;70;120;72000;77AC38;Absorbe une partie des dégâts;radar-sweep;T;1380;1660
+ELEC_C80;Radar de chasse;C;80;85;50100;4260B7;Portée de ciblage plus grande;radar-sweep;C;1510;2220
+ELEC_B80;Viseur de bombardement;B;80;70;55700;4260B7;Bombardement plus précis;radar-sweep;B;1210;1720
+ELEC_S80;Relais de soins;S;80;140;83600;4260B7;Répare les alliés proches;radar-sweep;S;1210;1720
+ELEC_T80;Bouclier actif;T;80;130;89100;4260B7;Absorbe une partie des dégâts;radar-sweep;T;1410;1720
+ELEC_C90;Radar de chasse;C;90;90;60500;9BA0A7;Portée de ciblage plus grande;radar-sweep;C;1540;2280
+ELEC_B90;Viseur de bombardement;B;90;75;67300;9BA0A7;Bombardement plus précis;radar-sweep;B;1240;1780
+ELEC_S90;Relais de soins;S;90;150;100900;9BA0A7;Répare les alliés proches;radar-sweep;S;1240;1780
+ELEC_T90;Bouclier actif;T;90;140;107600;9BA0A7;Absorbe une partie des dégâts;radar-sweep;T;1440;1780
+ELEC_C100;Radar de chasse;C;100;95;71700;B7AC7E;Portée de ciblage plus grande;radar-sweep;C;1570;2340
+ELEC_B100;Viseur de bombardement;B;100;80;79600;B7AC7E;Bombardement plus précis;radar-sweep;B;1270;1840
+ELEC_S100;Relais de soins;S;100;160;119400;B7AC7E;Répare les alliés proches;radar-sweep;S;1270;1840
+ELEC_T100;Bouclier actif;T;100;150;127400;B7AC7E;Absorbe une partie des dégâts;radar-sweep;T;1470;1840

@@ -3,3 +3,21 @@ CANON_1;Canon standard;CBS;1;10;400;D94A2B;Canon de base;cannon;-;1;1;85;350;5;8
 CANON_10;Canon standard;CBS;10;12;2000;6A8FC0;Canon de base;cannon;-;1;1;90;400;5;8
 CANON_T1;Canon lourd;T;1;12;400;D94A2B;Porte plus loin et cogne plus fort;cannon;T;1;1;83;480;5;7
 CANON_T10;Canon lourd;T;10;15;2000;6A8FC0;Porte plus loin et cogne plus fort;cannon;T;1;1;88;550;5;7
+CANON_20;Canon standard;CBS;20;14;6100;836FB7;Canon de base;cannon;-;1;1;91;420;5;8
+CANON_T20;Canon lourd;T;20;18;6100;836FB7;Porte plus loin et cogne plus fort;cannon;T;1;1;89;575;5;7
+CANON_30;Canon standard;CBS;30;16;11600;B77295;Canon de base;cannon;-;1;1;92;440;5;8
+CANON_T30;Canon lourd;T;30;21;11600;B77295;Porte plus loin et cogne plus fort;cannon;T;1;1;90;600;5;7
+CANON_40;Canon standard;CBS;40;18;18400;B7574D;Canon de base;cannon;-;1;1;93;460;5;8
+CANON_T40;Canon lourd;T;40;24;18400;B7574D;Porte plus loin et cogne plus fort;cannon;T;1;1;91;625;5;7
+CANON_50;Canon standard;CBS;50;20;26300;B7732E;Canon de base;cannon;-;1;1;94;480;5;8
+CANON_T50;Canon lourd;T;50;27;26300;B7732E;Porte plus loin et cogne plus fort;cannon;T;1;1;92;650;5;7
+CANON_60;Canon standard;CBS;60;22;35200;B79B35;Canon de base;cannon;-;1;1;95;500;5;8
+CANON_T60;Canon lourd;T;60;30;35200;B79B35;Porte plus loin et cogne plus fort;cannon;T;1;1;93;675;5;7
+CANON_70;Canon standard;CBS;70;24;45000;77AC38;Canon de base;cannon;-;1;1;96;520;5;8
+CANON_T70;Canon lourd;T;70;33;45000;77AC38;Porte plus loin et cogne plus fort;cannon;T;1;1;94;700;5;7
+CANON_80;Canon standard;CBS;80;26;55700;4260B7;Canon de base;cannon;-;1;1;97;540;5;8
+CANON_T80;Canon lourd;T;80;36;55700;4260B7;Porte plus loin et cogne plus fort;cannon;T;1;1;95;725;5;7
+CANON_90;Canon standard;CBS;90;28;67300;9BA0A7;Canon de base;cannon;-;1;1;98;560;5;8
+CANON_T90;Canon lourd;T;90;39;67300;9BA0A7;Porte plus loin et cogne plus fort;cannon;T;1;1;96;750;5;7
+CANON_100;Canon standard;CBS;100;30;79600;B7AC7E;Canon de base;cannon;-;1;1;99;580;5;8
+CANON_T100;Canon lourd;T;100;42;79600;B7AC7E;Porte plus loin et cogne plus fort;cannon;T;1;1;97;775;5;7

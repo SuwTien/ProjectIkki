@@ -5,3 +5,30 @@ MISSILE_B1;Missile explosif;B;1;145;400;F0F0F0;Suit la cible verrouillée, explo
 MISSILE_B10;Missile explosif;B;10;180;2000;6A8FC0;Suit la cible verrouillée, explose en bombardement;rocket;B;2;2;80;1200;30;2;750;35;15
 MISSILE_T1;Roquette lourde;T;1;175;400;F0F0F0;Six roquettes à la suite, droit vers la cible verrouillée ou droit devant, elles explosent près de ce qu'elles croisent;rocket;T;6;1;100;1000;45;2;800;0;15
 MISSILE_T10;Roquette lourde;T;10;220;2000;6A8FC0;Six roquettes à la suite, droit vers la cible verrouillée ou droit devant, elles explosent près de ce qu'elles croisent;rocket;T;6;1;100;1200;45;2;900;0;15
+MISSILE_20;Missile standard;CS;20;180;6100;836FB7;Missile de base;missile-swarm;-;1;1;81;1250;31;2;930;41;
+MISSILE_B20;Missile explosif;B;20;215;6100;836FB7;Suit la cible verrouillée, explose en bombardement;rocket;B;2;2;81;1250;31;2;775;36;15
+MISSILE_T20;Roquette lourde;T;20;265;6100;836FB7;Six roquettes à la suite, droit vers la cible verrouillée ou droit devant, elles explosent près de ce qu'elles croisent;rocket;T;6;1;100;1250;45;2;930;0;15
+MISSILE_30;Missile standard;CS;30;210;11600;B77295;Missile de base;missile-swarm;-;1;1;82;1300;32;2;960;42;
+MISSILE_B30;Missile explosif;B;30;250;11600;B77295;Suit la cible verrouillée, explose en bombardement;rocket;B;2;2;82;1300;32;2;800;37;15
+MISSILE_T30;Roquette lourde;T;30;310;11600;B77295;Six roquettes à la suite, droit vers la cible verrouillée ou droit devant, elles explosent près de ce qu'elles croisent;rocket;T;6;1;100;1300;45;2;960;0;15
+MISSILE_40;Missile standard;CS;40;240;18400;B7574D;Missile de base;missile-swarm;-;1;1;83;1350;33;2;990;43;
+MISSILE_B40;Missile explosif;B;40;285;18400;B7574D;Suit la cible verrouillée, explose en bombardement;rocket;B;2;2;83;1350;33;2;825;38;15
+MISSILE_T40;Roquette lourde;T;40;355;18400;B7574D;Six roquettes à la suite, droit vers la cible verrouillée ou droit devant, elles explosent près de ce qu'elles croisent;rocket;T;6;1;100;1350;45;2;990;0;15
+MISSILE_50;Missile standard;CS;50;270;26300;B7732E;Missile de base;missile-swarm;-;1;1;84;1400;34;2;1020;44;
+MISSILE_B50;Missile explosif;B;50;320;26300;B7732E;Suit la cible verrouillée, explose en bombardement;rocket;B;2;2;84;1400;34;2;850;39;15
+MISSILE_T50;Roquette lourde;T;50;400;26300;B7732E;Six roquettes à la suite, droit vers la cible verrouillée ou droit devant, elles explosent près de ce qu'elles croisent;rocket;T;6;1;100;1400;45;2;1020;0;15
+MISSILE_60;Missile standard;CS;60;300;35200;B79B35;Missile de base;missile-swarm;-;1;1;85;1450;35;2;1050;45;
+MISSILE_B60;Missile explosif;B;60;355;35200;B79B35;Suit la cible verrouillée, explose en bombardement;rocket;B;2;2;85;1450;35;2;875;40;15
+MISSILE_T60;Roquette lourde;T;60;445;35200;B79B35;Six roquettes à la suite, droit vers la cible verrouillée ou droit devant, elles explosent près de ce qu'elles croisent;rocket;T;6;1;100;1450;45;2;1050;0;15
+MISSILE_70;Missile standard;CS;70;330;45000;77AC38;Missile de base;missile-swarm;-;1;1;86;1500;36;2;1080;46;
+MISSILE_B70;Missile explosif;B;70;390;45000;77AC38;Suit la cible verrouillée, explose en bombardement;rocket;B;2;2;86;1500;36;2;900;41;15
+MISSILE_T70;Roquette lourde;T;70;490;45000;77AC38;Six roquettes à la suite, droit vers la cible verrouillée ou droit devant, elles explosent près de ce qu'elles croisent;rocket;T;6;1;100;1500;45;2;1080;0;15
+MISSILE_80;Missile standard;CS;80;360;55700;4260B7;Missile de base;missile-swarm;-;1;1;87;1550;37;2;1110;47;
+MISSILE_B80;Missile explosif;B;80;425;55700;4260B7;Suit la cible verrouillée, explose en bombardement;rocket;B;2;2;87;1550;37;2;925;42;15
+MISSILE_T80;Roquette lourde;T;80;535;55700;4260B7;Six roquettes à la suite, droit vers la cible verrouillée ou droit devant, elles explosent près de ce qu'elles croisent;rocket;T;6;1;100;1550;45;2;1110;0;15
+MISSILE_90;Missile standard;CS;90;390;67300;9BA0A7;Missile de base;missile-swarm;-;1;1;88;1600;38;2;1140;48;
+MISSILE_B90;Missile explosif;B;90;460;67300;9BA0A7;Suit la cible verrouillée, explose en bombardement;rocket;B;2;2;88;1600;38;2;950;43;15
+MISSILE_T90;Roquette lourde;T;90;580;67300;9BA0A7;Six roquettes à la suite, droit vers la cible verrouillée ou droit devant, elles explosent près de ce qu'elles croisent;rocket;T;6;1;100;1600;45;2;1140;0;15
+MISSILE_100;Missile standard;CS;100;420;79600;B7AC7E;Missile de base;missile-swarm;-;1;1;89;1650;39;2;1170;49;
+MISSILE_B100;Missile explosif;B;100;495;79600;B7AC7E;Suit la cible verrouillée, explose en bombardement;rocket;B;2;2;89;1650;39;2;975;44;15
+MISSILE_T100;Roquette lourde;T;100;625;79600;B7AC7E;Six roquettes à la suite, droit vers la cible verrouillée ou droit devant, elles explosent près de ce qu'elles croisent;rocket;T;6;1;100;1650;45;2;1170;0;15
