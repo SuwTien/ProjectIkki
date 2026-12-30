@@ -234,6 +234,14 @@ float UIkkiFlightComponent::GetTurnRate() const
 	return FMath::GetMappedRangeValueClamped(FVector2D(Settings.FastSpeed, Boost->Settings.BoostSpeed), FVector2D(Settings.FastTurnRate, Settings.BoostTurnRate), Speed);
 }
 
+void UIkkiFlightComponent::UpdateTurnRate(float DeltaTime)
+{
+	const float Wanted = GetTurnRate();
+	// À cette rapidité, 95 % de la perte est faite au bout de TurnRateDropTime.
+	const float DropSpeed = Wanted < TurnRate && Settings.TurnRateDropTime > KINDA_SMALL_NUMBER ? 3.f / Settings.TurnRateDropTime : 0.f;
+	TurnRate = FMath::FInterpTo(TurnRate, Wanted, DeltaTime, DropSpeed);
+}
+
 FVector2D UIkkiFlightComponent::GetEffectiveSteer() const
 {
 	if (bSteerSuspended)
@@ -281,7 +289,7 @@ void UIkkiFlightComponent::UpdateRotation(float DeltaTime)
 	const float TurnDelay = Settings.HeavyTurnDelay * (Settings.TurnHeaviness - 1.f);
 	TurnSteer = FMath::Vector2DInterpTo(TurnSteer, Steer, DeltaTime, TurnDelay > KINDA_SMALL_NUMBER ? 1.f / TurnDelay : 0.f);
 
-	const float TurnRate = GetTurnRate();
+	UpdateTurnRate(DeltaTime);
 	// Tangage et lacet autour des axes de l'avion : le nez ne s'arrête jamais en haut.
 	const FRotator LocalTurn(PitchSign * TurnSteer.Y * TurnRate * DeltaTime, TurnSteer.X * TurnRate * DeltaTime + ManeuverTurn, 0.f);
 	Orientation = Orientation * LocalTurn.Quaternion();
