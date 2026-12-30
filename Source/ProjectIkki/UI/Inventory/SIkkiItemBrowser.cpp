@@ -92,6 +92,7 @@ void SIkkiItemBrowser::Construct(const FArguments& InArgs)
 	MakeStats = InArgs._MakeStats;
 	bPreviewOnHover = InArgs._PreviewOnHover;
 	bSmallPortrait = InArgs._SmallPortrait;
+	bCommonApart = InArgs._CommonApart;
 
 	ChildSlot
 	[
@@ -235,8 +236,16 @@ TSharedRef<SWidget> SIkkiItemBrowser::MakeDetail(int32 Index)
 
 bool SIkkiItemBrowser::PassesFilter(int32 Index) const
 {
-	return Entries.IsValidIndex(Index) && !Entries[Index].Id.IsNone()
-		&& (Entries[Index].Classes == TEXT("*") || IkkiClassListFits(Filter, Entries[Index].Classes));
+	if (!Entries.IsValidIndex(Index) || Entries[Index].Id.IsNone())
+	{
+		return false;
+	}
+	const bool bCommon = Entries[Index].Classes == TEXT("*");
+	if (bCommonApart && (bCommon || Filter == TEXT("*")))
+	{
+		return bCommon && Filter == TEXT("*");
+	}
+	return bCommon || IkkiClassListFits(Filter, Entries[Index].Classes);
 }
 
 void SIkkiItemBrowser::SetFilter(FString Classes)

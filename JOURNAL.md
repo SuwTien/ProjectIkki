@@ -950,3 +950,8 @@
 - Demandé par Ced (11h53) : la stat à gauche, le nombre de points à droite entre « - » et « + », sans le détail du calcul ; le bonus dans une fiche au survol ; le bouton Restat reste en bas.
 - Fait : chaque ligne a aussi une icône et une courte phrase, réglables dans `Data/Stats.csv` (nouvelles colonnes Icone, Couleur, Description). La fiche au survol montre le bonus des points en vert, l'avion à nu, le total sans les pièces et le coefficient de l'avion ; elle suit les clics.
 - Inchangé : « - » ne marche que quand Restat est enfoncé.
+- Ced (12h01) : « c'est excellent, j'aime beaucoup ».
+
+## Boutique des compétences : filtres (30/12/2026, à tester par Ced)
+- Demandé par Ced (12h01) : « Tous » ne montre que les compétences communes à tous les avions ; l'onglet d'un avion, seulement les siennes. Remplace son choix du 28/12 (les communes dans chaque filtre).
+- Une compétence partagée par deux avions (Volte-face, Saut arrière) sort dans les deux onglets. Celles d'un autre avion que le sien ne sont plus grisées ; restent grisées celles dont il n'a pas le niveau et les « Bientôt ».

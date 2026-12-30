@@ -34,23 +34,19 @@ void SIkkiSkillShopPage::Construct(const FArguments& InArgs)
 			SAssignNew(Browser, SIkkiItemBrowser)
 			.GameInstance(InArgs._GameInstance)
 			.Entries(Entries)
+			.CommonApart(true)
 			.MakeStats([this](int32 Index)
 			{
 				const FIkkiSkillDefinition* Next = FindNext(Index);
 				return Next ? IkkiSkillComparison::Make(GameInstance.Get(), *Next, GetOwnedRank(Index)) : FIkkiStatBarSheet();
 			})
 			.Bottom([this](int32 Index) { return GetPriceText(Index); })
-			.IsDimmed([this](int32 Index) { return IsDimmed(Index); })
+			// Même pour un autre avion que celui qu'on pilote : l'onglet le dit déjà (Ced).
+			.IsDimmed([this](int32 Index) { return !IsForSale(Index); })
 			.MakeFooter([this](int32 Index) { return MakeFooter(Index); })
 		]
 	];
-	// Ouvre sur la première compétence utile au pilote.
-	int32 First = 0;
-	while (First < SkillIds.Num() && IsDimmed(First))
-	{
-		++First;
-	}
-	Browser->Select(First < SkillIds.Num() ? First : 0);
+	Browser->SelectFirst();
 }
 
 TArray<FIkkiBrowserEntry> SIkkiSkillShopPage::ReadEntries()
@@ -106,13 +102,6 @@ bool SIkkiSkillShopPage::IsForSale(int32 Index) const
 	}
 	const UIkkiSkillOwnership::EBuyResult Result = Owned->CanBuyNext(SkillIds[Index]);
 	return Result == UIkkiSkillOwnership::EBuyResult::Bought || Result == UIkkiSkillOwnership::EBuyResult::NotEnoughCredits;
-}
-
-bool SIkkiSkillShopPage::IsDimmed(int32 Index) const
-{
-	const UIkkiInventory* Inventory = GameInstance.IsValid() ? GameInstance->GetSubsystem<UIkkiInventory>() : nullptr;
-	const FIkkiSkillDefinition* Next = FindNext(Index);
-	return !Inventory || !Next || !IsForSale(Index) || !Next->FitsClass(Inventory->GetAircraftClasses());
 }
 
 FText SIkkiSkillShopPage::GetPriceText(int32 Index) const

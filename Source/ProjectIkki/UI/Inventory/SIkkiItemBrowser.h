@@ -40,13 +40,13 @@ struct FIkkiBrowserEntry
 
 /**
  * Présentation commune des boutiques, de l'atelier et du hangar. À gauche, un filtre par classe d'avion (un hybride sort pour
- * chacune des siennes, un matériau ou une compétence pour tous toujours) et la liste sur une colonne ; au milieu, l'objet choisi en grand et ce que la page
+ * chacune des siennes, un matériau toujours ; voir CommonApart) et la liste sur une colonne ; au milieu, l'objet choisi en grand et ce que la page
  * met dessous ; à droite, ses stats comparées à ce qu'on a. Une ligne se désigne par sa place dans Entries.
  */
 class PROJECTIKKI_API SIkkiItemBrowser : public SCompoundWidget
 {
 public:
-	SLATE_BEGIN_ARGS(SIkkiItemBrowser) : _GameInstance(nullptr), _PreviewOnHover(false), _SmallPortrait(false) {}
+	SLATE_BEGIN_ARGS(SIkkiItemBrowser) : _GameInstance(nullptr), _PreviewOnHover(false), _SmallPortrait(false), _CommonApart(false) {}
 		SLATE_ARGUMENT(UGameInstance*, GameInstance)
 		SLATE_ARGUMENT(TArray<FIkkiBrowserEntry>, Entries)
 		/** Stats d'une ligne ; par défaut, celles d'un objet (IkkiStatComparison). */
@@ -65,12 +65,17 @@ public:
 		SLATE_ARGUMENT(bool, PreviewOnHover)
 		/** Image plus petite, pour une page qui a beaucoup à mettre dessous. */
 		SLATE_ARGUMENT(bool, SmallPortrait)
+		/** Ce qui va à tous les avions ne sort que sous « Tous », et « Tous » ne montre que cela (compétences). */
+		SLATE_ARGUMENT(bool, CommonApart)
 	SLATE_END_ARGS()
 
 	void Construct(const FArguments& InArgs);
 
 	/** Choisit une ligne sans passer par OnClicked. */
 	void Select(int32 Index);
+
+	/** Choisit la première ligne qui passe le filtre ; si aucune, vide le milieu et la droite. */
+	void SelectFirst();
 
 	/** Remplace les lignes (après un achat) : garde le filtre et la ligne choisie, ou montre la première s'il n'y en a plus. */
 	void SetEntries(const TArray<FIkkiBrowserEntry>& InEntries);
@@ -86,8 +91,6 @@ private:
 	/** Change le filtre ; si l'objet choisi n'est plus dans la liste, montre le premier qui y est. */
 	void SetFilter(FString Classes);
 	void Click(int32 Index);
-	/** Choisit la première ligne qui passe le filtre ; si aucune, vide le milieu et la droite. */
-	void SelectFirst();
 	/** Remplit le milieu et la droite. */
 	void Show(int32 Index);
 
@@ -106,4 +109,5 @@ private:
 	int32 SelectedIndex = INDEX_NONE;
 	bool bPreviewOnHover = false;
 	bool bSmallPortrait = false;
+	bool bCommonApart = false;
 };

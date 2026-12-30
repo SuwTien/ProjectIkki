@@ -34,8 +34,6 @@ private:
 	FText GetPriceText(int32 Index) const;
 	/** Vrai si le pilote a le niveau et que la compétence marche en vol ; les crédits se vérifient au clic. */
 	bool IsForSale(int32 Index) const;
-	/** Pas en vente, ou ne sert pas dans l'avion piloté (elle s'achète quand même). */
-	bool IsDimmed(int32 Index) const;
 	TSharedRef<SWidget> MakeFooter(int32 Index);
 	void BuyNext(int32 Index);
 
