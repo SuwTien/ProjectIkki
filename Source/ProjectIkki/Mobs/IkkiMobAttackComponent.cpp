@@ -16,6 +16,8 @@ namespace
 	constexpr float MobAttackThinkInterval = 0.25f;
 	/** Une cible qui s'éloigne au-delà de portée x ce facteur est oubliée. */
 	constexpr float MobAttackLeashFactor = 1.5f;
+	/** Touché ou provoqué, il tire au plus tard après ce temps, en s. */
+	constexpr float MobRiposteDelay = 0.5f;
 	/** Départ du tir devant le mob, en cm. */
 	constexpr float MobShotMuzzleOffset = 400.f;
 	/** Marge sur la durée de vie d'un tir pour accepter une touche annoncée (réseau), en s. */
@@ -59,13 +61,29 @@ void UIkkiMobAttackComponent::NotifyDamaged(AActor* DamageInstigator)
 	if (Temper != EIkkiMobTemper::Peaceful && !Target && CanAttack(Attacker))
 	{
 		Target = Attacker;
-		FireCooldown = FMath::Min(FireCooldown, 0.5f); // Riposte vite.
+		FireCooldown = FMath::Min(FireCooldown, MobRiposteDelay);
 		GetOwner()->ForceNetUpdate();
 	}
 }
 
+void UIkkiMobAttackComponent::Taunt(APawn& Taunter, float Duration)
+{
+	if (Temper == EIkkiMobTemper::Peaceful || Temper == EIkkiMobTemper::Flee || !CanAttack(&Taunter))
+	{
+		return;
+	}
+	Target = &Taunter;
+	TauntEndTime = GetWorld()->GetTimeSeconds() + Duration;
+	TargetVelocity = FVector::ZeroVector;
+	LastTargetLocation = Taunter.GetActorLocation();
+	ThinkTime = MobAttackThinkInterval;
+	FireCooldown = FMath::Min(FireCooldown, MobRiposteDelay);
+	GetOwner()->ForceNetUpdate();
+}
+
 void UIkkiMobAttackComponent::ClearTarget()
 {
+	TauntEndTime = 0.0;
 	Target = nullptr;
 	GetOwner()->ForceNetUpdate();
 }
@@ -90,7 +108,8 @@ APawn* UIkkiMobAttackComponent::FindNearestPlayer() const
 void UIkkiMobAttackComponent::UpdateTarget()
 {
 	APawn* Previous = Target;
-	if (Target && (!CanAttack(Target) || FVector::Dist(GetOwner()->GetActorLocation(), Target->GetActorLocation()) > Attack.Range * MobAttackLeashFactor))
+	const bool bTaunted = GetWorld()->GetTimeSeconds() < TauntEndTime;
+	if (Target && (!CanAttack(Target) || (!bTaunted && FVector::Dist(GetOwner()->GetActorLocation(), Target->GetActorLocation()) > Attack.Range * MobAttackLeashFactor)))
 	{
 		Target = nullptr;
 	}

@@ -984,3 +984,8 @@
 - Choix de Claude : il peut encore tourner et tirer, et l'utiliser avec le mode tourelle ; un deuxième appui l'arrête (la recharge continue). Boost, tonneau, glissade et vol en formation coupés. Deux dômes ne se cumulent pas.
 - Le dôme se voit chez tous (trois cercles au HUD, `IkkiHUDAreas.cpp`).
 - Nouvelle maîtrise : +10 % de durée au niveau 100 (chiffre de Claude).
+
+## Étape 47d : Provocation du Tank (30/12/2026, à tester par Ced)
+- Au lancement, tous les mobs à moins de 300 à 500 m (selon le rang) prennent le Tank pour cible pendant 8 à 12 s, même s'ils visaient un allié, et ne le lâchent pas s'il s'éloigne. Ensuite, ils reprennent leurs habitudes.
+- Sans effet sur les mobs pacifiques et fuyards. Un tir déjà parti continue vers celui qu'il visait.
+- Nouvelle maîtrise : +10 % de durée au niveau 100 (chiffre de Claude).

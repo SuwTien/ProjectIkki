@@ -26,6 +26,9 @@ public:
 	/** Serveur : le mob a été touché par cet acteur (un mob qui riposte le prend pour cible). */
 	void NotifyDamaged(AActor* DamageInstigator);
 
+	/** Serveur : provoqué, il attaque cet avion et pas un autre pendant Duration secondes. Sans effet sur un mob pacifique ou fuyard. */
+	void Taunt(APawn& Taunter, float Duration);
+
 	/** Serveur : oublie la cible (mob abattu). */
 	void ClearTarget();
 
@@ -62,6 +65,8 @@ private:
 
 	EIkkiMobTemper Temper = EIkkiMobTemper::Peaceful;
 	float FireCooldown = 0.f;
+	/** Provoqué jusqu'à cette heure (temps du monde) : il ne lâche pas sa cible, même loin. */
+	double TauntEndTime = 0.0;
 	FVector LastTargetLocation = FVector::ZeroVector;
 	FVector TargetVelocity = FVector::ZeroVector;
 	float ThinkTime = 0.f;

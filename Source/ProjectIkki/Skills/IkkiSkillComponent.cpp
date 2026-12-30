@@ -211,6 +211,10 @@ void UIkkiSkillComponent::Apply(const FIkkiSkillDefinition& Skill, FName SourceI
 		}
 		return;
 	}
+	if (Skill.Effect == EIkkiSkillEffect::Taunt)
+	{
+		TauntMobs(Skill); // Puis un buff sans effet sur les stats, pour montrer le temps restant.
+	}
 	// Buff : relancé, il repart pour toute sa durée (pas de cumul de la même compétence).
 	ActiveBuffs.RemoveAll([&Skill](const FIkkiActiveBuff& Buff) { return Buff.SkillId == Skill.Id; });
 	FIkkiActiveBuff& Buff = ActiveBuffs.AddDefaulted_GetRef();

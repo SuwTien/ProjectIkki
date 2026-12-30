@@ -51,7 +51,7 @@ enum class EIkkiSkillEffect : uint8
 	Turret,
 	/** DOME : immobile (il peut tourner et tirer), Puissance % de dégâts en moins pour lui et sa formation à moins de Nombre mètres, pendant Durée ; un deuxième appui l'arrête. */
 	Dome,
-	/** PROVOCATION : les mobs à moins de Puissance mètres l'attaquent pendant Durée. */
+	/** PROVOCATION : les mobs à moins de Puissance mètres au lancement l'attaquent pendant Durée. */
 	Taunt,
 	/** FLUX_RENDU : rend Puissance de Flux, tout de suite. */
 	FluxGift

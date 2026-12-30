@@ -187,6 +187,8 @@ private:
 	void ShareDome();
 	/** Serveur : reçoit la défense du dôme d'un autre avion, jusqu'à la prochaine mise à jour. */
 	void ReceiveDome(const FIkkiSkillDefinition& Dome);
+	/** Serveur : les mobs proches attaquent cet avion. */
+	void TauntMobs(const FIkkiSkillDefinition& Skill);
 	void ClearBuffs();
 	void HandleDeath(AActor* DeadActor);
 	/** Serveur : retire les buffs finis et met à jour ce qui en dépend (bouclier, dégâts reçus). */

@@ -1,14 +1,31 @@
 #include "Skills/IkkiSkillComponent.h"
 
-#include "GameFramework/Actor.h"
+#include "EngineUtils.h"
+#include "GameFramework/Pawn.h"
+#include "Mobs/IkkiMob.h"
+#include "Mobs/IkkiMobAttackComponent.h"
 
-// Compétences qui agissent autour de l'avion : le dôme de la tourelle de défense.
+// Compétences qui agissent autour de l'avion : le dôme de la tourelle de défense, la provocation.
 
 namespace
 {
 	/** La défense reçue d'un dôme dure un peu plus que l'intervalle entre deux mises à jour (0,2 s), pour ne pas clignoter. */
 	constexpr float SkillDomeShareDuration = 0.6f;
 	constexpr float SkillMToCm = 100.f;
+}
+
+void UIkkiSkillComponent::TauntMobs(const FIkkiSkillDefinition& Skill)
+{
+	APawn* Pawn = Cast<APawn>(GetOwner());
+	const float RangeSquared = FMath::Square(Skill.GetPower() * SkillMToCm);
+	for (TActorIterator<AIkkiMob> It(GetWorld()); Pawn && It; ++It)
+	{
+		UIkkiMobAttackComponent* Attack = It->FindComponentByClass<UIkkiMobAttackComponent>();
+		if (Attack && FVector::DistSquared(It->GetActorLocation(), Pawn->GetActorLocation()) <= RangeSquared)
+		{
+			Attack->Taunt(*Pawn, Skill.Duration);
+		}
+	}
 }
 
 const FIkkiSkillDefinition* UIkkiSkillComponent::FindActiveDome() const

@@ -79,11 +79,11 @@ TOURELLE_DEFENSE;10;Tourelle de défense;T;DOME;12;16;40;50A0E0;Immobile, un dô
 TOURELLE_DEFENSE;20;Tourelle de défense;T;DOME;15;17;40;50A0E0;Immobile, un dôme le protège avec sa formation proche. Un deuxième appui l'arrête.;40;;8000;;shield-echoes;;;300;;;
 TOURELLE_DEFENSE;30;Tourelle de défense;T;DOME;18;18;40;50A0E0;Immobile, un dôme le protège avec sa formation proche. Un deuxième appui l'arrête.;40;;15000;;shield-echoes;;;300;;;
 TOURELLE_DEFENSE;40;Tourelle de défense;T;DOME;20;20;40;50A0E0;Immobile, un dôme le protège avec sa formation proche. Un deuxième appui l'arrête.;40;;25000;;shield-echoes;;;300;;;
-PROVOCATION;1;Provocation;T;PROVOCATION;300;8;25;F0A030;Les mobs proches l'attaquent lui, plus ses alliés.;20;;400;;shouting;;;;;OUI;
-PROVOCATION;10;Provocation;T;PROVOCATION;350;9;25;F0A030;Les mobs proches l'attaquent lui, plus ses alliés.;20;;3000;;shouting;;;;;OUI;
-PROVOCATION;20;Provocation;T;PROVOCATION;400;10;25;F0A030;Les mobs proches l'attaquent lui, plus ses alliés.;20;;8000;;shouting;;;;;OUI;
-PROVOCATION;30;Provocation;T;PROVOCATION;450;11;25;F0A030;Les mobs proches l'attaquent lui, plus ses alliés.;20;;15000;;shouting;;;;;OUI;
-PROVOCATION;40;Provocation;T;PROVOCATION;500;12;25;F0A030;Les mobs proches l'attaquent lui, plus ses alliés.;20;;25000;;shouting;;;;;OUI;
+PROVOCATION;1;Provocation;T;PROVOCATION;300;8;25;F0A030;Les mobs proches l'attaquent lui, plus ses alliés.;20;;400;;shouting;;;;;;
+PROVOCATION;10;Provocation;T;PROVOCATION;350;9;25;F0A030;Les mobs proches l'attaquent lui, plus ses alliés.;20;;3000;;shouting;;;;;;
+PROVOCATION;20;Provocation;T;PROVOCATION;400;10;25;F0A030;Les mobs proches l'attaquent lui, plus ses alliés.;20;;8000;;shouting;;;;;;
+PROVOCATION;30;Provocation;T;PROVOCATION;450;11;25;F0A030;Les mobs proches l'attaquent lui, plus ses alliés.;20;;15000;;shouting;;;;;;
+PROVOCATION;40;Provocation;T;PROVOCATION;500;12;25;F0A030;Les mobs proches l'attaquent lui, plus ses alliés.;20;;25000;;shouting;;;;;;
 SOIN;1;Réparation;S;REPARATION;80;0;0.2;40C060;Rend de la vie tout de suite : à toi ou à un autre joueur.;30;;400;;auto-repair;;JOUEUR;;;;
 SOIN;10;Réparation;S;REPARATION;120;0;0.2;40C060;Rend de la vie tout de suite : à toi ou à un autre joueur.;30;;3000;;auto-repair;;JOUEUR;;;;
 SOIN;20;Réparation;S;REPARATION;160;0;0.2;40C060;Rend de la vie tout de suite : à toi ou à un autre joueur.;30;;8000;;auto-repair;;JOUEUR;;;;
