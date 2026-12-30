@@ -870,3 +870,7 @@
 - Demandé par Ced (01h07) : au loin, le même petit point gris pour tous les mobs, sans couleur, et nettement plus petit.
 - Fait : 1 pixel au lieu de 1 à 3 (`MobDotSize` dans `IkkiHUD.h`), gris (`MarkerColor` dans `IkkiTargetableComponent.h`). Les points des joueurs et les noms vus de près ne changent pas.
 - Vérifié sur des images à taille réelle : un pixel gris par mob lointain. Repérable sur le ciel, discret sur la mer, presque invisible sur la forêt et la roche brune. Si c'est trop peu : `MobDotSize`, ou un gris plus clair ou plus foncé (`MarkerColor`). Carrés, flèches et noms s'affichent toujours. Point d'un autre joueur pas revu (à deux) : son code n'a pas changé.
+
+## Étape 44i : flammes des réacteurs bien plus longues (30/12/2026, à tester par Ced)
+- Demandé par Ced (01h38) : réacteurs « excellents », mais au moins 2 fois plus longs.
+- Fait : 2,5 fois plus longues environ, à toutes les vitesses, sur les vaisseaux des joueurs et sur les mobs (`IkkiEngineFlameSettings.h`).

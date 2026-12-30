@@ -14,19 +14,19 @@ struct PROJECTIKKI_API FIkkiEngineFlameSettings
 
 	/** À l'arrêt (posé). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Flamme")
-	float IdleLength = 0.6f;
+	float IdleLength = 1.5f;
 
 	/** En vol rapide ; entre les deux, la flamme suit la vitesse. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Flamme")
-	float FastLength = 2.5f;
+	float FastLength = 6.f;
 
 	/** À pleine vitesse de boost. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Flamme")
-	float BoostLength = 6.f;
+	float BoostLength = 15.f;
 
 	/** Flamme fixe d'un mob, qui n'a pas de composant de vol. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Flamme")
-	float MobLength = 2.f;
+	float MobLength = 5.f;
 
 	/** Vitesse à laquelle la flamme s'allonge et raccourcit. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Flamme")
