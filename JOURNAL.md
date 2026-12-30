@@ -870,3 +870,8 @@
 - Demandé par Ced (01h07) : au loin, le même petit point gris pour tous les mobs, sans couleur, et nettement plus petit.
 - Fait : 1 pixel au lieu de 1 à 3 (`MobDotSize` dans `IkkiHUD.h`), gris (`MarkerColor` dans `IkkiTargetableComponent.h`). Les points des joueurs et les noms vus de près ne changent pas.
 - Vérifié sur des images à taille réelle : un pixel gris par mob lointain. Repérable sur le ciel, discret sur la mer, presque invisible sur la forêt et la roche brune. Si c'est trop peu : `MobDotSize`, ou un gris plus clair ou plus foncé (`MarkerColor`). Carrés, flèches et noms s'affichent toujours. Point d'un autre joueur pas revu (à deux) : son code n'a pas changé.
+
+## Essai : boost moins brutal (30/12/2026, à tester par Ced)
+- Ced (01h20) : le haut-bas paraît mou, l'avion réagit moins vite que la caméra (ne pas toucher à la caméra) ; il soupçonne le boost, qui réduit beaucoup le virage ; idée à tester : un strafe un peu plus fort.
+- Constat (calcul) : la maniabilité suit la vitesse ; avec des vitesses rapprochées dans `Moteurs.csv`, elle chute d'un tiers en 0,1 s environ.
+- Fait, chiffres de Claude : elle baisse sur 0,5 s (`TurnRateDropTime`) et remonte tout de suite ; pendant le boost seulement, strafe 30 % plus fort (`BoostStrafeFactor`). Pour revenir en arrière : 0 et 1.

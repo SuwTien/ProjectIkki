@@ -1,5 +1,14 @@
 # Crédits
 
+## Auteur
+SueTien.
+
+## Développeur
+Claude (Anthropic).
+
+## Testeur
+Bodydream.
+
 ## Icônes
 
 Les images de `Data/Icones/` viennent de [game-icons.net](https://game-icons.net), sous licence
