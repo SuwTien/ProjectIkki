@@ -940,3 +940,7 @@
 ## Maîtrises : le bonus au survol (30/12/2026, à tester par Ced)
 - Ced (11h34) : l'étape 45 marche bien. Demandé : en passant la souris sur une maîtrise, une fiche avec le bonus apporté.
 - Fait : la fiche des objets, avec le bonus au niveau du pilote en vert (0 % tant que rien n'est gagné), puis celui du niveau 100. Une réduction (recharge, Flux) s'écrit avec un moins.
+
+## Boutique des vaisseaux : les stats avec les points du pilote (30/12/2026, à tester par Ced)
+- Signalé par Ced (11h43) : la boutique affichait réact 0, sans ses points, et à côté « -2,4 % », qui était l'effet de 10 points : trompeur.
+- Fait, à la boutique et au hangar : chaque stat est celle qu'il aurait dans ce vaisseau avec ses points placés, sans les pièces ; la comparaison avec son avion aussi. La dernière colonne montre le coefficient de l'avion (x1,2), comme la fiche au survol.
