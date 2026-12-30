@@ -857,11 +857,16 @@
 - Ce qui reste, d'après le profil de Vallée verte : surtout le déplacement des corps physiques des blocs (trois par mob, environ 1,6 ms pour 247 mobs). Piste si on veut beaucoup plus de mobs : une seule forme de collision par mob volant.
 - Pas essayé : tirer sur les mobs après ces changements, à deux, version finale (compilée, pas mesurée).
 
-## Étape 44g : les mobs de l'archipel par coins de niveau (29/12/2026, code et réglages, pas encore compilé)
+## Étape 44g : les mobs de l'archipel par coins de niveau (30/12/2026, à tester par Ced)
 - Demandé par Ced (23h14, 23h15) : pas mal de mobs de niveaux différents, le joueur avance sur la map selon son niveau, assez vite ; la plupart ne se défendent que si on les attaque, quelques-uns agressifs ; le volcan est le coin le plus fort et presque tous y sont agressifs ; plusieurs sortes mélangées dans chaque coin.
 - Fait : colonnes X;Y;Etendue dans `Data/Peuplement.csv` (coin où naissent les groupes, vide = toute la zone). Les 8 autres vaisseaux du pack Quaternius et l'Imperial orange entrent en jeu, un par sorte de mob.
-- Choix de Claude, provisoires : plage 1 à 2, lagon 1 à 3, aiguilles 3 à 6, île du canyon 5 à 8, épave 7 à 9, volcan 10 à 12 ; environ 157 mobs, dont 37 agressifs, 26 au volcan ; noms, vies, tailles et couleurs des flammes.
+- Choix de Claude, provisoires : plage 1 à 2, lagon 1 à 3, aiguilles 3 à 6, île du canyon 5 à 8, épave 7 à 9, volcan 10 à 12 ; 156 mobs, dont 37 agressifs, 26 au volcan ; noms, vies, tailles et couleurs des flammes.
+- Vérifié : les neuf vaisseaux faits sans Blender et importés, nez en avant, flammes dans les tuyères ; éditeur et version finale compilés ; 60 s sans erreur. Les 156 mobs ont leur modèle et sont dans leur coin, aussi après réapparition ; sur 24 relevés pendant 100 s de jeu, aucun dans le décor ni coincé. Agressif le plus proche : 4 km du pad, 3,6 km du portail de la ville, 2,5 km de celui de la Vallée verte. Vallée verte : 247 mobs comme avant ; Canyon rouge : 268, en blocs.
+- Combat vérifié avec les vraies armes (le premier depuis l'étape 44f) : canon et missile font perdre de la vie ; le mob meurt, lâche sa caisse, l'avion la ramasse, il revient avec toute sa vie. La Libellule et le Brasier ne tirent qu'une fois touchés ; la Comète et le Rapace attaquent d'eux-mêmes.
+- Mesuré comme à l'étape 44f, archipel : processeur 4,3 → 6,8 ms (156 mobs au lieu de 80), carte graphique 4,4 ms, inchangée.
+- Pas essayé : à deux, une release, si les coins et les niveaux sont agréables à jouer.
 
 ## Étape 44h : petits points gris pour les mobs lointains (30/12/2026, à tester par Ced)
 - Demandé par Ced (01h07) : au loin, le même petit point gris pour tous les mobs, sans couleur, et nettement plus petit.
 - Fait : 1 pixel au lieu de 1 à 3 (`MobDotSize` dans `IkkiHUD.h`), gris (`MarkerColor` dans `IkkiTargetableComponent.h`). Les points des joueurs et les noms vus de près ne changent pas.
+- Vérifié sur des images à taille réelle : un pixel gris par mob lointain. Repérable sur le ciel, discret sur la mer, presque invisible sur la forêt et la roche brune. Si c'est trop peu : `MobDotSize`, ou un gris plus clair ou plus foncé (`MarkerColor`). Carrés, flèches et noms s'affichent toujours. Point d'un autre joueur pas revu (à deux) : son code n'a pas changé.
