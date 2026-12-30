@@ -87,12 +87,15 @@ protected:
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 
 private:
+	/** Vitesse visée par les touches et le boost, sans le bonus de rase-mottes. */
 	float GetTargetSpeed() const;
 	float GetAcceleration() const;
 	/** Vrai si S fait reculer maintenant : compétence Marche arrière en marche, S maintenu, pas de boost. */
 	bool WantsReverse() const;
-	/** Virage maximal à la vitesse du moment, en degrés/s. */
+	/** Virage maximal à la vitesse du moment, en degrés/s. Le bonus de rase-mottes ne le réduit pas. */
 	float GetTurnRate() const;
+	/** Amène TurnRate vers GetTurnRate() : une perte vient en douceur, un gain tout de suite. */
+	void UpdateTurnRate(float DeltaTime);
 	FVector2D GetEffectiveSteer() const;
 
 	void UpdateSpeed(float DeltaTime);
@@ -150,6 +153,10 @@ private:
 	bool bSteerSuspended = false;
 	EIkkiThrottle Throttle = EIkkiThrottle::Normal;
 	float Speed = 0.f;
+	/** Vitesse qu'aurait l'avion sans le bonus de rase-mottes, en cm/s : la maniabilité la suit. */
+	float SpeedWithoutSkim = 0.f;
+	/** Virage maximal appliqué, en degrés/s. */
+	float TurnRate = 0.f;
 	FQuat Orientation = FQuat::Identity;
 	float Bank = 0.f;
 	/** Inclinaison voulue par la souris (X = roulis, Y = nez levé, Z = nez tourné), en retard, surtout si le vaisseau est lourd. */

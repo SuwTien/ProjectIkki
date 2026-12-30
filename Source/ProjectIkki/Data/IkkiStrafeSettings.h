@@ -13,6 +13,10 @@ struct PROJECTIKKI_API FIkkiStrafeSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Strafe")
 	float StrafeSpeed = 3000.f;
 
+	/** Pendant le boost, la glissade est multipliée par ce nombre (1 = comme en vol normal). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Strafe")
+	float BoostStrafeFactor = 1.3f;
+
 	/** Rapidité pour atteindre ou perdre la vitesse de glissade, en cm/s². */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Strafe")
 	float StrafeAcceleration = 9000.f;
