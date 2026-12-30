@@ -129,8 +129,10 @@ struct FIkkiSkillDefinition
 	bool IsToggle() const { return IsBombing() || Effect == EIkkiSkillEffect::Turret || Effect == EIkkiSkillEffect::FreeRolls || Effect == EIkkiSkillEffect::Reverse; }
 	/** Vrai si elle rend de la vie ou du bouclier, tout de suite. */
 	bool IsHeal() const { return Effect == EIkkiSkillEffect::Repair || Effect == EIkkiSkillEffect::ShieldRepair; }
+	/** Vrai si tout son effet est donné au lancement : rien ne dure. */
+	bool IsInstant() const { return IsHeal() || Effect == EIkkiSkillEffect::FluxGift || Effect == EIkkiSkillEffect::Mines; }
 	/** Vrai si sa touche demande de choisir un joueur. */
 	bool NeedsTargetChoice() const { return Target == EIkkiSkillTarget::Member || Target == EIkkiSkillTarget::Player; }
 	/** Vrai si l'effet dure (buff) ; faux s'il est immédiat (réparation), un mouvement, ou s'il s'active et se désactive. */
-	bool IsBuff() const { return !IsManeuver() && !IsToggle() && !IsHeal() && Effect != EIkkiSkillEffect::None; }
+	bool IsBuff() const { return !IsManeuver() && !IsToggle() && !IsInstant() && Effect != EIkkiSkillEffect::None; }
 };

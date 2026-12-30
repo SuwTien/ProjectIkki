@@ -26,6 +26,9 @@ public:
 	/** Serveur : retire ce Flux s'il y en a assez. */
 	bool TryConsume(float Amount);
 
+	/** Serveur : rend du Flux, sans dépasser la jauge. */
+	void Give(float Amount);
+
 	/** Serveur : remet la jauge à cette part (0 à 1), celle qu'elle avait sur la map d'avant. */
 	void RestoreRatio(float Ratio);
 

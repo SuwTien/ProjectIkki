@@ -65,6 +65,12 @@ void UIkkiFluxComponent::RestoreRatio(float Ratio)
 	}
 }
 
+void UIkkiFluxComponent::Give(float Amount)
+{
+	Flux = FMath::Min(GetMaxFlux(), Flux + FMath::Max(0.f, Amount));
+	GetOwner()->ForceNetUpdate();
+}
+
 bool UIkkiFluxComponent::TryConsume(float Amount)
 {
 	if (Amount > Flux)

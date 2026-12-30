@@ -201,6 +201,7 @@ FString UIkkiSkillCatalog::GetEffectText(const FIkkiSkillDefinition& Skill)
 	case EIkkiSkillEffect::Reverse: return TEXT("S fait reculer \u00E0 la vitesse normale du moteur");
 	case EIkkiSkillEffect::HalfTurn: return TEXT("Demi-tour sur place");
 	case EIkkiSkillEffect::BackJump: return FString::Printf(TEXT("Recule de %d m en %d s, puis repart"), Power, Duration);
+	case EIkkiSkillEffect::FluxGift: return FString::Printf(TEXT("Rend %d de Flux"), Power);
 	case EIkkiSkillEffect::Group:
 	{
 		TArray<FString> Parts;

@@ -974,3 +974,7 @@
 - Ils s'ajoutent aux buffs personnels, dans le plafond de `Stats.csv`. Le même buff relancé repart pour 30 s, il ne se cumule pas. Ils comptent dans la fiche au survol et dans « Mon avion ».
 - HUD : les buffs reçus d'un autre joueur sont montrés à gauche de la barre, avec leur temps restant.
 - Nouvelle maîtrise « Buffs d'équipe » : monte à chaque lancement en combat, +10 % de puissance au niveau 100 (chiffres de Claude).
+
+## Étape 47b : Recharge de Flux du Support (30/12/2026, à tester par Ced)
+- Se lance comme un soin : sur soi ou sur un joueur choisi. Rend 100 à 200 de Flux selon le rang, coûte 40, recharge de 180 à 140 s (tableau inchangé). Lancée sur soi, elle rend donc 60 net au premier rang.
+- Nouvelle maîtrise : -10 % de recharge au niveau 100 (chiffre de Claude).

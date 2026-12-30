@@ -190,6 +190,14 @@ void UIkkiSkillComponent::Apply(const FIkkiSkillDefinition& Skill, FName SourceI
 		ApplyHeal(Skill, Caster);
 		return;
 	}
+	if (Skill.Effect == EIkkiSkillEffect::FluxGift)
+	{
+		if (UIkkiFluxComponent* FluxGauge = GetOwner()->FindComponentByClass<UIkkiFluxComponent>())
+		{
+			FluxGauge->Give(Skill.GetPower());
+		}
+		return;
+	}
 	// Buff : relancé, il repart pour toute sa durée (pas de cumul de la même compétence).
 	ActiveBuffs.RemoveAll([&Skill](const FIkkiActiveBuff& Buff) { return Buff.SkillId == Skill.Id; });
 	FIkkiActiveBuff& Buff = ActiveBuffs.AddDefaulted_GetRef();

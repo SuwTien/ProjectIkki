@@ -119,11 +119,11 @@ EVASION_EQUIPE;10;Évasion d'équipe;S;EVASION;6;30;30;F0F070;Les tirs ratent pl
 EVASION_EQUIPE;20;Évasion d'équipe;S;EVASION;7;30;30;F0F070;Les tirs ratent plus souvent toute la formation.;50;;8000;;feathered-wing;;FORMATION;;;;
 EVASION_EQUIPE;30;Évasion d'équipe;S;EVASION;8;30;30;F0F070;Les tirs ratent plus souvent toute la formation.;50;;15000;;feathered-wing;;FORMATION;;;;
 EVASION_EQUIPE;40;Évasion d'équipe;S;EVASION;10;30;30;F0F070;Les tirs ratent plus souvent toute la formation.;50;;25000;;feathered-wing;;FORMATION;;;;
-RECHARGE_FLUX;1;Recharge de Flux;S;FLUX_RENDU;100;;180;B080FF;Rend du Flux à un allié. Très forte, donc rare.;40;;800;;battery-plus;;JOUEUR;;;OUI;
-RECHARGE_FLUX;10;Recharge de Flux;S;FLUX_RENDU;125;;170;B080FF;Rend du Flux à un allié. Très forte, donc rare.;40;;3000;;battery-plus;;JOUEUR;;;OUI;
-RECHARGE_FLUX;20;Recharge de Flux;S;FLUX_RENDU;150;;160;B080FF;Rend du Flux à un allié. Très forte, donc rare.;40;;8000;;battery-plus;;JOUEUR;;;OUI;
-RECHARGE_FLUX;30;Recharge de Flux;S;FLUX_RENDU;175;;150;B080FF;Rend du Flux à un allié. Très forte, donc rare.;40;;15000;;battery-plus;;JOUEUR;;;OUI;
-RECHARGE_FLUX;40;Recharge de Flux;S;FLUX_RENDU;200;;140;B080FF;Rend du Flux à un allié. Très forte, donc rare.;40;;25000;;battery-plus;;JOUEUR;;;OUI;
+RECHARGE_FLUX;1;Recharge de Flux;S;FLUX_RENDU;100;;180;B080FF;Rend du Flux à un allié. Très forte, donc rare.;40;;800;;battery-plus;;JOUEUR;;;;
+RECHARGE_FLUX;10;Recharge de Flux;S;FLUX_RENDU;125;;170;B080FF;Rend du Flux à un allié. Très forte, donc rare.;40;;3000;;battery-plus;;JOUEUR;;;;
+RECHARGE_FLUX;20;Recharge de Flux;S;FLUX_RENDU;150;;160;B080FF;Rend du Flux à un allié. Très forte, donc rare.;40;;8000;;battery-plus;;JOUEUR;;;;
+RECHARGE_FLUX;30;Recharge de Flux;S;FLUX_RENDU;175;;150;B080FF;Rend du Flux à un allié. Très forte, donc rare.;40;;15000;;battery-plus;;JOUEUR;;;;
+RECHARGE_FLUX;40;Recharge de Flux;S;FLUX_RENDU;200;;140;B080FF;Rend du Flux à un allié. Très forte, donc rare.;40;;25000;;battery-plus;;JOUEUR;;;;
 MARCHE_ARRIERE;1;Marche arrière;S;MARCHE_ARRIERE;0;;0;A0C0C0;S fait reculer à la vitesse normale du moteur. Le boost fait toujours avancer.;8;;400;;anticlockwise-rotation;;;;;;
 MARCHE_ARRIERE;10;Marche arrière;S;MARCHE_ARRIERE;0;;0;A0C0C0;S fait reculer à la vitesse normale du moteur. Le boost fait toujours avancer.;7;;3000;;anticlockwise-rotation;;;;;;
 MARCHE_ARRIERE;20;Marche arrière;S;MARCHE_ARRIERE;0;;0;A0C0C0;S fait reculer à la vitesse normale du moteur. Le boost fait toujours avancer.;6;;8000;;anticlockwise-rotation;;;;;;
