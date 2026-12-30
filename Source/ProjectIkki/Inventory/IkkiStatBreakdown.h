@@ -5,7 +5,7 @@
 class UGameInstance;
 struct FIkkiItemInstance;
 
-/** Une stat et d'où elle vient : les trois parts s'additionnent. */
+/** Une stat et d'où elle vient : les quatre parts s'additionnent. */
 struct FIkkiStatLine
 {
 	FString Name;
@@ -17,13 +17,21 @@ struct FIkkiStatLine
 	float Pilot = 0.f;
 	/** Les pièces montées, avec leurs préfixes, suffixes et enchantements. */
 	float Parts = 0.f;
+	/** Les buffs en cours. */
+	float Buffs = 0.f;
+	/** Plafond du total (FIkkiStatDefinition::Maximum) ; 0 = aucun. */
+	float Maximum = 0.f;
 	/** Signe à l'écran (FIkkiStatDefinition::ShownSign). */
 	float ShownSign = 1.f;
 
-	float GetTotal() const { return Ship + Pilot + Parts; }
+	float GetTotal() const
+	{
+		const float Total = Ship + Pilot + Parts + Buffs;
+		return Maximum > 0.f ? FMath::Min(Total, Maximum) : Total;
+	}
 };
 
-/** Toutes les stats d'un avion équipé, avec leur provenance, pour les fenêtres. Hors buffs en cours. */
+/** Les huit stats d'un avion équipé, avec leur provenance, pour les fenêtres. Celles d'une arme, du moteur ou du radar sont dans leur fiche au survol (Ced). */
 namespace IkkiStatBreakdown
 {
 	/**

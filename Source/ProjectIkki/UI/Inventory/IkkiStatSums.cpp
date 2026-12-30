@@ -3,8 +3,6 @@
 #include "Core/IkkiLevelText.h"
 #include "Core/IkkiNumberText.h"
 #include "Engine/GameInstance.h"
-#include "GameFramework/Pawn.h"
-#include "GameFramework/PlayerController.h"
 #include "Inventory/IkkiInventory.h"
 #include "Inventory/IkkiItemCatalog.h"
 #include "Inventory/IkkiShipSheets.h"
@@ -142,15 +140,10 @@ void IkkiStatSums::Add(FIkkiInfoCard& Info, const UIkkiInventory& Inventory, con
 	Input.Own = IkkiItemBonusMath::Split(GameInstance, Item, Bonuses);
 
 	// Buffs en cours sur l'avion qu'on pilote (en ville, à pied, il n'y en a pas). La clé refait la fiche ouverte quand ils changent.
-	const APlayerController* Controller = GameInstance.GetFirstLocalPlayerController();
-	const APawn* Pawn = Controller ? Controller->GetPawn() : nullptr;
-	if (const UIkkiSkillComponent* Skills = Pawn ? Pawn->FindComponentByClass<UIkkiSkillComponent>() : nullptr)
+	Input.Buffs = UIkkiSkillComponent::GetLocalRunningBuffs(GameInstance);
+	for (const FIkkiActiveBuff& Buff : Input.Buffs)
 	{
-		Input.Buffs = Skills->GetRunningBuffs();
-		for (const FIkkiActiveBuff& Buff : Input.Buffs)
-		{
-			Info.Key += FString::Printf(TEXT("|%s %.1f"), *Buff.SkillId.ToString(), Buff.Power);
-		}
+		Info.Key += FString::Printf(TEXT("|%s %.1f"), *Buff.SkillId.ToString(), Buff.Power);
 	}
 
 	IkkiStatReals::Fill(Info, Input);

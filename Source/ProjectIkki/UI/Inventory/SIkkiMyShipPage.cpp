@@ -4,6 +4,7 @@
 #include "Inventory/IkkiItemBonusMath.h"
 #include "Inventory/IkkiStatBreakdown.h"
 #include "Progression/IkkiProgression.h"
+#include "Skills/IkkiSkillComponent.h"
 #include "UI/Inventory/SIkkiPartCard.h"
 #include "UI/Inventory/SIkkiShipStage.h"
 #include "UI/Inventory/SIkkiSlotGrid.h"
@@ -20,6 +21,7 @@ namespace
 	constexpr int32 MyShipBagColumns = 15;
 	constexpr float MyShipStatsWidth = 540.f;
 	constexpr float MyShipFilterWidth = 150.f;
+	constexpr float MyShipBuffCheckInterval = 0.25f;
 }
 
 void SIkkiMyShipPage::Construct(const FArguments& InArgs)
@@ -64,6 +66,25 @@ void SIkkiMyShipPage::Construct(const FArguments& InArgs)
 		Progression->OnChanged.AddSP(this, &SIkkiMyShipPage::RefreshStats);
 	}
 	RefreshStats();
+	RegisterActiveTimer(MyShipBuffCheckInterval, FWidgetActiveTimerDelegate::CreateSP(this, &SIkkiMyShipPage::WatchBuffs));
+}
+
+EActiveTimerReturnType SIkkiMyShipPage::WatchBuffs(double CurrentTime, float DeltaTime)
+{
+	TArray<FName> Running;
+	if (GameInstance.IsValid())
+	{
+		for (const FIkkiActiveBuff& Buff : UIkkiSkillComponent::GetLocalRunningBuffs(*GameInstance))
+		{
+			Running.Add(Buff.SkillId);
+		}
+	}
+	if (Running != ShownBuffs)
+	{
+		ShownBuffs = Running;
+		RefreshStats();
+	}
+	return EActiveTimerReturnType::Continue;
 }
 
 TSharedRef<SWidget> SIkkiMyShipPage::MakePartColumn(EIkkiItemType Top, EIkkiItemType Bottom)
@@ -156,7 +177,7 @@ void SIkkiMyShipPage::RefreshStats()
 	{
 		return;
 	}
-	FString Caption = bCanEquip ? TEXT("Tout s'additionne : l'avion, tes points et tes pi\u00E8ces")
+	FString Caption = bCanEquip ? TEXT("Tout s'additionne : l'avion, tes points, tes pi\u00E8ces et tes buffs en cours")
 		: TEXT("En vol, on ne change pas ses pi\u00E8ces : pose-toi sur un pad ou reviens en ville");
 	TArray<FIkkiItemInstance> Equipped = Inventory->GetEquippedItems();
 	const TArray<FIkkiStatLine> Current = IkkiStatBreakdown::Make(*GameInstance, Equipped);

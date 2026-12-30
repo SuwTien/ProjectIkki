@@ -37,6 +37,8 @@ private:
 	/** Pièce du sac sous la souris, ou nullptr (rien, matériau, vaisseau). */
 	const FIkkiItemDefinition* GetHoveredPart() const;
 	bool IsHoveredFor(EIkkiItemType Type) const;
+	/** Quelques fois par seconde : refait les stats quand un buff démarre ou finit. */
+	EActiveTimerReturnType WatchBuffs(double CurrentTime, float DeltaTime);
 	/** Recalcule les stats : pièce montée, points placés, vaisseau changé, ou souris sur une pièce. */
 	void RefreshStats();
 
@@ -44,6 +46,8 @@ private:
 	TWeakObjectPtr<UIkkiInventory> Inventory;
 	TSharedPtr<SIkkiStatBreakdownView> StatsView;
 	TOptional<FIkkiSlotRef> HoveredSlot;
+	/** Les buffs comptés dans les stats affichées. */
+	TArray<FName> ShownBuffs;
 	EBagFilter Filter = EBagFilter::All;
 	bool bCanEquip = false;
 };

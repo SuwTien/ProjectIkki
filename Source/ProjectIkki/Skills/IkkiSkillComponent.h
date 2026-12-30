@@ -6,6 +6,8 @@
 #include "Data/IkkiStatDefinition.h"
 #include "IkkiSkillComponent.generated.h"
 
+class UGameInstance;
+
 /** Ce que les points placés et les buffs en cours changent sur l'avion. Sans rien (ou sans ce composant, un mob) : neutre. */
 struct FIkkiBuffStats
 {
@@ -117,6 +119,9 @@ public:
 
 	/** Buffs pas encore finis, pour les fenêtres. */
 	TArray<FIkkiActiveBuff> GetRunningBuffs() const;
+
+	/** Ceux de l'avion piloté sur ce PC ; vide à pied, en ville. */
+	static TArray<FIkkiActiveBuff> GetLocalRunningBuffs(const UGameInstance& GameInstance);
 
 	/** Seul endroit qui dit ce qu'un buff ajoute à une stat, en %. */
 	static float GetBuffBonus(EIkkiSkillEffect Effect, float Power, float Precision, EIkkiStat Stat);

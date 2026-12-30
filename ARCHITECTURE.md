@@ -232,8 +232,8 @@
 | `SIkkiItemPortrait` | Un avion ou un objet en grand sur son socle lumineux ; sert à `SIkkiShipStage` et à `SIkkiItemBrowser`. |
 | `IkkiStatComparison` | Prépare les stats d'un objet pour `SIkkiStatBars` : un vaisseau face à l'avion piloté, une pièce face à celle qui est montée. Barre pleine = la plus grande valeur du jeu. |
 | `SIkkiPartCard` | Un emplacement : case où déposer la pièce, type, nom, effet. |
-| `SIkkiStatBreakdownView` | Les stats en total + parts (avion, pilote, pièces), en chiffres et en barre, et l'écart avec un essai. |
-| `IkkiStatBreakdown` (`Inventory/`) | Calcule ces lignes pour un équipement donné, préfixes, suffixes et enchantements compris. Même calcul que `UIkkiLoadoutComponent::ApplyLoadout`. |
+| `SIkkiStatBreakdownView` | Les stats en total + parts (avion, pilote, pièces, buffs en cours), en chiffres et en barre, et l'écart avec un essai. |
+| `IkkiStatBreakdown` (`Inventory/`) | Calcule ces lignes (les huit stats) pour un équipement donné, préfixes, suffixes, enchantements et buffs en cours compris. Moteur, armes et radar : dans leur fiche au survol. |
 | `SIkkiItemBrowser` | Présentation commune des boutiques, de l'atelier et du hangar : filtre par classe (un hybride sort pour ses deux classes, un matériau toujours) et liste sur une colonne, objet en grand, stats comparées à droite. La page fournit la liste, le bas de chaque ligne et ce qui va sous l'image. |
 | `SIkkiShipsPage` | Onglet Vaisseaux, le même en vol et au hangar de la ville : `SIkkiItemBrowser` avec les vaisseaux achetés et leurs pièces. Souris dessus = comparer ; un clic pilote le vaisseau (en ville seulement). |
 | `SIkkiInventoryWindow` | Boutique Vendre : pièces du vaisseau piloté (4 cases) + sac (6 x 5), clic droit sur le sac = vendre. |

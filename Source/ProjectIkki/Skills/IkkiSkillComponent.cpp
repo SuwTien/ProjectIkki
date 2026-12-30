@@ -1,5 +1,6 @@
 #include "Skills/IkkiSkillComponent.h"
 
+#include "GameFramework/PlayerController.h"
 #include "Combat/IkkiHealthComponent.h"
 #include "Combat/IkkiTurretComponent.h"
 #include "Engine/GameInstance.h"
@@ -260,6 +261,14 @@ TArray<FIkkiActiveBuff> UIkkiSkillComponent::GetRunningBuffs() const
 {
 	const float Now = GetNetTime();
 	return ActiveBuffs.FilterByPredicate([Now](const FIkkiActiveBuff& Buff) { return Buff.EndTime > Now; });
+}
+
+TArray<FIkkiActiveBuff> UIkkiSkillComponent::GetLocalRunningBuffs(const UGameInstance& GameInstance)
+{
+	const APlayerController* Controller = GameInstance.GetFirstLocalPlayerController();
+	const APawn* Pawn = Controller ? Controller->GetPawn() : nullptr;
+	const UIkkiSkillComponent* Skills = Pawn ? Pawn->FindComponentByClass<UIkkiSkillComponent>() : nullptr;
+	return Skills ? Skills->GetRunningBuffs() : TArray<FIkkiActiveBuff>();
 }
 
 float UIkkiSkillComponent::GetBuffBonus(EIkkiSkillEffect Effect, float Power, float Precision, EIkkiStat Stat)

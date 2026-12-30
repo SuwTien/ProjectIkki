@@ -34,9 +34,9 @@ namespace
 		return IkkiNumberText::WithPercent(bSigned ? IkkiNumberText::MakeSigned(Shown) : IkkiNumberText::Make(Shown), Line.Unit);
 	}
 
-	/** Une ligne : nom, écart, total, puis avion, pilote et pièces. Sert aussi à l'en-tête. */
+	/** Une ligne : nom, écart, total, puis avion, pilote, pièces et buffs. Sert aussi à l'en-tête. */
 	TSharedRef<SWidget> MakeBreakdownLine(const FString& Name, const FString& Change, const FLinearColor& ChangeColor, const FString& Total,
-		const FString& Ship, const FString& Pilot, const FString& Parts, const FSlateFontInfo& Font)
+		const FString& Ship, const FString& Pilot, const FString& Parts, const FString& Buffs, const FSlateFontInfo& Font)
 	{
 		const FSlateFontInfo Small = IkkiUiStyle::SmallFont();
 		return SNew(SHorizontalBox)
@@ -48,7 +48,8 @@ namespace
 			+ SHorizontalBox::Slot().AutoWidth()[ MakeBreakdownCell(Total, Font, IkkiUiStyle::Text(), BreakdownTotalWidth) ]
 			+ SHorizontalBox::Slot().AutoWidth()[ MakeBreakdownCell(Ship, Small, IkkiUiStyle::Text(), BreakdownColumnWidth) ]
 			+ SHorizontalBox::Slot().AutoWidth()[ MakeBreakdownCell(Pilot, Small, IkkiUiStyle::Pilot(), BreakdownColumnWidth) ]
-			+ SHorizontalBox::Slot().AutoWidth()[ MakeBreakdownCell(Parts, Small, IkkiUiStyle::Gain(), BreakdownColumnWidth) ];
+			+ SHorizontalBox::Slot().AutoWidth()[ MakeBreakdownCell(Parts, Small, IkkiUiStyle::Gain(), BreakdownColumnWidth) ]
+			+ SHorizontalBox::Slot().AutoWidth()[ MakeBreakdownCell(Buffs, Small, IkkiUiStyle::Accent(), BreakdownColumnWidth) ];
 	}
 }
 
@@ -72,7 +73,7 @@ void SIkkiStatBreakdownView::Construct(const FArguments& InArgs)
 			]
 			+ SVerticalBox::Slot().AutoHeight()
 			[
-				MakeBreakdownLine(FString(), FString(), IkkiUiStyle::TextDim(), TEXT("Total"), TEXT("Avion"), TEXT("Pilote"), TEXT("Pi\u00E8ces"), IkkiUiStyle::SmallFont())
+				MakeBreakdownLine(FString(), FString(), IkkiUiStyle::TextDim(), TEXT("Total"), TEXT("Avion"), TEXT("Pilote"), TEXT("Pi\u00E8ces"), TEXT("Buffs"), IkkiUiStyle::SmallFont())
 			]
 			+ SVerticalBox::Slot().FillHeight(1.f)
 			[
@@ -100,7 +101,7 @@ void SIkkiStatBreakdownView::AddRow(SVerticalBox& Rows, const FIkkiStatLine& Lin
 	[
 		MakeBreakdownLine(Line.Name, DescribeBreakdownPart(Line, Change, true), Change > 0.f ? IkkiUiStyle::Gain() : IkkiUiStyle::Loss(),
 			IkkiNumberText::WithUnit(IkkiNumberText::Make(Line.GetTotal() * Line.ShownSign), Line.Unit),
-			DescribeBreakdownPart(Line, Line.Ship, false), DescribeBreakdownPart(Line, Line.Pilot, true), DescribeBreakdownPart(Line, Line.Parts, true), IkkiUiStyle::BodyFont())
+			DescribeBreakdownPart(Line, Line.Ship, false), DescribeBreakdownPart(Line, Line.Pilot, true), DescribeBreakdownPart(Line, Line.Parts, true), DescribeBreakdownPart(Line, Line.Buffs, true), IkkiUiStyle::BodyFont())
 	];
 	Rows.AddSlot().AutoHeight().Padding(0.f, 2.f, 0.f, 0.f)[ MakeBar(Line) ];
 }
@@ -122,6 +123,7 @@ TSharedRef<SWidget> SIkkiStatBreakdownView::MakeBar(const FIkkiStatLine& Line)
 	AddShare(Line.Ship, IkkiUiStyle::Text());
 	AddShare(Line.Pilot, IkkiUiStyle::Pilot());
 	AddShare(Line.Parts, IkkiUiStyle::Gain());
+	AddShare(Line.Buffs, IkkiUiStyle::Accent());
 	return SNew(SBox).HeightOverride(BreakdownBarHeight)
 		[
 			SNew(SBorder).BorderImage(IkkiUiStyle::SolidBrush()).BorderBackgroundColor(IkkiUiStyle::Background()).Padding(0.f)[ Bar ]

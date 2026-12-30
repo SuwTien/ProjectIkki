@@ -7,7 +7,7 @@
 class SVerticalBox;
 
 /**
- * Panneau des stats de l'avion : pour chacune, son total, puis ce qui vient de l'avion, du pilote et des pièces, en chiffres
+ * Panneau des stats de l'avion : pour chacune, son total, puis ce qui vient de l'avion, du pilote, des pièces et des buffs en cours, en chiffres
  * et en barre. Avec un essai (Preview), montre les totaux de l'essai et l'écart, en vert ou en rouge.
  */
 class PROJECTIKKI_API SIkkiStatBreakdownView : public SCompoundWidget
