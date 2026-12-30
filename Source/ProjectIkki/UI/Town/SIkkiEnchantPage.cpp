@@ -93,6 +93,7 @@ TArray<FIkkiBrowserEntry> SIkkiEnchantPage::ReadEntries()
 		if (Item && Item->Type != EIkkiItemType::Material)
 		{
 			Entries.Add(FIkkiBrowserEntry::FromItem(*Item, DescribePart(Slot)));
+			Entries.Last().Bonuses = Inventory->GetInstance(Slot).Bonuses;
 			Slots.Add(Slot);
 		}
 	};

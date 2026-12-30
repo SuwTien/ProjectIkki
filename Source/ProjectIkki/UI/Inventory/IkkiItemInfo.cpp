@@ -128,12 +128,12 @@ FIkkiInfoCard IkkiItemInfo::Make(const FIkkiItemDefinition& Item, const UIkkiInv
 	return Info;
 }
 
-TSharedPtr<IToolTip> IkkiItemInfo::MakeToolTip(FName ItemId, const UIkkiInventory* Inventory)
+TSharedPtr<IToolTip> IkkiItemInfo::MakeToolTip(FName ItemId, const UIkkiInventory* Inventory, const FIkkiItemBonuses& Bonuses)
 {
-	return SIkkiInfoToolTip::Make(FIkkiOnMakeInfo::CreateLambda([ItemId, WeakInventory = TWeakObjectPtr<const UIkkiInventory>(Inventory)]()
+	return SIkkiInfoToolTip::Make(FIkkiOnMakeInfo::CreateLambda([ItemId, Bonuses, WeakInventory = TWeakObjectPtr<const UIkkiInventory>(Inventory)]()
 	{
 		const UIkkiItemCatalog* Catalog = WeakInventory.IsValid() ? WeakInventory->GetGameInstance()->GetSubsystem<UIkkiItemCatalog>() : nullptr;
 		const FIkkiItemDefinition* Item = Catalog ? Catalog->Find(ItemId) : nullptr;
-		return Item ? TOptional<FIkkiInfoCard>(Make(*Item, WeakInventory.Get())) : TOptional<FIkkiInfoCard>();
+		return Item ? TOptional<FIkkiInfoCard>(Make(*Item, WeakInventory.Get(), &Bonuses)) : TOptional<FIkkiInfoCard>();
 	}));
 }

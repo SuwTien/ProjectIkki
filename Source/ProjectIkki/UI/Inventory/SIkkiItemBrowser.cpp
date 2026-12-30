@@ -4,6 +4,8 @@
 #include "Data/IkkiItemDefinition.h"
 #include "Data/IkkiSkillDefinition.h"
 #include "Engine/GameInstance.h"
+#include "Inventory/IkkiInventory.h"
+#include "UI/Inventory/IkkiItemInfo.h"
 #include "UI/Inventory/IkkiStatComparison.h"
 #include "UI/Inventory/SIkkiItemPortrait.h"
 #include "UI/Inventory/SIkkiItemSlot.h"
@@ -180,6 +182,11 @@ void SIkkiItemBrowser::FillList()
 		{
 			Card->SetOnMouseEnter(FNoReplyPointerEventHandler::CreateSPLambda(this, [this, Index](const FGeometry&, const FPointerEvent&) { Show(Index); }));
 			Card->SetOnMouseLeave(FSimpleNoReplyPointerEventHandler::CreateSPLambda(this, [this](const FPointerEvent&) { Show(SelectedIndex); }));
+		}
+		else if (GameInstance.IsValid())
+		{
+			// La fiche au survol, comme dans l'inventaire (rien pour une compétence, qui n'est pas un objet).
+			Card->SetToolTip(IkkiItemInfo::MakeToolTip(Entries[Index].Id, GameInstance->GetSubsystem<UIkkiInventory>(), Entries[Index].Bonuses));
 		}
 		ListBox->AddSlot().Padding(0.f, 0.f, 0.f, IkkiUiStyle::Spacing * 0.5f)[ Card ];
 	}

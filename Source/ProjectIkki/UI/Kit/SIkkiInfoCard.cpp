@@ -26,6 +26,17 @@ namespace
 	/** Tableau : largeur du chiffre et de son écart, dans chaque colonne. */
 	constexpr float InfoTableValueWidth = 80.f;
 	constexpr float InfoTableExtraWidth = 42.f;
+	/** En plus par colonne, quand il y a des valeurs réelles. */
+	constexpr float InfoTableRealWidth = 72.f;
+	constexpr float InfoTableBonusWidth = 72.f;
+
+	bool HasTableReals(const FIkkiInfoCard& Info)
+	{
+		return Algo::AnyOf(Info.TableRows, [](const FIkkiInfoRow& Row)
+		{
+			return Algo::AnyOf(Row.Cells, [](const FIkkiInfoLine& Cell) { return !Cell.Real.IsEmpty(); });
+		});
+	}
 
 	TSharedRef<SWidget> MakeInfoTableCell(const FString& Text, const FLinearColor& Color, float Width)
 	{
@@ -58,7 +69,8 @@ void SIkkiInfoCard::Construct(const FArguments& InArgs)
 	const FIkkiInfoCard& Info = InArgs._Info;
 	const FSlateFontInfo Small = IkkiUiStyle::SmallFont();
 	const bool bHasReal = Algo::AnyOf(Info.Lines, [](const FIkkiInfoLine& Line) { return !Line.Real.IsEmpty(); });
-	const float CardWidth = bHasReal ? InfoCardWideWidth : InfoCardWidth;
+	const float CardWidth = FMath::Max(bHasReal ? InfoCardWideWidth : InfoCardWidth,
+		InfoCardWidth + (HasTableReals(Info) ? Info.TableColumns.Num() * (InfoTableRealWidth + InfoTableBonusWidth) : 0.f));
 	const TSharedRef<SVerticalBox> Box = SNew(SVerticalBox);
 	Box->AddSlot().AutoHeight()[ MakeHeader(Info) ];
 
@@ -136,11 +148,12 @@ TSharedRef<SWidget> SIkkiInfoCard::MakeTable(const FIkkiInfoCard& Info)
 	};
 
 	// Le titre finit au même endroit que les chiffres ; l'écart avec la pièce montée est à leur droite.
+	const bool bHasReal = HasTableReals(Info);
 	const TSharedRef<SHorizontalBox> Titles = AddRow(FString());
 	for (const FString& Column : Info.TableColumns)
 	{
 		Titles->AddSlot().AutoWidth()[ MakeInfoTableCell(Column, IkkiUiStyle::Accent(), InfoTableValueWidth) ];
-		Titles->AddSlot().AutoWidth()[ SNew(SBox).WidthOverride(InfoTableExtraWidth) ];
+		Titles->AddSlot().AutoWidth()[ SNew(SBox).WidthOverride(InfoTableExtraWidth + (bHasReal ? InfoTableRealWidth + InfoTableBonusWidth : 0.f)) ];
 	}
 	for (const FIkkiInfoRow& Line : Info.TableRows)
 	{
@@ -148,6 +161,11 @@ TSharedRef<SWidget> SIkkiInfoCard::MakeTable(const FIkkiInfoCard& Info)
 		for (const FIkkiInfoLine& Cell : Line.Cells)
 		{
 			Row->AddSlot().AutoWidth()[ MakeInfoTableCell(Cell.Value, IkkiUiStyle::Text(), InfoTableValueWidth) ];
+			if (bHasReal)
+			{
+				Row->AddSlot().AutoWidth()[ MakeInfoTableCell(Cell.Real, Cell.BonusColor, InfoTableRealWidth) ];
+				Row->AddSlot().AutoWidth()[ MakeInfoTableCell(Cell.Bonus, Cell.BonusColor, InfoTableBonusWidth) ];
+			}
 			Row->AddSlot().AutoWidth()[ MakeInfoTableCell(Cell.Extra, Cell.ExtraColor, InfoTableExtraWidth) ];
 		}
 	}

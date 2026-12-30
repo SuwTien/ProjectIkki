@@ -28,7 +28,7 @@ struct FIkkiInfoNote
 	FLinearColor Color = IkkiUiStyle::TextDim();
 };
 
-/** Une ligne de tableau : son nom, puis une case par colonne (seuls Value et Extra y servent). */
+/** Une ligne de tableau : son nom, puis une case par colonne (Value, Real, Bonus et Extra). */
 struct FIkkiInfoRow
 {
 	FString Name;

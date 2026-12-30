@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Data/IkkiItemInstance.h"
 #include "UI/Kit/SIkkiStatBars.h"
 #include "Widgets/SCompoundWidget.h"
 
@@ -29,6 +30,9 @@ struct FIkkiBrowserEntry
 	FLinearColor Color = FLinearColor::White;
 	/** Teinte d'une photo d'avion. */
 	FLinearColor Tint = FLinearColor::White;
+
+	/** Bonus de l'exemplaire montré, pour sa fiche au survol (enchanteur). */
+	FIkkiItemBonuses Bonuses;
 
 	PROJECTIKKI_API static FIkkiBrowserEntry FromItem(const FIkkiItemDefinition& Item, const FString& Name);
 	PROJECTIKKI_API static FIkkiBrowserEntry FromSkill(const FIkkiSkillDefinition& Skill);

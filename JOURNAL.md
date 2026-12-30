@@ -929,6 +929,7 @@
 - Fait : une colonne à droite de la fiche, comme l'onglet « Mon joueur » du classeur : le total, puis avion, points du pilote x avion, enchantements, préfixe, suffixe, autres pièces, maîtrise de l'arme ; en dessous, le total avec les buffs achetés, tous lancés ensemble. Une ligne à zéro n'est pas montrée ; ce qui dépasse le plafond est écrit en rouge.
 - Une pièce du sac est comptée comme si elle était montée sur l'avion piloté. Une arme qui ne va pas à l'avion n'a pas cette colonne.
 - Demandé par Ced (10h58) : le niveau d'enchantement juste après le nom, partout : « Missile standard +3 redoutable du Faucon ».
-- Pas encore : les buffs d'équipe du Support (pas codés en vol) ; moteur et radar gardent leur fiche d'avant.
+- Pas encore : les buffs d'équipe du Support (pas codés en vol) ; moteur et radar n'ont pas la colonne d'additions.
 - Demandé par Ced (11h01), pour que ce soit bien parlant : à côté des dégâts de base, les dégâts réels en vert entre parenthèses, puis le bonus total : « 120 (138) (+15 %) ». Les mêmes points ne donnent pas la même chose en Support et en Chasseur.
-- Fait pour toutes les stats améliorables d'une arme (dégâts, probabilité, temps entre deux tirs, portée, angle) et les huit stats d'un vaisseau ; en rouge si l'avion y perd. Sans les buffs, qui ont leur total à droite.
+- Fait sur chaque ligne qui peut changer (Ced, 11h02) : armes, vaisseau, moteur (vitesses, angles, boost) et radar ; rien à côté d'une stat sans bonus ; en rouge si l'avion y perd. Sans les buffs, qui ont leur total à droite.
+- Signalé par Ced (11h02) : pas de fiche au survol dans la boutique des moteurs. Elle manquait dans toutes les boutiques à liste, à l'atelier et chez l'enchanteur ; ajoutée dans leur liste commune (`SIkkiItemBrowser`). Le hangar garde sa comparaison au survol, la boutique des compétences n'a pas de fiche.
