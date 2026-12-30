@@ -1,7 +1,7 @@
 # Crédits
 
 ## Auteur
-Suw.
+SueTien.
 
 ## Développeur
 Claude (Anthropic).
