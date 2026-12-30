@@ -52,6 +52,10 @@ struct PROJECTIKKI_API FIkkiFlightSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pilotage", meta = (ClampMin = "0"))
 	float TurnRateDropTime = 0.5f;
 
+	/** En haut-bas, l'avion tourne ce nombre de fois plus vite qu'à gauche ou à droite (1 = pareil). Trajectoire seulement : le nez et la caméra ne bougent pas plus. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pilotage")
+	float PitchRateFactor = 1.3f;
+
 	/** Inclinaison maximale dans les virages, en degrés. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Pilotage")
 	float MaxBankAngle = 80.f;
