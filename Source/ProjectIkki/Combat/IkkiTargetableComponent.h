@@ -21,7 +21,7 @@ public:
 	/** Mis par le mob, sur chaque machine : vrai s'il vise l'avion de cette machine. */
 	void SetTargetingPlayer(bool bInTargeting) { bTargetingPlayer = bInTargeting; }
 
-	/** Couleur du petit point affiché de loin (celle du mob). */
+	/** Couleur du petit point affiché de loin. */
 	FLinearColor GetMarkerColor() const { return MarkerColor; }
 	void SetMarkerColor(const FLinearColor& InColor) { MarkerColor = InColor; }
 
