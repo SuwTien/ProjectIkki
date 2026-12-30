@@ -1,5 +1,8 @@
 # Crédits
 
+## Code et assistance
+Claude (Anthropic).
+
 ## Icônes
 
 Les images de `Data/Icones/` viennent de [game-icons.net](https://game-icons.net), sous licence
