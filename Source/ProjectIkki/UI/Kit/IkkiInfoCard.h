@@ -12,6 +12,10 @@ struct FIkkiInfoLine
 	FLinearColor ExtraColor = IkkiUiStyle::TextDim();
 	/** Bonus de l'exemplaire, en vert juste après la valeur (« 150 +2 % »). Pas dans un tableau. */
 	FString Bonus;
+	/** Valeur une fois tout compté, entre la valeur et le bonus : « 120 (138) (+15 %) ». */
+	FString Real;
+	/** Couleur de Real et de Bonus. */
+	FLinearColor BonusColor = IkkiUiStyle::Gain();
 	FLinearColor ValueColor = IkkiUiStyle::Text();
 	/** Un total : nom et valeur en couleur d'accent. */
 	bool bTotal = false;

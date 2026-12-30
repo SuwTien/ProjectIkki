@@ -930,3 +930,5 @@
 - Une pièce du sac est comptée comme si elle était montée sur l'avion piloté. Une arme qui ne va pas à l'avion n'a pas cette colonne.
 - Demandé par Ced (10h58) : le niveau d'enchantement juste après le nom, partout : « Missile standard +3 redoutable du Faucon ».
 - Pas encore : les buffs d'équipe du Support (pas codés en vol) ; moteur et radar gardent leur fiche d'avant.
+- Demandé par Ced (11h01), pour que ce soit bien parlant : à côté des dégâts de base, les dégâts réels en vert entre parenthèses, puis le bonus total : « 120 (138) (+15 %) ». Les mêmes points ne donnent pas la même chose en Support et en Chasseur.
+- Fait pour toutes les stats améliorables d'une arme (dégâts, probabilité, temps entre deux tirs, portée, angle) et les huit stats d'un vaisseau ; en rouge si l'avion y perd. Sans les buffs, qui ont leur total à droite.

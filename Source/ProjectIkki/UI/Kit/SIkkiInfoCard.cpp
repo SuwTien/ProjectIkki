@@ -19,6 +19,10 @@ namespace
 	constexpr float InfoSumsGap = 24.f;
 	constexpr float InfoCardExtraWidth = 52.f;
 	constexpr float InfoCardBonusWidth = 54.f;
+	/** Avec des valeurs réelles : la fiche s'élargit, et le bonus est entre parenthèses. */
+	constexpr float InfoCardRealWidth = 82.f;
+	constexpr float InfoCardRealBonusWidth = 76.f;
+	constexpr float InfoCardWideWidth = 460.f;
 	/** Tableau : largeur du chiffre et de son écart, dans chaque colonne. */
 	constexpr float InfoTableValueWidth = 80.f;
 	constexpr float InfoTableExtraWidth = 42.f;
@@ -53,6 +57,8 @@ void SIkkiInfoCard::Construct(const FArguments& InArgs)
 {
 	const FIkkiInfoCard& Info = InArgs._Info;
 	const FSlateFontInfo Small = IkkiUiStyle::SmallFont();
+	const bool bHasReal = Algo::AnyOf(Info.Lines, [](const FIkkiInfoLine& Line) { return !Line.Real.IsEmpty(); });
+	const float CardWidth = bHasReal ? InfoCardWideWidth : InfoCardWidth;
 	const TSharedRef<SVerticalBox> Box = SNew(SVerticalBox);
 	Box->AddSlot().AutoHeight()[ MakeHeader(Info) ];
 
@@ -68,7 +74,8 @@ void SIkkiInfoCard::Construct(const FArguments& InArgs)
 		const bool bHasBonus = Algo::AnyOf(Info.Lines, [](const FIkkiInfoLine& Line) { return !Line.Bonus.IsEmpty(); });
 		for (const FIkkiInfoLine& Line : Info.Lines)
 		{
-			Box->AddSlot().AutoHeight().Padding(0.f, 1.f)[ MakeLine(Line, Small, bHasExtra ? InfoCardExtraWidth : 0.f, bHasBonus ? InfoCardBonusWidth : 0.f) ];
+			Box->AddSlot().AutoHeight().Padding(0.f, 1.f)[ MakeLine(Line, Small, bHasExtra ? InfoCardExtraWidth : 0.f,
+				bHasReal ? InfoCardRealBonusWidth : bHasBonus ? InfoCardBonusWidth : 0.f, bHasReal ? InfoCardRealWidth : 0.f) ];
 		}
 	}
 	if (!Info.Description.IsEmpty())
@@ -93,7 +100,7 @@ void SIkkiInfoCard::Construct(const FArguments& InArgs)
 
 	ChildSlot
 	[
-		SNew(SBox).WidthOverride(InfoCardWidth + (Info.Sums.IsEmpty() ? 0.f : InfoSumsGap + InfoSumsWidth))
+		SNew(SBox).WidthOverride(CardWidth + (Info.Sums.IsEmpty() ? 0.f : InfoSumsGap + InfoSumsWidth))
 		[
 			SNew(SOverlay)
 			+ SOverlay::Slot()
@@ -178,7 +185,7 @@ TSharedRef<SWidget> SIkkiInfoCard::MakeHeader(const FIkkiInfoCard& Info)
 		];
 }
 
-TSharedRef<SWidget> SIkkiInfoCard::MakeLine(const FIkkiInfoLine& Line, const FSlateFontInfo& Font, float ExtraWidth, float BonusWidth)
+TSharedRef<SWidget> SIkkiInfoCard::MakeLine(const FIkkiInfoLine& Line, const FSlateFontInfo& Font, float ExtraWidth, float BonusWidth, float RealWidth)
 {
 	const TSharedRef<SHorizontalBox> Row = SNew(SHorizontalBox)
 		+ SHorizontalBox::Slot().FillWidth(1.f)
@@ -202,7 +209,8 @@ TSharedRef<SWidget> SIkkiInfoCard::MakeLine(const FIkkiInfoLine& Line, const FSl
 			];
 		}
 	};
-	AddColumn(Line.Bonus, IkkiUiStyle::Gain(), BonusWidth);
+	AddColumn(Line.Real, Line.BonusColor, RealWidth);
+	AddColumn(Line.Bonus, Line.BonusColor, BonusWidth);
 	AddColumn(Line.Extra, Line.ExtraColor, ExtraWidth);
 	return Row;
 }

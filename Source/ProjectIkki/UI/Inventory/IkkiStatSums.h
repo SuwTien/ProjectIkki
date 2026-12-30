@@ -13,6 +13,9 @@ struct FIkkiItemDefinition;
  */
 namespace IkkiStatSums
 {
-	/** Comme si cet exemplaire était monté sur l'avion piloté. N'ajoute rien pour un autre type de pièce, ou sans vaisseau. */
+	/**
+	 * Remplit aussi, à côté des stats de la pièce, leur valeur réelle et le bonus total (« 120 (138) (+15 %) »), en rouge si l'avion y perd.
+	 * Comme si cet exemplaire était monté sur l'avion piloté. N'ajoute rien pour un autre type de pièce, ou sans vaisseau.
+	 */
 	void Add(FIkkiInfoCard& Info, const UIkkiInventory& Inventory, const FIkkiItemDefinition& Item, const FIkkiItemBonuses& Bonuses);
 }

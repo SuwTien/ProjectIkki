@@ -2,10 +2,13 @@
 
 #include "Core/IkkiLevelText.h"
 #include "Core/IkkiNumberText.h"
+#include "Data/IkkiCannonSettings.h"
+#include "Data/IkkiMissileSettings.h"
 #include "Engine/GameInstance.h"
 #include "Inventory/IkkiInventory.h"
 #include "Inventory/IkkiItemBonusMath.h"
 #include "Inventory/IkkiItemCatalog.h"
+#include "Inventory/IkkiItemEffects.h"
 #include "Inventory/IkkiLoadout.h"
 #include "Inventory/IkkiShipSheets.h"
 #include "Mastery/IkkiMasteryEffects.h"
@@ -137,6 +140,80 @@ namespace
 		}
 		return Lines;
 	}
+
+	/** Avion, points du pilote et bonus des pièces qui vont à l'avion, comme UIkkiLoadoutComponent::GetStatValue. */
+	float GetStatSumAircraft(const FStatSumInput& Input, EIkkiStat Stat)
+	{
+		const int32 Index = static_cast<int32>(Stat);
+		const int32 Points = Input.Loadout.StatPoints.IsValidIndex(Index) ? Input.Loadout.StatPoints[Index] : 0;
+		return Input.GameInstance.GetSubsystem<UIkkiShipSheets>()->GetStatValue(Input.Loadout.GetShipId(), Stat, Points) + Input.Equipment.Aircraft.Get(Stat);
+	}
+
+	/** Écrit « (138) (+15 %) » à côté de cette ligne ; rien si le bonus est nul. */
+	void SetStatSumReal(FIkkiInfoCard& Info, const FString& LineName, const FString& Real, const FString& Bonus, float Change, bool bBetter)
+	{
+		FIkkiInfoLine* Line = Info.Lines.FindByPredicate([&LineName](const FIkkiInfoLine& Candidate) { return Candidate.Name == LineName; });
+		if (!Line)
+		{
+			return;
+		}
+		Line->Bonus.Reset();
+		if (!FMath::IsNearlyZero(Change))
+		{
+			Line->Real = TEXT("(") + Real + TEXT(")");
+			Line->Bonus = TEXT("(") + Bonus + TEXT(")");
+			Line->BonusColor = bBetter ? IkkiUiStyle::Gain() : IkkiUiStyle::Loss();
+		}
+	}
+
+	/** Valeurs réelles d'une arme, calculées par les mêmes fonctions qu'en vol. Interval = temps entre deux tirs de ces réglages. */
+	template <typename TSettings>
+	void SetWeaponReals(FIkkiInfoCard& Info, const FStatSumInput& Input, const FIkkiBonusTotals& Weapon, float TSettings::* Interval)
+	{
+		const UIkkiProgressionRules& Rules = *Input.GameInstance.GetSubsystem<UIkkiProgressionRules>();
+		TSettings Base;
+		IkkiItemEffects::SetWeapon(Input.Item, Base);
+		TSettings Real = Base;
+		IkkiItemEffects::AddWeaponBonuses(GetStatSumAircraft(Input, EIkkiStat::FireRate), Rules.GetStat(EIkkiStat::FireRate),
+			GetStatSumAircraft(Input, EIkkiStat::Precision), Weapon, Real);
+		const float Attack = Rules.GetStat(EIkkiStat::Attack).Limit(GetStatSumAircraft(Input, EIkkiStat::Attack)) + Real.AttackBonus
+			+ IkkiMasteryEffects::GetWeaponAttack(Input.GameInstance, Input.Loadout, &Input.Item);
+
+		const TArray<FIkkiItemEffect> Effects = IkkiItemEffects::GetEffects(Input.Item);
+		// Percent : ce que la stat gagne ou perd ; bAdded = il s'ajoute (probabilité) au lieu de multiplier.
+		auto SetReal = [&Info, &Effects](EIkkiBonusStat Stat, float Percent, bool bAdded)
+		{
+			if (const FIkkiItemEffect* Effect = IkkiItemEffects::FindImproved(Effects, Stat))
+			{
+				const float Value = bAdded ? Effect->Value + Percent : Effect->Value * (1.f + Percent / 100.f);
+				SetStatSumReal(Info, Effect->Name, IkkiNumberText::WithUnit(IkkiNumberText::Make(Value), Effect->Unit),
+					MakeStatSumPercent(Percent, true), Percent, (Percent > 0.f) != Effect->bLowerIsBetter);
+			}
+		};
+		auto GetChange = [](float From, float To) { return From > 0.f ? (To / From - 1.f) * 100.f : 0.f; };
+		SetReal(EIkkiBonusStat::Attack, Attack, false);
+		SetReal(EIkkiBonusStat::Precision, Real.HitChance - Base.HitChance, true);
+		SetReal(EIkkiBonusStat::FireRate, GetChange(Base.*Interval, Real.*Interval), false);
+		SetReal(EIkkiBonusStat::Range, GetChange(Base.Range, Real.Range), false);
+		SetReal(EIkkiBonusStat::Angle, GetChange(Base.AimHalfAngle, Real.AimHalfAngle), false);
+	}
+
+	/** Valeurs réelles des huit stats d'un vaisseau, avec les points du pilote et toutes les pièces. */
+	void SetShipReals(FIkkiInfoCard& Info, const FStatSumInput& Input)
+	{
+		const UIkkiProgressionRules& Rules = *Input.GameInstance.GetSubsystem<UIkkiProgressionRules>();
+		const FIkkiShipSheet& Sheet = Input.GameInstance.GetSubsystem<UIkkiShipSheets>()->Get(Input.Item.Id);
+		for (int32 Index = 0; Index < IkkiStatCount; ++Index)
+		{
+			const EIkkiStat Stat = static_cast<EIkkiStat>(Index);
+			const FIkkiStatDefinition& Definition = Rules.GetStat(Stat);
+			const float Total = GetStatSumAircraft(Input, Stat);
+			const float Real = Stat == EIkkiStat::Precision ? Total : Definition.Limit(Total);
+			const float Change = Real - Sheet.GetBase(Stat);
+			SetStatSumReal(Info, Definition.Name, IkkiNumberText::WithUnit(IkkiNumberText::Make(Real * Definition.ShownSign), Definition.Unit),
+				IkkiNumberText::WithUnit(IkkiNumberText::MakeSigned(Change * Definition.ShownSign), Definition.Unit), Change, Change > 0.f);
+		}
+	}
 }
 
 void IkkiStatSums::Add(FIkkiInfoCard& Info, const UIkkiInventory& Inventory, const FIkkiItemDefinition& Item, const FIkkiItemBonuses& Bonuses)
@@ -163,11 +240,20 @@ void IkkiStatSums::Add(FIkkiInfoCard& Info, const UIkkiInventory& Inventory, con
 
 	if (bWeapon)
 	{
+		if (Item.Type == EIkkiItemType::Cannon)
+		{
+			SetWeaponReals<FIkkiCannonSettings>(Info, Input, Input.Equipment.Cannon, &FIkkiCannonSettings::FireInterval);
+		}
+		else
+		{
+			SetWeaponReals<FIkkiMissileSettings>(Info, Input, Input.Equipment.Missile, &FIkkiMissileSettings::Cooldown);
+		}
 		Info.SumsTitle = FString::Printf(TEXT("Sur ton avion : %s %s"), *Ship->Name, *IkkiLevelText::Make(Ship->Level));
 		Info.Sums.Add(MakeStatSum(Input, EIkkiStat::Attack, TEXT("D\u00E9g\u00E2ts par munition")));
 		Info.Sums.Add(MakeStatSum(Input, EIkkiStat::Precision, TEXT("Probabilit\u00E9 de toucher")));
 		return;
 	}
+	SetShipReals(Info, Input);
 	Info.SumsTitle = TEXT("Avec tes points et tes pi\u00E8ces");
 	Info.Sums.Add(MakeStatSum(Input, EIkkiStat::Defense, TEXT("D\u00E9fense")));
 	Info.Sums.Add(MakeStatSum(Input, EIkkiStat::Evasion, TEXT("\u00C9vasion")));
