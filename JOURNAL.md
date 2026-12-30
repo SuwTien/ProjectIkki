@@ -955,3 +955,10 @@
 ## Boutique des compétences : filtres (30/12/2026, à tester par Ced)
 - Demandé par Ced (12h01) : « Tous » ne montre que les compétences communes à tous les avions ; l'onglet d'un avion, seulement les siennes. Remplace son choix du 28/12 (les communes dans chaque filtre).
 - Une compétence partagée par deux avions (Volte-face, Saut arrière) sort dans les deux onglets. Celles d'un autre avion que le sien ne sont plus grisées ; restent grisées celles dont il n'a pas le niveau et les « Bientôt ».
+
+## Release 0.28 (30/12/2026)
+- Demandée par Ced (12h08), faite depuis 826e5e8. `ProjectIkki-0.28-Windows.zip`, 329 Mo.
+- En plus de la 0.27 : flammes plus longues (44i), maîtrises (45), écart de niveau et buff Attaque complet (46), évasion sur le vaisseau seulement, inertie, fiche au survol des pièces, pages Mon avion et Niveau et stats, boutiques des vaisseaux et des compétences.
+- Vérifié : fabrication sans erreur du jeu, 102 fichiers de `Data/` identiques au dépôt, crédits présents, zip identique au paquet, 40 s sur l'accueil sans plantage, sauvegardes inchangées, archipel chargé en 0,4 s dans un exe Development au même contenu, sans objet ni shader manquant.
+- Pas essayé dans la release : entrer dans l'archipel depuis l'accueil, le combat, les nouvelles fiches et boutiques à l'écran, le son, Steam, le jeu à deux.
+- Les tableaux jusqu'au niveau 100 (branche claude/project-thread-eqbkpn) n'y sont pas. À deux, il faut la 0.28 des deux côtés.
