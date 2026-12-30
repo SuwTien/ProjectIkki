@@ -54,7 +54,7 @@ void IkkiBlast::Explode(UWorld& World, const FVector& Center, const FIkkiBlast& 
 	{
 		const float Distance = FVector::Dist(Target->GetTargetLocation(), Center);
 		if (Distance > Blast.Radius || !IsEnemy(Blast.Shooter, *Target) || IsDodging(*Target)
-			|| !IkkiHitRoll::Roll(Blast.HitChance, *Target->GetOwner()))
+			|| !IkkiHitRoll::Roll(Blast.HitChance, *Target->GetOwner(), Blast.Shooter))
 		{
 			continue;
 		}

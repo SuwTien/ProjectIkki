@@ -197,6 +197,8 @@ void UIkkiSkillComponent::Apply(const FIkkiSkillDefinition& Skill, FName SourceI
 	Buff.Effect = static_cast<uint8>(Skill.Effect);
 	Buff.Power = Skill.GetPower();
 	Buff.MissileAttack = Skill.MissileAttack;
+	Buff.Precision = Skill.Precision;
+	Buff.Pierce = Skill.Pierce;
 	Buff.EndTime = GetNetTime() + Skill.Duration;
 	if (Skill.Effect == EIkkiSkillEffect::Shield && Health)
 	{
@@ -270,6 +272,8 @@ FIkkiBuffStats UIkkiSkillComponent::ComputeStats() const
 			continue;
 		}
 		Stats.MissileAttack += Buff.MissileAttack;
+		Stats.Precision += Buff.Precision;
+		Stats.Pierce += Buff.Pierce;
 		switch (static_cast<EIkkiSkillEffect>(Buff.Effect))
 		{
 		case EIkkiSkillEffect::AttackBuff: Attack += Buff.Power; break;

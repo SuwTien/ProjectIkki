@@ -1,7 +1,9 @@
 #include "Combat/IkkiHealthComponent.h"
 
 #include "GameFramework/Actor.h"
+#include "Mobs/IkkiMobGuardComponent.h"
 #include "Net/UnrealNetwork.h"
+#include "Skills/IkkiSkillComponent.h"
 
 UIkkiHealthComponent::UIkkiHealthComponent()
 {
@@ -34,7 +36,11 @@ void UIkkiHealthComponent::ResetHealth()
 
 void UIkkiHealthComponent::ApplyDamage(float Amount, AActor* DamageInstigator)
 {
-	ApplyRawDamage(Amount * DamageTakenFactor, DamageInstigator);
+	// La pénétration se retire de la défense : sans défense, elle ne change rien.
+	const float Pierce = UIkkiSkillComponent::GetBuffStats(DamageInstigator).Pierce / 100.f;
+	const float DefenseFactor = FMath::Min(FMath::Max(1.f, DamageTakenFactor), DamageTakenFactor + Pierce);
+	const float GapFactor = 1.f - UIkkiMobGuardComponent::GetLevelGapEffect(*GetOwner(), DamageInstigator).DamageCut / 100.f;
+	ApplyRawDamage(Amount * DefenseFactor * GapFactor, DamageInstigator);
 }
 
 void UIkkiHealthComponent::ApplyRawDamage(float Amount, AActor* DamageInstigator)

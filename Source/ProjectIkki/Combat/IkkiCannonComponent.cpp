@@ -82,7 +82,7 @@ void UIkkiCannonComponent::FireOnce()
 	// Cible ciblée dans le cercle : tirage au sort (précision, réduite au-delà de la portée du canon, moins évasion). Sinon la balle se perd vers le centre de l'écran.
 	// Ce que le tireur voit sur son écran fait foi (le serveur vérifie seulement que c'est possible).
 	UIkkiTargetableComponent* Target = AimComponent->GetLockedTarget();
-	AActor* HitActor = (Target && CanHitLockedTarget() && IkkiHitRoll::Roll(GetHitChanceAtLockedTarget(), *Target->GetOwner())) ? Target->GetOwner() : nullptr;
+	AActor* HitActor = (Target && CanHitLockedTarget() && IkkiHitRoll::Roll(GetHitChanceAtLockedTarget(), *Target->GetOwner(), GetOwner())) ? Target->GetOwner() : nullptr;
 	const FVector MissEnd = ViewLocation + ViewDirection * FMath::Max(Settings.Range, GetLockedTargetDistance()); // Une balle perdue va aussi loin que la cible.
 	AddTracerTo(HitActor, MissEnd);
 
@@ -182,7 +182,13 @@ bool UIkkiCannonComponent::CanHitLockedTarget() const
 	{
 		return false; // Le canon tourne encore.
 	}
-	return Aim.IsValid() && Aim->IsLockedTargetInAimWithin(Aim->Settings.CannonRange, Settings.AimHalfAngle) && GetHitChanceAtLockedTarget() > 0.f;
+	if (!Aim.IsValid() || !Aim->IsLockedTargetInAimWithin(Aim->Settings.CannonRange, Settings.AimHalfAngle))
+	{
+		return false;
+	}
+	// Trop loin pour sa précision, ou mob d'un niveau intouchable : 0.
+	const UIkkiTargetableComponent* Target = Aim->GetLockedTarget();
+	return Target && IkkiHitRoll::GetChance(GetHitChanceAtLockedTarget(), *Target->GetOwner(), GetOwner()) > 0.f;
 }
 
 bool UIkkiCannonComponent::IsLockedTargetInCannonRange() const
@@ -198,5 +204,5 @@ float UIkkiCannonComponent::GetLockedTargetDistance() const
 
 float UIkkiCannonComponent::GetHitChanceAtLockedTarget() const
 {
-	return IkkiHitRoll::GetChanceAtDistance(Settings.HitChance, GetLockedTargetDistance(), Settings.Range, Settings.RangeLoss);
+	return IkkiHitRoll::GetChanceAtDistance(Settings.HitChance + UIkkiSkillComponent::GetBuffStats(GetOwner()).Precision, GetLockedTargetDistance(), Settings.Range, Settings.RangeLoss);
 }

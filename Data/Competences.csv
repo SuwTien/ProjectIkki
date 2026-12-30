@@ -1,131 +1,131 @@
-﻿Id;Niveau;Nom;Classe;Effet;Puissance;Duree;Recharge;Couleur;Description;Flux;Groupe;Prix;Offert;Icone;Lettres;Cible;Nombre;Precision;Bientot
-ATTAQUE;1;Attaque;*;ATTAQUE;20;30;30;E04030;Tes armes frappent plus fort.;30;;300;;broadsword;;;;;
-ATTAQUE;10;Attaque;*;ATTAQUE;25;30;30;E04030;Tes armes frappent plus fort.;30;;3000;;broadsword;;;;;
-ATTAQUE;20;Attaque;*;ATTAQUE;30;30;30;E04030;Tes armes frappent plus fort.;30;;8000;;broadsword;;;;;
-ATTAQUE;30;Attaque;*;ATTAQUE;35;30;30;E04030;Tes armes frappent plus fort.;30;;15000;;broadsword;;;;;
-ATTAQUE;40;Attaque;*;ATTAQUE;40;30;30;E04030;Tes armes frappent plus fort.;30;;25000;;broadsword;;;;;
-DEFENSE;1;Défense;*;DEFENSE;10;30;30;4080E0;Tu encaisses moins de dégâts.;30;;300;;checked-shield;;;;;
-DEFENSE;10;Défense;*;DEFENSE;12;30;30;4080E0;Tu encaisses moins de dégâts.;30;;3000;;checked-shield;;;;;
-DEFENSE;20;Défense;*;DEFENSE;15;30;30;4080E0;Tu encaisses moins de dégâts.;30;;8000;;checked-shield;;;;;
-DEFENSE;30;Défense;*;DEFENSE;18;30;30;4080E0;Tu encaisses moins de dégâts.;30;;15000;;checked-shield;;;;;
-DEFENSE;40;Défense;*;DEFENSE;20;30;30;4080E0;Tu encaisses moins de dégâts.;30;;25000;;checked-shield;;;;;
-EVASION;1;Évasion;*;EVASION;10;30;30;E0E040;Les tirs ennemis te ratent plus souvent.;30;;300;;wingfoot;;;;;
-EVASION;10;Évasion;*;EVASION;12;30;30;E0E040;Les tirs ennemis te ratent plus souvent.;30;;3000;;wingfoot;;;;;
-EVASION;20;Évasion;*;EVASION;15;30;30;E0E040;Les tirs ennemis te ratent plus souvent.;30;;8000;;wingfoot;;;;;
-EVASION;30;Évasion;*;EVASION;18;30;30;E0E040;Les tirs ennemis te ratent plus souvent.;30;;15000;;wingfoot;;;;;
-EVASION;40;Évasion;*;EVASION;20;30;30;E0E040;Les tirs ennemis te ratent plus souvent.;30;;25000;;wingfoot;;;;;
-RENFORT;1;Renfort;*;GROUPE;0;;30;F08040;Attaque, défense et évasion d'un coup, au niveau où tu les as.;60;ATTAQUE+DEFENSE+EVASION;800;;rally-the-troops;;;;;
-RENFORT;10;Renfort;*;GROUPE;0;;30;F08040;Attaque, défense et évasion d'un coup, au niveau où tu les as.;55;ATTAQUE+DEFENSE+EVASION;3000;;rally-the-troops;;;;;
-RENFORT;20;Renfort;*;GROUPE;0;;30;F08040;Attaque, défense et évasion d'un coup, au niveau où tu les as.;50;ATTAQUE+DEFENSE+EVASION;8000;;rally-the-troops;;;;;
-RENFORT;30;Renfort;*;GROUPE;0;;30;F08040;Attaque, défense et évasion d'un coup, au niveau où tu les as.;45;ATTAQUE+DEFENSE+EVASION;15000;;rally-the-troops;;;;;
-RENFORT;40;Renfort;*;GROUPE;0;;30;F08040;Attaque, défense et évasion d'un coup, au niveau où tu les as.;40;ATTAQUE+DEFENSE+EVASION;25000;;rally-the-troops;;;;;
-FRENESIE;1;Frénésie;C;MISSILES;2;40;40;FF8020;Plusieurs salves de missiles à chaque tir.;40;;400;;missile-swarm;;;;;
-FRENESIE;10;Frénésie;C;MISSILES;2;40;40;FF8020;Plusieurs salves de missiles à chaque tir.;30;;3000;;missile-swarm;;;;;
-FRENESIE;20;Frénésie;C;MISSILES;3;40;40;FF8020;Plusieurs salves de missiles à chaque tir.;40;;8000;;missile-swarm;;;;;
-FRENESIE;30;Frénésie;C;MISSILES;3;40;40;FF8020;Plusieurs salves de missiles à chaque tir.;30;;15000;;missile-swarm;;;;;
-FRENESIE;40;Frénésie;C;MISSILES;4;40;40;FF8020;Plusieurs salves de missiles à chaque tir.;40;;25000;;missile-swarm;;;;;
-TONNEAUX;1;Tonneaux infinis;C;TONNEAUX;0;;;FFB040;Les tonneaux s'enchaînent sans attendre, tant qu'elle est active.;10;;400;;clockwise-rotation;;;;;OUI
-TONNEAUX;10;Tonneaux infinis;C;TONNEAUX;0;;;FFB040;Les tonneaux s'enchaînent sans attendre, tant qu'elle est active.;9;;3000;;clockwise-rotation;;;;;OUI
-TONNEAUX;20;Tonneaux infinis;C;TONNEAUX;0;;;FFB040;Les tonneaux s'enchaînent sans attendre, tant qu'elle est active.;8;;8000;;clockwise-rotation;;;;;OUI
-TONNEAUX;30;Tonneaux infinis;C;TONNEAUX;0;;;FFB040;Les tonneaux s'enchaînent sans attendre, tant qu'elle est active.;7;;15000;;clockwise-rotation;;;;;OUI
-TONNEAUX;40;Tonneaux infinis;C;TONNEAUX;0;;;FFB040;Les tonneaux s'enchaînent sans attendre, tant qu'elle est active.;6;;25000;;clockwise-rotation;;;;;OUI
-RAFALE;1;Rafale;C;CADENCE;50;10;30;FFD040;Le canon tire beaucoup plus vite.;30;;400;;bullets;;;;;OUI
-RAFALE;10;Rafale;C;CADENCE;60;11;30;FFD040;Le canon tire beaucoup plus vite.;30;;3000;;bullets;;;;;OUI
-RAFALE;20;Rafale;C;CADENCE;70;12;30;FFD040;Le canon tire beaucoup plus vite.;30;;8000;;bullets;;;;;OUI
-RAFALE;30;Rafale;C;CADENCE;85;13;30;FFD040;Le canon tire beaucoup plus vite.;30;;15000;;bullets;;;;;OUI
-RAFALE;40;Rafale;C;CADENCE;100;15;30;FFD040;Le canon tire beaucoup plus vite.;30;;25000;;bullets;;;;;OUI
-VOLTE_FACE;1;Volte-face;CB;VOLTE_FACE;0;;20;60D0FF;Demi-tour instantané, pour faire face à un poursuivant.;25;;400;;return-arrow;;;;;
-VOLTE_FACE;10;Volte-face;CB;VOLTE_FACE;0;;18;60D0FF;Demi-tour instantané, pour faire face à un poursuivant.;25;;3000;;return-arrow;;;;;
-VOLTE_FACE;20;Volte-face;CB;VOLTE_FACE;0;;16;60D0FF;Demi-tour instantané, pour faire face à un poursuivant.;25;;8000;;return-arrow;;;;;
-VOLTE_FACE;30;Volte-face;CB;VOLTE_FACE;0;;14;60D0FF;Demi-tour instantané, pour faire face à un poursuivant.;25;;15000;;return-arrow;;;;;
-VOLTE_FACE;40;Volte-face;CB;VOLTE_FACE;0;;12;60D0FF;Demi-tour instantané, pour faire face à un poursuivant.;25;;25000;;return-arrow;;;;;
-SAUT_ARRIERE;1;Saut arrière;CB;SAUT_ARRIERE;180;1;20;80A0FF;Grand recul, puis l'avion repart en avant.;25;;400;;fast-backward-button;;;;;
-SAUT_ARRIERE;10;Saut arrière;CB;SAUT_ARRIERE;180;1;18;80A0FF;Grand recul, puis l'avion repart en avant.;25;;3000;;fast-backward-button;;;;;
-SAUT_ARRIERE;20;Saut arrière;CB;SAUT_ARRIERE;180;1;16;80A0FF;Grand recul, puis l'avion repart en avant.;25;;8000;;fast-backward-button;;;;;
-SAUT_ARRIERE;30;Saut arrière;CB;SAUT_ARRIERE;180;1;14;80A0FF;Grand recul, puis l'avion repart en avant.;25;;15000;;fast-backward-button;;;;;
-SAUT_ARRIERE;40;Saut arrière;CB;SAUT_ARRIERE;180;1;12;80A0FF;Grand recul, puis l'avion repart en avant.;25;;25000;;fast-backward-button;;;;;
-BOMBES_SOL;1;Bombardement au sol;B;BOMBES_SOL;20;;;D07040;Tant que c'est actif, tes missiles plongent vers le sol, sans viser.;12;;400;;falling-bomb;;;2;;
-BOMBES_SOL;10;Bombardement au sol;B;BOMBES_SOL;30;;;D07040;Tant que c'est actif, tes missiles plongent vers le sol, sans viser.;12;;3000;;falling-bomb;;;3;;
-BOMBES_SOL;20;Bombardement au sol;B;BOMBES_SOL;40;;;D07040;Tant que c'est actif, tes missiles plongent vers le sol, sans viser.;12;;8000;;falling-bomb;;;4;;
-BOMBES_SOL;30;Bombardement au sol;B;BOMBES_SOL;50;;;D07040;Tant que c'est actif, tes missiles plongent vers le sol, sans viser.;12;;15000;;falling-bomb;;;5;;
-BOMBES_SOL;40;Bombardement au sol;B;BOMBES_SOL;60;;;D07040;Tant que c'est actif, tes missiles plongent vers le sol, sans viser.;12;;25000;;falling-bomb;;;6;;
-BOMBES_AIR;1;Bombardement aérien;B;BOMBES_AIR;20;;;E060A0;Tant que c'est actif, tes missiles filent droit devant, sans viser.;12;;400;;striking-arrows;;;2;;
-BOMBES_AIR;10;Bombardement aérien;B;BOMBES_AIR;30;;;E060A0;Tant que c'est actif, tes missiles filent droit devant, sans viser.;12;;3000;;striking-arrows;;;3;;
-BOMBES_AIR;20;Bombardement aérien;B;BOMBES_AIR;40;;;E060A0;Tant que c'est actif, tes missiles filent droit devant, sans viser.;12;;8000;;striking-arrows;;;4;;
-BOMBES_AIR;30;Bombardement aérien;B;BOMBES_AIR;50;;;E060A0;Tant que c'est actif, tes missiles filent droit devant, sans viser.;12;;15000;;striking-arrows;;;5;;
-BOMBES_AIR;40;Bombardement aérien;B;BOMBES_AIR;60;;;E060A0;Tant que c'est actif, tes missiles filent droit devant, sans viser.;12;;25000;;striking-arrows;;;6;;
-SURCHARGE;1;Surcharge;B;ATTAQUE;50;40;40;C040E0;Armes en surchauffe : dégâts très augmentés.;40;;400;;overdrive;;;;;
-SURCHARGE;10;Surcharge;B;ATTAQUE;60;40;40;C040E0;Armes en surchauffe : dégâts très augmentés.;40;;3000;;overdrive;;;;;
-SURCHARGE;20;Surcharge;B;ATTAQUE;70;40;40;C040E0;Armes en surchauffe : dégâts très augmentés.;40;;8000;;overdrive;;;;;
-SURCHARGE;30;Surcharge;B;ATTAQUE;80;40;40;C040E0;Armes en surchauffe : dégâts très augmentés.;40;;15000;;overdrive;;;;;
-SURCHARGE;40;Surcharge;B;ATTAQUE;90;40;40;C040E0;Armes en surchauffe : dégâts très augmentés.;40;;25000;;overdrive;;;;;
-MINES;1;Mines;B;MINES;120;;25;A0A040;Lâche des mines derrière lui, contre ceux qui le suivent.;30;;400;;land-mine;;;2;;OUI
-MINES;10;Mines;B;MINES;135;;25;A0A040;Lâche des mines derrière lui, contre ceux qui le suivent.;30;;3000;;land-mine;;;3;;OUI
-MINES;20;Mines;B;MINES;150;;25;A0A040;Lâche des mines derrière lui, contre ceux qui le suivent.;30;;8000;;land-mine;;;4;;OUI
-MINES;30;Mines;B;MINES;165;;25;A0A040;Lâche des mines derrière lui, contre ceux qui le suivent.;30;;15000;;land-mine;;;5;;OUI
-MINES;40;Mines;B;MINES;180;;25;A0A040;Lâche des mines derrière lui, contre ceux qui le suivent.;30;;25000;;land-mine;;;6;;OUI
-BOUCLIER;1;Bouclier;T;BOUCLIER;150;40;40;40C0E0;Un bouclier absorbe les dégâts avant ta vie.;40;;400;;energy-shield;;;;;
-BOUCLIER;10;Bouclier;T;BOUCLIER;250;40;40;40C0E0;Un bouclier absorbe les dégâts avant ta vie.;40;;3000;;energy-shield;;;;;
-BOUCLIER;20;Bouclier;T;BOUCLIER;350;40;40;40C0E0;Un bouclier absorbe les dégâts avant ta vie.;40;;8000;;energy-shield;;;;;
-BOUCLIER;30;Bouclier;T;BOUCLIER;450;40;40;40C0E0;Un bouclier absorbe les dégâts avant ta vie.;40;;15000;;energy-shield;;;;;
-BOUCLIER;40;Bouclier;T;BOUCLIER;600;40;40;40C0E0;Un bouclier absorbe les dégâts avant ta vie.;40;;25000;;energy-shield;;;;;
-TOURELLE_ATTAQUE;1;Mode tourelle;T;TOURELLE;20;;;E07050;Tant que c'est actif, l'avion se fige en l'air et le canon tourne à 360° en suivant la cible.;12;;400;;sentry-gun;;;;;
-TOURELLE_ATTAQUE;10;Mode tourelle;T;TOURELLE;30;;;E07050;Tant que c'est actif, l'avion se fige en l'air et le canon tourne à 360° en suivant la cible.;12;;3000;;sentry-gun;;;;;
-TOURELLE_ATTAQUE;20;Mode tourelle;T;TOURELLE;40;;;E07050;Tant que c'est actif, l'avion se fige en l'air et le canon tourne à 360° en suivant la cible.;12;;8000;;sentry-gun;;;;;
-TOURELLE_ATTAQUE;30;Mode tourelle;T;TOURELLE;50;;;E07050;Tant que c'est actif, l'avion se fige en l'air et le canon tourne à 360° en suivant la cible.;12;;15000;;sentry-gun;;;;;
-TOURELLE_ATTAQUE;40;Mode tourelle;T;TOURELLE;60;;;E07050;Tant que c'est actif, l'avion se fige en l'air et le canon tourne à 360° en suivant la cible.;12;;25000;;sentry-gun;;;;;
-TOURELLE_DEFENSE;1;Tourelle de défense;T;DOME;10;15;40;50A0E0;Immobile, un dôme le protège avec ses alliés proches.;40;;400;;shield-echoes;;;;;OUI
-TOURELLE_DEFENSE;10;Tourelle de défense;T;DOME;12;16;40;50A0E0;Immobile, un dôme le protège avec ses alliés proches.;40;;3000;;shield-echoes;;;;;OUI
-TOURELLE_DEFENSE;20;Tourelle de défense;T;DOME;15;17;40;50A0E0;Immobile, un dôme le protège avec ses alliés proches.;40;;8000;;shield-echoes;;;;;OUI
-TOURELLE_DEFENSE;30;Tourelle de défense;T;DOME;18;18;40;50A0E0;Immobile, un dôme le protège avec ses alliés proches.;40;;15000;;shield-echoes;;;;;OUI
-TOURELLE_DEFENSE;40;Tourelle de défense;T;DOME;20;20;40;50A0E0;Immobile, un dôme le protège avec ses alliés proches.;40;;25000;;shield-echoes;;;;;OUI
-PROVOCATION;1;Provocation;T;PROVOCATION;300;8;25;F0A030;Les mobs proches l'attaquent lui, plus ses alliés.;20;;400;;shouting;;;;;OUI
-PROVOCATION;10;Provocation;T;PROVOCATION;350;9;25;F0A030;Les mobs proches l'attaquent lui, plus ses alliés.;20;;3000;;shouting;;;;;OUI
-PROVOCATION;20;Provocation;T;PROVOCATION;400;10;25;F0A030;Les mobs proches l'attaquent lui, plus ses alliés.;20;;8000;;shouting;;;;;OUI
-PROVOCATION;30;Provocation;T;PROVOCATION;450;11;25;F0A030;Les mobs proches l'attaquent lui, plus ses alliés.;20;;15000;;shouting;;;;;OUI
-PROVOCATION;40;Provocation;T;PROVOCATION;500;12;25;F0A030;Les mobs proches l'attaquent lui, plus ses alliés.;20;;25000;;shouting;;;;;OUI
-SOIN;1;Réparation;S;REPARATION;80;0;0.2;40C060;Rend de la vie tout de suite : à toi ou à un autre joueur.;30;;400;;auto-repair;;JOUEUR;;;
-SOIN;10;Réparation;S;REPARATION;120;0;0.2;40C060;Rend de la vie tout de suite : à toi ou à un autre joueur.;30;;3000;;auto-repair;;JOUEUR;;;
-SOIN;20;Réparation;S;REPARATION;160;0;0.2;40C060;Rend de la vie tout de suite : à toi ou à un autre joueur.;30;;8000;;auto-repair;;JOUEUR;;;
-SOIN;30;Réparation;S;REPARATION;200;0;0.2;40C060;Rend de la vie tout de suite : à toi ou à un autre joueur.;30;;15000;;auto-repair;;JOUEUR;;;
-SOIN;40;Réparation;S;REPARATION;250;0;0.2;40C060;Rend de la vie tout de suite : à toi ou à un autre joueur.;30;;25000;;auto-repair;;JOUEUR;;;
-REPARATION_BOUCLIER;1;Soin;S;BOUCLIER_RENDU;80;;0.2;40B0D0;Rend du bouclier tout de suite : à toi ou à un autre joueur.;30;;400;;heart-bottle;;JOUEUR;;;
-REPARATION_BOUCLIER;10;Soin;S;BOUCLIER_RENDU;120;;0.2;40B0D0;Rend du bouclier tout de suite : à toi ou à un autre joueur.;30;;3000;;heart-bottle;;JOUEUR;;;
-REPARATION_BOUCLIER;20;Soin;S;BOUCLIER_RENDU;160;;0.2;40B0D0;Rend du bouclier tout de suite : à toi ou à un autre joueur.;30;;8000;;heart-bottle;;JOUEUR;;;
-REPARATION_BOUCLIER;30;Soin;S;BOUCLIER_RENDU;200;;0.2;40B0D0;Rend du bouclier tout de suite : à toi ou à un autre joueur.;30;;15000;;heart-bottle;;JOUEUR;;;
-REPARATION_BOUCLIER;40;Soin;S;BOUCLIER_RENDU;250;;0.2;40B0D0;Rend du bouclier tout de suite : à toi ou à un autre joueur.;30;;25000;;heart-bottle;;JOUEUR;;;
-SOIN_GROUPE;1;Réparation de groupe;S;REPARATION;50;;2;60E080;Rend de la vie à toute la formation.;50;;800;;healing;;FORMATION;;;
-SOIN_GROUPE;10;Réparation de groupe;S;REPARATION;75;;2;60E080;Rend de la vie à toute la formation.;50;;3000;;healing;;FORMATION;;;
-SOIN_GROUPE;20;Réparation de groupe;S;REPARATION;100;;2;60E080;Rend de la vie à toute la formation.;50;;8000;;healing;;FORMATION;;;
-SOIN_GROUPE;30;Réparation de groupe;S;REPARATION;125;;2;60E080;Rend de la vie à toute la formation.;50;;15000;;healing;;FORMATION;;;
-SOIN_GROUPE;40;Réparation de groupe;S;REPARATION;150;;2;60E080;Rend de la vie à toute la formation.;50;;25000;;healing;;FORMATION;;;
-REPARATION_GROUPE;1;Soin de groupe;S;BOUCLIER_RENDU;50;;2;60C8E8;Rend du bouclier à toute la formation.;50;;800;;shield-reflect;;FORMATION;;;
-REPARATION_GROUPE;10;Soin de groupe;S;BOUCLIER_RENDU;75;;2;60C8E8;Rend du bouclier à toute la formation.;50;;3000;;shield-reflect;;FORMATION;;;
-REPARATION_GROUPE;20;Soin de groupe;S;BOUCLIER_RENDU;100;;2;60C8E8;Rend du bouclier à toute la formation.;50;;8000;;shield-reflect;;FORMATION;;;
-REPARATION_GROUPE;30;Soin de groupe;S;BOUCLIER_RENDU;125;;2;60C8E8;Rend du bouclier à toute la formation.;50;;15000;;shield-reflect;;FORMATION;;;
-REPARATION_GROUPE;40;Soin de groupe;S;BOUCLIER_RENDU;150;;2;60C8E8;Rend du bouclier à toute la formation.;50;;25000;;shield-reflect;;FORMATION;;;
-ATTAQUE_EQUIPE;1;Attaque d'équipe;S;ATTAQUE;10;30;30;F06050;Toute la formation frappe plus fort et plus juste.;50;;800;;crossed-swords;;FORMATION;;5;OUI
-ATTAQUE_EQUIPE;10;Attaque d'équipe;S;ATTAQUE;12;30;30;F06050;Toute la formation frappe plus fort et plus juste.;50;;3000;;crossed-swords;;FORMATION;;7;OUI
-ATTAQUE_EQUIPE;20;Attaque d'équipe;S;ATTAQUE;14;30;30;F06050;Toute la formation frappe plus fort et plus juste.;50;;8000;;crossed-swords;;FORMATION;;9;OUI
-ATTAQUE_EQUIPE;30;Attaque d'équipe;S;ATTAQUE;17;30;30;F06050;Toute la formation frappe plus fort et plus juste.;50;;15000;;crossed-swords;;FORMATION;;12;OUI
-ATTAQUE_EQUIPE;40;Attaque d'équipe;S;ATTAQUE;20;30;30;F06050;Toute la formation frappe plus fort et plus juste.;50;;25000;;crossed-swords;;FORMATION;;15;OUI
-DEFENSE_EQUIPE;1;Défense d'équipe;S;DEFENSE;5;30;30;6090F0;Toute la formation encaisse moins de dégâts.;50;;800;;shield;;FORMATION;;;OUI
-DEFENSE_EQUIPE;10;Défense d'équipe;S;DEFENSE;6;30;30;6090F0;Toute la formation encaisse moins de dégâts.;50;;3000;;shield;;FORMATION;;;OUI
-DEFENSE_EQUIPE;20;Défense d'équipe;S;DEFENSE;7;30;30;6090F0;Toute la formation encaisse moins de dégâts.;50;;8000;;shield;;FORMATION;;;OUI
-DEFENSE_EQUIPE;30;Défense d'équipe;S;DEFENSE;8;30;30;6090F0;Toute la formation encaisse moins de dégâts.;50;;15000;;shield;;FORMATION;;;OUI
-DEFENSE_EQUIPE;40;Défense d'équipe;S;DEFENSE;10;30;30;6090F0;Toute la formation encaisse moins de dégâts.;50;;25000;;shield;;FORMATION;;;OUI
-EVASION_EQUIPE;1;Évasion d'équipe;S;EVASION;5;30;30;F0F070;Les tirs ratent plus souvent toute la formation.;50;;800;;feathered-wing;;FORMATION;;;OUI
-EVASION_EQUIPE;10;Évasion d'équipe;S;EVASION;6;30;30;F0F070;Les tirs ratent plus souvent toute la formation.;50;;3000;;feathered-wing;;FORMATION;;;OUI
-EVASION_EQUIPE;20;Évasion d'équipe;S;EVASION;7;30;30;F0F070;Les tirs ratent plus souvent toute la formation.;50;;8000;;feathered-wing;;FORMATION;;;OUI
-EVASION_EQUIPE;30;Évasion d'équipe;S;EVASION;8;30;30;F0F070;Les tirs ratent plus souvent toute la formation.;50;;15000;;feathered-wing;;FORMATION;;;OUI
-EVASION_EQUIPE;40;Évasion d'équipe;S;EVASION;10;30;30;F0F070;Les tirs ratent plus souvent toute la formation.;50;;25000;;feathered-wing;;FORMATION;;;OUI
-RECHARGE_FLUX;1;Recharge de Flux;S;FLUX_RENDU;100;;180;B080FF;Rend du Flux à un allié. Très forte, donc rare.;40;;800;;battery-plus;;JOUEUR;;;OUI
-RECHARGE_FLUX;10;Recharge de Flux;S;FLUX_RENDU;125;;170;B080FF;Rend du Flux à un allié. Très forte, donc rare.;40;;3000;;battery-plus;;JOUEUR;;;OUI
-RECHARGE_FLUX;20;Recharge de Flux;S;FLUX_RENDU;150;;160;B080FF;Rend du Flux à un allié. Très forte, donc rare.;40;;8000;;battery-plus;;JOUEUR;;;OUI
-RECHARGE_FLUX;30;Recharge de Flux;S;FLUX_RENDU;175;;150;B080FF;Rend du Flux à un allié. Très forte, donc rare.;40;;15000;;battery-plus;;JOUEUR;;;OUI
-RECHARGE_FLUX;40;Recharge de Flux;S;FLUX_RENDU;200;;140;B080FF;Rend du Flux à un allié. Très forte, donc rare.;40;;25000;;battery-plus;;JOUEUR;;;OUI
-MARCHE_ARRIERE;1;Marche arrière;S;MARCHE_ARRIERE;0;;0;A0C0C0;S fait reculer à la vitesse normale du moteur. Le boost fait toujours avancer.;8;;400;;anticlockwise-rotation;;;;;
-MARCHE_ARRIERE;10;Marche arrière;S;MARCHE_ARRIERE;0;;0;A0C0C0;S fait reculer à la vitesse normale du moteur. Le boost fait toujours avancer.;7;;3000;;anticlockwise-rotation;;;;;
-MARCHE_ARRIERE;20;Marche arrière;S;MARCHE_ARRIERE;0;;0;A0C0C0;S fait reculer à la vitesse normale du moteur. Le boost fait toujours avancer.;6;;8000;;anticlockwise-rotation;;;;;
-MARCHE_ARRIERE;30;Marche arrière;S;MARCHE_ARRIERE;0;;0;A0C0C0;S fait reculer à la vitesse normale du moteur. Le boost fait toujours avancer.;5;;15000;;anticlockwise-rotation;;;;;
-MARCHE_ARRIERE;40;Marche arrière;S;MARCHE_ARRIERE;0;;0;A0C0C0;S fait reculer à la vitesse normale du moteur. Le boost fait toujours avancer.;4;;25000;;anticlockwise-rotation;;;;;
+﻿Id;Niveau;Nom;Classe;Effet;Puissance;Duree;Recharge;Couleur;Description;Flux;Groupe;Prix;Offert;Icone;Lettres;Cible;Nombre;Precision;Bientot;Penetration
+ATTAQUE;1;Attaque;*;ATTAQUE;20;30;30;E04030;Tes armes frappent plus fort, plus juste, et percent un peu la défense.;30;;300;;broadsword;;;;5;;3
+ATTAQUE;10;Attaque;*;ATTAQUE;25;30;30;E04030;Tes armes frappent plus fort, plus juste, et percent un peu la défense.;30;;3000;;broadsword;;;;7;;4
+ATTAQUE;20;Attaque;*;ATTAQUE;30;30;30;E04030;Tes armes frappent plus fort, plus juste, et percent un peu la défense.;30;;8000;;broadsword;;;;9;;5
+ATTAQUE;30;Attaque;*;ATTAQUE;35;30;30;E04030;Tes armes frappent plus fort, plus juste, et percent un peu la défense.;30;;15000;;broadsword;;;;12;;6
+ATTAQUE;40;Attaque;*;ATTAQUE;40;30;30;E04030;Tes armes frappent plus fort, plus juste, et percent un peu la défense.;30;;25000;;broadsword;;;;15;;8
+DEFENSE;1;Défense;*;DEFENSE;10;30;30;4080E0;Tu encaisses moins de dégâts.;30;;300;;checked-shield;;;;;;
+DEFENSE;10;Défense;*;DEFENSE;12;30;30;4080E0;Tu encaisses moins de dégâts.;30;;3000;;checked-shield;;;;;;
+DEFENSE;20;Défense;*;DEFENSE;15;30;30;4080E0;Tu encaisses moins de dégâts.;30;;8000;;checked-shield;;;;;;
+DEFENSE;30;Défense;*;DEFENSE;18;30;30;4080E0;Tu encaisses moins de dégâts.;30;;15000;;checked-shield;;;;;;
+DEFENSE;40;Défense;*;DEFENSE;20;30;30;4080E0;Tu encaisses moins de dégâts.;30;;25000;;checked-shield;;;;;;
+EVASION;1;Évasion;*;EVASION;10;30;30;E0E040;Les tirs ennemis te ratent plus souvent.;30;;300;;wingfoot;;;;;;
+EVASION;10;Évasion;*;EVASION;12;30;30;E0E040;Les tirs ennemis te ratent plus souvent.;30;;3000;;wingfoot;;;;;;
+EVASION;20;Évasion;*;EVASION;15;30;30;E0E040;Les tirs ennemis te ratent plus souvent.;30;;8000;;wingfoot;;;;;;
+EVASION;30;Évasion;*;EVASION;18;30;30;E0E040;Les tirs ennemis te ratent plus souvent.;30;;15000;;wingfoot;;;;;;
+EVASION;40;Évasion;*;EVASION;20;30;30;E0E040;Les tirs ennemis te ratent plus souvent.;30;;25000;;wingfoot;;;;;;
+RENFORT;1;Renfort;*;GROUPE;0;;30;F08040;Attaque, défense et évasion d'un coup, au niveau où tu les as.;60;ATTAQUE+DEFENSE+EVASION;800;;rally-the-troops;;;;;;
+RENFORT;10;Renfort;*;GROUPE;0;;30;F08040;Attaque, défense et évasion d'un coup, au niveau où tu les as.;55;ATTAQUE+DEFENSE+EVASION;3000;;rally-the-troops;;;;;;
+RENFORT;20;Renfort;*;GROUPE;0;;30;F08040;Attaque, défense et évasion d'un coup, au niveau où tu les as.;50;ATTAQUE+DEFENSE+EVASION;8000;;rally-the-troops;;;;;;
+RENFORT;30;Renfort;*;GROUPE;0;;30;F08040;Attaque, défense et évasion d'un coup, au niveau où tu les as.;45;ATTAQUE+DEFENSE+EVASION;15000;;rally-the-troops;;;;;;
+RENFORT;40;Renfort;*;GROUPE;0;;30;F08040;Attaque, défense et évasion d'un coup, au niveau où tu les as.;40;ATTAQUE+DEFENSE+EVASION;25000;;rally-the-troops;;;;;;
+FRENESIE;1;Frénésie;C;MISSILES;2;40;40;FF8020;Plusieurs salves de missiles à chaque tir.;40;;400;;missile-swarm;;;;;;
+FRENESIE;10;Frénésie;C;MISSILES;2;40;40;FF8020;Plusieurs salves de missiles à chaque tir.;30;;3000;;missile-swarm;;;;;;
+FRENESIE;20;Frénésie;C;MISSILES;3;40;40;FF8020;Plusieurs salves de missiles à chaque tir.;40;;8000;;missile-swarm;;;;;;
+FRENESIE;30;Frénésie;C;MISSILES;3;40;40;FF8020;Plusieurs salves de missiles à chaque tir.;30;;15000;;missile-swarm;;;;;;
+FRENESIE;40;Frénésie;C;MISSILES;4;40;40;FF8020;Plusieurs salves de missiles à chaque tir.;40;;25000;;missile-swarm;;;;;;
+TONNEAUX;1;Tonneaux infinis;C;TONNEAUX;0;;;FFB040;Les tonneaux s'enchaînent sans attendre, tant qu'elle est active.;10;;400;;clockwise-rotation;;;;;OUI;
+TONNEAUX;10;Tonneaux infinis;C;TONNEAUX;0;;;FFB040;Les tonneaux s'enchaînent sans attendre, tant qu'elle est active.;9;;3000;;clockwise-rotation;;;;;OUI;
+TONNEAUX;20;Tonneaux infinis;C;TONNEAUX;0;;;FFB040;Les tonneaux s'enchaînent sans attendre, tant qu'elle est active.;8;;8000;;clockwise-rotation;;;;;OUI;
+TONNEAUX;30;Tonneaux infinis;C;TONNEAUX;0;;;FFB040;Les tonneaux s'enchaînent sans attendre, tant qu'elle est active.;7;;15000;;clockwise-rotation;;;;;OUI;
+TONNEAUX;40;Tonneaux infinis;C;TONNEAUX;0;;;FFB040;Les tonneaux s'enchaînent sans attendre, tant qu'elle est active.;6;;25000;;clockwise-rotation;;;;;OUI;
+RAFALE;1;Rafale;C;CADENCE;50;10;30;FFD040;Le canon tire beaucoup plus vite.;30;;400;;bullets;;;;;OUI;
+RAFALE;10;Rafale;C;CADENCE;60;11;30;FFD040;Le canon tire beaucoup plus vite.;30;;3000;;bullets;;;;;OUI;
+RAFALE;20;Rafale;C;CADENCE;70;12;30;FFD040;Le canon tire beaucoup plus vite.;30;;8000;;bullets;;;;;OUI;
+RAFALE;30;Rafale;C;CADENCE;85;13;30;FFD040;Le canon tire beaucoup plus vite.;30;;15000;;bullets;;;;;OUI;
+RAFALE;40;Rafale;C;CADENCE;100;15;30;FFD040;Le canon tire beaucoup plus vite.;30;;25000;;bullets;;;;;OUI;
+VOLTE_FACE;1;Volte-face;CB;VOLTE_FACE;0;;20;60D0FF;Demi-tour instantané, pour faire face à un poursuivant.;25;;400;;return-arrow;;;;;;
+VOLTE_FACE;10;Volte-face;CB;VOLTE_FACE;0;;18;60D0FF;Demi-tour instantané, pour faire face à un poursuivant.;25;;3000;;return-arrow;;;;;;
+VOLTE_FACE;20;Volte-face;CB;VOLTE_FACE;0;;16;60D0FF;Demi-tour instantané, pour faire face à un poursuivant.;25;;8000;;return-arrow;;;;;;
+VOLTE_FACE;30;Volte-face;CB;VOLTE_FACE;0;;14;60D0FF;Demi-tour instantané, pour faire face à un poursuivant.;25;;15000;;return-arrow;;;;;;
+VOLTE_FACE;40;Volte-face;CB;VOLTE_FACE;0;;12;60D0FF;Demi-tour instantané, pour faire face à un poursuivant.;25;;25000;;return-arrow;;;;;;
+SAUT_ARRIERE;1;Saut arrière;CB;SAUT_ARRIERE;180;1;20;80A0FF;Grand recul, puis l'avion repart en avant.;25;;400;;fast-backward-button;;;;;;
+SAUT_ARRIERE;10;Saut arrière;CB;SAUT_ARRIERE;180;1;18;80A0FF;Grand recul, puis l'avion repart en avant.;25;;3000;;fast-backward-button;;;;;;
+SAUT_ARRIERE;20;Saut arrière;CB;SAUT_ARRIERE;180;1;16;80A0FF;Grand recul, puis l'avion repart en avant.;25;;8000;;fast-backward-button;;;;;;
+SAUT_ARRIERE;30;Saut arrière;CB;SAUT_ARRIERE;180;1;14;80A0FF;Grand recul, puis l'avion repart en avant.;25;;15000;;fast-backward-button;;;;;;
+SAUT_ARRIERE;40;Saut arrière;CB;SAUT_ARRIERE;180;1;12;80A0FF;Grand recul, puis l'avion repart en avant.;25;;25000;;fast-backward-button;;;;;;
+BOMBES_SOL;1;Bombardement au sol;B;BOMBES_SOL;20;;;D07040;Tant que c'est actif, tes missiles plongent vers le sol, sans viser.;12;;400;;falling-bomb;;;2;;;
+BOMBES_SOL;10;Bombardement au sol;B;BOMBES_SOL;30;;;D07040;Tant que c'est actif, tes missiles plongent vers le sol, sans viser.;12;;3000;;falling-bomb;;;3;;;
+BOMBES_SOL;20;Bombardement au sol;B;BOMBES_SOL;40;;;D07040;Tant que c'est actif, tes missiles plongent vers le sol, sans viser.;12;;8000;;falling-bomb;;;4;;;
+BOMBES_SOL;30;Bombardement au sol;B;BOMBES_SOL;50;;;D07040;Tant que c'est actif, tes missiles plongent vers le sol, sans viser.;12;;15000;;falling-bomb;;;5;;;
+BOMBES_SOL;40;Bombardement au sol;B;BOMBES_SOL;60;;;D07040;Tant que c'est actif, tes missiles plongent vers le sol, sans viser.;12;;25000;;falling-bomb;;;6;;;
+BOMBES_AIR;1;Bombardement aérien;B;BOMBES_AIR;20;;;E060A0;Tant que c'est actif, tes missiles filent droit devant, sans viser.;12;;400;;striking-arrows;;;2;;;
+BOMBES_AIR;10;Bombardement aérien;B;BOMBES_AIR;30;;;E060A0;Tant que c'est actif, tes missiles filent droit devant, sans viser.;12;;3000;;striking-arrows;;;3;;;
+BOMBES_AIR;20;Bombardement aérien;B;BOMBES_AIR;40;;;E060A0;Tant que c'est actif, tes missiles filent droit devant, sans viser.;12;;8000;;striking-arrows;;;4;;;
+BOMBES_AIR;30;Bombardement aérien;B;BOMBES_AIR;50;;;E060A0;Tant que c'est actif, tes missiles filent droit devant, sans viser.;12;;15000;;striking-arrows;;;5;;;
+BOMBES_AIR;40;Bombardement aérien;B;BOMBES_AIR;60;;;E060A0;Tant que c'est actif, tes missiles filent droit devant, sans viser.;12;;25000;;striking-arrows;;;6;;;
+SURCHARGE;1;Surcharge;B;ATTAQUE;50;40;40;C040E0;Armes en surchauffe : dégâts très augmentés.;40;;400;;overdrive;;;;;;
+SURCHARGE;10;Surcharge;B;ATTAQUE;60;40;40;C040E0;Armes en surchauffe : dégâts très augmentés.;40;;3000;;overdrive;;;;;;
+SURCHARGE;20;Surcharge;B;ATTAQUE;70;40;40;C040E0;Armes en surchauffe : dégâts très augmentés.;40;;8000;;overdrive;;;;;;
+SURCHARGE;30;Surcharge;B;ATTAQUE;80;40;40;C040E0;Armes en surchauffe : dégâts très augmentés.;40;;15000;;overdrive;;;;;;
+SURCHARGE;40;Surcharge;B;ATTAQUE;90;40;40;C040E0;Armes en surchauffe : dégâts très augmentés.;40;;25000;;overdrive;;;;;;
+MINES;1;Mines;B;MINES;120;;25;A0A040;Lâche des mines derrière lui, contre ceux qui le suivent.;30;;400;;land-mine;;;2;;OUI;
+MINES;10;Mines;B;MINES;135;;25;A0A040;Lâche des mines derrière lui, contre ceux qui le suivent.;30;;3000;;land-mine;;;3;;OUI;
+MINES;20;Mines;B;MINES;150;;25;A0A040;Lâche des mines derrière lui, contre ceux qui le suivent.;30;;8000;;land-mine;;;4;;OUI;
+MINES;30;Mines;B;MINES;165;;25;A0A040;Lâche des mines derrière lui, contre ceux qui le suivent.;30;;15000;;land-mine;;;5;;OUI;
+MINES;40;Mines;B;MINES;180;;25;A0A040;Lâche des mines derrière lui, contre ceux qui le suivent.;30;;25000;;land-mine;;;6;;OUI;
+BOUCLIER;1;Bouclier;T;BOUCLIER;150;40;40;40C0E0;Un bouclier absorbe les dégâts avant ta vie.;40;;400;;energy-shield;;;;;;
+BOUCLIER;10;Bouclier;T;BOUCLIER;250;40;40;40C0E0;Un bouclier absorbe les dégâts avant ta vie.;40;;3000;;energy-shield;;;;;;
+BOUCLIER;20;Bouclier;T;BOUCLIER;350;40;40;40C0E0;Un bouclier absorbe les dégâts avant ta vie.;40;;8000;;energy-shield;;;;;;
+BOUCLIER;30;Bouclier;T;BOUCLIER;450;40;40;40C0E0;Un bouclier absorbe les dégâts avant ta vie.;40;;15000;;energy-shield;;;;;;
+BOUCLIER;40;Bouclier;T;BOUCLIER;600;40;40;40C0E0;Un bouclier absorbe les dégâts avant ta vie.;40;;25000;;energy-shield;;;;;;
+TOURELLE_ATTAQUE;1;Mode tourelle;T;TOURELLE;20;;;E07050;Tant que c'est actif, l'avion se fige en l'air et le canon tourne à 360° en suivant la cible.;12;;400;;sentry-gun;;;;;;
+TOURELLE_ATTAQUE;10;Mode tourelle;T;TOURELLE;30;;;E07050;Tant que c'est actif, l'avion se fige en l'air et le canon tourne à 360° en suivant la cible.;12;;3000;;sentry-gun;;;;;;
+TOURELLE_ATTAQUE;20;Mode tourelle;T;TOURELLE;40;;;E07050;Tant que c'est actif, l'avion se fige en l'air et le canon tourne à 360° en suivant la cible.;12;;8000;;sentry-gun;;;;;;
+TOURELLE_ATTAQUE;30;Mode tourelle;T;TOURELLE;50;;;E07050;Tant que c'est actif, l'avion se fige en l'air et le canon tourne à 360° en suivant la cible.;12;;15000;;sentry-gun;;;;;;
+TOURELLE_ATTAQUE;40;Mode tourelle;T;TOURELLE;60;;;E07050;Tant que c'est actif, l'avion se fige en l'air et le canon tourne à 360° en suivant la cible.;12;;25000;;sentry-gun;;;;;;
+TOURELLE_DEFENSE;1;Tourelle de défense;T;DOME;10;15;40;50A0E0;Immobile, un dôme le protège avec ses alliés proches.;40;;400;;shield-echoes;;;;;OUI;
+TOURELLE_DEFENSE;10;Tourelle de défense;T;DOME;12;16;40;50A0E0;Immobile, un dôme le protège avec ses alliés proches.;40;;3000;;shield-echoes;;;;;OUI;
+TOURELLE_DEFENSE;20;Tourelle de défense;T;DOME;15;17;40;50A0E0;Immobile, un dôme le protège avec ses alliés proches.;40;;8000;;shield-echoes;;;;;OUI;
+TOURELLE_DEFENSE;30;Tourelle de défense;T;DOME;18;18;40;50A0E0;Immobile, un dôme le protège avec ses alliés proches.;40;;15000;;shield-echoes;;;;;OUI;
+TOURELLE_DEFENSE;40;Tourelle de défense;T;DOME;20;20;40;50A0E0;Immobile, un dôme le protège avec ses alliés proches.;40;;25000;;shield-echoes;;;;;OUI;
+PROVOCATION;1;Provocation;T;PROVOCATION;300;8;25;F0A030;Les mobs proches l'attaquent lui, plus ses alliés.;20;;400;;shouting;;;;;OUI;
+PROVOCATION;10;Provocation;T;PROVOCATION;350;9;25;F0A030;Les mobs proches l'attaquent lui, plus ses alliés.;20;;3000;;shouting;;;;;OUI;
+PROVOCATION;20;Provocation;T;PROVOCATION;400;10;25;F0A030;Les mobs proches l'attaquent lui, plus ses alliés.;20;;8000;;shouting;;;;;OUI;
+PROVOCATION;30;Provocation;T;PROVOCATION;450;11;25;F0A030;Les mobs proches l'attaquent lui, plus ses alliés.;20;;15000;;shouting;;;;;OUI;
+PROVOCATION;40;Provocation;T;PROVOCATION;500;12;25;F0A030;Les mobs proches l'attaquent lui, plus ses alliés.;20;;25000;;shouting;;;;;OUI;
+SOIN;1;Réparation;S;REPARATION;80;0;0.2;40C060;Rend de la vie tout de suite : à toi ou à un autre joueur.;30;;400;;auto-repair;;JOUEUR;;;;
+SOIN;10;Réparation;S;REPARATION;120;0;0.2;40C060;Rend de la vie tout de suite : à toi ou à un autre joueur.;30;;3000;;auto-repair;;JOUEUR;;;;
+SOIN;20;Réparation;S;REPARATION;160;0;0.2;40C060;Rend de la vie tout de suite : à toi ou à un autre joueur.;30;;8000;;auto-repair;;JOUEUR;;;;
+SOIN;30;Réparation;S;REPARATION;200;0;0.2;40C060;Rend de la vie tout de suite : à toi ou à un autre joueur.;30;;15000;;auto-repair;;JOUEUR;;;;
+SOIN;40;Réparation;S;REPARATION;250;0;0.2;40C060;Rend de la vie tout de suite : à toi ou à un autre joueur.;30;;25000;;auto-repair;;JOUEUR;;;;
+REPARATION_BOUCLIER;1;Soin;S;BOUCLIER_RENDU;80;;0.2;40B0D0;Rend du bouclier tout de suite : à toi ou à un autre joueur.;30;;400;;heart-bottle;;JOUEUR;;;;
+REPARATION_BOUCLIER;10;Soin;S;BOUCLIER_RENDU;120;;0.2;40B0D0;Rend du bouclier tout de suite : à toi ou à un autre joueur.;30;;3000;;heart-bottle;;JOUEUR;;;;
+REPARATION_BOUCLIER;20;Soin;S;BOUCLIER_RENDU;160;;0.2;40B0D0;Rend du bouclier tout de suite : à toi ou à un autre joueur.;30;;8000;;heart-bottle;;JOUEUR;;;;
+REPARATION_BOUCLIER;30;Soin;S;BOUCLIER_RENDU;200;;0.2;40B0D0;Rend du bouclier tout de suite : à toi ou à un autre joueur.;30;;15000;;heart-bottle;;JOUEUR;;;;
+REPARATION_BOUCLIER;40;Soin;S;BOUCLIER_RENDU;250;;0.2;40B0D0;Rend du bouclier tout de suite : à toi ou à un autre joueur.;30;;25000;;heart-bottle;;JOUEUR;;;;
+SOIN_GROUPE;1;Réparation de groupe;S;REPARATION;50;;2;60E080;Rend de la vie à toute la formation.;50;;800;;healing;;FORMATION;;;;
+SOIN_GROUPE;10;Réparation de groupe;S;REPARATION;75;;2;60E080;Rend de la vie à toute la formation.;50;;3000;;healing;;FORMATION;;;;
+SOIN_GROUPE;20;Réparation de groupe;S;REPARATION;100;;2;60E080;Rend de la vie à toute la formation.;50;;8000;;healing;;FORMATION;;;;
+SOIN_GROUPE;30;Réparation de groupe;S;REPARATION;125;;2;60E080;Rend de la vie à toute la formation.;50;;15000;;healing;;FORMATION;;;;
+SOIN_GROUPE;40;Réparation de groupe;S;REPARATION;150;;2;60E080;Rend de la vie à toute la formation.;50;;25000;;healing;;FORMATION;;;;
+REPARATION_GROUPE;1;Soin de groupe;S;BOUCLIER_RENDU;50;;2;60C8E8;Rend du bouclier à toute la formation.;50;;800;;shield-reflect;;FORMATION;;;;
+REPARATION_GROUPE;10;Soin de groupe;S;BOUCLIER_RENDU;75;;2;60C8E8;Rend du bouclier à toute la formation.;50;;3000;;shield-reflect;;FORMATION;;;;
+REPARATION_GROUPE;20;Soin de groupe;S;BOUCLIER_RENDU;100;;2;60C8E8;Rend du bouclier à toute la formation.;50;;8000;;shield-reflect;;FORMATION;;;;
+REPARATION_GROUPE;30;Soin de groupe;S;BOUCLIER_RENDU;125;;2;60C8E8;Rend du bouclier à toute la formation.;50;;15000;;shield-reflect;;FORMATION;;;;
+REPARATION_GROUPE;40;Soin de groupe;S;BOUCLIER_RENDU;150;;2;60C8E8;Rend du bouclier à toute la formation.;50;;25000;;shield-reflect;;FORMATION;;;;
+ATTAQUE_EQUIPE;1;Attaque d'équipe;S;ATTAQUE;10;30;30;F06050;Toute la formation frappe plus fort et plus juste.;50;;800;;crossed-swords;;FORMATION;;5;OUI;
+ATTAQUE_EQUIPE;10;Attaque d'équipe;S;ATTAQUE;12;30;30;F06050;Toute la formation frappe plus fort et plus juste.;50;;3000;;crossed-swords;;FORMATION;;7;OUI;
+ATTAQUE_EQUIPE;20;Attaque d'équipe;S;ATTAQUE;14;30;30;F06050;Toute la formation frappe plus fort et plus juste.;50;;8000;;crossed-swords;;FORMATION;;9;OUI;
+ATTAQUE_EQUIPE;30;Attaque d'équipe;S;ATTAQUE;17;30;30;F06050;Toute la formation frappe plus fort et plus juste.;50;;15000;;crossed-swords;;FORMATION;;12;OUI;
+ATTAQUE_EQUIPE;40;Attaque d'équipe;S;ATTAQUE;20;30;30;F06050;Toute la formation frappe plus fort et plus juste.;50;;25000;;crossed-swords;;FORMATION;;15;OUI;
+DEFENSE_EQUIPE;1;Défense d'équipe;S;DEFENSE;5;30;30;6090F0;Toute la formation encaisse moins de dégâts.;50;;800;;shield;;FORMATION;;;OUI;
+DEFENSE_EQUIPE;10;Défense d'équipe;S;DEFENSE;6;30;30;6090F0;Toute la formation encaisse moins de dégâts.;50;;3000;;shield;;FORMATION;;;OUI;
+DEFENSE_EQUIPE;20;Défense d'équipe;S;DEFENSE;7;30;30;6090F0;Toute la formation encaisse moins de dégâts.;50;;8000;;shield;;FORMATION;;;OUI;
+DEFENSE_EQUIPE;30;Défense d'équipe;S;DEFENSE;8;30;30;6090F0;Toute la formation encaisse moins de dégâts.;50;;15000;;shield;;FORMATION;;;OUI;
+DEFENSE_EQUIPE;40;Défense d'équipe;S;DEFENSE;10;30;30;6090F0;Toute la formation encaisse moins de dégâts.;50;;25000;;shield;;FORMATION;;;OUI;
+EVASION_EQUIPE;1;Évasion d'équipe;S;EVASION;5;30;30;F0F070;Les tirs ratent plus souvent toute la formation.;50;;800;;feathered-wing;;FORMATION;;;OUI;
+EVASION_EQUIPE;10;Évasion d'équipe;S;EVASION;6;30;30;F0F070;Les tirs ratent plus souvent toute la formation.;50;;3000;;feathered-wing;;FORMATION;;;OUI;
+EVASION_EQUIPE;20;Évasion d'équipe;S;EVASION;7;30;30;F0F070;Les tirs ratent plus souvent toute la formation.;50;;8000;;feathered-wing;;FORMATION;;;OUI;
+EVASION_EQUIPE;30;Évasion d'équipe;S;EVASION;8;30;30;F0F070;Les tirs ratent plus souvent toute la formation.;50;;15000;;feathered-wing;;FORMATION;;;OUI;
+EVASION_EQUIPE;40;Évasion d'équipe;S;EVASION;10;30;30;F0F070;Les tirs ratent plus souvent toute la formation.;50;;25000;;feathered-wing;;FORMATION;;;OUI;
+RECHARGE_FLUX;1;Recharge de Flux;S;FLUX_RENDU;100;;180;B080FF;Rend du Flux à un allié. Très forte, donc rare.;40;;800;;battery-plus;;JOUEUR;;;OUI;
+RECHARGE_FLUX;10;Recharge de Flux;S;FLUX_RENDU;125;;170;B080FF;Rend du Flux à un allié. Très forte, donc rare.;40;;3000;;battery-plus;;JOUEUR;;;OUI;
+RECHARGE_FLUX;20;Recharge de Flux;S;FLUX_RENDU;150;;160;B080FF;Rend du Flux à un allié. Très forte, donc rare.;40;;8000;;battery-plus;;JOUEUR;;;OUI;
+RECHARGE_FLUX;30;Recharge de Flux;S;FLUX_RENDU;175;;150;B080FF;Rend du Flux à un allié. Très forte, donc rare.;40;;15000;;battery-plus;;JOUEUR;;;OUI;
+RECHARGE_FLUX;40;Recharge de Flux;S;FLUX_RENDU;200;;140;B080FF;Rend du Flux à un allié. Très forte, donc rare.;40;;25000;;battery-plus;;JOUEUR;;;OUI;
+MARCHE_ARRIERE;1;Marche arrière;S;MARCHE_ARRIERE;0;;0;A0C0C0;S fait reculer à la vitesse normale du moteur. Le boost fait toujours avancer.;8;;400;;anticlockwise-rotation;;;;;;
+MARCHE_ARRIERE;10;Marche arrière;S;MARCHE_ARRIERE;0;;0;A0C0C0;S fait reculer à la vitesse normale du moteur. Le boost fait toujours avancer.;7;;3000;;anticlockwise-rotation;;;;;;
+MARCHE_ARRIERE;20;Marche arrière;S;MARCHE_ARRIERE;0;;0;A0C0C0;S fait reculer à la vitesse normale du moteur. Le boost fait toujours avancer.;6;;8000;;anticlockwise-rotation;;;;;;
+MARCHE_ARRIERE;30;Marche arrière;S;MARCHE_ARRIERE;0;;0;A0C0C0;S fait reculer à la vitesse normale du moteur. Le boost fait toujours avancer.;5;;15000;;anticlockwise-rotation;;;;;;
+MARCHE_ARRIERE;40;Marche arrière;S;MARCHE_ARRIERE;0;;0;A0C0C0;S fait reculer à la vitesse normale du moteur. Le boost fait toujours avancer.;4;;25000;;anticlockwise-rotation;;;;;;

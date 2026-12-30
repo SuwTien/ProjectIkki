@@ -206,7 +206,7 @@ bool AIkkiMissile::CheckTargetHit(const FVector& PreviousLocation)
 		return false;
 	}
 	// Arrivé sur la cible : un seul tirage (précision moins évasion). Raté, il passe à côté et file tout droit.
-	if (!IkkiHitRoll::RollWithLuck(Settings.HitChance, *TargetComponent->GetOwner(), Luck))
+	if (!IkkiHitRoll::RollWithLuck(Settings.HitChance, *TargetComponent->GetOwner(), GetInstigator(), Luck))
 	{
 		Target.Reset();
 		return false;

@@ -13,6 +13,7 @@ class UIkkiHealthComponent;
 class UIkkiTargetableComponent;
 class UIkkiTerrainComponent;
 class UIkkiMobAttackComponent;
+class UIkkiMobGuardComponent;
 class UIkkiNameTagComponent;
 class AIkkiMobShot;
 
@@ -127,6 +128,10 @@ private:
 	UPROPERTY(Replicated)
 	int32 MobLevel = 0;
 
+	/** Évasion de la fiche, recopiée aux joueurs : chacun tire ses touches chez lui. */
+	UPROPERTY(Replicated)
+	float MobEvasion = 0.f;
+
 	mutable TWeakObjectPtr<UIkkiTerrainComponent> Terrain;
 	FTimerHandle RespawnTimer;
 	FTimerHandle FleeTimer;
@@ -144,6 +149,10 @@ private:
 	/** Comportement et attaque de la fiche (Data/Attaques.csv). */
 	UPROPERTY(VisibleAnywhere, Category = "Ikki")
 	TObjectPtr<UIkkiMobAttackComponent> Attack;
+
+	/** Évasion et écart de niveau face aux tirs des joueurs. */
+	UPROPERTY(VisibleAnywhere, Category = "Ikki")
+	TObjectPtr<UIkkiMobGuardComponent> Guard;
 
 	/** Nom affiché au-dessus. */
 	UPROPERTY(VisibleAnywhere, Category = "Ikki")

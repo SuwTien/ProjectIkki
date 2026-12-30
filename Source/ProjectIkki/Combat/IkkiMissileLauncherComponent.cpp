@@ -149,6 +149,7 @@ void UIkkiMissileLauncherComponent::SpawnMissile(const FVector& Start, const FVe
 	FIkkiMissileSettings ShotSettings = Settings;
 	const FIkkiBuffStats Stats = UIkkiSkillComponent::GetBuffStats(Shooter);
 	ShotSettings.Damage = Stats.GetDamage(Settings.Damage, Settings.AttackBonus + Stats.MissileAttack);
+	ShotSettings.HitChance += Stats.Precision;
 	if (ShotSettings.TurnRate > 0.f)
 	{
 		ShotSettings.BlastRadius = 0.f; // Missile guidé (Bombardier compris) : un impact normal sur sa cible ; son explosion sert aux bombardements.

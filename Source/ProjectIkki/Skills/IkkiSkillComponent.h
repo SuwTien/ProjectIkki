@@ -18,6 +18,10 @@ struct FIkkiBuffStats
 	int32 MissilesPerShot = 1;
 	/** Attaque en plus pour les missiles seulement, en %. */
 	float MissileAttack = 0.f;
+	/** Précision en plus des buffs, en % : s'ajoute à celle de l'arme (qui a déjà celle de l'avion et du pilote). */
+	float Precision = 0.f;
+	/** Pénétration, en % : se retire de la défense de la cible (UIkkiHealthComponent::ApplyDamage). */
+	float Pierce = 0.f;
 
 	/** Dégâts d'une munition : l'attaque de l'arme (en %) s'ajoute à celle de l'avion. */
 	float GetDamage(float WeaponDamage, float WeaponAttackBonus) const { return WeaponDamage * (DamageFactor + WeaponAttackBonus / 100.f); }
@@ -45,6 +49,13 @@ struct FIkkiActiveBuff
 	/** Voir FIkkiSkillDefinition::MissileAttack. */
 	UPROPERTY()
 	float MissileAttack = 0.f;
+
+	/** Précision et pénétration en plus, en %. */
+	UPROPERTY()
+	float Precision = 0.f;
+
+	UPROPERTY()
+	float Pierce = 0.f;
 
 	/** Heure du serveur où il s'arrête. */
 	UPROPERTY()

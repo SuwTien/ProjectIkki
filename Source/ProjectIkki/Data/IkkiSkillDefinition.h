@@ -94,6 +94,8 @@ struct FIkkiSkillDefinition
 	int32 Count = 0;
 	/** Précision en plus, en % (colonne Precision) ; 0 = sans objet. */
 	float Precision = 0.f;
+	/** Pénétration en plus, en % (colonne Penetration) : se retire de la défense de la cible ; 0 = sans objet. */
+	float Pierce = 0.f;
 	/** Durée du buff, en s (0 pour un effet immédiat). */
 	float Duration = 0.f;
 	/** Temps avant de pouvoir la relancer, en s. */

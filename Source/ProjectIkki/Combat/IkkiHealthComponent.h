@@ -23,7 +23,10 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Ikki")
 	float MaxHealth = 200.f;
 
-	/** Serveur : retire des points. DamageInstigator = l'acteur qui a tiré (un mob qui riposte s'en sert). */
+	/**
+	 * Serveur : retire des points, après la défense (moins la pénétration du tireur au moment de l'impact) et, pour un mob,
+	 * l'écart de niveau. DamageInstigator = l'acteur qui a tiré (un mob qui riposte s'en sert).
+	 */
 	void ApplyDamage(float Amount, AActor* DamageInstigator = nullptr);
 	/** Serveur : pareil, sans tenir compte de la défense (choc contre le décor). Le bouclier absorbe quand même. */
 	void ApplyRawDamage(float Amount, AActor* DamageInstigator = nullptr);
@@ -55,7 +58,7 @@ public:
 	/** Serveur : remet l'avion dans l'état où il a quitté la map d'avant (parts de 0 à 1 ; jamais mort). */
 	void RestoreRatios(float HealthRatio, float HullShieldRatio);
 
-	/** Serveur : multiplie les dégâts reçus (compétence DEFENSE). */
+	/** Serveur : multiplie les dégâts reçus (défense de l'avion ou du mob). */
 	void SetDamageTakenFactor(float Factor) { DamageTakenFactor = FMath::Max(0.f, Factor); }
 
 	/** Change le maximum (vaisseau piloté) en gardant la même part de vie. Appelé sur toutes les machines. */

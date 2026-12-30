@@ -7,7 +7,7 @@
 
 /**
  * Toutes les compétences, lues au démarrage dans Data/Competences.csv
- * (Id;Niveau;Nom;Classe;Effet;Puissance;Duree;Recharge;Couleur;Description;Flux;Groupe;Prix;Offert;Icone;Lettres;Cible;Nombre;Precision;Bientot). Une ligne = une
+ * (Id;Niveau;Nom;Classe;Effet;Puissance;Duree;Recharge;Couleur;Description;Flux;Groupe;Prix;Offert;Icone;Lettres;Cible;Nombre;Precision;Bientot;Penetration). Une ligne = une
  * compétence à un rang : elle assemble une brique (Effet) et ses réglages. Plusieurs lignes du même Id = ses rangs ;
  * Niveau = niveau du pilote requis pour acheter ce rang ; les rangs se comptent 1, 2, 3… dans l'ordre des niveaux.
  */

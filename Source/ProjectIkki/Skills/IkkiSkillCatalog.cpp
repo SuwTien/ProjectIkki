@@ -7,7 +7,7 @@ DEFINE_LOG_CATEGORY_STATIC(LogIkkiSkills, Log, All);
 namespace
 {
 	/** Colonnes de Competences.csv, dans cet ordre. */
-	enum ESkillColumn : int32 { SkillColId, SkillColLevel, SkillColName, SkillColClass, SkillColEffect, SkillColPower, SkillColDuration, SkillColCooldown, SkillColColor, SkillColDescription, SkillColFlux, SkillColGroup, SkillColPrice, SkillColFree, SkillColIcon, SkillColLetters, SkillColTarget, SkillColCount, SkillColPrecision, SkillColSoon, SkillColumnCount };
+	enum ESkillColumn : int32 { SkillColId, SkillColLevel, SkillColName, SkillColClass, SkillColEffect, SkillColPower, SkillColDuration, SkillColCooldown, SkillColColor, SkillColDescription, SkillColFlux, SkillColGroup, SkillColPrice, SkillColFree, SkillColIcon, SkillColLetters, SkillColTarget, SkillColCount, SkillColPrecision, SkillColSoon, SkillColPierce, SkillColumnCount };
 
 	EIkkiSkillEffect ParseSkillEffect(const FString& Field)
 	{
@@ -82,6 +82,7 @@ void UIkkiSkillCatalog::Initialize(FSubsystemCollectionBase& Collection)
 		Skill.Target = Fields.IsValidIndex(SkillColTarget) ? ParseSkillTarget(Fields[SkillColTarget]) : EIkkiSkillTarget::Self;
 		Skill.Count = Fields.IsValidIndex(SkillColCount) ? FMath::Max(0, FCString::Atoi(*Fields[SkillColCount])) : 0;
 		Skill.Precision = Fields.IsValidIndex(SkillColPrecision) ? FMath::Max(0.f, IkkiCsv::ParseFloat(Fields[SkillColPrecision])) : 0.f;
+		Skill.Pierce = Fields.IsValidIndex(SkillColPierce) ? FMath::Max(0.f, IkkiCsv::ParseFloat(Fields[SkillColPierce])) : 0.f;
 		Skill.bSoon = Fields.IsValidIndex(SkillColSoon) && Fields[SkillColSoon].ToUpper() == TEXT("OUI");
 		if (Fields.IsValidIndex(SkillColGroup))
 		{
@@ -177,7 +178,19 @@ FString UIkkiSkillCatalog::GetEffectText(const FIkkiSkillDefinition& Skill)
 	{
 	case EIkkiSkillEffect::Repair: return FString::Printf(TEXT("Rend %d points de vie"), Power);
 	case EIkkiSkillEffect::ShieldRepair: return FString::Printf(TEXT("Rend %d points de bouclier"), Power);
-	case EIkkiSkillEffect::AttackBuff: return FString::Printf(TEXT("+%d %% de d\u00E9g\u00E2ts pendant %d s"), Power, Duration);
+	case EIkkiSkillEffect::AttackBuff:
+	{
+		FString Text = FString::Printf(TEXT("+%d %% de d\u00E9g\u00E2ts"), Power);
+		if (Skill.Precision > 0.f)
+		{
+			Text += FString::Printf(TEXT(", +%d %% de pr\u00E9cision"), FMath::RoundToInt(Skill.Precision));
+		}
+		if (Skill.Pierce > 0.f)
+		{
+			Text += FString::Printf(TEXT(", %d %% de p\u00E9n\u00E9tration"), FMath::RoundToInt(Skill.Pierce));
+		}
+		return Text + FString::Printf(TEXT(" pendant %d s"), Duration);
+	}
 	case EIkkiSkillEffect::DefenseBuff: return FString::Printf(TEXT("-%d %% de d\u00E9g\u00E2ts re\u00E7us pendant %d s"), Power, Duration);
 	case EIkkiSkillEffect::EvasionBuff: return FString::Printf(TEXT("%d %% de chances d'esquiver un tir pendant %d s"), Power, Duration);
 	case EIkkiSkillEffect::Shield: return FString::Printf(TEXT("Bouclier de %d points pendant %d s"), Power, Duration);

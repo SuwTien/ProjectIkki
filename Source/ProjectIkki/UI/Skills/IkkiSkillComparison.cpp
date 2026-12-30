@@ -74,6 +74,7 @@ TArray<FIkkiStatBar> IkkiSkillComparison::MakeBars(const FIkkiSkillDefinition& S
 	Add(GetSkillCountName(Skill.Effect), static_cast<float>(Skill.Count), FString());
 	Add(PowerName, Skill.Power, PowerUnit);
 	Add(TEXT("Pr\u00E9cision"), Skill.Precision, SkillPercent);
+	Add(TEXT("P\u00E9n\u00E9tration"), Skill.Pierce, SkillPercent);
 	Add(TEXT("Dur\u00E9e"), Skill.Duration, TEXT("s"));
 	Add(TEXT("Recharge"), Skill.Cooldown, TEXT("s"), true);
 	Add(TEXT("Co\u00FBt en Flux"), Skill.FluxCost, Skill.IsToggle() ? TEXT("/s") : TEXT(""), true);

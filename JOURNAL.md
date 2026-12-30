@@ -908,3 +908,11 @@
 - Effet calculé, tout en évasion au niveau 100 avec les pièces de niveau 10 : le Chasseur passe de 96 à 78 %, sous le maximum de 80.
 - Un moteur ou un radar déjà enchanté en évasion perd ce bonus. Pas essayé en jeu.
 - Mobs (Ced, 10h12) : ils auront une défense et une évasion réglables dans `Mobs.csv`, à 0 pour tous au départ. Pas encore codé.
+
+## Étape 46 : écart de niveau, buff Attaque complet, défense et évasion des mobs (30/12/2026, à tester par Ced)
+- Demandé et validé par Ced (10h10-10h25), chiffres à rééquilibrer plus tard dans les tableaux.
+- Écart de niveau : un mob plus haut que le pilote perd moins de vie et esquive plus. `Data/EcartNiveau.csv` : 10 % à 2 niveaux, 25 % à 4, 45 % à 6, 70 % à 8, intouchable à 10. La précision réduit cette esquive. Seulement quand un joueur tire sur un mob.
+- Buff Attaque : dégâts comme avant, plus précision (5 à 15 %, colonne Precision) et pénétration (3 à 8 %, nouvelle colonne Penetration de `Competences.csv`). Renfort en profite aussi. La pénétration se retire de la défense de la cible, au moment de l'impact.
+- `Mobs.csv` : colonnes Defense et Evasion, à 0 pour tous (Ced).
+- Choix de Claude : la défense d'un mob et l'écart de niveau se multiplient au lieu de s'additionner, pour ne pas le rendre invincible sans le vouloir ; sur un mob intouchable, le cercle de visée du canon ne change pas de couleur ; la précision du buff ne sert pas aux bombardements, qui touchent déjà à 100 %.
+- À deux, la même version des deux côtés.

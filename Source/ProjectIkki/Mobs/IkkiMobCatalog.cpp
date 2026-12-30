@@ -9,7 +9,7 @@ namespace
 	/** Colonnes de Mobs.csv, dans cet ordre. */
 	enum EMobColumn : int32 { MobColId, MobColName, MobColType, MobColHealth, MobColSpeed, MobColWander, MobColMinHeight, MobColExtraHeight, MobColRespawn, MobColColor, MobColScale, MobColLoot, MobColumnCount,
 		/** Colonnes facultatives (une fiche sans elles est pacifique). */
-		MobColTemper = MobColumnCount, MobColAttack, MobColumnCountWithAttack, MobColPackHelp = MobColumnCountWithAttack, MobColXp, MobColLevel, MobColHull };
+		MobColTemper = MobColumnCount, MobColAttack, MobColumnCountWithAttack, MobColPackHelp = MobColumnCountWithAttack, MobColXp, MobColLevel, MobColHull, MobColDefense, MobColEvasion };
 
 	/** Colonnes d'Attaques.csv, dans cet ordre. */
 	enum EAttackColumn : int32 { AttackColId, AttackColType, AttackColDamage, AttackColRange, AttackColInterval, AttackColShotSpeed, AttackColumnCount,
@@ -137,6 +137,8 @@ void UIkkiMobCatalog::ReadMobs()
 		{
 			Mob.Hull = FName(*Fields[MobColHull]);
 		}
+		Mob.Defense = Fields.IsValidIndex(MobColDefense) ? FMath::Clamp(IkkiCsv::ParseFloat(Fields[MobColDefense]), 0.f, 100.f) : 0.f;
+		Mob.Evasion = Fields.IsValidIndex(MobColEvasion) ? FMath::Clamp(IkkiCsv::ParseFloat(Fields[MobColEvasion]), 0.f, 100.f) : 0.f;
 		Mobs.Add(Mob.Id, Mob);
 	}
 }

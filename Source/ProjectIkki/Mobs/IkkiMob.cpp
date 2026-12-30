@@ -4,6 +4,7 @@
 #include "Combat/IkkiMobShot.h"
 #include "Combat/IkkiTargetableComponent.h"
 #include "Mobs/IkkiMobAttackComponent.h"
+#include "Mobs/IkkiMobGuardComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Core/IkkiVisualLibrary.h"
 #include "Engine/CollisionProfile.h"
@@ -37,6 +38,7 @@ AIkkiMob::AIkkiMob()
 	Targetable = CreateDefaultSubobject<UIkkiTargetableComponent>(TEXT("Targetable"));
 	Health = CreateDefaultSubobject<UIkkiHealthComponent>(TEXT("Health"));
 	Attack = CreateDefaultSubobject<UIkkiMobAttackComponent>(TEXT("Attack"));
+	Guard = CreateDefaultSubobject<UIkkiMobGuardComponent>(TEXT("Guard"));
 	NameTag = CreateDefaultSubobject<UIkkiNameTagComponent>(TEXT("NameTag"));
 	NameTag->SetKind(EIkkiNameTagKind::Mob);
 
@@ -72,6 +74,7 @@ void AIkkiMob::Setup(const FIkkiMobSettings& InSettings, UIkkiTerrainComponent* 
 	MobScale = Settings.Scale;
 	MobName = Settings.Name;
 	MobLevel = Settings.Level;
+	MobEvasion = Settings.Evasion;
 	Attack->Setup(Settings);
 }
 
@@ -97,6 +100,7 @@ void AIkkiMob::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetime
 	DOREPLIFETIME(AIkkiMob, MobScale);
 	DOREPLIFETIME(AIkkiMob, MobName);
 	DOREPLIFETIME(AIkkiMob, MobLevel);
+	DOREPLIFETIME(AIkkiMob, MobEvasion);
 }
 
 void AIkkiMob::BeginPlay()
@@ -112,8 +116,10 @@ void AIkkiMob::BeginPlay()
 	}
 	NameTag->SetDisplayName(MobName);
 	NameTag->SetLevel(MobLevel);
+	Guard->Setup(MobLevel, MobEvasion);
 	if (HasAuthority())
 	{
+		Health->SetDamageTakenFactor(1.f - Settings.Defense / 100.f);
 		Health->OnDeath.AddUObject(this, &AIkkiMob::HandleDeath);
 		Health->OnDamaged.AddUObject(this, &AIkkiMob::HandleDamaged);
 		Leg.Start = Leg.End = GetActorLocation();
