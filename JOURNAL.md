@@ -945,3 +945,8 @@
 - Signalé par Ced (11h43) : la boutique affichait réact 0 et à côté « -2,4 % », qui était l'effet de 10 points : trompeur.
 - Précisé par Ced (11h45) : il veut le vaisseau vierge, sans ses points, comparé à son vaisseau vierge, en vert avec l'écart quand c'est mieux.
 - Fait, à la boutique et au hangar : la colonne « 10 points » est remplacée par le coefficient de l'avion (x1,2), en vert s'il est meilleur que celui de son vaisseau, en rouge s'il est moins bon. Les valeurs restent celles de l'avion seul.
+
+## Page Niveau et stats présentée comme les maîtrises (30/12/2026, à tester par Ced)
+- Demandé par Ced (11h53) : la stat à gauche, le nombre de points à droite entre « - » et « + », sans le détail du calcul ; le bonus dans une fiche au survol ; le bouton Restat reste en bas.
+- Fait : chaque ligne a aussi une icône et une courte phrase, réglables dans `Data/Stats.csv` (nouvelles colonnes Icone, Couleur, Description). La fiche au survol montre le bonus des points en vert, l'avion à nu, le total sans les pièces et le coefficient de l'avion ; elle suit les clics.
+- Inchangé : « - » ne marche que quand Restat est enfoncé.

@@ -41,6 +41,11 @@ struct FIkkiStatDefinition
 	/** -1 = s'écrit avec un moins alors que c'est un bonus (réact : -50 % de temps entre deux tirs). La valeur, elle, reste positive partout. */
 	float ShownSign = 1.f;
 
+	/** Présentation dans l'onglet Niveau et stats : image de Data/Icones, sa couleur, et à quoi sert la stat. */
+	FName Icon;
+	FLinearColor Color = FLinearColor::White;
+	FString Description;
+
 	float Limit(float Total) const { return Maximum > 0.f ? FMath::Min(Total, Maximum) : Total; }
 };
 

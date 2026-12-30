@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Data/IkkiStatDefinition.h"
+#include "UI/Kit/IkkiInfoCard.h"
 #include "Widgets/SCompoundWidget.h"
 
 class UGameInstance;
@@ -9,9 +10,9 @@ class UIkkiProgression;
 
 /**
  * Panneau de progression (onglet Niveau et stats) : niveau et expérience du pilote, points à placer,
- * une ligne par stat avec « + » (gratuit) et « − » (reprendre un point, payant, au hangar seulement dans les releases :
+ * une ligne par stat, avec le nombre de points placés entre « − » et « + » : « + » est gratuit, « − » reprend un point (payant, au hangar seulement dans les releases :
  * prix dans Data/Reprise.csv ; cliquables seulement quand le bouton Restat est enfoncé).
- * Chaque ligne montre ce que donnent l'avion et les points dans le vaisseau piloté. Tout est relu à chaque image.
+ * Ce que rapportent les points dans le vaisseau piloté est dans la fiche au survol (IkkiStatPointInfo). Tout est relu à chaque image.
  */
 class PROJECTIKKI_API SIkkiStatPoints : public SCompoundWidget
 {
@@ -27,7 +28,7 @@ public:
 private:
 	TSharedRef<SWidget> MakeStatRow(EIkkiStat Stat);
 	FString DescribeLevel() const;
-	FString DescribeStat(EIkkiStat Stat) const;
+	TOptional<FIkkiInfoCard> MakeInfo(EIkkiStat Stat) const;
 	FString DescribeRefund() const;
 	void AddPoint(EIkkiStat Stat);
 	void RefundPoint(EIkkiStat Stat);

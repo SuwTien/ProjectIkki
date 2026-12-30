@@ -1,9 +1,9 @@
-﻿Id;Nom;ParPoint;Unite;Note;Maximum;Signe
-ATTAQUE;Attaque;0,5;%;;;
-PRECISION;Précision;0,2;%;;;
-CADENCE;Réact;0,2;%;;50;MOINS
-EVASION;Évasion;0,2;%;;80;
-DEFENSE;Défense;0,2;%;;80;
-VIE;Vie;5;;;;
-BOUCLIER;Bouclier;3;;;;
-FLUX;Flux;1;;;;
+﻿Id;Nom;ParPoint;Unite;Note;Maximum;Signe;Icone;Couleur;Description
+ATTAQUE;Attaque;0,5;%;;;;broadsword;E04030;Dégâts du canon et des missiles
+PRECISION;Précision;0,2;%;;;;striking-arrows;F0F0F0;Probabilité de toucher
+CADENCE;Réact;0,2;%;;50;MOINS;bullets;FFB040;Moins de temps entre deux tirs
+EVASION;Évasion;0,2;%;;80;;wingfoot;E0E040;Probabilité qu'un tir ennemi te rate
+DEFENSE;Défense;0,2;%;;80;;checked-shield;4080E0;Dégâts reçus en moins
+VIE;Vie;5;;;;;heart-bottle;40C060;Points de vie de ton avion
+BOUCLIER;Bouclier;3;;;;;energy-shield;40C0E0;Points de bouclier de ton avion
+FLUX;Flux;1;;;;;battery-plus;C040E0;Réserve qui sert à lancer tes compétences

@@ -1,25 +1,30 @@
 #include "UI/Skills/SIkkiStatPoints.h"
 
 #include "Core/IkkiLevelText.h"
-#include "Core/IkkiNumberText.h"
 #include "Data/IkkiItemDefinition.h"
 #include "Engine/GameInstance.h"
 #include "Inventory/IkkiInventory.h"
 #include "Inventory/IkkiItemCatalog.h"
-#include "Inventory/IkkiShipSheets.h"
 #include "Progression/IkkiProgression.h"
 #include "Progression/IkkiProgressionRules.h"
+#include "UI/Inventory/SIkkiItemSlot.h"
 #include "UI/Kit/IkkiUiStyle.h"
 #include "UI/Kit/SIkkiButton.h"
+#include "UI/Kit/SIkkiIcon.h"
+#include "UI/Kit/SIkkiInfoToolTip.h"
+#include "UI/Skills/IkkiStatPointInfo.h"
+#include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/Text/STextBlock.h"
 
 namespace
 {
-	/** Largeur du bouton « + » et de la colonne des stats. */
-	constexpr float StatPlusWidth = 50.f;
-	constexpr float StatTextWidth = 520.f;
+	/** Une ligne : icône, nom, puis le nombre de points entre les boutons « - » et « + ». */
+	constexpr float StatIconSize = 48.f;
+	constexpr float StatTextWidth = 380.f;
+	constexpr float StatButtonWidth = 50.f;
+	constexpr float StatCountWidth = 72.f;
 }
 
 void SIkkiStatPoints::Construct(const FArguments& InArgs)
@@ -47,7 +52,7 @@ void SIkkiStatPoints::Construct(const FArguments& InArgs)
 		[
 			SNew(SIkkiButton)
 			.Text(FText::FromString(TEXT("Restat")))
-			.Width(StatPlusWidth * 3.f)
+			.Width(StatButtonWidth * 3.f)
 			.IsSelected_Lambda([this]() { return bRestatMode; })
 			.OnClicked(FSimpleDelegate::CreateLambda([this]() { bRestatMode = !bRestatMode; Feedback.Reset(); }))
 		];
@@ -65,8 +70,42 @@ void SIkkiStatPoints::Construct(const FArguments& InArgs)
 
 TSharedRef<SWidget> SIkkiStatPoints::MakeStatRow(EIkkiStat Stat)
 {
+	const UIkkiProgressionRules* Rules = GameInstance.IsValid() ? GameInstance->GetSubsystem<UIkkiProgressionRules>() : nullptr;
+	const FIkkiStatDefinition Definition = Rules ? Rules->GetStat(Stat) : FIkkiStatDefinition();
 	return SNew(SHorizontalBox)
-		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, IkkiUiStyle::Spacing, 0.f)
+		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+		[
+			// Un fond invisible : la fiche s'ouvre sur toute la ligne, pas seulement sur ses textes.
+			SNew(SBorder)
+			.BorderImage(IkkiUiStyle::SolidBrush())
+			.BorderBackgroundColor(FLinearColor::Transparent)
+			.Padding(0.f)
+			.ToolTip(SIkkiInfoToolTip::Make(FIkkiOnMakeInfo::CreateSP(this, &SIkkiStatPoints::MakeInfo, Stat)))
+			[
+				SNew(SHorizontalBox)
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, IkkiUiStyle::Spacing, 0.f)
+				[
+					SNew(SIkkiIcon).Color(FSlateColor(Definition.Color)).IconName(Definition.Icon)
+					.ShortName(SIkkiItemSlot::MakeShortName(Definition.Name)).Size(StatIconSize)
+				]
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+				[
+					SNew(SBox).WidthOverride(StatTextWidth)
+					[
+						SNew(SVerticalBox)
+						+ SVerticalBox::Slot().AutoHeight()
+						[
+							SNew(STextBlock).Text(FText::FromString(Definition.Name)).Font(IkkiUiStyle::BodyFont()).ColorAndOpacity(IkkiUiStyle::Text())
+						]
+						+ SVerticalBox::Slot().AutoHeight()
+						[
+							SNew(STextBlock).Text(FText::FromString(Definition.Description)).Font(IkkiUiStyle::SmallFont()).ColorAndOpacity(IkkiUiStyle::TextDim())
+						]
+					]
+				]
+			]
+		]
+		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
 		[
 			SNew(SBox)
 			.Visibility(bCanRefund ? EVisibility::Visible : EVisibility::Hidden)
@@ -74,26 +113,31 @@ TSharedRef<SWidget> SIkkiStatPoints::MakeStatRow(EIkkiStat Stat)
 				SNew(SIkkiButton)
 				.IsEnabled_Lambda([this]() { return bRestatMode; })
 				.Text(FText::FromString(TEXT("-")))
-				.Width(StatPlusWidth)
+				.Width(StatButtonWidth)
 				.OnClicked(FSimpleDelegate::CreateSP(this, &SIkkiStatPoints::RefundPoint, Stat))
 			]
 		]
 		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
 		[
 			SNew(SBox)
-			.WidthOverride(StatTextWidth)
+			.WidthOverride(StatCountWidth)
+			.HAlign(HAlign_Center)
 			[
 				SNew(STextBlock)
-				.Font(IkkiUiStyle::BodyFont())
-				.ColorAndOpacity(IkkiUiStyle::Text())
-				.Text_Lambda([this, Stat]() { return FText::FromString(DescribeStat(Stat)); })
+				.Font(IkkiUiStyle::HeadingFont())
+				.ColorAndOpacity(IkkiUiStyle::Pilot())
+				.Text_Lambda([this, Stat]()
+				{
+					const UIkkiProgression* Progression = GetProgression();
+					return FText::AsNumber(Progression ? Progression->GetStatPoints(Stat) : 0);
+				})
 			]
 		]
 		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
 		[
 			SNew(SIkkiButton)
 			.Text(FText::FromString(TEXT("+")))
-			.Width(StatPlusWidth)
+			.Width(StatButtonWidth)
 			.OnClicked(FSimpleDelegate::CreateSP(this, &SIkkiStatPoints::AddPoint, Stat))
 		];
 }
@@ -119,26 +163,9 @@ FString SIkkiStatPoints::DescribeLevel() const
 		*IkkiLevelText::Make(Level), *Xp, Progression->GetFreePoints());
 }
 
-FString SIkkiStatPoints::DescribeStat(EIkkiStat Stat) const
+TOptional<FIkkiInfoCard> SIkkiStatPoints::MakeInfo(EIkkiStat Stat) const
 {
-	const UIkkiProgression* Progression = GetProgression();
-	const UIkkiProgressionRules* Rules = GameInstance.IsValid() ? GameInstance->GetSubsystem<UIkkiProgressionRules>() : nullptr;
-	const UIkkiShipSheets* Sheets = GameInstance.IsValid() ? GameInstance->GetSubsystem<UIkkiShipSheets>() : nullptr;
-	const UIkkiInventory* Inventory = GameInstance.IsValid() ? GameInstance->GetSubsystem<UIkkiInventory>() : nullptr;
-	if (!Progression || !Rules || !Sheets || !Inventory)
-	{
-		return FString();
-	}
-	const FName ShipId = Inventory->GetCurrentShipId();
-	const FIkkiStatDefinition& Definition = Rules->GetStat(Stat);
-	const FIkkiShipSheet& Sheet = Sheets->Get(ShipId);
-	const int32 Points = Progression->GetStatPoints(Stat);
-	// « Attaque : 12 pt x1,3   avion 10 + pilote 7,8 = 17,8 % »
-	const FString Line = FString::Printf(TEXT("%s : %d pt x%s   avion %s + pilote %s = %s %s"), *Definition.Name, Points,
-		*IkkiNumberText::Make(Sheet.GetCoefficient(Stat)), *IkkiNumberText::Make(Sheet.GetBase(Stat) * Definition.ShownSign),
-		*IkkiNumberText::Make(Sheets->GetPointsBonus(ShipId, Stat, Points) * Definition.ShownSign),
-		*IkkiNumberText::Make(Sheets->GetStatValue(ShipId, Stat, Points) * Definition.ShownSign), *Definition.Unit);
-	return Definition.Note.IsEmpty() ? Line : Line + TEXT(" (") + Definition.Note + TEXT(")");
+	return GameInstance.IsValid() ? IkkiStatPointInfo::Make(*GameInstance, Stat) : TOptional<FIkkiInfoCard>();
 }
 
 FString SIkkiStatPoints::DescribeRefund() const
