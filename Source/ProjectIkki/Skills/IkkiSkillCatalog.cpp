@@ -204,6 +204,7 @@ FString UIkkiSkillCatalog::GetEffectText(const FIkkiSkillDefinition& Skill)
 	case EIkkiSkillEffect::Dome: return FString::Printf(TEXT("Immobile pendant %d s : -%d %% de d\u00E9g\u00E2ts re\u00E7us pour toi et ta formation \u00E0 moins de %d m"), Duration, Power, Skill.Count);
 	case EIkkiSkillEffect::Taunt: return FString::Printf(TEXT("Les mobs \u00E0 moins de %d m t'attaquent toi pendant %d s"), Power, Duration);
 	case EIkkiSkillEffect::FreeRolls: return TEXT("Tonneaux sans recharge");
+	case EIkkiSkillEffect::FireRateBuff: return FString::Printf(TEXT("-%d %% de temps entre deux balles du canon pendant %d s"), Power, Duration);
 	case EIkkiSkillEffect::FluxGift: return FString::Printf(TEXT("Rend %d de Flux"), Power);
 	case EIkkiSkillEffect::Group:
 	{

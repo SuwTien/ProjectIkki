@@ -23,7 +23,7 @@ namespace
 		case EIkkiSkillEffect::DefenseBuff:
 		case EIkkiSkillEffect::Dome: OutName = TEXT("D\u00E9fense"); OutUnit = SkillPercent; break;
 		case EIkkiSkillEffect::EvasionBuff: OutName = TEXT("\u00C9vasion"); OutUnit = SkillPercent; break;
-		case EIkkiSkillEffect::FireRateBuff: OutName = TEXT("Cadence du canon"); OutUnit = SkillPercent; break;
+		case EIkkiSkillEffect::FireRateBuff: OutName = TEXT("R\u00E9act du canon"); OutUnit = SkillPercent; break;
 		case EIkkiSkillEffect::MultiMissile: OutName = TEXT("Salves par tir"); break;
 		case EIkkiSkillEffect::Turret:
 		case EIkkiSkillEffect::GroundBombs:

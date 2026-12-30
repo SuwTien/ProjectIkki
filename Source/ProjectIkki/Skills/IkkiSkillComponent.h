@@ -19,6 +19,8 @@ struct FIkkiBuffStats
 	float EvasionChance = 0.f;
 	/** Salves de missiles par tir (Frénésie : 2 = tac, tac). */
 	int32 MissilesPerShot = 1;
+	/** Multiplie le temps entre deux balles du canon (Rafale) : 0,5 = deux fois plus vite. S'ajoute au réact de l'arme, hors de son plafond. */
+	float CannonIntervalFactor = 1.f;
 	/** Attaque en plus pour les missiles seulement, en %. */
 	float MissileAttack = 0.f;
 	/** Précision en plus des buffs, en % : s'ajoute à celle de l'arme (qui a déjà celle de l'avion et du pilote). */

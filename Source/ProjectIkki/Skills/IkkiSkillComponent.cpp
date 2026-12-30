@@ -21,6 +21,8 @@ namespace
 {
 	/** Le serveur range les buffs finis quelques fois par seconde. */
 	constexpr float SkillRefreshInterval = 0.2f;
+	/** Une Rafale mal réglée dans le tableau ne rend jamais le tir continu. */
+	constexpr float SkillMinIntervalFactor = 0.1f;
 }
 
 UIkkiSkillComponent::UIkkiSkillComponent()
@@ -331,6 +333,10 @@ FIkkiBuffStats UIkkiSkillComponent::ComputeStats() const
 		Attack += GetBuffBonus(Effect, Buff.Power, Buff.Precision, EIkkiStat::Attack);
 		Defense += GetBuffBonus(Effect, Buff.Power, Buff.Precision, EIkkiStat::Defense);
 		Evasion += GetBuffBonus(Effect, Buff.Power, Buff.Precision, EIkkiStat::Evasion);
+		if (Effect == EIkkiSkillEffect::FireRateBuff)
+		{
+			Stats.CannonIntervalFactor *= FMath::Max(SkillMinIntervalFactor, 1.f - Buff.Power / 100.f);
+		}
 		if (Effect == EIkkiSkillEffect::MultiMissile)
 		{
 			Stats.MissilesPerShot = FMath::Max(Stats.MissilesPerShot, FMath::RoundToInt(Buff.Power));

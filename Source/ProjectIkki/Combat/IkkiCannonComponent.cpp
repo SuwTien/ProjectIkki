@@ -57,7 +57,7 @@ void UIkkiCannonComponent::TickComponent(float DeltaTime, ELevelTick TickType, F
 			FireOnce();
 		}
 		// Le retard d'une image compte pour la balle suivante : la cadence est exacte à toute vitesse d'affichage.
-		Cooldown = FMath::Max(0.f, Cooldown + Settings.FireInterval);
+		Cooldown = FMath::Max(0.f, Cooldown + Settings.FireInterval * UIkkiSkillComponent::GetBuffStats(GetOwner()).CannonIntervalFactor);
 	}
 	Cooldown = FMath::Max(0.f, Cooldown);
 }

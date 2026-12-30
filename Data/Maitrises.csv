@@ -10,6 +10,7 @@ ATTAQUE;Attaque;UTILISATION;*;ATTAQUE;15;OUI;10;;;;;;broadsword;-;E04030;Monte �
 DEFENSE;Défense;UTILISATION;*;DEFENSE;15;OUI;2;;;;;;checked-shield;-;4080E0;Monte à chaque utilisation en combat, Renfort compris
 EVASION;Évasion;UTILISATION;*;EVASION;15;OUI;2;;;;;;wingfoot;-;E0E040;Monte à chaque utilisation en combat, Renfort compris
 FRENESIE;Frénésie;UTILISATION;C;FRENESIE;15;;;;10;;;;missile-swarm;-;FF8020;Monte à chaque utilisation
+RAFALE;Rafale;UTILISATION;C;RAFALE;15;OUI;;;;10;;;bullets;-;FFD040;Monte à chaque utilisation en combat
 VOLTE_FACE;Volte-face;UTILISATION;CB;VOLTE_FACE;10;OUI;;;;;10;;return-arrow;-;60D0FF;Monte à chaque utilisation en combat
 SAUT_ARRIERE;Saut arrière;UTILISATION;CB;SAUT_ARRIERE;10;OUI;;;;;10;;fast-backward-button;-;80A0FF;Monte à chaque utilisation en combat
 BOMBES_SOL;Bombardement au sol;SALVE;B;BOMBES_SOL;2;;10;;;;;;falling-bomb;-;D07040;Monte à chaque salve qui touche au moins un ennemi

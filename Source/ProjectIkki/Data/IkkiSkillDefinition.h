@@ -39,10 +39,9 @@ enum class EIkkiSkillEffect : uint8
 	 *  le boost fait toujours avancer (UIkkiFlightComponent). La colonne Flux est un coût par seconde. */
 	Reverse,
 
-	// Briques du tableau qui ne font encore rien en vol : leurs lignes sont marquées Bientot, donc pas en vente.
 	/** TONNEAUX : tonneaux sans recharge tant qu'elle est active ; la colonne Flux est alors un coût par seconde. */
 	FreeRolls,
-	/** CADENCE : le canon tire Puissance % plus vite pendant Durée. */
+	/** CADENCE : réact du canon, Puissance % de temps en moins entre deux balles pendant Durée (50 = deux fois plus vite), en plus du plafond de Stats.csv. */
 	FireRateBuff,
 	/** MINES : Nombre mines lâchées derrière, Puissance dégâts chacune. */
 	Mines,

@@ -993,3 +993,9 @@
 ## Étape 47e : Tonneaux infinis du Chasseur (30/12/2026, à tester par Ced)
 - S'active et se désactive avec sa touche, 10 à 6 de Flux par seconde. Tant qu'elle est active, aucun tonneau n'a de recharge ; un double appui fait pendant un tonneau lance le suivant dès la fin du premier. Désactivée, la recharge normale revient.
 - Pas de maîtrise à elle : ses tonneaux font monter celle du tonneau.
+
+## Étape 47f : Rafale du Chasseur (30/12/2026, à tester par Ced)
+- Pendant 10 à 15 s, le canon tire 1,5 à 2 fois plus vite selon le rang. Les missiles ne changent pas.
+- Dans le tableau, Puissance est maintenant du réact, comme partout ailleurs (33 à 50 % de temps en moins entre deux balles) ; l'effet est le même qu'avec les anciens chiffres (50 à 100 % plus vite).
+- Question posée à Ced : compter la Rafale dans le plafond de 50 de réact ? En attendant, elle s'ajoute en plus.
+- Nouvelle maîtrise : +10 % de durée au niveau 100 (chiffre de Claude).

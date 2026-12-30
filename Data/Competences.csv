@@ -29,11 +29,11 @@ TONNEAUX;10;Tonneaux infinis;C;TONNEAUX;0;;;FFB040;Les tonneaux s'enchaînent sa
 TONNEAUX;20;Tonneaux infinis;C;TONNEAUX;0;;;FFB040;Les tonneaux s'enchaînent sans attendre, tant qu'elle est active.;8;;8000;;clockwise-rotation;;;;;;
 TONNEAUX;30;Tonneaux infinis;C;TONNEAUX;0;;;FFB040;Les tonneaux s'enchaînent sans attendre, tant qu'elle est active.;7;;15000;;clockwise-rotation;;;;;;
 TONNEAUX;40;Tonneaux infinis;C;TONNEAUX;0;;;FFB040;Les tonneaux s'enchaînent sans attendre, tant qu'elle est active.;6;;25000;;clockwise-rotation;;;;;;
-RAFALE;1;Rafale;C;CADENCE;50;10;30;FFD040;Le canon tire beaucoup plus vite.;30;;400;;bullets;;;;;OUI;
-RAFALE;10;Rafale;C;CADENCE;60;11;30;FFD040;Le canon tire beaucoup plus vite.;30;;3000;;bullets;;;;;OUI;
-RAFALE;20;Rafale;C;CADENCE;70;12;30;FFD040;Le canon tire beaucoup plus vite.;30;;8000;;bullets;;;;;OUI;
-RAFALE;30;Rafale;C;CADENCE;85;13;30;FFD040;Le canon tire beaucoup plus vite.;30;;15000;;bullets;;;;;OUI;
-RAFALE;40;Rafale;C;CADENCE;100;15;30;FFD040;Le canon tire beaucoup plus vite.;30;;25000;;bullets;;;;;OUI;
+RAFALE;1;Rafale;C;CADENCE;33;10;30;FFD040;Le canon tire beaucoup plus vite.;30;;400;;bullets;;;;;;
+RAFALE;10;Rafale;C;CADENCE;38;11;30;FFD040;Le canon tire beaucoup plus vite.;30;;3000;;bullets;;;;;;
+RAFALE;20;Rafale;C;CADENCE;41;12;30;FFD040;Le canon tire beaucoup plus vite.;30;;8000;;bullets;;;;;;
+RAFALE;30;Rafale;C;CADENCE;46;13;30;FFD040;Le canon tire beaucoup plus vite.;30;;15000;;bullets;;;;;;
+RAFALE;40;Rafale;C;CADENCE;50;15;30;FFD040;Le canon tire beaucoup plus vite.;30;;25000;;bullets;;;;;;
 VOLTE_FACE;1;Volte-face;CB;VOLTE_FACE;0;;20;60D0FF;Demi-tour instantané, pour faire face à un poursuivant.;25;;400;;return-arrow;;;;;;
 VOLTE_FACE;10;Volte-face;CB;VOLTE_FACE;0;;18;60D0FF;Demi-tour instantané, pour faire face à un poursuivant.;25;;3000;;return-arrow;;;;;;
 VOLTE_FACE;20;Volte-face;CB;VOLTE_FACE;0;;16;60D0FF;Demi-tour instantané, pour faire face à un poursuivant.;25;;8000;;return-arrow;;;;;;
