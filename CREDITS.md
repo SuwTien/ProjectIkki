@@ -1,5 +1,8 @@
 # Crédits
 
+## Auteur
+Suw.
+
 ## Développeur
 Claude (Anthropic).
 
