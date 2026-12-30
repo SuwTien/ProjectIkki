@@ -147,6 +147,9 @@ public:
 	/** Pareil pour n'importe quel acteur : vrai s'il est immobile sous son dôme. */
 	static bool IsDomeOn(const AActor* Actor);
 
+	/** Vrai si Tonneaux infinis est en marche : pas de recharge entre deux tonneaux. */
+	bool IsFreeRollOn() const;
+
 	/** Vrai si la marche arrière est en marche : S fait reculer. */
 	bool IsReverseOn() const;
 

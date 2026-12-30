@@ -19,12 +19,25 @@ void UIkkiRollComponent::NotifySideTap(float Direction)
 	LastTapDirection = Direction;
 	LastTapTime = Now;
 
-	if (bDoubleTap && !UIkkiTurretComponent::IsTurretOn(GetOwner()) && !UIkkiSkillComponent::IsDomeOn(GetOwner()) && !UIkkiLandingComponent::IsLanding(GetOwner()) && !IsRolling() && CooldownLeft <= 0.f)
+	if (bDoubleTap && !UIkkiTurretComponent::IsTurretOn(GetOwner()) && !UIkkiSkillComponent::IsDomeOn(GetOwner()) && !UIkkiLandingComponent::IsLanding(GetOwner()) && (HasFreeRolls() || (!IsRolling() && CooldownLeft <= 0.f)))
 	{
-		StartRoll(Direction);
+		if (IsRolling())
+		{
+			QueuedDirection = Direction;
+		}
+		else
+		{
+			StartRoll(Direction);
+		}
 		// Un troisième appui ne doit pas compter comme un nouveau double appui.
 		LastTapDirection = 0.f;
 	}
+}
+
+bool UIkkiRollComponent::HasFreeRolls() const
+{
+	const UIkkiSkillComponent* Skills = GetOwner()->FindComponentByClass<UIkkiSkillComponent>();
+	return Skills && Skills->IsFreeRollOn();
 }
 
 void UIkkiRollComponent::StartRoll(float Direction)
@@ -69,13 +82,14 @@ void UIkkiRollComponent::ResetRoll()
 {
 	RollDirection = 0.f;
 	RollElapsed = 0.f;
+	QueuedDirection = 0.f;
 }
 
 void UIkkiRollComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
 {
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
 
-	CooldownLeft = FMath::Max(0.f, CooldownLeft - DeltaTime);
+	CooldownLeft = CooldownLeft > 0.f && HasFreeRolls() ? 0.f : FMath::Max(0.f, CooldownLeft - DeltaTime);
 	if (!IsRolling())
 	{
 		return;
@@ -84,7 +98,15 @@ void UIkkiRollComponent::TickComponent(float DeltaTime, ELevelTick TickType, FAc
 	RollElapsed += DeltaTime;
 	if (RollElapsed >= Settings.RollDuration)
 	{
+		const float Next = QueuedDirection;
 		ResetRoll();
-		CooldownLeft = Settings.Cooldown;
+		if (!HasFreeRolls())
+		{
+			CooldownLeft = Settings.Cooldown;
+		}
+		else if (Next != 0.f)
+		{
+			StartRoll(Next);
+		}
 	}
 }

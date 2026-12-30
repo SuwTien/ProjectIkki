@@ -24,11 +24,11 @@ FRENESIE;10;Frénésie;C;MISSILES;2;40;40;FF8020;Plusieurs salves de missiles à
 FRENESIE;20;Frénésie;C;MISSILES;3;40;40;FF8020;Plusieurs salves de missiles à chaque tir.;40;;8000;;missile-swarm;;;;;;
 FRENESIE;30;Frénésie;C;MISSILES;3;40;40;FF8020;Plusieurs salves de missiles à chaque tir.;30;;15000;;missile-swarm;;;;;;
 FRENESIE;40;Frénésie;C;MISSILES;4;40;40;FF8020;Plusieurs salves de missiles à chaque tir.;40;;25000;;missile-swarm;;;;;;
-TONNEAUX;1;Tonneaux infinis;C;TONNEAUX;0;;;FFB040;Les tonneaux s'enchaînent sans attendre, tant qu'elle est active.;10;;400;;clockwise-rotation;;;;;OUI;
-TONNEAUX;10;Tonneaux infinis;C;TONNEAUX;0;;;FFB040;Les tonneaux s'enchaînent sans attendre, tant qu'elle est active.;9;;3000;;clockwise-rotation;;;;;OUI;
-TONNEAUX;20;Tonneaux infinis;C;TONNEAUX;0;;;FFB040;Les tonneaux s'enchaînent sans attendre, tant qu'elle est active.;8;;8000;;clockwise-rotation;;;;;OUI;
-TONNEAUX;30;Tonneaux infinis;C;TONNEAUX;0;;;FFB040;Les tonneaux s'enchaînent sans attendre, tant qu'elle est active.;7;;15000;;clockwise-rotation;;;;;OUI;
-TONNEAUX;40;Tonneaux infinis;C;TONNEAUX;0;;;FFB040;Les tonneaux s'enchaînent sans attendre, tant qu'elle est active.;6;;25000;;clockwise-rotation;;;;;OUI;
+TONNEAUX;1;Tonneaux infinis;C;TONNEAUX;0;;;FFB040;Les tonneaux s'enchaînent sans attendre, tant qu'elle est active.;10;;400;;clockwise-rotation;;;;;;
+TONNEAUX;10;Tonneaux infinis;C;TONNEAUX;0;;;FFB040;Les tonneaux s'enchaînent sans attendre, tant qu'elle est active.;9;;3000;;clockwise-rotation;;;;;;
+TONNEAUX;20;Tonneaux infinis;C;TONNEAUX;0;;;FFB040;Les tonneaux s'enchaînent sans attendre, tant qu'elle est active.;8;;8000;;clockwise-rotation;;;;;;
+TONNEAUX;30;Tonneaux infinis;C;TONNEAUX;0;;;FFB040;Les tonneaux s'enchaînent sans attendre, tant qu'elle est active.;7;;15000;;clockwise-rotation;;;;;;
+TONNEAUX;40;Tonneaux infinis;C;TONNEAUX;0;;;FFB040;Les tonneaux s'enchaînent sans attendre, tant qu'elle est active.;6;;25000;;clockwise-rotation;;;;;;
 RAFALE;1;Rafale;C;CADENCE;50;10;30;FFD040;Le canon tire beaucoup plus vite.;30;;400;;bullets;;;;;OUI;
 RAFALE;10;Rafale;C;CADENCE;60;11;30;FFD040;Le canon tire beaucoup plus vite.;30;;3000;;bullets;;;;;OUI;
 RAFALE;20;Rafale;C;CADENCE;70;12;30;FFD040;Le canon tire beaucoup plus vite.;30;;8000;;bullets;;;;;OUI;

@@ -32,6 +32,11 @@ bool UIkkiSkillComponent::IsReverseOn() const
 	return FindActive([](const FIkkiSkillDefinition& Skill) { return Skill.Effect == EIkkiSkillEffect::Reverse; }) != nullptr;
 }
 
+bool UIkkiSkillComponent::IsFreeRollOn() const
+{
+	return FindActive([](const FIkkiSkillDefinition& Skill) { return Skill.Effect == EIkkiSkillEffect::FreeRolls; }) != nullptr;
+}
+
 const FIkkiSkillDefinition* UIkkiSkillComponent::FindActive(TFunctionRef<bool(const FIkkiSkillDefinition&)> Fits) const
 {
 	for (const FIkkiActiveBuff& Buff : ActiveBuffs)

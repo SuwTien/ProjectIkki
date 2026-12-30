@@ -46,6 +46,8 @@ protected:
 
 private:
 	void StartRoll(float Direction);
+	/** Compétence Tonneaux infinis en marche. */
+	bool HasFreeRolls() const;
 
 	float LastTapDirection = 0.f;
 	float LastTapTime = -1000.f;
@@ -53,4 +55,6 @@ private:
 	float RollElapsed = 0.f;
 	float CooldownLeft = 0.f;
 	bool bDodgeCounted = false;
+	/** Tonneaux infinis : double appui fait pendant un tonneau, lancé dès qu'il finit (0 = aucun). */
+	float QueuedDirection = 0.f;
 };

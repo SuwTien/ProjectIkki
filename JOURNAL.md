@@ -989,3 +989,7 @@
 - Au lancement, tous les mobs à moins de 300 à 500 m (selon le rang) prennent le Tank pour cible pendant 8 à 12 s, même s'ils visaient un allié, et ne le lâchent pas s'il s'éloigne. Ensuite, ils reprennent leurs habitudes.
 - Sans effet sur les mobs pacifiques et fuyards. Un tir déjà parti continue vers celui qu'il visait.
 - Nouvelle maîtrise : +10 % de durée au niveau 100 (chiffre de Claude).
+
+## Étape 47e : Tonneaux infinis du Chasseur (30/12/2026, à tester par Ced)
+- S'active et se désactive avec sa touche, 10 à 6 de Flux par seconde. Tant qu'elle est active, aucun tonneau n'a de recharge ; un double appui fait pendant un tonneau lance le suivant dès la fin du premier. Désactivée, la recharge normale revient.
+- Pas de maîtrise à elle : ses tonneaux font monter celle du tonneau.
