@@ -892,3 +892,12 @@
 - Longueurs sur le Chasseur : normale 1,3 → 3,1 m (avant : calculé pour ses moteurs actuels), rapide 1,5 → 3,7 m, boost 3,6 → 9 m, posé 0,4 → 0,9 m.
 - À savoir : la longueur suit la largeur du réacteur. Le Tank en a de petits, entre ses ailes : 1 m environ en vol normal, 2,7 à 3,8 m au boost. Pour l'allonger lui seul : largeurs de `tank_1` dans `Data/Reacteurs.csv`.
 - Pas essayé : flammes d'un autre joueur (à deux), les autres hybrides, une release.
+
+## Étape 45 : maîtrises, les niveaux de compétence du pilote (30/12/2026, à tester par Ced)
+- Demandé par Ced (02h18) : coder les niveaux de compétence écrits ensemble cette nuit, réglés dans Excel, avec un onglet de plus dans la fenêtre I. Appelés « maîtrises » dans le jeu pour ne pas les confondre avec le niveau acheté d'une compétence.
+- Règles de Ced : ça monte en s'en servant, 100 niveaux, vite au début puis très long ; environ 10 % au niveau 100 (tonneau : 20 % de recharge) ; tout s'additionne ; gardé avec le pilote dans tous ses avions ; les quatre soins partagent une maîtrise, selon ce qui est vraiment rendu ; une maîtrise par sorte d'arme, cinq en tout.
+- `Data/Maitrises.csv` : une ligne par maîtrise. XP = ce que rapporte une unité (une balle, une seconde, un point rendu…). Combat = OUI : ne monte qu'en combat. Bonus au niveau 100 : Puissance (points ajoutés à la Puissance de `Competences.csv`), PuissancePourcent, Degats, Duree, Recharge et Flux (en moins). `Data/NiveauxMaitrise.csv` : l'XP de chaque niveau.
+- Chiffres de Claude, à régler : 235 XP jusqu'au niveau 10, 12 900 jusqu'au 50, 100 000 jusqu'au 100 (le boost rapporte 1 XP par seconde, donc 28 h de boost).
+- Choix de Claude : en combat = visé, touché, ou un ennemi touché depuis moins de 10 s ; un tonneau compte une fois, quel que soit le nombre de missiles évités ; une salve de bombardement compte une fois et ne monte pas la maîtrise du missile ; l'onglet éteint les maîtrises qui ne servent pas à l'avion piloté et ne montre pas ce qu'elles rapportent ; bouton « Test : +10 maîtrises » dans Niveau et stats.
+- À savoir : la marche arrière coûte 8 Flux/s et le Support de niveau 1 en regagne 8 : sa réduction ne se verra que si son coût monte dans `Competences.csv`.
+- Pas encore : les compétences marquées Bientot, l'invisibilité et le scan, la perforation.

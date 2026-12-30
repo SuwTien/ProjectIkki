@@ -46,6 +46,10 @@ void UIkkiHealthComponent::ApplyRawDamage(float Amount, AActor* DamageInstigator
 	// Le bouclier de la compétence d'abord, puis celui de l'avion, puis la vie.
 	const float SkillAbsorbed = FMath::Min(SkillShield, Amount);
 	SkillShield -= SkillAbsorbed;
+	if (SkillAbsorbed > 0.f)
+	{
+		OnSkillShieldAbsorbed.Broadcast(SkillAbsorbed);
+	}
 	const float HullAbsorbed = FMath::Min(HullShield, Amount - SkillAbsorbed);
 	HullShield -= HullAbsorbed;
 	Health = FMath::Max(0.f, Health - (Amount - SkillAbsorbed - HullAbsorbed));
@@ -58,24 +62,28 @@ void UIkkiHealthComponent::ApplyRawDamage(float Amount, AActor* DamageInstigator
 	}
 }
 
-void UIkkiHealthComponent::Heal(float Amount)
+float UIkkiHealthComponent::Heal(float Amount)
 {
 	if (IsDead() || Amount <= 0.f || !GetOwner()->HasAuthority())
 	{
-		return;
+		return 0.f;
 	}
+	const float Before = Health;
 	Health = FMath::Min(MaxHealth, Health + Amount);
 	GetOwner()->ForceNetUpdate();
+	return Health - Before;
 }
 
-void UIkkiHealthComponent::HealHullShield(float Amount)
+float UIkkiHealthComponent::HealHullShield(float Amount)
 {
 	if (IsDead() || Amount <= 0.f || !GetOwner()->HasAuthority())
 	{
-		return;
+		return 0.f;
 	}
+	const float Before = HullShield;
 	HullShield = FMath::Min(MaxHullShield, HullShield + Amount);
 	GetOwner()->ForceNetUpdate();
+	return HullShield - Before;
 }
 
 void UIkkiHealthComponent::Regenerate(float HealthPoints, float HullShieldPoints)

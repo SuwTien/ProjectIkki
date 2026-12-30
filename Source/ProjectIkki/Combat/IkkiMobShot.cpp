@@ -95,10 +95,11 @@ void AIkkiMobShot::Steer(float DeltaSeconds)
 		return;
 	}
 	const FVector ToVictim = Pawn->GetActorLocation() - GetActorLocation();
-	const UIkkiRollComponent* Roll = Pawn->FindComponentByClass<UIkkiRollComponent>();
+	UIkkiRollComponent* Roll = Pawn->FindComponentByClass<UIkkiRollComponent>();
 	if (Roll && Roll->IsRolling() && ToVictim.SizeSquared() < FMath::Square(MobMissileLoseDistance))
 	{
 		bLost = true; // Tonneau au dernier moment : le missile file tout droit.
+		Roll->NotifyMissileDodged();
 		return;
 	}
 	const float Speed = Velocity.Size();

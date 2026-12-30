@@ -5,6 +5,7 @@
 #include "Formation/IkkiFormations.h"
 #include "GameFramework/Pawn.h"
 #include "Inventory/IkkiLoadoutComponent.h"
+#include "Mastery/IkkiMasteryXpComponent.h"
 #include "Network/IkkiWarpComponent.h"
 
 // Qui reçoit une compétence (soi, un joueur, toute la formation), et les soins qu'on lui donne.
@@ -89,15 +90,12 @@ void UIkkiSkillComponent::ApplyHeal(const FIkkiSkillDefinition& Skill, const AAc
 	{
 		return;
 	}
-	// Bonus de soin de l'avion qui lance.
+	// Bonus de soin de l'avion qui lance, et de la maîtrise de son pilote : ils s'additionnent.
 	const UIkkiLoadoutComponent* Healer = Caster.FindComponentByClass<UIkkiLoadoutComponent>();
-	const float Points = Skill.Power * (1.f + (Healer ? Healer->GetShipSheet().Healing : 0.f) / 100.f);
-	if (Skill.Effect == EIkkiSkillEffect::ShieldRepair)
+	const float Points = Skill.GetPower(Healer ? Healer->GetShipSheet().Healing : 0.f);
+	const float Restored = Skill.Effect == EIkkiSkillEffect::ShieldRepair ? Health->HealHullShield(Points) : Health->Heal(Points);
+	if (UIkkiMasteryXpComponent* Mastery = Caster.FindComponentByClass<UIkkiMasteryXpComponent>())
 	{
-		Health->HealHullShield(Points);
-	}
-	else
-	{
-		Health->Heal(Points);
+		Mastery->ReportHeal(Skill.Id, Restored);
 	}
 }

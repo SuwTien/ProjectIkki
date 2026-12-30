@@ -6,13 +6,14 @@
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "Inventory/IkkiLootReceiverComponent.h"
+#include "Mastery/IkkiMasteryXpComponent.h"
 #include "Network/IkkiWarpComponent.h"
 #include "Progression/IkkiXpReceiverComponent.h"
 #include "UI/Hud/IkkiHudPaint.h"
 #include "UI/IkkiHUDColors.h"
 #include "UI/Kit/IkkiUiStyle.h"
 
-// Messages de passage : butin, expérience, niveau gagné, voyage du groupe, avion abattu.
+// Messages de passage : butin, expérience, niveau gagné, maîtrise qui monte, voyage du groupe, avion abattu.
 
 namespace
 {
@@ -46,6 +47,11 @@ void AIkkiHUD::DrawFlightMessages(const APawn& ViewedPawn)
 	else
 	{
 		Paint.Chip(XpMessage, Position, IkkiUiStyle::Accent());
+		Position.Y += XpMessage.IsEmpty() ? 0.f : FIkkiHudPaint::ChipHeight + 6.f;
+	}
+	if (const UIkkiMasteryXpComponent* Mastery = ViewedPawn.FindComponentByClass<UIkkiMasteryXpComponent>())
+	{
+		Paint.Chip(Mastery->GetRecentMessage(), Position, IkkiUiStyle::Pilot());
 	}
 
 	if (const UIkkiLandingComponent* Landing = ViewedPawn.FindComponentByClass<UIkkiLandingComponent>())

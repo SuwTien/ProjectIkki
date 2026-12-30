@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
+#include "Combat/IkkiShotSource.h"
 #include "IkkiMissileHitComponent.generated.h"
 
 /**
@@ -19,10 +20,13 @@ public:
 	UIkkiMissileHitComponent();
 
 	/** Un missile de Shooter a touché Target sur cette machine : retire la vie si c'est elle qui décide, sinon rien. */
-	static void ApplyHit(AActor& Target, float Damage, AActor* Shooter);
+	static void ApplyHit(AActor& Target, float Damage, AActor* Shooter, const FIkkiShotSource& Source);
 
 private:
 	/** Pilote touché vers serveur : ce missile m'a eu. */
 	UFUNCTION(Server, Reliable)
-	void ServerReportHit(AActor* Shooter, float Damage);
+	void ServerReportHit(AActor* Shooter, float Damage, const FIkkiShotSource& Source);
+
+	/** Serveur : XP de maîtrise du tireur, puis dégâts. */
+	static void Hurt(AActor& Target, float Damage, AActor* Shooter, const FIkkiShotSource& Source);
 };

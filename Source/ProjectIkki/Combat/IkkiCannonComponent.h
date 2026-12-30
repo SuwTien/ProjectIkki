@@ -63,6 +63,8 @@ private:
 	void AddTracerTo(AActor* HitActor, const FVector& MissEnd);
 	FVector GetMuzzle() const;
 	bool IsTurretOn() const;
+	/** Serveur : la balle touche ; dégâts, et XP de maîtrise du tireur. */
+	void ApplyHit(AActor& HitActor);
 	/** Dégâts d'une balle, tous bonus compris. */
 	float GetShotDamage() const;
 

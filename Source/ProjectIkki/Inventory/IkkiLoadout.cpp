@@ -5,6 +5,7 @@
 #include "Engine/GameInstance.h"
 #include "Inventory/IkkiItemBonusMath.h"
 #include "Inventory/IkkiItemCatalog.h"
+#include "Mastery/IkkiMasteryCatalog.h"
 #include "Progression/IkkiProgressionRules.h"
 #include "Skills/IkkiSkillCatalog.h"
 
@@ -12,6 +13,12 @@ FName FIkkiLoadout::GetShipId() const
 {
 	constexpr int32 ShipIndex = static_cast<int32>(EIkkiItemType::Ship);
 	return Equipped.IsValidIndex(ShipIndex) ? Equipped[ShipIndex].Id : FName();
+}
+
+int32 FIkkiLoadout::GetMasteryLevel(FName MasteryId) const
+{
+	const FIkkiMasteryLevel* Mastery = Masteries.FindByPredicate([MasteryId](const FIkkiMasteryLevel& Other) { return Other.Id == MasteryId; });
+	return Mastery ? Mastery->Level : 0;
 }
 
 FIkkiLoadout IkkiLoadoutCheck::Validate(const FIkkiLoadout& Requested, const UGameInstance& GameInstance)
@@ -65,6 +72,20 @@ FIkkiLoadout IkkiLoadoutCheck::Validate(const FIkkiLoadout& Requested, const UGa
 		{
 			Checked.SkillIds.Add(Skill->Id);
 			Checked.SkillRanks.Add(Rank);
+		}
+	}
+	// Maîtrises : celles du tableau, une fois chacune, au plus au niveau maximum.
+	if (const UIkkiMasteryCatalog* MasteryCatalog = GameInstance.GetSubsystem<UIkkiMasteryCatalog>())
+	{
+		for (const FIkkiMasteryDefinition& Mastery : MasteryCatalog->GetAll())
+		{
+			const int32 Level = FMath::Clamp(Requested.GetMasteryLevel(Mastery.Id), 0, MasteryCatalog->GetMaxLevel());
+			if (Level > 0)
+			{
+				FIkkiMasteryLevel& Allowed = Checked.Masteries.AddDefaulted_GetRef();
+				Allowed.Id = Mastery.Id;
+				Allowed.Level = Level;
+			}
 		}
 	}
 	return Checked;

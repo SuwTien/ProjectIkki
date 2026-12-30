@@ -86,6 +86,10 @@ struct FIkkiSkillDefinition
 	EIkkiSkillTarget Target = EIkkiSkillTarget::Self;
 	/** Points de vie rendus, ou pourcentage du buff, selon l'effet. */
 	float Power = 0.f;
+	/** % de Puissance en plus (maîtrise du pilote) : s'additionne aux autres, comme le bonus de soin de l'avion. */
+	float PowerPercent = 0.f;
+	/** % de dégâts en plus pour les missiles tant que le buff dure (maîtrise du pilote). */
+	float MissileAttack = 0.f;
 	/** Mines lancées d'un coup, ou munitions en plus de celles du missile monté pour un bombardement (colonne Nombre) ; 0 = sans objet. */
 	int32 Count = 0;
 	/** Précision en plus, en % (colonne Precision) ; 0 = sans objet. */
@@ -112,6 +116,8 @@ struct FIkkiSkillDefinition
 	/** Lettres écrites sur l'icône (colonne Lettres ; vide = initiales du nom, « - » = aucune). */
 	FString Letters;
 
+	/** Puissance avec ses % en plus ; OtherPercent = les autres bonus, à additionner. */
+	float GetPower(float OtherPercent = 0.f) const { return Power * (1.f + (PowerPercent + OtherPercent) / 100.f); }
 	bool FitsClass(const FString& ShipClasses) const { return IkkiClassListFits(AircraftClasses, ShipClasses); }
 	/** Vrai si l'effet est un mouvement de l'avion, fait par la machine du pilote (UIkkiManeuverComponent). */
 	bool IsManeuver() const { return Effect == EIkkiSkillEffect::HalfTurn || Effect == EIkkiSkillEffect::BackJump; }

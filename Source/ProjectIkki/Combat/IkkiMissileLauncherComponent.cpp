@@ -147,13 +147,14 @@ void UIkkiMissileLauncherComponent::SpawnMissile(const FVector& Start, const FVe
 	}
 	// Attaque de l'arme, de l'avion et des buffs : dégâts en plus. L'équipement et les buffs sont connus de toutes les machines.
 	FIkkiMissileSettings ShotSettings = Settings;
-	ShotSettings.Damage = UIkkiSkillComponent::GetBuffStats(Shooter).GetDamage(Settings.Damage, Settings.AttackBonus);
+	const FIkkiBuffStats Stats = UIkkiSkillComponent::GetBuffStats(Shooter);
+	ShotSettings.Damage = Stats.GetDamage(Settings.Damage, Settings.AttackBonus + Stats.MissileAttack);
 	if (ShotSettings.TurnRate > 0.f)
 	{
 		ShotSettings.BlastRadius = 0.f; // Missile guidé (Bombardier compris) : un impact normal sur sa cible ; son explosion sert aux bombardements.
 	}
 	UIkkiTargetableComponent* Targetable = Target ? Target->FindComponentByClass<UIkkiTargetableComponent>() : nullptr;
-	AIkkiMissile::Spawn(*Shooter, Start, Direction, ShotSettings, Targetable, Luck);
+	AIkkiMissile::Spawn(*Shooter, Start, Direction, ShotSettings, Targetable, Luck, FIkkiShotSource());
 }
 
 bool UIkkiMissileLauncherComponent::CanGuideToLockedTarget() const

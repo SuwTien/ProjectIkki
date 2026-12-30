@@ -9,6 +9,7 @@
 #include "UI/Kit/IkkiUiStyle.h"
 #include "UI/Kit/SIkkiPanel.h"
 #include "UI/Kit/SIkkiTabs.h"
+#include "UI/Skills/SIkkiMasteriesPage.h"
 #include "UI/Skills/SIkkiSkillsPage.h"
 #include "UI/Skills/SIkkiStatsPage.h"
 #include "Widgets/Layout/SBox.h"
@@ -32,6 +33,7 @@ void SIkkiAircraftWindow::Construct(const FArguments& InArgs)
 	Tabs->AddTab(FText::FromString(TEXT("Comp\u00E9tences (K)")), SAssignNew(SkillsBox, SBox));
 	Tabs->AddTab(FText::FromString(TEXT("Niveau et stats")),
 		SNew(SIkkiStatsPage).GameInstance(InArgs._GameInstance).Pawn(InArgs._Pawn).AtHangar(InArgs._AtHangar));
+	Tabs->AddTab(FText::FromString(TEXT("Ma\u00EEtrises")), SAssignNew(MasteriesBox, SBox));
 
 	ChildSlot
 	[
@@ -75,5 +77,9 @@ void SIkkiAircraftWindow::HandleTabSelected(int32 Tab)
 	if (Tab == TabSkills && SkillsBox.IsValid())
 	{
 		SkillsBox->SetContent(SNew(SIkkiSkillsPage).GameInstance(GameInstance.Get()).AtHangar(bAtHangar));
+	}
+	if (Tab == TabMasteries && MasteriesBox.IsValid())
+	{
+		MasteriesBox->SetContent(SNew(SIkkiMasteriesPage).GameInstance(GameInstance.Get()));
 	}
 }

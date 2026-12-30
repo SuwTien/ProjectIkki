@@ -9,17 +9,14 @@
 #include "Engine/World.h"
 #include "Flight/IkkiBoostComponent.h"
 #include "Flight/IkkiFlightComponent.h"
-#include "Flight/IkkiHullComponent.h"
+#include "Flight/IkkiRollComponent.h"
 #include "Inventory/IkkiInventory.h"
 #include "Inventory/IkkiItemCatalog.h"
-#include "Inventory/IkkiItemEffects.h"
 #include "Inventory/IkkiShipSheets.h"
+#include "Mastery/IkkiMasteries.h"
 #include "Net/UnrealNetwork.h"
 #include "Progression/IkkiProgression.h"
-#include "Progression/IkkiProgressionRules.h"
 #include "Skills/IkkiSkillOwnership.h"
-#include "Supply/IkkiSupplyRules.h"
-#include "UI/NameTags/IkkiNameTagComponent.h"
 #include "World/IkkiLandingPad.h"
 
 namespace
@@ -70,6 +67,10 @@ void UIkkiLoadoutComponent::BeginPlay()
 	if (const UIkkiAimComponent* Aim = OwningActor->FindComponentByClass<UIkkiAimComponent>())
 	{
 		BaseAim = Aim->Settings;
+	}
+	if (const UIkkiRollComponent* Roll = OwningActor->FindComponentByClass<UIkkiRollComponent>())
+	{
+		BaseRoll = Roll->Settings;
 	}
 
 	// L'équipement a pu arriver du serveur avant BeginPlay.
@@ -145,6 +146,10 @@ void UIkkiLoadoutComponent::SendLocalLoadout()
 	{
 		Owned->GetOwned(Inventory->GetAircraftClasses(), Requested.SkillIds, Requested.SkillRanks);
 	}
+	if (const UIkkiMasteries* Masteries = GetLoadoutSubsystem<UIkkiMasteries>(*this))
+	{
+		Requested.Masteries = Masteries->GetLevels();
+	}
 	ServerSetLoadout(Requested);
 }
 
@@ -175,117 +180,6 @@ void UIkkiLoadoutComponent::OnRep_Loadout()
 	}
 }
 
-void UIkkiLoadoutComponent::ApplyLoadout()
-{
-	FIkkiLoadoutStats Stats;
-	FName HullId; // Avion nommé par le vaisseau, et sa teinte.
-	FLinearColor HullTint = FLinearColor::White;
-	// Moteur et armes montés ; sans pièce, les réglages de base restent.
-	FIkkiFlightSettings FlightSettings = BaseFlight;
-	FIkkiBoostSettings BoostSettings = BaseBoost;
-	FIkkiCannonSettings CannonSettings = BaseCannon;
-	FIkkiMissileSettings MissileSettings = BaseMissile;
-	FIkkiAimSettings AimSettings = BaseAim;
-	if (const UIkkiItemCatalog* Catalog = GetLoadoutSubsystem<UIkkiItemCatalog>(*this))
-	{
-		Bonuses = IkkiItemBonusMath::SumEquipment(*Catalog->GetGameInstance(), Loadout.Equipped);
-		for (const FIkkiItemInstance& Part : Loadout.Equipped)
-		{
-			if (const FIkkiItemDefinition* Item = Catalog->Find(Part.Id))
-			{
-				IkkiItemEffects::Apply(*Item, Stats);
-				if (Item->Type == EIkkiItemType::Cannon)
-				{
-					IkkiItemEffects::SetWeapon(*Item, CannonSettings);
-				}
-				else if (Item->Type == EIkkiItemType::Missile)
-				{
-					IkkiItemEffects::SetWeapon(*Item, MissileSettings);
-				}
-				else if (Item->Type == EIkkiItemType::Engine)
-				{
-					IkkiItemEffects::SetEngine(*Item, FlightSettings, BoostSettings);
-				}
-				else if (Item->Type == EIkkiItemType::Electronics)
-				{
-					IkkiItemEffects::SetRadar(*Item, AimSettings);
-				}
-				else if (Item->Type == EIkkiItemType::Ship)
-				{
-					HullId = Item->Hull;
-					HullTint = Item->Tint;
-				}
-			}
-		}
-	}
-
-	// Réserves de munitions de cette classe (Ravitaillement.csv).
-	const UIkkiSupplyRules* Supplies = GetLoadoutSubsystem<UIkkiSupplyRules>(*this);
-	auto GetSupplyMax = [this, Supplies](EIkkiSupply Supply) { return Supplies ? Supplies->Get(Supply, GetAircraftClasses()).Maximum : 0; };
-
-	// Fiche de l'avion et bonus des pièces : ils multiplient les vitesses et les maniabilités du moteur.
-	const FIkkiShipSheet& Sheet = GetShipSheet();
-	const float SpeedFactor = (Sheet.Speed + Bonuses.Aircraft.Get(EIkkiBonusStat::Speed)) / 100.f;
-	const float HandlingFactor = (Sheet.Handling + Bonuses.Aircraft.Get(EIkkiBonusStat::Handling)) / 100.f;
-
-	// Réact et précision de l'avion et du pilote s'ajoutent à celles de l'arme.
-	const UIkkiProgressionRules* Rules = GetLoadoutSubsystem<UIkkiProgressionRules>(*this);
-	const FIkkiStatDefinition FireRateStat = Rules ? Rules->GetStat(EIkkiStat::FireRate) : FIkkiStatDefinition();
-	const float FireRate = GetStatValue(EIkkiStat::FireRate);
-	const float Precision = GetStatValue(EIkkiStat::Precision);
-	IkkiItemEffects::AddWeaponBonuses(FireRate, FireRateStat, Precision, Bonuses.Cannon, CannonSettings);
-	IkkiItemEffects::AddWeaponBonuses(FireRate, FireRateStat, Precision, Bonuses.Missile, MissileSettings);
-
-	AActor* OwningActor = GetOwner();
-	if (UIkkiFlightComponent* Flight = OwningActor->FindComponentByClass<UIkkiFlightComponent>())
-	{
-		// Seulement ce que l'équipement change : les réglages du joueur (souris) restent.
-		Flight->Settings.SlowSpeed = FlightSettings.SlowSpeed * SpeedFactor;
-		Flight->Settings.NormalSpeed = FlightSettings.NormalSpeed * SpeedFactor;
-		Flight->Settings.FastSpeed = FlightSettings.FastSpeed * SpeedFactor;
-		Flight->Settings.Acceleration = BaseFlight.Acceleration * 100.f / Sheet.Weight;
-		Flight->Settings.SlowTurnRate = FlightSettings.SlowTurnRate * HandlingFactor;
-		Flight->Settings.NormalTurnRate = FlightSettings.NormalTurnRate * HandlingFactor;
-		Flight->Settings.FastTurnRate = FlightSettings.FastTurnRate * HandlingFactor;
-		Flight->Settings.BoostTurnRate = FlightSettings.BoostTurnRate * HandlingFactor;
-		Flight->Settings.TurnHeaviness = Sheet.Heaviness / 100.f;
-	}
-	if (UIkkiBoostComponent* Boost = OwningActor->FindComponentByClass<UIkkiBoostComponent>())
-	{
-		BoostSettings.BoostSpeed *= SpeedFactor;
-		Boost->SetSettings(BoostSettings);
-	}
-	if (UIkkiHullComponent* Hull = OwningActor->FindComponentByClass<UIkkiHullComponent>())
-	{
-		Hull->SetHull(HullId, HullTint);
-	}
-	if (UIkkiHealthComponent* Health = OwningActor->FindComponentByClass<UIkkiHealthComponent>())
-	{
-		Health->SetMaxHealth(GetStatValue(EIkkiStat::Health));
-		Health->SetMaxHullShield(GetStatValue(EIkkiStat::Shield));
-	}
-	if (UIkkiCannonComponent* Cannon = OwningActor->FindComponentByClass<UIkkiCannonComponent>())
-	{
-		Cannon->Settings = CannonSettings;
-		Cannon->Ammo.SetMax(GetSupplyMax(EIkkiSupply::Cannon));
-	}
-	if (UIkkiMissileLauncherComponent* Launcher = OwningActor->FindComponentByClass<UIkkiMissileLauncherComponent>())
-	{
-		Launcher->Settings = MissileSettings;
-		Launcher->Ammo.SetMax(GetSupplyMax(EIkkiSupply::Missile));
-	}
-	if (UIkkiAimComponent* Aim = OwningActor->FindComponentByClass<UIkkiAimComponent>())
-	{
-		IkkiItemEffects::AddRadarBonus(Bonuses.Aircraft.Get(EIkkiBonusStat::Range), AimSettings);
-		AimSettings.AimHalfAngle = CannonSettings.AimHalfAngle; // Le cercle à l'écran est celui du canon.
-		Aim->Settings = AimSettings;
-	}
-	if (UIkkiNameTagComponent* NameTag = OwningActor->FindComponentByClass<UIkkiNameTagComponent>())
-	{
-		NameTag->SetLevel(Loadout.PilotLevel);
-	}
-}
-
 const FIkkiShipSheet& UIkkiLoadoutComponent::GetShipSheet() const
 {
 	static const FIkkiShipSheet NoSheet;
@@ -299,6 +193,13 @@ float UIkkiLoadoutComponent::GetStatValue(EIkkiStat Stat) const
 	const int32 Index = static_cast<int32>(Stat);
 	const int32 Points = Loadout.StatPoints.IsValidIndex(Index) ? Loadout.StatPoints[Index] : 0;
 	return (Sheets ? Sheets->GetStatValue(Loadout.GetShipId(), Stat, Points) : 0.f) + Bonuses.Aircraft.Get(Stat);
+}
+
+const FIkkiItemDefinition* UIkkiLoadoutComponent::FindEquipped(EIkkiItemType Type) const
+{
+	const UIkkiItemCatalog* Catalog = GetLoadoutSubsystem<UIkkiItemCatalog>(*this);
+	const int32 Index = static_cast<int32>(Type);
+	return Catalog && Loadout.Equipped.IsValidIndex(Index) ? Catalog->Find(Loadout.Equipped[Index].Id) : nullptr;
 }
 
 int32 UIkkiLoadoutComponent::GetSkillRank(FName SkillId) const

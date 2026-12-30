@@ -2,14 +2,13 @@
 
 #include "Engine/GameInstance.h"
 #include "Inventory/IkkiInventory.h"
-#include "Styling/SlateTypes.h"
 #include "Supply/IkkiSupplyRules.h"
 #include "UI/IkkiHUDColors.h"
 #include "UI/Kit/IkkiUiStyle.h"
 #include "UI/Kit/SIkkiButton.h"
+#include "UI/Kit/SIkkiGauge.h"
 #include "UI/Kit/SIkkiIcon.h"
 #include "Widgets/Layout/SBox.h"
-#include "Widgets/Notifications/SProgressBar.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/Text/STextBlock.h"
 
@@ -39,20 +38,6 @@ namespace
 			{ TEXT("Balles du canon"), TEXT("cannon"), IkkiHudColors::Yellow },
 			{ TEXT("Missiles"), TEXT("missile-swarm"), IkkiHudColors::Orange } };
 		return Looks[static_cast<int32>(Supply)];
-	}
-
-	const FProgressBarStyle& GetSupplyGaugeStyle()
-	{
-		static const FProgressBarStyle Style = []()
-		{
-			FSlateBrush Background = *IkkiUiStyle::SolidBrush();
-			Background.TintColor = FSlateColor(IkkiUiStyle::Card());
-			return FProgressBarStyle()
-				.SetBackgroundImage(Background)
-				.SetFillImage(*IkkiUiStyle::SolidBrush())
-				.SetMarqueeImage(*IkkiUiStyle::SolidBrush());
-		}();
-		return Style;
 	}
 
 	TSharedRef<STextBlock> MakeSupplyText(const TAttribute<FText>& Text, const FSlateFontInfo& Font, const FLinearColor& Color)
@@ -127,13 +112,10 @@ TSharedRef<SWidget> SIkkiSupplyPage::MakeRow(EIkkiSupply Supply)
 				]
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 4.f, 0.f, 0.f)
 				[
-					SNew(SBox).HeightOverride(SupplyGaugeHeight)
-					[
-						SNew(SProgressBar)
-						.Style(&GetSupplyGaugeStyle())
-						.FillColorAndOpacity(FSlateColor(Look.Color))
-						.Percent_Lambda([this, Supply]() -> TOptional<float> { return Condition.IsValid() ? Condition->GetRatio(Supply) : 0.f; })
-					]
+					SNew(SIkkiGauge)
+					.Color(Look.Color)
+					.Height(SupplyGaugeHeight)
+					.Ratio_Lambda([this, Supply]() { return Condition.IsValid() ? Condition->GetRatio(Supply) : 0.f; })
 				]
 			]
 		]

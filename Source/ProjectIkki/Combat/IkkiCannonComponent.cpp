@@ -9,6 +9,7 @@
 #include "Core/IkkiNetLibrary.h"
 #include "Flight/IkkiLandingComponent.h"
 #include "GameFramework/Actor.h"
+#include "Mastery/IkkiMasteryXpComponent.h"
 
 namespace
 {
@@ -88,10 +89,7 @@ void UIkkiCannonComponent::FireOnce()
 	// Le tireur est aussi le serveur : dégâts tout de suite.
 	if (HitActor && HitActor->HasAuthority())
 	{
-		if (UIkkiHealthComponent* Health = HitActor->FindComponentByClass<UIkkiHealthComponent>())
-		{
-			Health->ApplyDamage(GetShotDamage(), GetOwner());
-		}
+		ApplyHit(*HitActor);
 	}
 
 	if (GetNetMode() == NM_Standalone)
@@ -117,12 +115,21 @@ bool UIkkiCannonComponent::IsTurretOn() const
 	return Turret.IsValid() && Turret->IsDeployed();
 }
 
+void UIkkiCannonComponent::ApplyHit(AActor& HitActor)
+{
+	if (UIkkiHealthComponent* Health = HitActor.FindComponentByClass<UIkkiHealthComponent>())
+	{
+		UIkkiMasteryXpComponent::ReportCannonHit(GetOwner(), HitActor);
+		Health->ApplyDamage(GetShotDamage(), GetOwner());
+	}
+}
+
 float UIkkiCannonComponent::GetShotDamage() const
 {
 	// Tout s'additionne : attaque de l'avion et des buffs, de l'arme, et du mode tourelle.
 	const UIkkiSkillComponent* Skills = GetOwner()->FindComponentByClass<UIkkiSkillComponent>();
 	const FIkkiSkillDefinition* TurretSkill = Skills ? Skills->FindActiveTurret() : nullptr;
-	return UIkkiSkillComponent::GetBuffStats(GetOwner()).GetDamage(Settings.Damage, Settings.AttackBonus + (TurretSkill ? TurretSkill->Power : 0.f));
+	return UIkkiSkillComponent::GetBuffStats(GetOwner()).GetDamage(Settings.Damage, Settings.AttackBonus + (TurretSkill ? TurretSkill->GetPower() : 0.f));
 }
 
 FVector UIkkiCannonComponent::GetMuzzle() const
@@ -156,10 +163,7 @@ void UIkkiCannonComponent::ServerFire_Implementation(AActor* HitActor, FVector_N
 {
 	if (HitActor && IsPlausibleHit(HitActor))
 	{
-		if (UIkkiHealthComponent* Health = HitActor->FindComponentByClass<UIkkiHealthComponent>())
-		{
-			Health->ApplyDamage(GetShotDamage(), GetOwner());
-		}
+		ApplyHit(*HitActor);
 	}
 	MulticastShot(HitActor, MissEnd);
 }

@@ -35,6 +35,9 @@ public:
 	/** Angle du tonneau à ajouter au visuel, en degrés. */
 	float GetVisualRoll() const;
 
+	/** Ce tonneau vient de faire rater un missile, vu de cette machine. Chez le pilote, sa maîtrise monte : une fois par tonneau. */
+	void NotifyMissileDodged();
+
 	/** Annule le tonneau en cours (réapparition). */
 	void ResetRoll();
 
@@ -49,4 +52,5 @@ private:
 	float RollDirection = 0.f;
 	float RollElapsed = 0.f;
 	float CooldownLeft = 0.f;
+	bool bDodgeCounted = false;
 };

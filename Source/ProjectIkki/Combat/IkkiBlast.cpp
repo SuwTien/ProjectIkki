@@ -34,6 +34,16 @@ bool IkkiBlast::IsDodging(const UIkkiTargetableComponent& Target)
 	return Roll && Roll->IsRolling();
 }
 
+bool IkkiBlast::DodgesMissile(const UIkkiTargetableComponent& Target)
+{
+	if (!IsDodging(Target))
+	{
+		return false;
+	}
+	Target.GetOwner()->FindComponentByClass<UIkkiRollComponent>()->NotifyMissileDodged();
+	return true;
+}
+
 void IkkiBlast::Explode(UWorld& World, const FVector& Center, const FIkkiBlast& Blast)
 {
 	AIkkiExplosion::Show(World, Center, Blast.Radius);
@@ -48,6 +58,6 @@ void IkkiBlast::Explode(UWorld& World, const FVector& Center, const FIkkiBlast& 
 		{
 			continue;
 		}
-		UIkkiMissileHitComponent::ApplyHit(*Target->GetOwner(), Blast.Damage * FMath::Lerp(1.f, BlastEdgeDamageFactor, Distance / Blast.Radius), Blast.Shooter);
+		UIkkiMissileHitComponent::ApplyHit(*Target->GetOwner(), Blast.Damage * FMath::Lerp(1.f, BlastEdgeDamageFactor, Distance / Blast.Radius), Blast.Shooter, Blast.Source);
 	}
 }

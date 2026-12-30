@@ -1,8 +1,10 @@
 #include "Flight/IkkiRollComponent.h"
 
 #include "Combat/IkkiTurretComponent.h"
+#include "Core/IkkiNetLibrary.h"
 #include "Engine/World.h"
 #include "Flight/IkkiLandingComponent.h"
+#include "Mastery/IkkiMasteryXpComponent.h"
 
 UIkkiRollComponent::UIkkiRollComponent()
 {
@@ -28,6 +30,17 @@ void UIkkiRollComponent::StartRoll(float Direction)
 {
 	RollDirection = FMath::Sign(Direction);
 	RollElapsed = 0.f;
+	bDodgeCounted = false;
+}
+
+void UIkkiRollComponent::NotifyMissileDodged()
+{
+	UIkkiMasteryXpComponent* Mastery = GetOwner()->FindComponentByClass<UIkkiMasteryXpComponent>();
+	if (Mastery && !bDodgeCounted && IkkiNet::IsLocallySimulated(GetOwner()))
+	{
+		bDodgeCounted = true;
+		Mastery->ReportDodge();
+	}
 }
 
 float UIkkiRollComponent::GetLateralSpeed() const

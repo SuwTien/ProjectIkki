@@ -6,6 +6,7 @@
 
 DECLARE_MULTICAST_DELEGATE_OneParam(FIkkiOnDeath, AActor* /*DeadActor*/);
 DECLARE_MULTICAST_DELEGATE_OneParam(FIkkiOnDamaged, AActor* /*DamageInstigator : qui a tiré, peut être nul*/);
+DECLARE_MULTICAST_DELEGATE_OneParam(FIkkiOnShieldAbsorbed, float /*Points*/);
 
 /**
  * Points de vie. Prévient quand ils tombent à zéro ; ce que devient l'acteur est décidé ailleurs.
@@ -28,11 +29,11 @@ public:
 	void ApplyRawDamage(float Amount, AActor* DamageInstigator = nullptr);
 	void ResetHealth();
 
-	/** Serveur : rend des points de vie (sans dépasser le maximum). */
-	void Heal(float Amount);
+	/** Serveur : rend des points de vie (sans dépasser le maximum). Renvoie ce qui a vraiment été rendu. */
+	float Heal(float Amount);
 
-	/** Serveur : rend du bouclier de l'avion (sans dépasser le maximum). */
-	void HealHullShield(float Amount);
+	/** Serveur : rend du bouclier de l'avion (sans dépasser le maximum). Renvoie ce qui a vraiment été rendu. */
+	float HealHullShield(float Amount);
 
 	/** Serveur : ce qui remonte tout seul (vie, et bouclier de l'avion), sans dépasser les maximums. */
 	void Regenerate(float HealthPoints, float HullShieldPoints);
@@ -66,6 +67,8 @@ public:
 
 	FIkkiOnDeath OnDeath;
 	FIkkiOnDamaged OnDamaged;
+	/** Serveur : dégâts pris par le bouclier de la compétence. */
+	FIkkiOnShieldAbsorbed OnSkillShieldAbsorbed;
 
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 

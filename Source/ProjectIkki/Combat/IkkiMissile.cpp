@@ -24,7 +24,7 @@ AIkkiMissile::AIkkiMissile()
 	Body = UIkkiVisualLibrary::CreateBlock(this, GetRootComponent(), TEXT("Body"), FVector::ZeroVector, FVector(1.6f, 0.25f, 0.25f), false);
 }
 
-void AIkkiMissile::Spawn(APawn& Shooter, const FVector& Start, const FVector& Direction, const FIkkiMissileSettings& Settings, UIkkiTargetableComponent* Target, float Luck)
+void AIkkiMissile::Spawn(APawn& Shooter, const FVector& Start, const FVector& Direction, const FIkkiMissileSettings& Settings, UIkkiTargetableComponent* Target, float Luck, const FIkkiShotSource& Source)
 {
 	FActorSpawnParameters Params;
 	Params.Owner = &Shooter;
@@ -33,6 +33,7 @@ void AIkkiMissile::Spawn(APawn& Shooter, const FVector& Start, const FVector& Di
 	if (AIkkiMissile* Missile = Shooter.GetWorld()->SpawnActor<AIkkiMissile>(Start, Direction.Rotation(), Params))
 	{
 		Missile->Luck = Luck;
+		Missile->Source = Source;
 		Missile->Launch(Settings, Target, Direction);
 	}
 }
@@ -114,7 +115,7 @@ void AIkkiMissile::Tick(float DeltaTime)
 
 void AIkkiMissile::Explode(const FVector& Center)
 {
-	IkkiBlast::Explode(*GetWorld(), Center, { Settings.BlastRadius, Settings.Damage, Settings.HitChance, GetInstigator() });
+	IkkiBlast::Explode(*GetWorld(), Center, { Settings.BlastRadius, Settings.Damage, Settings.HitChance, GetInstigator(), Source });
 }
 
 bool AIkkiMissile::CheckProximity(const FVector& PreviousLocation, FVector& OutCenter)
@@ -132,7 +133,7 @@ bool AIkkiMissile::CheckProximity(const FVector& PreviousLocation, FVector& OutC
 		const FVector Closest = FMath::ClosestPointOnSegment(Enemy->GetTargetLocation(), PreviousLocation, Location);
 		const float Distance = FVector::Dist(Enemy->GetTargetLocation(), Closest);
 		// Tonneau à temps : cette cible l'a esquivé pour de bon, les suivantes non.
-		if (Distance <= FMath::Max(Settings.DodgeDistance, Settings.BlastRadius) && IkkiBlast::IsDodging(*Enemy))
+		if (Distance <= FMath::Max(Settings.DodgeDistance, Settings.BlastRadius) && IkkiBlast::DodgesMissile(*Enemy))
 		{
 			Dodged.Add(Enemy);
 			continue;
@@ -194,7 +195,7 @@ bool AIkkiMissile::CheckTargetHit(const FVector& PreviousLocation)
 	const float Distance = FMath::PointDistToSegment(TargetComponent->GetTargetLocation(), PreviousLocation, GetActorLocation());
 
 	// Tonneau à temps : le missile est perdu, il file tout droit et ne touchera plus personne.
-	if (Distance <= Settings.DodgeDistance && IkkiBlast::IsDodging(*TargetComponent))
+	if (Distance <= Settings.DodgeDistance && IkkiBlast::DodgesMissile(*TargetComponent))
 	{
 		Target.Reset();
 		return false;
@@ -210,7 +211,7 @@ bool AIkkiMissile::CheckTargetHit(const FVector& PreviousLocation)
 		Target.Reset();
 		return false;
 	}
-	UIkkiMissileHitComponent::ApplyHit(*TargetComponent->GetOwner(), Settings.Damage, GetInstigator());
+	UIkkiMissileHitComponent::ApplyHit(*TargetComponent->GetOwner(), Settings.Damage, GetInstigator(), Source);
 	return true;
 }
 

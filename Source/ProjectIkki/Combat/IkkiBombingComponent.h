@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
+#include "Combat/IkkiShotSource.h"
 #include "Data/IkkiBombingSettings.h"
 #include "IkkiBombingComponent.generated.h"
 
@@ -30,13 +31,16 @@ public:
 
 private:
 	UFUNCTION(Server, Reliable)
-	void ServerSalvo(FVector_NetQuantize Location, FRotator Rotation);
+	void ServerSalvo(uint8 Salvo, FVector_NetQuantize Location, FRotator Rotation);
 
 	UFUNCTION(NetMulticast, Reliable)
-	void MulticastSalvo(FName SkillId, uint8 Rank, FVector_NetQuantize Location, FRotator Rotation);
+	void MulticastSalvo(const FIkkiShotSource& Source, FVector_NetQuantize Location, FRotator Rotation);
 
 	/** Fait apparaître la salve sur cette machine ; Pose = position et rotation de l'avion du pilote au moment du tir. */
-	void SpawnSalvo(const FIkkiSkillDefinition& Skill, const FTransform& Pose);
+	void SpawnSalvo(const FIkkiSkillDefinition& Skill, const FTransform& Pose, const FIkkiShotSource& Source);
+
+	/** Pilote : numéro de la prochaine salve. */
+	uint8 NextSalvo = 0;
 
 	const FIkkiSkillDefinition* FindActiveSkill() const;
 

@@ -16,6 +16,8 @@ struct FIkkiBuffStats
 	float EvasionChance = 0.f;
 	/** Salves de missiles par tir (Frénésie : 2 = tac, tac). */
 	int32 MissilesPerShot = 1;
+	/** Attaque en plus pour les missiles seulement, en %. */
+	float MissileAttack = 0.f;
 
 	/** Dégâts d'une munition : l'attaque de l'arme (en %) s'ajoute à celle de l'avion. */
 	float GetDamage(float WeaponDamage, float WeaponAttackBonus) const { return WeaponDamage * (DamageFactor + WeaponAttackBonus / 100.f); }
@@ -39,6 +41,10 @@ struct FIkkiActiveBuff
 
 	UPROPERTY()
 	float Power = 0.f;
+
+	/** Voir FIkkiSkillDefinition::MissileAttack. */
+	UPROPERTY()
+	float MissileAttack = 0.f;
 
 	/** Heure du serveur où il s'arrête. */
 	UPROPERTY()
@@ -85,7 +91,7 @@ public:
 	/** Pilote : compétence de cette case de la barre (0..9), achetée, rechargée, avec assez de Flux ; sinon nullptr. */
 	const FIkkiSkillDefinition* FindReadySlotSkill(int32 Index) const;
 
-	/** Compétence au rang acheté, ou nullptr. */
+	/** Compétence au rang acheté, avec les maîtrises du pilote, ou nullptr. */
 	const FIkkiSkillDefinition* FindOwnedSkill(FName SkillId) const;
 
 	/** Pilote : demande au serveur de lancer cette compétence sur cet avion (le sien ou un autre). */

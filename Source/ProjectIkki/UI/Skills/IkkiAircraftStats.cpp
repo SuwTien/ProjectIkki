@@ -51,7 +51,7 @@ FString IkkiAircraftStats::Describe(const APawn* Pawn, const FString& Classes)
 	}
 	if (const UIkkiMissileLauncherComponent* Launcher = Pawn->FindComponentByClass<UIkkiMissileLauncherComponent>())
 	{
-		Lines.Add(FString::Printf(TEXT("D\u00E9g\u00E2ts missile : %d (%d salve(s) par tir)"), FMath::RoundToInt(Buffs.GetDamage(Launcher->Settings.Damage, Launcher->Settings.AttackBonus)), Buffs.MissilesPerShot));
+		Lines.Add(FString::Printf(TEXT("D\u00E9g\u00E2ts missile : %d (%d salve(s) par tir)"), FMath::RoundToInt(Buffs.GetDamage(Launcher->Settings.Damage, Launcher->Settings.AttackBonus + Buffs.MissileAttack)), Buffs.MissilesPerShot));
 	}
 	const UIkkiLoadoutComponent* Loadout = Pawn->FindComponentByClass<UIkkiLoadoutComponent>();
 	const UIkkiProgressionRules* Rules = Pawn->GetGameInstance() ? Pawn->GetGameInstance()->GetSubsystem<UIkkiProgressionRules>() : nullptr;

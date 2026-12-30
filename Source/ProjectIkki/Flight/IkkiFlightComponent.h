@@ -79,6 +79,9 @@ public:
 	float GetSpeed() const { return Speed; }
 	EIkkiThrottle GetThrottle() const { return Throttle; }
 
+	/** Vrai si S fait reculer maintenant : compétence Marche arrière en marche, S maintenu, pas de boost. */
+	bool WantsReverse() const;
+
 	/** Machine du pilote : à chaque image où l'avion touche un obstacle. */
 	FIkkiOnImpact OnImpact;
 
@@ -90,8 +93,6 @@ private:
 	/** Vitesse visée par les touches et le boost, sans le bonus de rase-mottes. */
 	float GetTargetSpeed() const;
 	float GetAcceleration() const;
-	/** Vrai si S fait reculer maintenant : compétence Marche arrière en marche, S maintenu, pas de boost. */
-	bool WantsReverse() const;
 	/** Virage maximal à la vitesse du moment, en degrés/s. Le bonus de rase-mottes ne le réduit pas. */
 	float GetTurnRate() const;
 	/** Amène TurnRate vers GetTurnRate() : une perte vient en douceur, un gain tout de suite. */

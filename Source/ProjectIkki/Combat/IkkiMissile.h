@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "Combat/IkkiShotSource.h"
 #include "Data/IkkiMissileSettings.h"
 #include "IkkiMissile.generated.h"
 
@@ -31,7 +32,7 @@ public:
 	 * Fait apparaître un missile sur cette machine et le lance. Target peut être nullptr (tir tout droit).
 	 * Luck = tirage de sa touche (0 à 1), le même sur toutes les machines ; un missile explosif ne s'en sert pas.
 	 */
-	static void Spawn(APawn& Shooter, const FVector& Start, const FVector& Direction, const FIkkiMissileSettings& Settings, UIkkiTargetableComponent* Target, float Luck);
+	static void Spawn(APawn& Shooter, const FVector& Start, const FVector& Direction, const FIkkiMissileSettings& Settings, UIkkiTargetableComponent* Target, float Luck, const FIkkiShotSource& Source);
 
 	/** Vrai s'il explose à proximité : plus gros, traînée orange. */
 	bool IsExplosive() const { return Settings.BlastRadius > 0.f; }
@@ -54,6 +55,7 @@ private:
 	TObjectPtr<UStaticMeshComponent> Body;
 
 	FIkkiMissileSettings Settings;
+	FIkkiShotSource Source;
 	TWeakObjectPtr<UIkkiTargetableComponent> Target;
 	/** Missile explosif : ennemis dans le rayon dont il s'approche encore, avec la dernière distance ; et ceux qui l'ont esquivé. */
 	TMap<TWeakObjectPtr<const UIkkiTargetableComponent>, float> Approaching;

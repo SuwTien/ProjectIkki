@@ -7,17 +7,19 @@
 #include "Data/IkkiCannonSettings.h"
 #include "Data/IkkiFlightSettings.h"
 #include "Data/IkkiMissileSettings.h"
+#include "Data/IkkiRollSettings.h"
 #include "Data/IkkiShipSheet.h"
 #include "Data/IkkiStatDefinition.h"
 #include "Inventory/IkkiItemBonusMath.h"
 #include "Inventory/IkkiLoadout.h"
+#include "Skills/IkkiOwnedSkillSet.h"
 #include "IkkiLoadoutComponent.generated.h"
 
 /**
  * Équipement de l'avion : le joueur qui pilote envoie ses objets montés (inventaire) au serveur,
  * qui en déduit la classe (celle du vaisseau), vérifie le reste (IkkiLoadoutCheck) et recopie le résultat à tous.
  * Chaque machine applique alors les mêmes effets aux composants : fiche de l'avion et points du pilote
- * (UIkkiShipSheets), puis pièces montées (IkkiItemEffects).
+ * (UIkkiShipSheets), pièces montées (IkkiItemEffects), puis maîtrises du pilote (IkkiMasteryEffects).
  */
 UCLASS(ClassGroup = (Ikki), meta = (BlueprintSpawnableComponent))
 class PROJECTIKKI_API UIkkiLoadoutComponent : public UActorComponent
@@ -36,6 +38,15 @@ public:
 	/** Rang acheté de cette compétence (0 = pas achetée). */
 	int32 GetSkillRank(FName SkillId) const;
 
+	/** Compétence achetée, améliorée par les maîtrises du pilote, ou nullptr. Ne pas garder le pointeur. */
+	const FIkkiSkillDefinition* FindSkill(FName SkillId) const { return OwnedSkills.Find(SkillId); }
+
+	/** Pièce montée de ce type, ou nullptr. */
+	const FIkkiItemDefinition* FindEquipped(EIkkiItemType Type) const;
+
+	/** Pilote seulement : lit l'inventaire et la progression et les envoie au serveur. */
+	void SendLocalLoadout();
+
 	/** Fiche du vaisseau piloté. */
 	const FIkkiShipSheet& GetShipSheet() const;
 
@@ -50,9 +61,6 @@ protected:
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 
 private:
-	/** Pilote seulement : lit l'inventaire et l'envoie au serveur. */
-	void SendLocalLoadout();
-
 	UFUNCTION(Server, Reliable)
 	void ServerSetLoadout(const FIkkiLoadout& Requested);
 
@@ -68,12 +76,16 @@ private:
 	/** Préfixes, suffixes et enchantements des pièces montées, recalculés à chaque équipement reçu. */
 	FIkkiEquipmentBonuses Bonuses;
 
+	/** Refait en même temps. */
+	FIkkiOwnedSkillSet OwnedSkills;
+
 	// Valeurs de base, relevées au démarrage avant tout objet.
 	FIkkiFlightSettings BaseFlight;
 	FIkkiBoostSettings BaseBoost;
 	FIkkiCannonSettings BaseCannon;
 	FIkkiMissileSettings BaseMissile;
 	FIkkiAimSettings BaseAim;
+	FIkkiRollSettings BaseRoll;
 
 	FDelegateHandle ProgressionChangedHandle;
 	FDelegateHandle SkillsChangedHandle;

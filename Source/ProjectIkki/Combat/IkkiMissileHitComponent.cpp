@@ -3,6 +3,7 @@
 #include "Combat/IkkiHealthComponent.h"
 #include "Core/IkkiNetLibrary.h"
 #include "GameFramework/Pawn.h"
+#include "Mastery/IkkiMasteryXpComponent.h"
 
 UIkkiMissileHitComponent::UIkkiMissileHitComponent()
 {
@@ -10,7 +11,7 @@ UIkkiMissileHitComponent::UIkkiMissileHitComponent()
 	SetIsReplicatedByDefault(true);
 }
 
-void UIkkiMissileHitComponent::ApplyHit(AActor& Target, float Damage, AActor* Shooter)
+void UIkkiMissileHitComponent::ApplyHit(AActor& Target, float Damage, AActor* Shooter, const FIkkiShotSource& Source)
 {
 	if (Target.IsA<APawn>())
 	{
@@ -22,21 +23,24 @@ void UIkkiMissileHitComponent::ApplyHit(AActor& Target, float Damage, AActor* Sh
 		{
 			if (UIkkiMissileHitComponent* Reporter = Target.FindComponentByClass<UIkkiMissileHitComponent>())
 			{
-				Reporter->ServerReportHit(Shooter, Damage);
+				Reporter->ServerReportHit(Shooter, Damage, Source);
 			}
 			return;
 		}
 	}
+	Hurt(Target, Damage, Shooter, Source); // Sans effet sur un mob ailleurs que chez le serveur.
+}
+
+void UIkkiMissileHitComponent::Hurt(AActor& Target, float Damage, AActor* Shooter, const FIkkiShotSource& Source)
+{
 	if (UIkkiHealthComponent* Health = Target.FindComponentByClass<UIkkiHealthComponent>())
 	{
-		Health->ApplyDamage(Damage, Shooter); // Sans effet sur un mob ailleurs que chez le serveur.
+		UIkkiMasteryXpComponent::ReportMissileHit(Shooter, Target, Source);
+		Health->ApplyDamage(Damage, Shooter);
 	}
 }
 
-void UIkkiMissileHitComponent::ServerReportHit_Implementation(AActor* Shooter, float Damage)
+void UIkkiMissileHitComponent::ServerReportHit_Implementation(AActor* Shooter, float Damage, const FIkkiShotSource& Source)
 {
-	if (UIkkiHealthComponent* Health = GetOwner()->FindComponentByClass<UIkkiHealthComponent>())
-	{
-		Health->ApplyDamage(Damage, Shooter);
-	}
+	Hurt(*GetOwner(), Damage, Shooter, Source);
 }

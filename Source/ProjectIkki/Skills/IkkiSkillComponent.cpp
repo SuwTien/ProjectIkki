@@ -10,11 +10,11 @@
 #include "GameFramework/GameStateBase.h"
 #include "GameFramework/Pawn.h"
 #include "Inventory/IkkiLoadoutComponent.h"
+#include "Mastery/IkkiMasteryXpComponent.h"
 #include "Net/UnrealNetwork.h"
 #include "Progression/IkkiProgressionRules.h"
 #include "Skills/IkkiFluxComponent.h"
 #include "Skills/IkkiSkillBar.h"
-#include "Skills/IkkiSkillCatalog.h"
 
 namespace
 {
@@ -55,11 +55,8 @@ float UIkkiSkillComponent::GetNetTime() const
 
 const FIkkiSkillDefinition* UIkkiSkillComponent::FindOwnedSkill(FName SkillId) const
 {
-	const UIkkiSkillCatalog* Catalog = GetWorld()->GetGameInstance()->GetSubsystem<UIkkiSkillCatalog>();
 	const UIkkiLoadoutComponent* Loadout = GetOwner()->FindComponentByClass<UIkkiLoadoutComponent>();
-	const int32 Rank = Loadout ? Loadout->GetSkillRank(SkillId) : 0;
-	const FIkkiSkillDefinition* Skill = Catalog && Rank > 0 ? Catalog->FindRank(SkillId, Rank) : nullptr;
-	return Skill && Skill->FitsClass(Loadout->GetAircraftClasses()) ? Skill : nullptr;
+	return Loadout ? Loadout->FindSkill(SkillId) : nullptr;
 }
 
 const FIkkiSkillDefinition* UIkkiSkillComponent::FindReadySlotSkill(int32 Index) const
@@ -145,6 +142,10 @@ bool UIkkiSkillComponent::TryUseSkill(FName SkillId, AActor* Target)
 	{
 		LaunchOn(*Receiver, *Skill);
 	}
+	if (UIkkiMasteryXpComponent* Mastery = GetOwner()->FindComponentByClass<UIkkiMasteryXpComponent>())
+	{
+		Mastery->ReportSkillUse(*Skill);
+	}
 
 	const float Now = GetNetTime();
 	Cooldowns.RemoveAll([SkillId](const FIkkiSkillCooldown& Cooldown) { return Cooldown.SkillId == SkillId; });
@@ -162,12 +163,10 @@ void UIkkiSkillComponent::Apply(const FIkkiSkillDefinition& Skill, FName SourceI
 	if (Skill.Effect == EIkkiSkillEffect::Group)
 	{
 		// Chaque compétence du groupe, au rang acheté (pas achetée : sautée) ; pas de groupe dans un groupe.
-		const UIkkiSkillCatalog* Catalog = GetWorld()->GetGameInstance()->GetSubsystem<UIkkiSkillCatalog>();
 		const UIkkiLoadoutComponent* Loadout = Caster.FindComponentByClass<UIkkiLoadoutComponent>();
 		for (const FName& PartId : Skill.GroupParts)
 		{
-			const int32 PartRank = Loadout ? Loadout->GetSkillRank(PartId) : 0;
-			const FIkkiSkillDefinition* Part = Catalog && !bFromGroup && PartRank > 0 ? Catalog->FindRank(PartId, PartRank) : nullptr;
+			const FIkkiSkillDefinition* Part = Loadout && !bFromGroup ? Loadout->FindSkill(PartId) : nullptr;
 			if (Part && Part->Effect != EIkkiSkillEffect::Group)
 			{
 				FIkkiSkillDefinition Launched = *Part;
@@ -196,11 +195,12 @@ void UIkkiSkillComponent::Apply(const FIkkiSkillDefinition& Skill, FName SourceI
 	Buff.SkillId = Skill.Id;
 	Buff.SourceId = SourceId;
 	Buff.Effect = static_cast<uint8>(Skill.Effect);
-	Buff.Power = Skill.Power;
+	Buff.Power = Skill.GetPower();
+	Buff.MissileAttack = Skill.MissileAttack;
 	Buff.EndTime = GetNetTime() + Skill.Duration;
 	if (Skill.Effect == EIkkiSkillEffect::Shield && Health)
 	{
-		Health->SetSkillShield(Skill.Power);
+		Health->SetSkillShield(Skill.GetPower());
 	}
 	RefreshBuffs();
 }
@@ -269,6 +269,7 @@ FIkkiBuffStats UIkkiSkillComponent::ComputeStats() const
 		{
 			continue;
 		}
+		Stats.MissileAttack += Buff.MissileAttack;
 		switch (static_cast<EIkkiSkillEffect>(Buff.Effect))
 		{
 		case EIkkiSkillEffect::AttackBuff: Attack += Buff.Power; break;

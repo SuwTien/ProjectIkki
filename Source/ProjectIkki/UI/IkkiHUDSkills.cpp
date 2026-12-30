@@ -56,7 +56,8 @@ void AIkkiHUD::DrawSkillBar(const APawn& ViewedPawn)
 		const FVector2D Corner(Left + Index * (HudSkillSize + HudSkillGap), Top);
 		const FName SlotId = Bar->GetSlot(Loadout->GetAircraftClasses(), Index);
 		const int32 Rank = Loadout->GetSkillRank(SlotId);
-		const FIkkiSkillDefinition* Skill = Catalog->FindRank(SlotId, FMath::Max(1, Rank));
+		// Achetée : avec les maîtrises du pilote (son vrai coût en Flux). Sinon son premier rang, éteint.
+		const FIkkiSkillDefinition* Skill = Rank > 0 ? Skills->FindOwnedSkill(SlotId) : Catalog->FindRank(SlotId, 1);
 		if (!Skill)
 		{
 			Paint.Frame(Corner, HudSkillBox, IkkiUiStyle::Panel().CopyWithNewOpacity(0.4f), IkkiUiStyle::Line().CopyWithNewOpacity(0.25f));

@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Data/IkkiItemInstance.h"
+#include "Mastery/IkkiMasteryLevel.h"
 #include "IkkiLoadout.generated.h"
 
 class UGameInstance;
@@ -35,8 +36,14 @@ struct FIkkiLoadout
 	UPROPERTY()
 	TArray<int32> SkillRanks;
 
+	/** Maîtrises du pilote (niveaux gagnés à l'usage) ; absente = niveau 0. */
+	UPROPERTY()
+	TArray<FIkkiMasteryLevel> Masteries;
+
 	/** Vaisseau piloté (None = aucun). */
 	FName GetShipId() const;
+
+	int32 GetMasteryLevel(FName MasteryId) const;
 };
 
 namespace IkkiLoadoutCheck

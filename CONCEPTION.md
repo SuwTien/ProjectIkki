@@ -153,7 +153,8 @@ Ces règles remplacent celles de l'étape 23 plus bas quand elles se contredisen
 - **Les bonus s'additionnent, ils ne se multiplient jamais entre eux.** Le but du joueur : chercher des petits pourcents partout pour arriver à une grosse évasion, une grosse attaque ou une grosse défense.
 - **Quand on débloque les vaisseaux** (Ced, 27/12 22h56) : purs et hybrides alternent, du nouveau tous les 5 niveaux. Les 4 types aux niveaux 1, 10, 20, 30… ; les 6 hybrides (tous les mélanges de deux types) aux niveaux 5, 15, 25, 35… Cinq évolutions par vaisseau, c'était trop pauvre. Les derniers purs arrivent au niveau 90 et les derniers hybrides au niveau 95 (Ced, 23h17), rien au niveau 100 : 10 générations de purs (40) et 10 d'hybrides (60), soit 100 vaisseaux. Il faut toujours les crédits en plus ; le Chasseur de niveau 1 est offert. **Un seul modèle 3D par type** (Ced, 22h56), soit 10 en tout (4 purs, 6 hybrides) : une nouvelle génération garde la forme et change éventuellement de skin. Plus tard, éventuellement (Ced, 22h57) : 3 modèles par type (jusqu'au niveau 30, de 30 à 60, puis au-dessus).
 - Les chiffres sont des exemples à régler ; ce qui compte est que la mécanique soit là.
-- Suite prévue : combat (précision, plafonds), maîtrises qui montent à l'usage, pièces complètes (préfixe, suffixe, enchantements dont on choisit la stat ; raté = l'objet ne perd rien), avions de plus haut niveau et hybrides.
+- Maîtrises (étape 45, `Data/Maitrises.csv`) : 100 niveaux gagnés à l'usage, vite au début puis très long, gardés avec le pilote dans tous ses avions. Environ 10 % au niveau 100, en addition. Le joueur voit son niveau et sa barre, pas ce que ça rapporte. Équilibrage plus tard dans Excel.
+- Suite prévue : combat (précision, plafonds), pièces complètes (préfixe, suffixe, enchantements dont on choisit la stat ; raté = l'objet ne perd rien), avions de plus haut niveau et hybrides.
 
 ### Règles des niveaux (Ced, 22/12/2026, étape 23)
 

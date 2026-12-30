@@ -41,6 +41,8 @@ class UIkkiSkillComponent;
 class UIkkiXpReceiverComponent;
 class UIkkiFluxComponent;
 class UIkkiFormationFlightComponent;
+class UIkkiCombatStateComponent;
+class UIkkiMasteryXpComponent;
 
 /**
  * Avion du joueur. Il ne fait qu'assembler ses composants :
@@ -167,6 +169,14 @@ private:
 	/** Expérience des mobs abattus, vers la progression du joueur. */
 	UPROPERTY(VisibleAnywhere, Category = "Ikki")
 	TObjectPtr<UIkkiXpReceiverComponent> XpReceiver;
+
+	/** En combat ou non. */
+	UPROPERTY(VisibleAnywhere, Category = "Ikki")
+	TObjectPtr<UIkkiCombatStateComponent> CombatState;
+
+	/** XP des maîtrises (niveaux gagnés à l'usage). */
+	UPROPERTY(VisibleAnywhere, Category = "Ikki")
+	TObjectPtr<UIkkiMasteryXpComponent> MasteryXp;
 
 	/** Jauge de Flux, que les compétences consomment. */
 	UPROPERTY(VisibleAnywhere, Category = "Ikki")

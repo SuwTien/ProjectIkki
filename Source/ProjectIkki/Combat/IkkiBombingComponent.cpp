@@ -5,10 +5,8 @@
 #include "Combat/IkkiTurretComponent.h"
 #include "Core/IkkiNetLibrary.h"
 #include "Data/IkkiSkillDefinition.h"
-#include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
-#include "Skills/IkkiSkillCatalog.h"
 #include "Skills/IkkiSkillComponent.h"
 
 namespace
@@ -36,34 +34,36 @@ bool UIkkiBombingComponent::TryFire()
 		return false;
 	}
 	const FTransform Pose(UIkkiTurretComponent::GetWeaponRotation(*GetOwner()), GetOwner()->GetActorLocation());
-	SpawnSalvo(*Skill, Pose);
+	const FIkkiShotSource Source{ Skill->Id, NextSalvo++ };
+	SpawnSalvo(*Skill, Pose, Source);
 	if (GetOwner()->HasAuthority())
 	{
-		MulticastSalvo(Skill->Id, static_cast<uint8>(Skill->Rank), Pose.GetLocation(), Pose.Rotator());
+		MulticastSalvo(Source, Pose.GetLocation(), Pose.Rotator());
 	}
 	else
 	{
-		ServerSalvo(Pose.GetLocation(), Pose.Rotator());
+		ServerSalvo(Source.Salvo, Pose.GetLocation(), Pose.Rotator());
 	}
 	return true;
 }
 
-void UIkkiBombingComponent::ServerSalvo_Implementation(FVector_NetQuantize Location, FRotator Rotation)
+void UIkkiBombingComponent::ServerSalvo_Implementation(uint8 Salvo, FVector_NetQuantize Location, FRotator Rotation)
 {
 	const FIkkiSkillDefinition* Skill = FindActiveSkill();
 	if (Skill && IkkiNet::IsPlausibleShotOrigin(*GetOwner(), Location))
 	{
-		MulticastSalvo(Skill->Id, static_cast<uint8>(Skill->Rank), Location, Rotation);
+		MulticastSalvo({ Skill->Id, Salvo }, Location, Rotation);
 	}
 }
 
-void UIkkiBombingComponent::MulticastSalvo_Implementation(FName SkillId, uint8 Rank, FVector_NetQuantize Location, FRotator Rotation)
+void UIkkiBombingComponent::MulticastSalvo_Implementation(const FIkkiShotSource& Source, FVector_NetQuantize Location, FRotator Rotation)
 {
-	const UIkkiSkillCatalog* Catalog = GetWorld()->GetGameInstance()->GetSubsystem<UIkkiSkillCatalog>();
-	const FIkkiSkillDefinition* Skill = Catalog ? Catalog->FindRank(SkillId, Rank) : nullptr;
+	// Rang et maîtrises du tireur : connus de toutes les machines.
+	const UIkkiSkillComponent* Skills = GetOwner()->FindComponentByClass<UIkkiSkillComponent>();
+	const FIkkiSkillDefinition* Skill = Skills ? Skills->FindOwnedSkill(Source.SkillId) : nullptr;
 	if (Skill && !IkkiNet::IsLocallySimulated(GetOwner()))
 	{
-		SpawnSalvo(*Skill, FTransform(Rotation, Location)); // Le pilote a déjà la sienne.
+		SpawnSalvo(*Skill, FTransform(Rotation, Location), Source); // Le pilote a déjà la sienne.
 	}
 }
 
@@ -79,7 +79,7 @@ FQuat UIkkiBombingComponent::GetGroundAxes(const FTransform& Pose) const
 	return FRotator(-Settings.GroundAngle, Heading.Rotation().Yaw, 0.f).Quaternion();
 }
 
-void UIkkiBombingComponent::SpawnSalvo(const FIkkiSkillDefinition& Skill, const FTransform& Pose)
+void UIkkiBombingComponent::SpawnSalvo(const FIkkiSkillDefinition& Skill, const FTransform& Pose, const FIkkiShotSource& Source)
 {
 	APawn* Shooter = Cast<APawn>(GetOwner());
 	const UIkkiMissileLauncherComponent* Launcher = GetOwner()->FindComponentByClass<UIkkiMissileLauncherComponent>();
@@ -90,7 +90,8 @@ void UIkkiBombingComponent::SpawnSalvo(const FIkkiSkillDefinition& Skill, const 
 	const bool bGround = Skill.Effect == EIkkiSkillEffect::GroundBombs;
 	FIkkiMissileSettings Shot = Launcher->Settings;
 	// Tout s'additionne : attaque de l'avion, de l'arme et de la compétence.
-	Shot.Damage = UIkkiSkillComponent::GetBuffStats(Shooter).GetDamage(Shot.Damage, Shot.AttackBonus + Skill.Power);
+	const FIkkiBuffStats Stats = UIkkiSkillComponent::GetBuffStats(Shooter);
+	Shot.Damage = Stats.GetDamage(Shot.Damage, Shot.AttackBonus + Stats.MissileAttack + Skill.GetPower());
 	Shot.TurnRate = 0.f;
 	// Sans cible : pas de précision, une explosion touche tous ceux du rayon (sauf évasion ou tonneau).
 	Shot.HitChance = 100.f;
@@ -119,6 +120,6 @@ void UIkkiBombingComponent::SpawnSalvo(const FIkkiSkillDefinition& Skill, const 
 		const float Opening = ConeHalfAngle * (SideIndex % 2 == 0 ? 1.f : 0.5f);
 		const FRotator Spread(Opening * FMath::Sin(Around), Side * Opening * FMath::Cos(Around), 0.f);
 		const FVector Direction = Axes.RotateVector(Spread.Vector());
-		AIkkiMissile::Spawn(*Shooter, UIkkiMissileLauncherComponent::GetLaunchPoint(Pose, Side * PlaneSide * Settings.LaunchPointOffset), Direction, Shot, nullptr, 0.f); // Il explose : un tirage par cible, pas de chance commune.
+		AIkkiMissile::Spawn(*Shooter, UIkkiMissileLauncherComponent::GetLaunchPoint(Pose, Side * PlaneSide * Settings.LaunchPointOffset), Direction, Shot, nullptr, 0.f, Source); // Il explose : un tirage par cible, pas de chance commune.
 	}
 }

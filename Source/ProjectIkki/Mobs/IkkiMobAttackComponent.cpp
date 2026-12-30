@@ -1,5 +1,6 @@
 #include "Mobs/IkkiMobAttackComponent.h"
 
+#include "Combat/IkkiCombatStateComponent.h"
 #include "Combat/IkkiHealthComponent.h"
 #include "Combat/IkkiMobShot.h"
 #include "Combat/IkkiTargetableComponent.h"
@@ -107,6 +108,7 @@ void UIkkiMobAttackComponent::UpdateTarget()
 		// Vitesse de la cible estimée d'après ses positions (le serveur ne simule pas le vol des joueurs).
 		TargetVelocity = ((Target->GetActorLocation() - LastTargetLocation) / MobAttackThinkInterval).GetClampedToMaxSize(MobAttackMaxLeadSpeed);
 	}
+	UIkkiCombatStateComponent::Notify(Target);
 	LastTargetLocation = Target ? Target->GetActorLocation() : FVector::ZeroVector;
 }
 

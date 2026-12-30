@@ -222,7 +222,7 @@
 |---|---|
 | `UIkkiGameWindow` (`UI/`) | Fenêtre ouverte en jeu (avion, boutiques de la ville) : souris libre, l'avion va tout droit. |
 | `SIkkiPauseMenu` (`UI/`) | Page de la touche Échap, en ville et en vol : Reprendre, Retour à l'accueil, Quitter le jeu. S'ouvre dans `UIkkiGameWindow` ; le jeu continue derrière. |
-| `SIkkiAircraftWindow` (`UI/`) | Fenêtre de l'avion, la même en vol (contrôleur) et au hangar de la ville (`SIkkiShopWindow`) : onglets Vaisseaux, Mon avion (I), Compétences (K), Niveau et stats. La touche de l'onglet ouvert ferme, une autre change d'onglet. Se rétrécit sur un écran étroit. |
+| `SIkkiAircraftWindow` (`UI/`) | Fenêtre de l'avion, la même en vol (contrôleur) et au hangar de la ville (`SIkkiShopWindow`) : onglets Vaisseaux, Mon avion (I), Compétences (K), Niveau et stats, Maîtrises. La touche de l'onglet ouvert ferme, une autre change d'onglet. Se rétrécit sur un écran étroit. |
 | `SIkkiMyShipPage` | Onglet Mon avion : `SIkkiShipStage` au centre, quatre `SIkkiPartCard` autour, le sac (`SIkkiSlotGrid`, filtres Tout / Pièces / Matériaux) et `SIkkiStatBreakdownView` à droite. Souris sur une pièce du sac = stats si on la montait. |
 | `SIkkiShipStage` | L'avion en grand (`IkkiIconLibrary::FindLargeBrush`, `Data/Icones/grands`), son nom, le niveau du pilote, et les traits vers les pièces (dessinés dans `OnPaint`). |
 | `SIkkiItemPortrait` | Un avion ou un objet en grand sur son socle lumineux ; sert à `SIkkiShipStage` et à `SIkkiItemBrowser`. |
@@ -252,6 +252,19 @@
 | `SIkkiSkillsPage`, `SIkkiSkillSlot` | Onglet Compétences : compétences de la classe + barre ; glisser sur la barre, clic droit pour retirer. |
 | `SIkkiStatsPage` | Onglet Niveau et stats : stats de l'avion en direct (`IkkiAircraftStats`) + `SIkkiStatPoints`. |
 | `AIkkiHUD::DrawSkillBar` (`UI/IkkiHUDSkills.cpp`) | Barre en bas de l'écran : icône, touche, recharge, buff en cours. |
+
+### Mastery/ (étape 45 : maîtrises, les niveaux gagnés à l'usage)
+| Classe | Rôle |
+|---|---|
+| `FIkkiMasteryDefinition`, `UIkkiMasteryCatalog` | Une ligne de `Data/Maitrises.csv` (ce qui fait monter, XP par unité, bonus au niveau maximum) ; sous-système qui le lit, avec `Data/NiveauxMaitrise.csv` (Niveau;XP pour passer au suivant ; niveau max = dernière ligne avec XP + 1). |
+| `UIkkiMasteries` (+ `UIkkiMasterySave`) | Sous-système, gardé sur le PC par personnage : niveau et XP de chaque maîtrise. Rien à voir avec le rang acheté (`UIkkiSkillOwnership`). |
+| `UIkkiMasteryXpComponent` | Sur l'avion : **seul endroit** qui donne l'XP. Serveur : tirs qui touchent, compétences, soins, bouclier (`Report…`). Pilote : boost, tonneaux, marche arrière. Remise groupée, une fois par seconde ; un niveau gagné renvoie l'équipement au serveur. |
+| `IkkiMasteryEffects` | **Seul endroit** qui applique les bonus : compétences, boost, tonneau, attaque des armes. |
+| `UIkkiCombatStateComponent` (`Combat/`) | En combat : visé, touché, ou a touché un ennemi il y a moins de 10 s. |
+| `FIkkiShotSource` (`Combat/`) | D'où vient un missile (tir normal ou salve de bombardement numérotée), porté jusqu'à la touche. |
+| `FIkkiOwnedSkillSet` (`Skills/`) | Compétences achetées de l'avion, déjà améliorées par les maîtrises (`UIkkiLoadoutComponent::FindSkill`) : tout le jeu en vol lit celles-là, pas le catalogue. |
+| `SIkkiMasteriesPage` (`UI/Skills/`) | Onglet Maîtrises : niveau, barre, ce qui fait monter. |
+- Les niveaux partent au serveur avec l'équipement (`FIkkiLoadout::Masteries`, bornés par `IkkiLoadoutCheck`) puis à tous. `ApplyLoadout` est dans `IkkiLoadoutComponentEffects.cpp`.
 
 ### Progression/ (étape 23 : niveaux et points)
 | Classe | Rôle |

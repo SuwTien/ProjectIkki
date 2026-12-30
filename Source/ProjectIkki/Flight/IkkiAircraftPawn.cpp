@@ -3,6 +3,7 @@
 #include "Camera/CameraComponent.h"
 #include "Combat/IkkiAimComponent.h"
 #include "Combat/IkkiCannonComponent.h"
+#include "Combat/IkkiCombatStateComponent.h"
 #include "Combat/IkkiCrashDamageComponent.h"
 #include "Combat/IkkiHealthComponent.h"
 #include "Combat/IkkiTargetableComponent.h"
@@ -33,6 +34,7 @@
 #include "Inventory/IkkiLootReceiverComponent.h"
 #include "Combat/IkkiMobShotReceiverComponent.h"
 #include "Combat/IkkiMissileHitComponent.h"
+#include "Mastery/IkkiMasteryXpComponent.h"
 #include "Network/IkkiNetSyncComponent.h"
 #include "Progression/IkkiXpReceiverComponent.h"
 #include "Skills/IkkiFluxComponent.h"
@@ -122,6 +124,10 @@ AIkkiAircraftPawn::AIkkiAircraftPawn()
 
 	// Expérience des mobs abattus.
 	XpReceiver = CreateDefaultSubobject<UIkkiXpReceiverComponent>(TEXT("XpReceiver"));
+
+	// Niveaux gagnés à l'usage.
+	CombatState = CreateDefaultSubobject<UIkkiCombatStateComponent>(TEXT("CombatState"));
+	MasteryXp = CreateDefaultSubobject<UIkkiMasteryXpComponent>(TEXT("MasteryXp"));
 
 	// Flux : la jauge des compétences.
 	FluxGauge = CreateDefaultSubobject<UIkkiFluxComponent>(TEXT("FluxGauge"));
