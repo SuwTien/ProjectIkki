@@ -88,6 +88,8 @@ private:
 	float DrawFormationCard(const AIkkiPlayerState& Member, bool bLeader, float Top);
 	/** Barre de compétences en bas de l'écran : touches, recharges, buffs en cours. */
 	void DrawSkillBar(const APawn& ViewedPawn);
+	/** À gauche de la barre : buffs en cours qui n'y sont pas (reçus d'un autre joueur), avec leur temps restant. */
+	void DrawOtherBuffs(const APawn& ViewedPawn);
 
 	void DrawCircle(const FVector2D& Center, float Radius, const FLinearColor& Color, int32 Segments = 64);
 	void DrawCross(const FVector2D& Center, float Size, const FLinearColor& Color);

@@ -62,6 +62,7 @@ void AIkkiHUD::DrawHUD()
 	DrawHitFeedback(); // Sous les panneaux, qui restent lisibles.
 	DrawFlightPanels(*ViewedPawn, *Flight);
 	DrawSkillBar(*ViewedPawn);
+	DrawOtherBuffs(*ViewedPawn);
 	DrawFlightMessages(*ViewedPawn);
 	if (const UIkkiSkillTargetingComponent* Targeting = GetActiveTargeting())
 	{

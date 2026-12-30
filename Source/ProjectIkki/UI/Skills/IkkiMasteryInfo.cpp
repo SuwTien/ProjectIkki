@@ -18,6 +18,10 @@ namespace
 	{
 		const UIkkiSkillCatalog* Skills = GameInstance.GetSubsystem<UIkkiSkillCatalog>();
 		const FIkkiSkillDefinition* Skill = Skills && !Mastery.SkillIds.IsEmpty() ? Skills->FindRank(Mastery.SkillIds[0], 1) : nullptr;
+		if (Skill && Skill->Effect == EIkkiSkillEffect::AttackBuff && Mastery.SkillIds.Num() > 1)
+		{
+			return TEXT("Puissance des buffs"); // Partagée par plusieurs buffs différents.
+		}
 		switch (Skill ? Skill->Effect : EIkkiSkillEffect::None)
 		{
 		case EIkkiSkillEffect::DefenseBuff: return TEXT("D\u00E9fense");

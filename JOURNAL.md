@@ -967,3 +967,10 @@
 - Demandé par Ced (12h07), chiffres de départ de Claude acceptés (12h14) : les 100 vaisseaux (purs jusqu'au niveau 90, hybrides jusqu'au 95) et les canons, missiles, moteurs et radars jusqu'au niveau 100. Rien n'a changé pour les objets des niveaux 1, 5 et 10.
 - Un point de pilote en défense ou en évasion donne 0,1 % au lieu de 0,2 (`Stats.csv`), pour rester vers 80 tout compris : au niveau 90, buffs d'équipe comptés et sans le dôme, évasion du Chasseur 81, défense du Support 82, du Tank 86.
 - Les courbes se règlent dans le classeur `tableaux-niveau-100.xlsx` du dossier partagé. Prix provisoires, jusqu'à 367 000 crédits : les gains des mobs ne suivent pas encore.
+
+## Étape 47a : les trois buffs d'équipe du Support (30/12/2026, à tester par Ced)
+- Demandé par Ced (30/12) : coder les neuf compétences qui restent, en commençant par celles-ci.
+- Attaque, Défense et Évasion d'équipe sont en vente. Leur touche les lance tout de suite sur soi et toute la formation, où qu'elle soit sur la map ; seul, sur soi. Puissances du tableau inchangées.
+- Ils s'ajoutent aux buffs personnels, dans le plafond de `Stats.csv`. Le même buff relancé repart pour 30 s, il ne se cumule pas. Ils comptent dans la fiche au survol et dans « Mon avion ».
+- HUD : les buffs reçus d'un autre joueur sont montrés à gauche de la barre, avec leur temps restant.
+- Nouvelle maîtrise « Buffs d'équipe » : monte à chaque lancement en combat, +10 % de puissance au niveau 100 (chiffres de Claude).

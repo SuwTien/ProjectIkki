@@ -24,6 +24,15 @@ namespace
 	constexpr float HudSkillGap = 7.f;
 	const FVector2D HudSkillBox(HudSkillSize, HudSkillSize);
 
+	/** Buffs reçus : des cases plus petites. */
+	constexpr float HudOtherBuffSize = 36.f;
+
+	/** Bord gauche de la barre, centrée en bas. */
+	float GetSkillBarLeft(const FIkkiHudPaint& Paint)
+	{
+		return (Paint.GetScreenWidth() - UIkkiSkillBar::SlotCount * HudSkillSize - (UIkkiSkillBar::SlotCount - 1) * HudSkillGap) * 0.5f;
+	}
+
 	/** Texte centré dans une case. */
 	void DrawInSkillBox(const FIkkiHudPaint& Paint, const FVector2D& Corner, const FString& Text, float Size, const FLinearColor& Color)
 	{
@@ -45,8 +54,7 @@ void AIkkiHUD::DrawSkillBar(const APawn& ViewedPawn)
 	}
 
 	const FIkkiHudPaint Paint(*Canvas);
-	const float Width = UIkkiSkillBar::SlotCount * HudSkillSize + (UIkkiSkillBar::SlotCount - 1) * HudSkillGap;
-	const float Left = (Paint.GetScreenWidth() - Width) * 0.5f;
+	const float Left = GetSkillBarLeft(Paint);
 	const float Top = FIkkiHudPaint::ScreenHeight - FIkkiHudPaint::ScreenMargin - HudSkillSize;
 	const FSlateFontInfo TinyFont = FIkkiHudPaint::Resize(IkkiUiStyle::SmallFont(), 9.f);
 
@@ -111,5 +119,43 @@ void AIkkiHUD::DrawSkillBar(const APawn& ViewedPawn)
 			}
 		}
 		Paint.Text(SIkkiSkillSlot::GetKeyText(Index).ToString(), Corner + FVector2D(6.f, 2.f), TinyFont, IkkiUiStyle::Accent());
+	}
+}
+
+void AIkkiHUD::DrawOtherBuffs(const APawn& ViewedPawn)
+{
+	const UIkkiLoadoutComponent* Loadout = ViewedPawn.FindComponentByClass<UIkkiLoadoutComponent>();
+	const UIkkiSkillComponent* Skills = ViewedPawn.FindComponentByClass<UIkkiSkillComponent>();
+	UGameInstance* Instance = PlayerOwner ? PlayerOwner->GetGameInstance() : nullptr;
+	UIkkiSkillBar* Bar = Instance ? Instance->GetSubsystem<UIkkiSkillBar>() : nullptr;
+	const UIkkiSkillCatalog* Catalog = Instance ? Instance->GetSubsystem<UIkkiSkillCatalog>() : nullptr;
+	if (!Loadout || !Skills || !Bar || !Catalog || Loadout->GetAircraftClasses().IsEmpty())
+	{
+		return;
+	}
+	TArray<FName> BarIds;
+	for (int32 Index = 0; Index < UIkkiSkillBar::SlotCount; ++Index)
+	{
+		BarIds.Add(Bar->GetSlot(Loadout->GetAircraftClasses(), Index));
+	}
+
+	const FIkkiHudPaint Paint(*Canvas);
+	const FSlateFontInfo TinyFont = FIkkiHudPaint::Resize(IkkiUiStyle::SmallFont(), 9.f);
+	const FVector2D Box(HudOtherBuffSize, HudOtherBuffSize);
+	FVector2D Corner(GetSkillBarLeft(Paint) - HudSkillGap * 2.f - HudOtherBuffSize, FIkkiHudPaint::ScreenHeight - FIkkiHudPaint::ScreenMargin - HudOtherBuffSize);
+	for (const FIkkiActiveBuff& Buff : Skills->GetRunningBuffs())
+	{
+		const FIkkiSkillDefinition* Skill = BarIds.Contains(Buff.SkillId) || BarIds.Contains(Buff.SourceId) ? nullptr : Catalog->FindRank(Buff.SkillId, 1);
+		if (!Skill || Skill->IsToggle())
+		{
+			continue;
+		}
+		Paint.Frame(Corner, Box, (Skill->Color * 0.18f).CopyWithNewOpacity(0.85f), FLinearColor::White);
+		if (UTexture2D* Image = IkkiIconLibrary::FindTexture(Skill->Icon))
+		{
+			Paint.Image(Image, Corner + FVector2D(6.f, 6.f), Box - FVector2D(12.f, 12.f), Skill->Color);
+		}
+		Paint.Text(FString::Printf(TEXT("%d s"), FMath::CeilToInt(Buff.EndTime - Skills->GetNetTime())), Corner + FVector2D(HudOtherBuffSize * 0.5f, -14.f), TinyFont, FLinearColor::White, 0.5f);
+		Corner.X -= HudOtherBuffSize + HudSkillGap;
 	}
 }
