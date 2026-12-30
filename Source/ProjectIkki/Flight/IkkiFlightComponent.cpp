@@ -267,8 +267,8 @@ FVector2D UIkkiFlightComponent::GetEffectiveSteer() const
 void UIkkiFlightComponent::UpdateSpeed(float DeltaTime)
 {
 	const float Target = GetTargetSpeed();
-	// Au ras du sol, la vitesse possible est plus haute (pas en marche arrière : le bonus la freine, comme avant).
-	const float SkimBonus = GroundSkim.IsValid() ? GroundSkim->GetSpeedBonus() : 0.f;
+	// Au ras du sol, la vitesse possible est plus haute (pas en marche arrière : le bonus la freinerait).
+	const float SkimBonus = GroundSkim.IsValid() && !WantsReverse() ? GroundSkim->GetSpeedBonus() : 0.f;
 	const float Step = GetAcceleration();
 	Speed = FMath::FInterpConstantTo(Speed, Target + SkimBonus, DeltaTime, Step);
 	SpeedWithoutSkim = FMath::FInterpConstantTo(SpeedWithoutSkim, Target, DeltaTime, Step);
