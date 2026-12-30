@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
 #include "Data/IkkiSkillDefinition.h"
+#include "Data/IkkiStatDefinition.h"
 #include "IkkiSkillComponent.generated.h"
 
 /** Ce que les points placés et les buffs en cours changent sur l'avion. Sans rien (ou sans ce composant, un mob) : neutre. */
@@ -113,6 +114,12 @@ public:
 
 	/** Effets des buffs en cours sur cet acteur (valeurs neutres s'il n'a pas de compétences). */
 	static FIkkiBuffStats GetBuffStats(const AActor* Actor);
+
+	/** Buffs pas encore finis, pour les fenêtres. */
+	TArray<FIkkiActiveBuff> GetRunningBuffs() const;
+
+	/** Seul endroit qui dit ce qu'un buff ajoute à une stat, en %. */
+	static float GetBuffBonus(EIkkiSkillEffect Effect, float Power, float Precision, EIkkiStat Stat);
 
 	/** Recharge restante d'une compétence, en s, et sa durée totale (HUD). */
 	float GetCooldownLeft(FName SkillId, float& OutDuration) const;

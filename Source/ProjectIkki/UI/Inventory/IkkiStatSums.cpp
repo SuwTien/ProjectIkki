@@ -3,11 +3,15 @@
 #include "Core/IkkiLevelText.h"
 #include "Core/IkkiNumberText.h"
 #include "Engine/GameInstance.h"
+#include "GameFramework/Pawn.h"
+#include "GameFramework/PlayerController.h"
 #include "Inventory/IkkiInventory.h"
 #include "Inventory/IkkiItemCatalog.h"
 #include "Inventory/IkkiShipSheets.h"
 #include "Mastery/IkkiMasteryEffects.h"
 #include "Progression/IkkiProgressionRules.h"
+#include "Skills/IkkiSkillCatalog.h"
+#include "Skills/IkkiSkillComponent.h"
 #include "UI/Inventory/IkkiStatReals.h"
 #include "UI/Inventory/IkkiStatSumInput.h"
 #include "UI/Kit/IkkiInfoCard.h"
@@ -23,18 +27,6 @@ namespace
 			Line.ValueColor = Color;
 		}
 		return Value;
-	}
-
-	/** Ce qu'une compétence ajoute à cette stat tant qu'elle dure (même partage que UIkkiSkillComponent::ComputeStats). */
-	float GetStatSumBuff(const FIkkiSkillDefinition& Skill, EIkkiStat Stat)
-	{
-		switch (Skill.Effect)
-		{
-		case EIkkiSkillEffect::AttackBuff: return Stat == EIkkiStat::Attack ? Skill.GetPower() : Stat == EIkkiStat::Precision ? Skill.Precision : 0.f;
-		case EIkkiSkillEffect::DefenseBuff: return Stat == EIkkiStat::Defense ? Skill.GetPower() : 0.f;
-		case EIkkiSkillEffect::EvasionBuff: return Stat == EIkkiStat::Evasion ? Skill.GetPower() : 0.f;
-		default: return 0.f;
-		}
 	}
 
 	/** L'addition d'une stat. Même calcul qu'en vol : UIkkiLoadoutComponent::ApplyLoadout et UIkkiSkillComponent::ComputeStats. */
@@ -73,6 +65,14 @@ namespace
 				IkkiMasteryEffects::GetWeaponAttack(Input.GameInstance, Input.Loadout, &Input.Item), IkkiUiStyle::Pilot());
 		}
 
+		// Buffs en cours : comptés dans le total, et leur ligne reste jusqu'à leur fin.
+		const UIkkiSkillCatalog* SkillCatalog = Input.GameInstance.GetSubsystem<UIkkiSkillCatalog>();
+		for (const FIkkiActiveBuff& Buff : Input.Buffs)
+		{
+			const FIkkiSkillDefinition* Skill = SkillCatalog->Find(Buff.SkillId);
+			Aircraft += AddStatSumSource(Sources, FString::Printf(TEXT("Buff %s, en cours"), Skill ? *Skill->Name : TEXT("")), Input.GetBuff(Buff, Stat), IkkiUiStyle::Pilot());
+		}
+
 		// La précision n'a pas de plafond en vol : au-dessus de 100 %, elle fait toucher plus loin.
 		const bool bLimited = Stat != EIkkiStat::Precision;
 		auto MakeTotal = [&](const FString& TotalName, float AircraftValue)
@@ -96,21 +96,22 @@ namespace
 		Lines.Append(Sources);
 		AddExcess(Lines, Aircraft);
 
-		// Les buffs que le pilote a achetés, tous lancés en même temps.
+		// Les buffs achetés qu'il n'a pas encore lancés, tous en même temps.
 		TArray<FIkkiInfoLine> BuffLines;
 		float Buffed = Aircraft;
 		for (const FName SkillId : Input.Loadout.SkillIds)
 		{
 			const FIkkiSkillDefinition* Skill = Input.Skills.Find(SkillId);
-			if (Skill && !Skill->bSoon)
+			const bool bRunning = Input.Buffs.ContainsByPredicate([SkillId](const FIkkiActiveBuff& Buff) { return Buff.SkillId == SkillId; });
+			if (Skill && !Skill->bSoon && !Skill->IsToggle() && Skill->Duration > 0.f && !bRunning)
 			{
 				Buffed += AddStatSumSource(BuffLines, FString::Printf(TEXT("Buff %s, %s s"), *Skill->Name, *IkkiNumberText::Make(Skill->Duration)),
-					GetStatSumBuff(*Skill, Stat), IkkiUiStyle::Pilot());
+					UIkkiSkillComponent::GetBuffBonus(Skill->Effect, Skill->GetPower(), Skill->Precision, Stat), IkkiUiStyle::Pilot());
 			}
 		}
 		if (!BuffLines.IsEmpty())
 		{
-			Lines.Add(MakeTotal(TEXT("Avec tes buffs"), Buffed));
+			Lines.Add(MakeTotal(Input.Buffs.IsEmpty() ? TEXT("Avec tes buffs") : TEXT("Avec tes autres buffs"), Buffed));
 			Lines.Append(BuffLines);
 			AddExcess(Lines, Buffed);
 		}
@@ -139,6 +140,18 @@ void IkkiStatSums::Add(FIkkiInfoCard& Info, const UIkkiInventory& Inventory, con
 	Input.Skills.Rebuild(GameInstance, Input.Loadout);
 	Input.Equipment = IkkiItemBonusMath::SumEquipment(GameInstance, Equipped);
 	Input.Own = IkkiItemBonusMath::Split(GameInstance, Item, Bonuses);
+
+	// Buffs en cours sur l'avion qu'on pilote (en ville, à pied, il n'y en a pas). La clé refait la fiche ouverte quand ils changent.
+	const APlayerController* Controller = GameInstance.GetFirstLocalPlayerController();
+	const APawn* Pawn = Controller ? Controller->GetPawn() : nullptr;
+	if (const UIkkiSkillComponent* Skills = Pawn ? Pawn->FindComponentByClass<UIkkiSkillComponent>() : nullptr)
+	{
+		Input.Buffs = Skills->GetRunningBuffs();
+		for (const FIkkiActiveBuff& Buff : Input.Buffs)
+		{
+			Info.Key += FString::Printf(TEXT("|%s %.1f"), *Buff.SkillId.ToString(), Buff.Power);
+		}
+	}
 
 	IkkiStatReals::Fill(Info, Input);
 	if (bWeapon)

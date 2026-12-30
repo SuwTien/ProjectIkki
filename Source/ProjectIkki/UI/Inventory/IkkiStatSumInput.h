@@ -6,6 +6,7 @@
 #include "Inventory/IkkiItemBonusMath.h"
 #include "Inventory/IkkiLoadout.h"
 #include "Skills/IkkiOwnedSkillSet.h"
+#include "Skills/IkkiSkillComponent.h"
 
 class UGameInstance;
 
@@ -20,6 +21,15 @@ struct FIkkiStatSumInput
 	/** Bonus de toutes les pièces, et ceux de cette pièce part par part. */
 	FIkkiEquipmentBonuses Equipment;
 	FIkkiBonusParts Own;
+	/** Buffs en cours sur l'avion du pilote, les siens ou ceux d'un autre joueur. */
+	TArray<FIkkiActiveBuff> Buffs;
+
+	/** Ce que ce buff ajoute à cette stat, pour cette pièce. */
+	float GetBuff(const FIkkiActiveBuff& Buff, EIkkiStat Stat) const
+	{
+		const bool bMissile = Stat == EIkkiStat::Attack && Item.Type == EIkkiItemType::Missile;
+		return UIkkiSkillComponent::GetBuffBonus(static_cast<EIkkiSkillEffect>(Buff.Effect), Buff.Power, Buff.Precision, Stat) + (bMissile ? Buff.MissileAttack : 0.f);
+	}
 
 	bool IsWeapon() const { return Item.Type != EIkkiItemType::Ship; }
 };

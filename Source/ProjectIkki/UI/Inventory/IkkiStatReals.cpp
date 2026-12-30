@@ -14,12 +14,17 @@
 
 namespace
 {
-	/** Avion, points du pilote et bonus des pièces qui vont à l'avion, comme UIkkiLoadoutComponent::GetStatValue. */
+	/** Avion, points du pilote, bonus des pièces qui vont à l'avion et buffs en cours, comme UIkkiSkillComponent::ComputeStats. */
 	float GetStatSumAircraft(const FIkkiStatSumInput& Input, EIkkiStat Stat)
 	{
 		const int32 Index = static_cast<int32>(Stat);
 		const int32 Points = Input.Loadout.StatPoints.IsValidIndex(Index) ? Input.Loadout.StatPoints[Index] : 0;
-		return Input.GameInstance.GetSubsystem<UIkkiShipSheets>()->GetStatValue(Input.Loadout.GetShipId(), Stat, Points) + Input.Equipment.Aircraft.Get(Stat);
+		float Total = Input.GameInstance.GetSubsystem<UIkkiShipSheets>()->GetStatValue(Input.Loadout.GetShipId(), Stat, Points) + Input.Equipment.Aircraft.Get(Stat);
+		for (const FIkkiActiveBuff& Buff : Input.Buffs)
+		{
+			Total += Input.GetBuff(Buff, Stat);
+		}
+		return Total;
 	}
 
 	/** Écrit « (138) (+15 %) » à côté de cette ligne ; rien si le bonus est nul. */

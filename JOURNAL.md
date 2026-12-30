@@ -931,5 +931,7 @@
 - Demandé par Ced (10h58) : le niveau d'enchantement juste après le nom, partout : « Missile standard +3 redoutable du Faucon ».
 - Pas encore : les buffs d'équipe du Support (pas codés en vol) ; moteur et radar n'ont pas la colonne d'additions.
 - Demandé par Ced (11h01), pour que ce soit bien parlant : à côté des dégâts de base, les dégâts réels en vert entre parenthèses, puis le bonus total : « 120 (138) (+15 %) ». Les mêmes points ne donnent pas la même chose en Support et en Chasseur.
-- Fait sur chaque ligne qui peut changer (Ced, 11h02) : armes, vaisseau, moteur (vitesses, angles, boost) et radar ; rien à côté d'une stat sans bonus ; en rouge si l'avion y perd. Sans les buffs, qui ont leur total à droite.
+- Fait sur chaque ligne qui peut changer (Ced, 11h02) : armes, vaisseau, moteur (vitesses, angles, boost) et radar ; rien à côté d'une stat sans bonus ; en rouge si l'avion y perd.
 - Signalé par Ced (11h02) : pas de fiche au survol dans la boutique des moteurs. Elle manquait dans toutes les boutiques à liste, à l'atelier et chez l'enchanteur ; ajoutée dans leur liste commune (`SIkkiItemBrowser`). Le hangar garde sa comparaison au survol, la boutique des compétences n'a pas de fiche.
+- Ced (11h10) : « pas mal », un peu large mais ça passe ; police et taille gardées. Il veut garder cette fiche et seulement retoucher ce qui y est écrit.
+- Ced (11h13), posé sur un pad : lancer son buff d'attaque ou de défense ne changeait rien. Fait : les buffs en cours, les siens ou ceux d'un autre joueur, comptent dans les valeurs réelles et les totaux, avec leur ligne « en cours » ; la fiche ouverte se met à jour quand un buff démarre ou finit.

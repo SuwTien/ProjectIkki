@@ -256,6 +256,24 @@ void UIkkiSkillComponent::RefreshBuffs()
 	}
 }
 
+TArray<FIkkiActiveBuff> UIkkiSkillComponent::GetRunningBuffs() const
+{
+	const float Now = GetNetTime();
+	return ActiveBuffs.FilterByPredicate([Now](const FIkkiActiveBuff& Buff) { return Buff.EndTime > Now; });
+}
+
+float UIkkiSkillComponent::GetBuffBonus(EIkkiSkillEffect Effect, float Power, float Precision, EIkkiStat Stat)
+{
+	switch (Stat)
+	{
+	case EIkkiStat::Attack: return Effect == EIkkiSkillEffect::AttackBuff ? Power : 0.f;
+	case EIkkiStat::Defense: return Effect == EIkkiSkillEffect::DefenseBuff ? Power : 0.f;
+	case EIkkiStat::Evasion: return Effect == EIkkiSkillEffect::EvasionBuff ? Power : 0.f;
+	case EIkkiStat::Precision: return Precision;
+	default: return 0.f;
+	}
+}
+
 FIkkiBuffStats UIkkiSkillComponent::ComputeStats() const
 {
 	FIkkiBuffStats Stats;
@@ -272,15 +290,15 @@ FIkkiBuffStats UIkkiSkillComponent::ComputeStats() const
 			continue;
 		}
 		Stats.MissileAttack += Buff.MissileAttack;
-		Stats.Precision += Buff.Precision;
 		Stats.Pierce += Buff.Pierce;
-		switch (static_cast<EIkkiSkillEffect>(Buff.Effect))
+		const EIkkiSkillEffect Effect = static_cast<EIkkiSkillEffect>(Buff.Effect);
+		Stats.Precision += GetBuffBonus(Effect, Buff.Power, Buff.Precision, EIkkiStat::Precision);
+		Attack += GetBuffBonus(Effect, Buff.Power, Buff.Precision, EIkkiStat::Attack);
+		Defense += GetBuffBonus(Effect, Buff.Power, Buff.Precision, EIkkiStat::Defense);
+		Evasion += GetBuffBonus(Effect, Buff.Power, Buff.Precision, EIkkiStat::Evasion);
+		if (Effect == EIkkiSkillEffect::MultiMissile)
 		{
-		case EIkkiSkillEffect::AttackBuff: Attack += Buff.Power; break;
-		case EIkkiSkillEffect::DefenseBuff: Defense += Buff.Power; break;
-		case EIkkiSkillEffect::EvasionBuff: Evasion += Buff.Power; break;
-		case EIkkiSkillEffect::MultiMissile: Stats.MissilesPerShot = FMath::Max(Stats.MissilesPerShot, FMath::RoundToInt(Buff.Power)); break;
-		default: break;
+			Stats.MissilesPerShot = FMath::Max(Stats.MissilesPerShot, FMath::RoundToInt(Buff.Power));
 		}
 	}
 	// Plafonds de Data/Stats.csv, sur le total : jamais invincible ni intouchable.
