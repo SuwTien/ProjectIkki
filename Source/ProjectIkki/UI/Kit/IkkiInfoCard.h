@@ -12,6 +12,9 @@ struct FIkkiInfoLine
 	FLinearColor ExtraColor = IkkiUiStyle::TextDim();
 	/** Bonus de l'exemplaire, en vert juste après la valeur (« 150 +2 % »). Pas dans un tableau. */
 	FString Bonus;
+	FLinearColor ValueColor = IkkiUiStyle::Text();
+	/** Un total : nom et valeur en couleur d'accent. */
+	bool bTotal = false;
 };
 
 /** Une phrase en bas de la fiche (avertissement, geste possible). */
@@ -46,6 +49,9 @@ struct FIkkiInfoCard
 	TArray<FIkkiInfoRow> TableRows;
 
 	TArray<FIkkiInfoLine> Lines;
+	/** Colonne de droite facultative : son titre, puis une addition par stat (total, puis d'où viennent les points). */
+	FString SumsTitle;
+	TArray<TArray<FIkkiInfoLine>> Sums;
 	FString Description;
 	TArray<FIkkiInfoNote> Notes;
 };

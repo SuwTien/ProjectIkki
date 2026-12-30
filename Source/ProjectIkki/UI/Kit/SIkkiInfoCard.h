@@ -4,7 +4,7 @@
 #include "UI/Kit/IkkiInfoCard.h"
 #include "Widgets/SCompoundWidget.h"
 
-/** La fiche du jeu au survol, à la charte : icône et nom, lignes chiffrées, description, notes. Largeur fixe, hauteur selon le contenu. */
+/** La fiche du jeu au survol, à la charte : icône et nom, lignes chiffrées, description, notes ; à droite, les additions s'il y en a. Largeur fixe, hauteur selon le contenu. */
 class PROJECTIKKI_API SIkkiInfoCard : public SCompoundWidget
 {
 public:
@@ -19,5 +19,6 @@ public:
 
 private:
 	static TSharedRef<SWidget> MakeTable(const FIkkiInfoCard& Info);
+	static TSharedRef<SWidget> MakeSums(const FIkkiInfoCard& Info);
 	static TSharedRef<SWidget> MakeHeader(const FIkkiInfoCard& Info);
 };

@@ -46,16 +46,29 @@ namespace
 	}
 }
 
-FIkkiBonusTotals IkkiItemBonusMath::Sum(const UGameInstance& GameInstance, const FIkkiItemDefinition& Item, const FIkkiItemBonuses& Bonuses)
+FIkkiBonusParts IkkiItemBonusMath::Split(const UGameInstance& GameInstance, const FIkkiItemDefinition& Item, const FIkkiItemBonuses& Bonuses)
 {
-	FIkkiBonusTotals Totals = SumEnchants(GameInstance, Item, Bonuses);
-	ForEachAffix(GameInstance, Item, Bonuses, [&Totals, &Item](const FIkkiAffix& Affix, uint8 Roll)
+	FIkkiBonusParts Parts;
+	Parts.Enchants = SumEnchants(GameInstance, Item, Bonuses);
+	ForEachAffix(GameInstance, Item, Bonuses, [&Parts, &Item](const FIkkiAffix& Affix, uint8 Roll)
 	{
+		(Affix.bPrefix ? Parts.PrefixName : Parts.SuffixName) = Affix.Name;
 		for (const FIkkiAffixGain& Gain : Affix.Gains)
 		{
-			Totals.Add(Gain.Stat, Gain.GetValue(Item.Level, Roll));
+			(Affix.bPrefix ? Parts.Prefix : Parts.Suffix).Add(Gain.Stat, Gain.GetValue(Item.Level, Roll));
 		}
 	});
+	return Parts;
+}
+
+FIkkiBonusTotals IkkiItemBonusMath::Sum(const UGameInstance& GameInstance, const FIkkiItemDefinition& Item, const FIkkiItemBonuses& Bonuses)
+{
+	const FIkkiBonusParts Parts = Split(GameInstance, Item, Bonuses);
+	FIkkiBonusTotals Totals = Parts.Enchants;
+	for (int32 Index = 0; Index < IkkiBonusStatCount; ++Index)
+	{
+		Totals.Values[Index] += Parts.Prefix.Values[Index] + Parts.Suffix.Values[Index];
+	}
 	return Totals;
 }
 
@@ -85,12 +98,13 @@ FIkkiEquipmentBonuses IkkiItemBonusMath::SumEquipment(const UGameInstance& GameI
 
 FString IkkiItemBonusMath::MakeName(const UGameInstance* GameInstance, const FIkkiItemDefinition& Item, const FIkkiItemBonuses& Bonuses)
 {
-	FString Name = Item.Name;
+	// Le niveau d'enchantement juste après le nom, puis le préfixe et le suffixe (Ced).
+	FString Name = Bonuses.Enchants.IsEmpty() ? Item.Name : FString::Printf(TEXT("%s +%d"), *Item.Name, Bonuses.Enchants.Num());
 	if (GameInstance)
 	{
 		ForEachAffix(*GameInstance, Item, Bonuses, [&Name](const FIkkiAffix& Affix, uint8) { Name += TEXT(" ") + Affix.Name; });
 	}
-	return Bonuses.Enchants.IsEmpty() ? Name : FString::Printf(TEXT("%s +%d"), *Name, Bonuses.Enchants.Num());
+	return Name;
 }
 
 FIkkiItemBonuses IkkiItemBonusMath::Validate(const UGameInstance& GameInstance, const FIkkiItemDefinition& Item, const FIkkiItemBonuses& Requested)

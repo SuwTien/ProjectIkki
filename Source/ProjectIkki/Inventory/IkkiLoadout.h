@@ -46,6 +46,12 @@ struct FIkkiLoadout
 	int32 GetMasteryLevel(FName MasteryId) const;
 };
 
+namespace IkkiLocalLoadout
+{
+	/** Le pilote de ce PC avec ces pièces (une case par type, vaisseau compris) : son niveau, ses points, ses compétences et ses maîtrises. */
+	FIkkiLoadout Make(const UGameInstance& GameInstance, const TArray<FIkkiItemInstance>& Equipped);
+}
+
 namespace IkkiLoadoutCheck
 {
 	/**

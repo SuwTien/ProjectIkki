@@ -13,7 +13,6 @@
 #include "Inventory/IkkiInventory.h"
 #include "Inventory/IkkiItemCatalog.h"
 #include "Inventory/IkkiShipSheets.h"
-#include "Mastery/IkkiMasteries.h"
 #include "Net/UnrealNetwork.h"
 #include "Progression/IkkiProgression.h"
 #include "Skills/IkkiSkillOwnership.h"
@@ -127,30 +126,10 @@ void UIkkiLoadoutComponent::TickComponent(float DeltaTime, ELevelTick TickType, 
 void UIkkiLoadoutComponent::SendLocalLoadout()
 {
 	const UIkkiInventory* Inventory = GetLoadoutSubsystem<UIkkiInventory>(*this);
-	if (!Inventory)
+	if (Inventory)
 	{
-		return;
+		ServerSetLoadout(IkkiLocalLoadout::Make(*Inventory->GetGameInstance(), Inventory->GetEquippedItems())); // Le serveur vérifie tout.
 	}
-	FIkkiLoadout Requested; // La classe sera déduite du vaisseau par le serveur.
-	Requested.Equipped = Inventory->GetEquippedItems();
-	// Progression (gardée sur le PC) : niveau et points du pilote.
-	if (const UIkkiProgression* Progression = GetLoadoutSubsystem<UIkkiProgression>(*this))
-	{
-		Requested.PilotLevel = Progression->GetLevel();
-		for (int32 Index = 0; Index < IkkiStatCount; ++Index)
-		{
-			Requested.StatPoints.Add(Progression->GetStatPoints(static_cast<EIkkiStat>(Index)));
-		}
-	}
-	if (const UIkkiSkillOwnership* Owned = GetLoadoutSubsystem<UIkkiSkillOwnership>(*this))
-	{
-		Owned->GetOwned(Inventory->GetAircraftClasses(), Requested.SkillIds, Requested.SkillRanks);
-	}
-	if (const UIkkiMasteries* Masteries = GetLoadoutSubsystem<UIkkiMasteries>(*this))
-	{
-		Requested.Masteries = Masteries->GetLevels();
-	}
-	ServerSetLoadout(Requested);
 }
 
 void UIkkiLoadoutComponent::ServerSetLoadout_Implementation(const FIkkiLoadout& Requested)

@@ -923,3 +923,10 @@
 - S freine comme avant. Réserve de boost vidée avec Z maintenu : il redescend aussi en douceur vers la vitesse rapide.
 - Inchangé : accélérations, marche arrière, et le bonus de rase-mottes qui se perd aussi vite qu'avant.
 - À savoir : la maniabilité suit la vitesse réelle, donc elle revient aussi en douceur après un boost.
+
+## Fiche au survol : d'où viennent les points (30/12/2026, à tester par Ced)
+- Demandé par Ced (10h57) : en survolant une pièce, une grande fiche avec ses stats et leur provenance ; défense et évasion sur le vaisseau, dégâts et probabilité de toucher sur chaque arme.
+- Fait : une colonne à droite de la fiche, comme l'onglet « Mon joueur » du classeur : le total, puis avion, points du pilote x avion, enchantements, préfixe, suffixe, autres pièces, maîtrise de l'arme ; en dessous, le total avec les buffs achetés, tous lancés ensemble. Une ligne à zéro n'est pas montrée ; ce qui dépasse le plafond est écrit en rouge.
+- Une pièce du sac est comptée comme si elle était montée sur l'avion piloté. Une arme qui ne va pas à l'avion n'a pas cette colonne.
+- Demandé par Ced (10h58) : le niveau d'enchantement juste après le nom, partout : « Missile standard +3 redoutable du Faucon ».
+- Pas encore : les buffs d'équipe du Support (pas codés en vol) ; moteur et radar gardent leur fiche d'avant.

@@ -5,9 +5,12 @@
 #include "Engine/GameInstance.h"
 #include "Inventory/IkkiItemBonusMath.h"
 #include "Inventory/IkkiItemCatalog.h"
+#include "Mastery/IkkiMasteries.h"
 #include "Mastery/IkkiMasteryCatalog.h"
+#include "Progression/IkkiProgression.h"
 #include "Progression/IkkiProgressionRules.h"
 #include "Skills/IkkiSkillCatalog.h"
+#include "Skills/IkkiSkillOwnership.h"
 
 FName FIkkiLoadout::GetShipId() const
 {
@@ -19,6 +22,33 @@ int32 FIkkiLoadout::GetMasteryLevel(FName MasteryId) const
 {
 	const FIkkiMasteryLevel* Mastery = Masteries.FindByPredicate([MasteryId](const FIkkiMasteryLevel& Other) { return Other.Id == MasteryId; });
 	return Mastery ? Mastery->Level : 0;
+}
+
+FIkkiLoadout IkkiLocalLoadout::Make(const UGameInstance& GameInstance, const TArray<FIkkiItemInstance>& Equipped)
+{
+	FIkkiLoadout Loadout;
+	Loadout.Equipped = Equipped;
+	const UIkkiItemCatalog* Catalog = GameInstance.GetSubsystem<UIkkiItemCatalog>();
+	const FIkkiItemDefinition* Ship = Catalog ? Catalog->Find(Loadout.GetShipId()) : nullptr;
+	Loadout.AircraftClasses = Ship ? IkkiAircraftClass::FromShip(*Ship) : FString();
+	// Progression (gardée sur le PC) : niveau et points du pilote.
+	if (const UIkkiProgression* Progression = GameInstance.GetSubsystem<UIkkiProgression>())
+	{
+		Loadout.PilotLevel = Progression->GetLevel();
+		for (int32 Index = 0; Index < IkkiStatCount; ++Index)
+		{
+			Loadout.StatPoints.Add(Progression->GetStatPoints(static_cast<EIkkiStat>(Index)));
+		}
+	}
+	if (const UIkkiSkillOwnership* Owned = GameInstance.GetSubsystem<UIkkiSkillOwnership>())
+	{
+		Owned->GetOwned(Loadout.AircraftClasses, Loadout.SkillIds, Loadout.SkillRanks);
+	}
+	if (const UIkkiMasteries* Masteries = GameInstance.GetSubsystem<UIkkiMasteries>())
+	{
+		Loadout.Masteries = Masteries->GetLevels();
+	}
+	return Loadout;
 }
 
 FIkkiLoadout IkkiLoadoutCheck::Validate(const FIkkiLoadout& Requested, const UGameInstance& GameInstance)

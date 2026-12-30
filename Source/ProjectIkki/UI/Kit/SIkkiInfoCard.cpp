@@ -14,6 +14,9 @@ namespace
 	constexpr float InfoCardWidth = 330.f;
 	constexpr float InfoCardIconSize = 56.f;
 	constexpr float InfoCardPadding = 16.f;
+	/** Colonne des additions, à droite. */
+	constexpr float InfoSumsWidth = 320.f;
+	constexpr float InfoSumsGap = 24.f;
 	constexpr float InfoCardExtraWidth = 52.f;
 	constexpr float InfoCardBonusWidth = 54.f;
 	/** Tableau : largeur du chiffre et de son écart, dans chaque colonne. */
@@ -82,9 +85,15 @@ void SIkkiInfoCard::Construct(const FArguments& InArgs)
 		}
 	}
 
+	const TSharedRef<SHorizontalBox> Columns = SNew(SHorizontalBox) + SHorizontalBox::Slot().FillWidth(1.f)[ Box ];
+	if (!Info.Sums.IsEmpty())
+	{
+		Columns->AddSlot().AutoWidth().Padding(InfoSumsGap, 0.f, 0.f, 0.f)[ SNew(SBox).WidthOverride(InfoSumsWidth)[ MakeSums(Info) ] ];
+	}
+
 	ChildSlot
 	[
-		SNew(SBox).WidthOverride(InfoCardWidth)
+		SNew(SBox).WidthOverride(InfoCardWidth + (Info.Sums.IsEmpty() ? 0.f : InfoSumsGap + InfoSumsWidth))
 		[
 			SNew(SOverlay)
 			+ SOverlay::Slot()
@@ -94,7 +103,7 @@ void SIkkiInfoCard::Construct(const FArguments& InArgs)
 				.BorderBackgroundColor(IkkiUiStyle::Panel().CopyWithNewOpacity(0.97f))
 				.Padding(InfoCardPadding)
 				[
-					Box
+					Columns
 				]
 			]
 			+ SOverlay::Slot()
@@ -138,6 +147,21 @@ TSharedRef<SWidget> SIkkiInfoCard::MakeTable(const FIkkiInfoCard& Info)
 	return Table;
 }
 
+TSharedRef<SWidget> SIkkiInfoCard::MakeSums(const FIkkiInfoCard& Info)
+{
+	const TSharedRef<SVerticalBox> Sums = SNew(SVerticalBox);
+	Sums->AddSlot().AutoHeight()[ MakeInfoText(Info.SumsTitle, IkkiUiStyle::SmallFont(), IkkiUiStyle::TextDim()) ];
+	for (const TArray<FIkkiInfoLine>& Sum : Info.Sums)
+	{
+		AddInfoSeparator(*Sums);
+		for (const FIkkiInfoLine& Line : Sum)
+		{
+			Sums->AddSlot().AutoHeight().Padding(0.f, 1.f)[ MakeLine(Line, Line.bTotal ? IkkiUiStyle::BodyFont() : IkkiUiStyle::SmallFont(), 0.f) ];
+		}
+	}
+	return Sums;
+}
+
 TSharedRef<SWidget> SIkkiInfoCard::MakeHeader(const FIkkiInfoCard& Info)
 {
 	return SNew(SHorizontalBox)
@@ -159,11 +183,11 @@ TSharedRef<SWidget> SIkkiInfoCard::MakeLine(const FIkkiInfoLine& Line, const FSl
 	const TSharedRef<SHorizontalBox> Row = SNew(SHorizontalBox)
 		+ SHorizontalBox::Slot().FillWidth(1.f)
 		[
-			SNew(STextBlock).Text(FText::FromString(Line.Name)).Font(Font).ColorAndOpacity(IkkiUiStyle::TextDim())
+			SNew(STextBlock).Text(FText::FromString(Line.Name)).Font(Font).ColorAndOpacity(Line.bTotal ? IkkiUiStyle::Accent() : IkkiUiStyle::TextDim())
 		]
 		+ SHorizontalBox::Slot().AutoWidth()
 		[
-			SNew(STextBlock).Text(FText::FromString(Line.Value)).Font(Font).ColorAndOpacity(IkkiUiStyle::Text())
+			SNew(STextBlock).Text(FText::FromString(Line.Value)).Font(Font).ColorAndOpacity(Line.bTotal ? IkkiUiStyle::Accent() : Line.ValueColor)
 		];
 	auto AddColumn = [&Row, &Font](const FString& Text, const FLinearColor& Color, float Width)
 	{

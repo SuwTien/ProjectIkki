@@ -9,6 +9,7 @@
 #include "Inventory/IkkiItemEffects.h"
 #include "Progression/IkkiProgressionRules.h"
 #include "UI/Inventory/IkkiShipSheetInfo.h"
+#include "UI/Inventory/IkkiStatSums.h"
 #include "UI/Inventory/SIkkiItemSlot.h"
 #include "UI/Kit/SIkkiInfoToolTip.h"
 
@@ -102,6 +103,10 @@ FIkkiInfoCard IkkiItemInfo::Make(const FIkkiItemDefinition& Item, const UIkkiInv
 		{
 			AddItemBonuses(Info, Item, Totals, *Rules);
 		}
+	}
+	if (Inventory && bFits)
+	{
+		IkkiStatSums::Add(Info, *Inventory, Item, Bonuses ? *Bonuses : FIkkiItemBonuses());
 	}
 	if (Item.Price > 0)
 	{
