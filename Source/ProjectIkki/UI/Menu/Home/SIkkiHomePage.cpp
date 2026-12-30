@@ -50,7 +50,7 @@ void SIkkiHomePage::Construct(const FArguments& InArgs)
 			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, IkkiUiStyle::Spacing, 0.f, 0.f)
 			[
 				SNew(STextBlock)
-				.Text(FText::FromString(TEXT("Code et assistance : Claude (Anthropic)\nIc\u00F4nes : Lorc, Delapouite, Sbed et PriorBlue, game-icons.net (CC BY 3.0)\nAvions : Star Sparrow Modular Spaceship, Ebal Studios ; Practica, MatiasMyma (CC BY 4.0)\nVaisseaux ennemis : Ultimate Spaceships, Quaternius (CC0)\nTextures du sol : Nobiax (yughues), CryHam, BrightSoul, opengameart.org (CC0)\nPolice : Chakra Petch (OFL 1.1)  -  Personnages : Manny et Quinn, Epic Games")))
+				.Text(FText::FromString(TEXT("D\u00E9veloppeur : Claude (Anthropic)\nIc\u00F4nes : Lorc, Delapouite, Sbed et PriorBlue, game-icons.net (CC BY 3.0)\nAvions : Star Sparrow Modular Spaceship, Ebal Studios ; Practica, MatiasMyma (CC BY 4.0)\nVaisseaux ennemis : Ultimate Spaceships, Quaternius (CC0)\nTextures du sol : Nobiax (yughues), CryHam, BrightSoul, opengameart.org (CC0)\nPolice : Chakra Petch (OFL 1.1)  -  Personnages : Manny et Quinn, Epic Games")))
 				.Justification(ETextJustify::Center)
 				.Font(IkkiUiStyle::BodyFont())
 				.ColorAndOpacity(IkkiUiStyle::TextDim())

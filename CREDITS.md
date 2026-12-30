@@ -1,6 +1,6 @@
 # Crédits
 
-## Code et assistance
+## Développeur
 Claude (Anthropic).
 
 ## Icônes
