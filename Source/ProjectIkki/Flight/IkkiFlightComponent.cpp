@@ -163,7 +163,8 @@ void UIkkiFlightComponent::TickComponent(float DeltaTime, ELevelTick TickType, F
 	}
 
 	FIkkiFormationStep Step;
-	SetFollowing(FormationFlight.IsValid() && FormationFlight->ComputeStep(DeltaTime, Step));
+	const bool bUnderDome = UIkkiSkillComponent::IsDomeOn(GetOwner());
+	SetFollowing(!bUnderDome && FormationFlight.IsValid() && FormationFlight->ComputeStep(DeltaTime, Step));
 	if (bFollowing)
 	{
 		FollowFormation(Step, DeltaTime);
@@ -183,7 +184,7 @@ void UIkkiFlightComponent::TickComponent(float DeltaTime, ELevelTick TickType, F
 
 bool UIkkiFlightComponent::WantsReverse() const
 {
-	return Throttle == EIkkiThrottle::Slow && !(Boost.IsValid() && Boost->IsBoosting()) && Skills.IsValid() && Skills->IsReverseOn();
+	return Throttle == EIkkiThrottle::Slow && !(Boost.IsValid() && Boost->IsBoosting()) && Skills.IsValid() && Skills->IsReverseOn() && !Skills->FindActiveDome();
 }
 
 float UIkkiFlightComponent::GetTargetSpeed() const
@@ -279,6 +280,13 @@ FVector2D UIkkiFlightComponent::GetEffectiveSteer() const
 
 void UIkkiFlightComponent::UpdateSpeed(float DeltaTime)
 {
+	if (UIkkiSkillComponent::IsDomeOn(GetOwner()) && Turret.IsValid())
+	{
+		// Tourelle de défense : il freine comme en mode tourelle, mais son nez suit encore la souris.
+		Speed = FMath::FInterpConstantTo(Speed, 0.f, DeltaTime, Turret->Settings.BrakeDeceleration);
+		SpeedWithoutSkim = Speed;
+		return;
+	}
 	const float Target = GetTargetSpeed();
 	// Au ras du sol, la vitesse possible est plus haute (pas en marche arrière : le bonus la freinerait).
 	const float SkimBonus = GroundSkim.IsValid() && !WantsReverse() ? GroundSkim->GetSpeedBonus() : 0.f;
@@ -471,8 +479,8 @@ void UIkkiFlightComponent::Hover(float DeltaTime)
 void UIkkiFlightComponent::Move(float DeltaTime)
 {
 	AActor* OwningActor = GetOwner();
-	const float LateralSpeed = (Strafe.IsValid() ? Strafe->GetLateralSpeed() : 0.f)
-		+ (Roll.IsValid() ? Roll->GetLateralSpeed() : 0.f);
+	const float LateralSpeed = UIkkiSkillComponent::IsDomeOn(OwningActor) ? 0.f
+		: (Strafe.IsValid() ? Strafe->GetLateralSpeed() : 0.f) + (Roll.IsValid() ? Roll->GetLateralSpeed() : 0.f);
 	// Saut arrière : l'avion recule ; Speed reste celle avec laquelle il repart.
 	const float ForwardSpeed = Maneuver.IsValid() && Maneuver->IsJumpingBack() ? -Maneuver->GetBackSpeed() : Speed;
 	const FVector Velocity = OwningActor->GetActorForwardVector() * ForwardSpeed + OwningActor->GetActorRightVector() * LateralSpeed;

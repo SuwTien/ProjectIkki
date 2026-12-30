@@ -141,6 +141,12 @@ public:
 	/** Mode tourelle en marche, au rang acheté, ou nullptr. */
 	const FIkkiSkillDefinition* FindActiveTurret() const;
 
+	/** Dôme lancé par cet avion et pas encore fini (tourelle de défense), au rang acheté, ou nullptr. Il est alors immobile. */
+	const FIkkiSkillDefinition* FindActiveDome() const;
+
+	/** Pareil pour n'importe quel acteur : vrai s'il est immobile sous son dôme. */
+	static bool IsDomeOn(const AActor* Actor);
+
 	/** Vrai si la marche arrière est en marche : S fait reculer. */
 	bool IsReverseOn() const;
 
@@ -175,6 +181,12 @@ private:
 	void DrainToggles(float Seconds);
 	/** Effet sur cet avion. Caster = qui lance : les rangs d'un groupe sont les siens. */
 	void Apply(const FIkkiSkillDefinition& Skill, FName SourceId, const AActor& Caster, bool bFromGroup = false);
+	/** Serveur : arrête le dôme avant sa fin ; sa recharge continue. */
+	void StopDome();
+	/** Serveur : la défense du dôme, pour les membres de la formation assez proches ; elle s'arrête dès qu'ils s'éloignent. */
+	void ShareDome();
+	/** Serveur : reçoit la défense du dôme d'un autre avion, jusqu'à la prochaine mise à jour. */
+	void ReceiveDome(const FIkkiSkillDefinition& Dome);
 	void ClearBuffs();
 	void HandleDeath(AActor* DeadActor);
 	/** Serveur : retire les buffs finis et met à jour ce qui en dépend (bouclier, dégâts reçus). */

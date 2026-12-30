@@ -22,7 +22,7 @@ class UIkkiSkillTargetingComponent;
  * Réparti en plusieurs fichiers : IkkiHUD.cpp (cercles, cibles), IkkiHUDStatus.cpp (panneaux du vol), IkkiHUDVitals.cpp (cadran, coups reçus),
  * IkkiHUDMessages.cpp (butin, expérience, avion abattu), IkkiHUDRace.cpp (course),
  * IkkiHUDShapes.cpp (formes de base, traînées), IkkiHUDSkills.cpp (compétences), IkkiHUDTown.cpp (ville),
- * IkkiHUDFormation.cpp (formation), IkkiHUDNames.cpp (noms des joueurs et des mobs).
+ * IkkiHUDAreas.cpp (dômes), IkkiHUDFormation.cpp (formation), IkkiHUDNames.cpp (noms des joueurs et des mobs).
  * Textes, verres et jauges sont dessinés par FIkkiHudPaint, le même pour tous ces fichiers.
  * Ne calcule pas la visée lui-même : il lit UIkkiAimComponent.
  */
@@ -64,6 +64,8 @@ private:
 	void DrawLockedMarker(const FVector2D& OnScreen, const AActor& TargetActor);
 	void DrawTracers(const APawn& ViewedPawn);
 	void DrawMissileTrails();
+	/** Dômes des tourelles de défense : la sphère de leur portée. */
+	void DrawDomes();
 	void DrawWorldLine(const FVector& Start, const FVector& End, const FLinearColor& Color, float Thickness);
 	void DrawFlightPanels(const APawn& ViewedPawn, const UIkkiFlightComponent& Flight);
 	/** En haut à droite : nom du lieu et crédits, en ville comme en vol. */

@@ -5,6 +5,7 @@
 #include "Engine/World.h"
 #include "Flight/IkkiLandingComponent.h"
 #include "Mastery/IkkiMasteryXpComponent.h"
+#include "Skills/IkkiSkillComponent.h"
 
 UIkkiRollComponent::UIkkiRollComponent()
 {
@@ -18,7 +19,7 @@ void UIkkiRollComponent::NotifySideTap(float Direction)
 	LastTapDirection = Direction;
 	LastTapTime = Now;
 
-	if (bDoubleTap && !UIkkiTurretComponent::IsTurretOn(GetOwner()) && !UIkkiLandingComponent::IsLanding(GetOwner()) && !IsRolling() && CooldownLeft <= 0.f)
+	if (bDoubleTap && !UIkkiTurretComponent::IsTurretOn(GetOwner()) && !UIkkiSkillComponent::IsDomeOn(GetOwner()) && !UIkkiLandingComponent::IsLanding(GetOwner()) && !IsRolling() && CooldownLeft <= 0.f)
 	{
 		StartRoll(Direction);
 		// Un troisième appui ne doit pas compter comme un nouveau double appui.

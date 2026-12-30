@@ -5,6 +5,7 @@
 #include "Combat/IkkiTurretComponent.h"
 #include "Flight/IkkiFlightComponent.h"
 #include "Flight/IkkiStrafeComponent.h"
+#include "Skills/IkkiSkillComponent.h"
 #include "World/IkkiLandingPad.h"
 
 namespace
@@ -69,9 +70,12 @@ FIkkiLandingStep UIkkiLandingComponent::DriveTank(float DeltaTime)
 	if (!UIkkiTurretComponent::IsTurretOn(GetOwner()))
 	{
 		Drive.Turn(Turn);
-		// Il avance à la vitesse normale de son moteur (fiche de l'avion et bonus des pièces compris).
-		Wanted.X = GetDriveSpeed(Flight->Settings.NormalSpeed, Settings.BackwardSpeed);
-		Wanted.Y = GetSideInput() * Settings.SideSpeed;
+		// Il avance à la vitesse normale de son moteur (fiche de l'avion et bonus des pièces compris). Sous son dôme, il ne fait que tourner.
+		if (!UIkkiSkillComponent::IsDomeOn(GetOwner()))
+		{
+			Wanted.X = GetDriveSpeed(Flight->Settings.NormalSpeed, Settings.BackwardSpeed);
+			Wanted.Y = GetSideInput() * Settings.SideSpeed;
+		}
 	}
 	return Drive.Advance(*GetOwner(), Settings, Wanted, GetBelly(), nullptr, DeltaTime);
 }

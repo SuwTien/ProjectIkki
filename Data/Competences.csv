@@ -74,11 +74,11 @@ TOURELLE_ATTAQUE;10;Mode tourelle;T;TOURELLE;30;;;E07050;Tant que c'est actif, l
 TOURELLE_ATTAQUE;20;Mode tourelle;T;TOURELLE;40;;;E07050;Tant que c'est actif, l'avion se fige en l'air et le canon tourne à 360° en suivant la cible.;12;;8000;;sentry-gun;;;;;;
 TOURELLE_ATTAQUE;30;Mode tourelle;T;TOURELLE;50;;;E07050;Tant que c'est actif, l'avion se fige en l'air et le canon tourne à 360° en suivant la cible.;12;;15000;;sentry-gun;;;;;;
 TOURELLE_ATTAQUE;40;Mode tourelle;T;TOURELLE;60;;;E07050;Tant que c'est actif, l'avion se fige en l'air et le canon tourne à 360° en suivant la cible.;12;;25000;;sentry-gun;;;;;;
-TOURELLE_DEFENSE;1;Tourelle de défense;T;DOME;10;15;40;50A0E0;Immobile, un dôme le protège avec ses alliés proches.;40;;400;;shield-echoes;;;;;OUI;
-TOURELLE_DEFENSE;10;Tourelle de défense;T;DOME;12;16;40;50A0E0;Immobile, un dôme le protège avec ses alliés proches.;40;;3000;;shield-echoes;;;;;OUI;
-TOURELLE_DEFENSE;20;Tourelle de défense;T;DOME;15;17;40;50A0E0;Immobile, un dôme le protège avec ses alliés proches.;40;;8000;;shield-echoes;;;;;OUI;
-TOURELLE_DEFENSE;30;Tourelle de défense;T;DOME;18;18;40;50A0E0;Immobile, un dôme le protège avec ses alliés proches.;40;;15000;;shield-echoes;;;;;OUI;
-TOURELLE_DEFENSE;40;Tourelle de défense;T;DOME;20;20;40;50A0E0;Immobile, un dôme le protège avec ses alliés proches.;40;;25000;;shield-echoes;;;;;OUI;
+TOURELLE_DEFENSE;1;Tourelle de défense;T;DOME;10;15;40;50A0E0;Immobile, un dôme le protège avec sa formation proche. Un deuxième appui l'arrête.;40;;400;;shield-echoes;;;300;;;
+TOURELLE_DEFENSE;10;Tourelle de défense;T;DOME;12;16;40;50A0E0;Immobile, un dôme le protège avec sa formation proche. Un deuxième appui l'arrête.;40;;3000;;shield-echoes;;;300;;;
+TOURELLE_DEFENSE;20;Tourelle de défense;T;DOME;15;17;40;50A0E0;Immobile, un dôme le protège avec sa formation proche. Un deuxième appui l'arrête.;40;;8000;;shield-echoes;;;300;;;
+TOURELLE_DEFENSE;30;Tourelle de défense;T;DOME;18;18;40;50A0E0;Immobile, un dôme le protège avec sa formation proche. Un deuxième appui l'arrête.;40;;15000;;shield-echoes;;;300;;;
+TOURELLE_DEFENSE;40;Tourelle de défense;T;DOME;20;20;40;50A0E0;Immobile, un dôme le protège avec sa formation proche. Un deuxième appui l'arrête.;40;;25000;;shield-echoes;;;300;;;
 PROVOCATION;1;Provocation;T;PROVOCATION;300;8;25;F0A030;Les mobs proches l'attaquent lui, plus ses alliés.;20;;400;;shouting;;;;;OUI;
 PROVOCATION;10;Provocation;T;PROVOCATION;350;9;25;F0A030;Les mobs proches l'attaquent lui, plus ses alliés.;20;;3000;;shouting;;;;;OUI;
 PROVOCATION;20;Provocation;T;PROVOCATION;400;10;25;F0A030;Les mobs proches l'attaquent lui, plus ses alliés.;20;;8000;;shouting;;;;;OUI;

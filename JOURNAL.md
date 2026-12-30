@@ -978,3 +978,9 @@
 ## Étape 47b : Recharge de Flux du Support (30/12/2026, à tester par Ced)
 - Se lance comme un soin : sur soi ou sur un joueur choisi. Rend 100 à 200 de Flux selon le rang, coûte 40, recharge de 180 à 140 s (tableau inchangé). Lancée sur soi, elle rend donc 60 net au premier rang.
 - Nouvelle maîtrise : -10 % de recharge au niveau 100 (chiffre de Claude).
+
+## Étape 47c : Tourelle de défense du Tank (30/12/2026, à tester par Ced)
+- Le Tank s'arrête sur place (en l'air ou posé), 15 à 20 s selon le rang ; -10 à -20 % de dégâts reçus pour lui et les membres de sa formation à moins de 300 m (colonne Nombre). La protection s'arrête dès qu'on sort du dôme.
+- Choix de Claude : il peut encore tourner et tirer, et l'utiliser avec le mode tourelle ; un deuxième appui l'arrête (la recharge continue). Boost, tonneau, glissade et vol en formation coupés. Deux dômes ne se cumulent pas.
+- Le dôme se voit chez tous (trois cercles au HUD, `IkkiHUDAreas.cpp`).
+- Nouvelle maîtrise : +10 % de durée au niveau 100 (chiffre de Claude).

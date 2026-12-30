@@ -55,6 +55,7 @@ void AIkkiHUD::DrawHUD()
 	DrawCircle(ScreenCenter, SteerRadius, IkkiUiStyle::Line().CopyWithNewOpacity(0.35f));
 	DrawTracers(*ViewedPawn);
 	DrawMissileTrails();
+	DrawDomes();
 	DrawAimCircle(*ViewedPawn);
 	DrawTurretCannon(*ViewedPawn);
 	DrawTargetMarkers(*ViewedPawn);

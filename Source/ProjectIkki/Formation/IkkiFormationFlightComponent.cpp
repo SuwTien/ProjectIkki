@@ -9,6 +9,7 @@
 #include "GameFramework/PlayerController.h"
 #include "Network/IkkiNetSyncComponent.h"
 #include "Network/IkkiWarpComponent.h"
+#include "Skills/IkkiSkillComponent.h"
 
 namespace
 {
@@ -73,6 +74,11 @@ void UIkkiFormationFlightComponent::Toggle()
 	if (UIkkiTurretComponent::IsTurretOn(GetOwner()))
 	{
 		Tell(TEXT("Quittez d'abord le mode tourelle."));
+		return;
+	}
+	if (UIkkiSkillComponent::IsDomeOn(GetOwner()))
+	{
+		Tell(TEXT("Arr\u00EAtez d'abord la tourelle de d\u00E9fense."));
 		return;
 	}
 	if (UIkkiLandingComponent::IsLanding(GetOwner()))

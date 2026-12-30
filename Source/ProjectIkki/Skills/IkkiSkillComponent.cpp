@@ -70,7 +70,15 @@ const FIkkiSkillDefinition* UIkkiSkillComponent::FindReadySlotSkill(int32 Index)
 	}
 	const FName SkillId = Bar->GetSlot(Loadout->GetAircraftClasses(), Index);
 	float Unused;
-	const FIkkiSkillDefinition* Skill = !SkillId.IsNone() && GetCooldownLeft(SkillId, Unused) <= 0.f ? FindOwnedSkill(SkillId) : nullptr;
+	const FIkkiSkillDefinition* Skill = !SkillId.IsNone() ? FindOwnedSkill(SkillId) : nullptr;
+	if (Skill && Skill->Effect == EIkkiSkillEffect::Dome && FindActiveDome())
+	{
+		return Skill; // Deuxième appui : il l'arrête, même en recharge.
+	}
+	if (Skill && GetCooldownLeft(SkillId, Unused) > 0.f)
+	{
+		return nullptr;
+	}
 	if (Skill && Skill->IsToggle())
 	{
 		return CanToggle(*Skill) ? Skill : nullptr;
@@ -85,7 +93,7 @@ void UIkkiSkillComponent::UseSkill(FName SkillId, AActor* Target)
 	const FIkkiSkillDefinition* Skill = FindOwnedSkill(SkillId);
 	UIkkiManeuverComponent* Maneuver = Skill && Skill->IsManeuver() ? GetOwner()->FindComponentByClass<UIkkiManeuverComponent>() : nullptr;
 	const UIkkiHealthComponent* Health = GetOwner()->FindComponentByClass<UIkkiHealthComponent>();
-	if (Maneuver && (!Maneuver->CanStart() || UIkkiTurretComponent::IsTurretOn(GetOwner())
+	if (Maneuver && (!Maneuver->CanStart() || UIkkiTurretComponent::IsTurretOn(GetOwner()) || IsDomeOn(GetOwner())
 		|| UIkkiLandingComponent::IsLanding(GetOwner()) || (Health && Health->IsDead())))
 	{
 		return;
@@ -118,6 +126,11 @@ bool UIkkiSkillComponent::TryUseSkill(FName SkillId, AActor* Target)
 	const FIkkiSkillDefinition* Skill = FindOwnedSkill(SkillId);
 	const UIkkiHealthComponent* Health = GetOwner()->FindComponentByClass<UIkkiHealthComponent>();
 	float Unused;
+	if (Skill && Skill->Effect == EIkkiSkillEffect::Dome && FindActiveDome())
+	{
+		StopDome();
+		return true;
+	}
 	if (!Skill || (Health && Health->IsDead()) || GetCooldownLeft(SkillId, Unused) > 0.f)
 	{
 		return false;
@@ -240,6 +253,7 @@ void UIkkiSkillComponent::TickComponent(float DeltaTime, ELevelTick TickType, FA
 		DrainToggles(SkillRefreshInterval - RefreshTime);
 		RefreshTime = SkillRefreshInterval;
 		RefreshBuffs();
+		ShareDome();
 	}
 }
 
@@ -284,7 +298,7 @@ float UIkkiSkillComponent::GetBuffBonus(EIkkiSkillEffect Effect, float Power, fl
 	switch (Stat)
 	{
 	case EIkkiStat::Attack: return Effect == EIkkiSkillEffect::AttackBuff ? Power : 0.f;
-	case EIkkiStat::Defense: return Effect == EIkkiSkillEffect::DefenseBuff ? Power : 0.f;
+	case EIkkiStat::Defense: return Effect == EIkkiSkillEffect::DefenseBuff || Effect == EIkkiSkillEffect::Dome ? Power : 0.f;
 	case EIkkiStat::Evasion: return Effect == EIkkiSkillEffect::EvasionBuff ? Power : 0.f;
 	case EIkkiStat::Precision: return Precision;
 	default: return 0.f;

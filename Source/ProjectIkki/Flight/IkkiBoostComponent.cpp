@@ -2,6 +2,7 @@
 
 #include "Combat/IkkiTurretComponent.h"
 #include "Flight/IkkiLandingComponent.h"
+#include "Skills/IkkiSkillComponent.h"
 
 UIkkiBoostComponent::UIkkiBoostComponent()
 {
@@ -42,7 +43,7 @@ void UIkkiBoostComponent::TickComponent(float DeltaTime, ELevelTick TickType, FA
 {
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
 
-	bBlocked = UIkkiTurretComponent::IsTurretOn(GetOwner()) || UIkkiLandingComponent::IsLanding(GetOwner());
+	bBlocked = UIkkiTurretComponent::IsTurretOn(GetOwner()) || UIkkiSkillComponent::IsDomeOn(GetOwner()) || UIkkiLandingComponent::IsLanding(GetOwner());
 	if (IsBoosting())
 	{
 		Reserve = FMath::Max(0.f, Reserve - DeltaTime);

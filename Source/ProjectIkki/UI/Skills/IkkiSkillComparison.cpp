@@ -43,6 +43,7 @@ namespace
 		case EIkkiSkillEffect::GroundBombs:
 		case EIkkiSkillEffect::AirBombs: return TEXT("Munitions en plus");
 		case EIkkiSkillEffect::Mines: return TEXT("Mines");
+		case EIkkiSkillEffect::Dome: return TEXT("Rayon en m");
 		default: return TEXT("Nombre");
 		}
 	}

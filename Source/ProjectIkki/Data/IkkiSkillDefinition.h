@@ -49,7 +49,7 @@ enum class EIkkiSkillEffect : uint8
 	/** TOURELLE : tant qu'elle est active, l'avion se fige et son canon tourne à 360° en suivant la cible, dégâts du canon + Puissance %
 	 *  (UIkkiTurretComponent). La colonne Flux est un coût par seconde. */
 	Turret,
-	/** DOME : immobile, Puissance % de dégâts en moins pour lui et ses alliés proches pendant Durée. */
+	/** DOME : immobile (il peut tourner et tirer), Puissance % de dégâts en moins pour lui et sa formation à moins de Nombre mètres, pendant Durée ; un deuxième appui l'arrête. */
 	Dome,
 	/** PROVOCATION : les mobs à moins de Puissance mètres l'attaquent pendant Durée. */
 	Taunt,
@@ -90,7 +90,7 @@ struct FIkkiSkillDefinition
 	float PowerPercent = 0.f;
 	/** % de dégâts en plus pour les missiles tant que le buff dure (maîtrise du pilote). */
 	float MissileAttack = 0.f;
-	/** Mines lancées d'un coup, ou munitions en plus de celles du missile monté pour un bombardement (colonne Nombre) ; 0 = sans objet. */
+	/** Mines lancées d'un coup, rayon du dôme en mètres, ou munitions en plus de celles du missile monté pour un bombardement (colonne Nombre) ; 0 = sans objet. */
 	int32 Count = 0;
 	/** Précision en plus, en % (colonne Precision) ; 0 = sans objet. */
 	float Precision = 0.f;
