@@ -7,7 +7,6 @@
 #include "Inventory/IkkiItemCatalog.h"
 #include "Inventory/IkkiItemEffects.h"
 #include "Inventory/IkkiShipSheets.h"
-#include "Progression/IkkiProgression.h"
 #include "Progression/IkkiProgressionRules.h"
 
 namespace
@@ -15,13 +14,11 @@ namespace
 	/** Vitesse, maniabilité et poids tournent autour de 100 : leur barre part de là pour que l'écart se voie. */
 	constexpr float CompareFlightFloor = 50.f;
 
-	/** Ce que vaudrait ce vaisseau avec les points du pilote, sans pièces. Toujours les mêmes stats, dans le même ordre. */
+	/** Le vaisseau à nu, sans points ni pièces, et ses coefficients. Toujours les mêmes stats, dans le même ordre. */
 	TArray<FIkkiStatBar> MakeShipBars(const UGameInstance& GameInstance, FName ShipId)
 	{
-		const UIkkiShipSheets& Sheets = *GameInstance.GetSubsystem<UIkkiShipSheets>();
 		const UIkkiProgressionRules& Rules = *GameInstance.GetSubsystem<UIkkiProgressionRules>();
-		const UIkkiProgression& Progression = *GameInstance.GetSubsystem<UIkkiProgression>();
-		const FIkkiShipSheet& Sheet = Sheets.Get(ShipId);
+		const FIkkiShipSheet& Sheet = GameInstance.GetSubsystem<UIkkiShipSheets>()->Get(ShipId);
 		TArray<FIkkiStatBar> Bars;
 		auto Add = [&Bars](const FString& Name, float Value, const FString& Unit, float Floor = 0.f) -> FIkkiStatBar&
 		{
@@ -35,9 +32,10 @@ namespace
 		auto AddPointStat = [&](EIkkiStat Stat) -> FIkkiStatBar&
 		{
 			const FIkkiStatDefinition& Definition = Rules.GetStat(Stat);
-			FIkkiStatBar& Bar = Add(Definition.Name, Definition.Limit(Sheets.GetStatValue(ShipId, Stat, Progression.GetStatPoints(Stat))), Definition.Unit);
+			FIkkiStatBar& Bar = Add(Definition.Name, Sheet.GetBase(Stat), Definition.Unit);
 			Bar.ShownSign = Definition.ShownSign;
-			Bar.Extra = TEXT("x") + IkkiNumberText::Make(Sheet.GetCoefficient(Stat));
+			Bar.ExtraValue = Sheet.GetCoefficient(Stat);
+			Bar.Extra = TEXT("x") + IkkiNumberText::Make(Bar.ExtraValue);
 			return Bar;
 		};
 		AddPointStat(EIkkiStat::Attack).Group = TEXT("Combat");
@@ -121,8 +119,8 @@ FIkkiStatBarSheet IkkiStatComparison::Make(const UGameInstance* GameInstance, FN
 		return Sheet;
 	}
 	const bool bShip = Item->Type == EIkkiItemType::Ship;
-	Sheet.Title = bShip ? TEXT("Stats avec tes points") : TEXT("Stats");
-	Sheet.ValueTitle = bShip ? TEXT("Total") : TEXT("Valeur");
+	Sheet.Title = bShip ? TEXT("Stats du vaisseau \u00E0 nu") : TEXT("Stats");
+	Sheet.ValueTitle = bShip ? TEXT("Avion") : TEXT("Valeur");
 	Sheet.ExtraTitle = bShip ? TEXT("Points") : TEXT("");
 	Sheet.Bars = MakeComparedBars(*GameInstance, *Item);
 	if (Sheet.Bars.IsEmpty())
@@ -149,7 +147,7 @@ FIkkiStatBarSheet IkkiStatComparison::Make(const UGameInstance* GameInstance, FN
 	else
 	{
 		const FString OwnName = Own->Name + TEXT(" ") + IkkiLevelText::Make(Own->Level);
-		Sheet.Caption = bShip ? FString::Printf(TEXT("Compar\u00E9 \u00E0 ton %s, sans les pi\u00E8ces"), *OwnName)
+		Sheet.Caption = bShip ? FString::Printf(TEXT("Compar\u00E9 \u00E0 ton %s \u00E0 nu, sans points ni pi\u00E8ces"), *OwnName)
 			: FString::Printf(TEXT("Compar\u00E9 \u00E0 ce que tu as mont\u00E9 : %s"), *OwnName);
 	}
 
@@ -159,6 +157,7 @@ FIkkiStatBarSheet IkkiStatComparison::Make(const UGameInstance* GameInstance, FN
 		if (const FIkkiStatBar* OwnBar = FindSameBar(Sheet.Bars, OwnBars, Index))
 		{
 			Sheet.Bars[Index].Own = OwnBar->Value;
+			Sheet.Bars[Index].OwnExtraValue = OwnBar->ExtraValue;
 		}
 	}
 	// Bouts de chaque barre : le moins bon et le meilleur du même type.

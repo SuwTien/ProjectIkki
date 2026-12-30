@@ -28,13 +28,13 @@ namespace
 
 	/** Une ligne : nom, écart, valeur, dernière colonne. Sert aussi à l'en-tête. */
 	TSharedRef<SWidget> MakeStatBarLine(const FString& Name, const FString& Gap, const FLinearColor& GapColor, const FString& Value,
-		const FString& Extra, const FSlateFontInfo& Font)
+		const FString& Extra, const FLinearColor& ExtraColor, const FSlateFontInfo& Font)
 	{
 		return SNew(SHorizontalBox)
 			+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[ MakeStatBarText(Name, Font, IkkiUiStyle::TextDim()) ]
 			+ SHorizontalBox::Slot().AutoWidth()[ MakeStatBarCell(Gap, IkkiUiStyle::SmallFont(), GapColor, StatBarSmallWidth) ]
 			+ SHorizontalBox::Slot().AutoWidth()[ MakeStatBarCell(Value, Font, IkkiUiStyle::Text(), StatBarValueWidth) ]
-			+ SHorizontalBox::Slot().AutoWidth()[ MakeStatBarCell(Extra, IkkiUiStyle::SmallFont(), IkkiUiStyle::Pilot(), StatBarSmallWidth) ];
+			+ SHorizontalBox::Slot().AutoWidth()[ MakeStatBarCell(Extra, IkkiUiStyle::SmallFont(), ExtraColor, StatBarSmallWidth) ];
 	}
 
 	/** Parts de 0 à 1 : la partie commune aux deux valeurs, puis l'écart en couleur. */
@@ -88,7 +88,7 @@ void SIkkiStatBars::Show(const FIkkiStatBarSheet& Sheet)
 	const bool bHasBonus = Sheet.Bars.ContainsByPredicate([](const FIkkiStatBar& Bar) { return !Bar.Bonus.IsEmpty(); });
 	RowsBox->AddSlot().AutoHeight()
 	[
-		MakeStatBarLine(FString(), bCompared ? TEXT("\u00C9cart") : bHasBonus ? TEXT("Bonus") : TEXT(""), IkkiUiStyle::TextDim(), Sheet.ValueTitle, Sheet.ExtraTitle, IkkiUiStyle::SmallFont())
+		MakeStatBarLine(FString(), bCompared ? TEXT("\u00C9cart") : bHasBonus ? TEXT("Bonus") : TEXT(""), IkkiUiStyle::TextDim(), Sheet.ValueTitle, Sheet.ExtraTitle, IkkiUiStyle::Pilot(), IkkiUiStyle::SmallFont())
 	];
 	for (const FIkkiStatBar& Bar : Sheet.Bars)
 	{
@@ -109,10 +109,12 @@ void SIkkiStatBars::AddBar(SVerticalBox& Rows, const FIkkiStatBar& Bar)
 	const bool bHasBonus = !Bar.Bonus.IsEmpty();
 	const FString GapText = bHasBonus ? Bar.Bonus
 		: FMath::Abs(Gap) < StatBarMinGap ? FString() : IkkiNumberText::WithPercent(IkkiNumberText::MakeSigned(Gap * Bar.ShownSign), Bar.Unit);
+	const float ExtraGap = Bar.ExtraValue - Bar.OwnExtraValue.Get(Bar.ExtraValue);
+	const FLinearColor ExtraColor = FMath::IsNearlyZero(ExtraGap, 0.001f) ? IkkiUiStyle::Pilot() : ExtraGap > 0.f ? IkkiUiStyle::Gain() : IkkiUiStyle::Loss();
 	Rows.AddSlot().AutoHeight().Padding(0.f, 4.f, 0.f, 0.f)
 	[
 		MakeStatBarLine(Bar.Name, GapText, bHasBonus ? IkkiUiStyle::Gain() : GapColor,
-			bHasText ? Bar.Text : IkkiNumberText::WithUnit(IkkiNumberText::Make(Bar.Value * Bar.ShownSign), Bar.Unit), Bar.Extra, IkkiUiStyle::BodyFont())
+			bHasText ? Bar.Text : IkkiNumberText::WithUnit(IkkiNumberText::Make(Bar.Value * Bar.ShownSign), Bar.Unit), Bar.Extra, ExtraColor, IkkiUiStyle::BodyFont())
 	];
 	if (bHasText)
 	{

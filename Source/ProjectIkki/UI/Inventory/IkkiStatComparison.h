@@ -6,7 +6,7 @@
 class UGameInstance;
 
 /**
- * Stats d'un objet pour SIkkiStatBars : un vaisseau (Data/Fiches.csv et points du pilote, sans pièces) comparé à celui
+ * Stats d'un objet pour SIkkiStatBars : un vaisseau (Data/Fiches.csv, sans points ni pièces) comparé à celui
  * qu'on pilote, une pièce (IkkiItemEffects) comparée à celle qui est montée. Une barre pleine = la plus grande valeur du jeu dans cette stat.
  */
 namespace IkkiStatComparison

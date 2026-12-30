@@ -24,6 +24,9 @@ struct FIkkiStatBar
 	FString Bonus;
 	/** Dernière colonne, souvent vide. */
 	FString Extra;
+	/** Le chiffre de Extra et celui comparé : plus grand en vert, plus petit en rouge. Absent = pas de comparaison. */
+	float ExtraValue = 0.f;
+	TOptional<float> OwnExtraValue;
 	/** Titre écrit au-dessus de la ligne, si elle ouvre un groupe. */
 	FString Group;
 };

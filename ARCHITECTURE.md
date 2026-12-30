@@ -230,7 +230,7 @@
 | `SIkkiMyShipPage` | Onglet Mon avion : `SIkkiShipStage` au centre, quatre `SIkkiPartCard` autour, le sac (`SIkkiSlotGrid`, filtres Tout / Pièces / Matériaux) et `SIkkiStatBreakdownView` à droite. Souris sur une pièce du sac = stats si on la montait. |
 | `SIkkiShipStage` | L'avion en grand (`IkkiIconLibrary::FindLargeBrush`, `Data/Icones/grands`), son nom, le niveau du pilote, et les traits vers les pièces (dessinés dans `OnPaint`). |
 | `SIkkiItemPortrait` | Un avion ou un objet en grand sur son socle lumineux ; sert à `SIkkiShipStage` et à `SIkkiItemBrowser`. |
-| `IkkiStatComparison` | Prépare les stats d'un objet pour `SIkkiStatBars` : un vaisseau avec les points du pilote, sans pièces, face à l'avion piloté, une pièce face à celle qui est montée. Barre pleine = la plus grande valeur du jeu. |
+| `IkkiStatComparison` | Prépare les stats d'un objet pour `SIkkiStatBars` : un vaisseau à nu face à l'avion piloté à nu, une pièce face à celle qui est montée. Barre pleine = la plus grande valeur du jeu. |
 | `SIkkiPartCard` | Un emplacement : case où déposer la pièce, type, nom, effet. |
 | `SIkkiStatBreakdownView` | Les stats en total + parts (avion, pilote, pièces, buffs en cours), en chiffres et en barre, et l'écart avec un essai. |
 | `IkkiStatBreakdown` (`Inventory/`) | Calcule ces lignes (les huit stats) pour un équipement donné, préfixes, suffixes, enchantements et buffs en cours compris. Moteur, armes et radar : dans leur fiche au survol. |
