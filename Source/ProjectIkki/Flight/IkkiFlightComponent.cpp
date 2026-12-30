@@ -96,6 +96,7 @@ void UIkkiFlightComponent::BeginPlay()
 
 	Orientation = GetOwner()->GetActorQuat();
 	Speed = Settings.NormalSpeed;
+	SpeedWithoutSkim = Speed;
 	Horizon = GetOwner()->FindComponentByClass<UIkkiHorizonComponent>();
 	Strafe = GetOwner()->FindComponentByClass<UIkkiStrafeComponent>();
 	Roll = GetOwner()->FindComponentByClass<UIkkiRollComponent>();
@@ -206,8 +207,7 @@ float UIkkiFlightComponent::GetTargetSpeed() const
 		Target = Settings.FastSpeed;
 	}
 
-	// Au ras du sol, la vitesse possible est plus haute.
-	return Target + (GroundSkim.IsValid() ? GroundSkim->GetSpeedBonus() : 0.f);
+	return Target;
 }
 
 float UIkkiFlightComponent::GetAcceleration() const
@@ -223,15 +223,17 @@ float UIkkiFlightComponent::GetTurnRate() const
 {
 	// Selon la vitesse réelle, pas la touche : la maniabilité change en douceur pendant qu'on accélère ou qu'on freine.
 	// En reculant, il tourne comme en avançant à la même vitesse.
-	if (Speed <= Settings.NormalSpeed)
+	// Le bonus de rase-mottes n'y compte pas : l'avion remonterait mal d'un piqué. Après un choc, la vitesse réelle est la plus basse.
+	const float TurnSpeed = FMath::Min(Speed, SpeedWithoutSkim);
+	if (TurnSpeed <= Settings.NormalSpeed)
 	{
-		return FMath::GetMappedRangeValueClamped(FVector2D(Settings.SlowSpeed, Settings.NormalSpeed), FVector2D(Settings.SlowTurnRate, Settings.NormalTurnRate), FMath::Abs(Speed));
+		return FMath::GetMappedRangeValueClamped(FVector2D(Settings.SlowSpeed, Settings.NormalSpeed), FVector2D(Settings.SlowTurnRate, Settings.NormalTurnRate), FMath::Abs(TurnSpeed));
 	}
-	if (Speed <= Settings.FastSpeed || !Boost.IsValid())
+	if (TurnSpeed <= Settings.FastSpeed || !Boost.IsValid())
 	{
-		return FMath::GetMappedRangeValueClamped(FVector2D(Settings.NormalSpeed, Settings.FastSpeed), FVector2D(Settings.NormalTurnRate, Settings.FastTurnRate), Speed);
+		return FMath::GetMappedRangeValueClamped(FVector2D(Settings.NormalSpeed, Settings.FastSpeed), FVector2D(Settings.NormalTurnRate, Settings.FastTurnRate), TurnSpeed);
 	}
-	return FMath::GetMappedRangeValueClamped(FVector2D(Settings.FastSpeed, Boost->Settings.BoostSpeed), FVector2D(Settings.FastTurnRate, Settings.BoostTurnRate), Speed);
+	return FMath::GetMappedRangeValueClamped(FVector2D(Settings.FastSpeed, Boost->Settings.BoostSpeed), FVector2D(Settings.FastTurnRate, Settings.BoostTurnRate), TurnSpeed);
 }
 
 void UIkkiFlightComponent::UpdateTurnRate(float DeltaTime)
@@ -264,7 +266,12 @@ FVector2D UIkkiFlightComponent::GetEffectiveSteer() const
 
 void UIkkiFlightComponent::UpdateSpeed(float DeltaTime)
 {
-	Speed = FMath::FInterpConstantTo(Speed, GetTargetSpeed(), DeltaTime, GetAcceleration());
+	const float Target = GetTargetSpeed();
+	// Au ras du sol, la vitesse possible est plus haute (pas en marche arrière : le bonus la freine, comme avant).
+	const float SkimBonus = GroundSkim.IsValid() ? GroundSkim->GetSpeedBonus() : 0.f;
+	const float Step = GetAcceleration();
+	Speed = FMath::FInterpConstantTo(Speed, Target + SkimBonus, DeltaTime, Step);
+	SpeedWithoutSkim = FMath::FInterpConstantTo(SpeedWithoutSkim, Target, DeltaTime, Step);
 }
 
 void UIkkiFlightComponent::UpdateRotation(float DeltaTime)
