@@ -901,3 +901,10 @@
 - Choix de Claude : en combat = visé, touché, ou un ennemi touché depuis moins de 10 s ; un tonneau compte une fois, quel que soit le nombre de missiles évités ; une salve de bombardement compte une fois et ne monte pas la maîtrise du missile ; l'onglet éteint les maîtrises qui ne servent pas à l'avion piloté et ne montre pas ce qu'elles rapportent ; bouton « Test : +10 maîtrises » dans Niveau et stats.
 - À savoir : la marche arrière coûte 8 Flux/s et le Support de niveau 1 en regagne 8 : sa réduction ne se verra que si son coût monte dans `Competences.csv`.
 - Pas encore : les compétences marquées Bientot, l'invisibilité et le scan, la perforation.
+
+## Équilibre : l'évasion ne vient plus que du vaisseau (30/12/2026, à tester par Ced)
+- Ced (10h14), en regardant jusqu'où montent les stats : plus d'évasion sur le moteur ni le radar, seulement sur le vaisseau, comme la défense.
+- Fait dans les tableaux, sans code : lignes Évasion du moteur et de l'électronique retirées d'`Enchantements.csv` ; les 8 préfixes et suffixes d'évasion d'`Affixes.csv` ne sortent plus que sur un vaisseau.
+- Effet calculé, tout en évasion au niveau 100 avec les pièces de niveau 10 : le Chasseur passe de 96 à 78 %, sous le maximum de 80.
+- Un moteur ou un radar déjà enchanté en évasion perd ce bonus. Pas essayé en jeu.
+- Mobs (Ced, 10h12) : ils auront une défense et une évasion réglables dans `Mobs.csv`, à 0 pour tous au départ. Pas encore codé.
