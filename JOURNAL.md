@@ -916,3 +916,10 @@
 - `Mobs.csv` : colonnes Defense et Evasion, à 0 pour tous (Ced).
 - Choix de Claude : la défense d'un mob et l'écart de niveau se multiplient au lieu de s'additionner, pour ne pas le rendre invincible sans le vouloir ; sur un mob intouchable, le cercle de visée du canon ne change pas de couleur ; la précision du buff ne sert pas aux bombardements, qui touchent déjà à 100 %.
 - À deux, la même version des deux côtés.
+
+## Inertie quand on relâche Z ou le boost (30/12/2026, à tester par Ced)
+- Demandé par Ced (10h42) : en relâchant Z ou le boost, l'avion ralentit doucement au lieu de revenir tout de suite à la vitesse normale ; avec S, il ralentit vraiment.
+- Fait : 4 s pour redescendre du boost à la vitesse normale, quel que soit le moteur (réglage `CoastTime`, `IkkiFlightSettings.h`). Moteur nerveux de niveau 1, calculé : boost vers normale 4 s au lieu de 0,7 s ; rapide vers normale 2 s au lieu de 0,35 s.
+- S freine comme avant. Réserve de boost vidée avec Z maintenu : il redescend aussi en douceur vers la vitesse rapide.
+- Inchangé : accélérations, marche arrière, et le bonus de rase-mottes qui se perd aussi vite qu'avant.
+- À savoir : la maniabilité suit la vitesse réelle, donc elle revient aussi en douceur après un boost.

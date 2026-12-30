@@ -24,9 +24,13 @@ struct PROJECTIKKI_API FIkkiFlightSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Vitesse")
 	float FastSpeed = 9000.f;
 
-	/** Accélération et freinage vers la vitesse visée, en cm/s². */
+	/** Accélération, et freinage quand S est maintenu, en cm/s². */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Vitesse")
 	float Acceleration = 4000.f;
+
+	/** Inertie : boost ou Z relâché, l'avion met ce temps, en s, pour redescendre de la vitesse de boost à la vitesse normale (0 = freine comme avec S). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Vitesse", meta = (ClampMin = "0"))
+	float CoastTime = 4.f;
 
 	/** Pour passer de la marche avant à la marche arrière et revenir, en cm/s² (compétence MARCHE_ARRIERE). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Vitesse")

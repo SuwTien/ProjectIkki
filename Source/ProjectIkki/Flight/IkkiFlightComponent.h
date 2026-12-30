@@ -93,6 +93,8 @@ private:
 	/** Vitesse visée par les touches et le boost, sans le bonus de rase-mottes. */
 	float GetTargetSpeed() const;
 	float GetAcceleration() const;
+	/** Ralentissement sur sa lancée, sans freiner avec S, en cm/s². Jamais plus fort que le freinage. */
+	float GetCoastDeceleration() const;
 	/** Virage maximal à la vitesse du moment, en degrés/s. Le bonus de rase-mottes ne le réduit pas. */
 	float GetTurnRate() const;
 	/** Amène TurnRate vers GetTurnRate() : une perte vient en douceur, un gain tout de suite. */

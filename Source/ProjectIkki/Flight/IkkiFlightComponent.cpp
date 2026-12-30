@@ -219,6 +219,19 @@ float UIkkiFlightComponent::GetAcceleration() const
 	return Speed < 0.f || WantsReverse() ? Settings.ReverseAcceleration : Settings.Acceleration;
 }
 
+float UIkkiFlightComponent::GetCoastDeceleration() const
+{
+	const float Braking = GetAcceleration();
+	const float TopSpeed = Boost.IsValid() ? Boost->Settings.BoostSpeed : Settings.FastSpeed;
+	// S maintenu (ou marche arrière à annuler) : vrai freinage.
+	if (Throttle == EIkkiThrottle::Slow || Speed < 0.f || Settings.CoastTime <= KINDA_SMALL_NUMBER || TopSpeed <= Settings.NormalSpeed)
+	{
+		return Braking;
+	}
+	// Selon le moteur monté : la même durée pour un moteur lent ou rapide.
+	return FMath::Min(Braking, (TopSpeed - Settings.NormalSpeed) / Settings.CoastTime);
+}
+
 float UIkkiFlightComponent::GetTurnRate() const
 {
 	// Selon la vitesse réelle, pas la touche : la maniabilité change en douceur pendant qu'on accélère ou qu'on freine.
@@ -270,8 +283,18 @@ void UIkkiFlightComponent::UpdateSpeed(float DeltaTime)
 	// Au ras du sol, la vitesse possible est plus haute (pas en marche arrière : le bonus la freinerait).
 	const float SkimBonus = GroundSkim.IsValid() && !WantsReverse() ? GroundSkim->GetSpeedBonus() : 0.f;
 	const float Step = GetAcceleration();
-	Speed = FMath::FInterpConstantTo(Speed, Target + SkimBonus, DeltaTime, Step);
-	SpeedWithoutSkim = FMath::FInterpConstantTo(SpeedWithoutSkim, Target, DeltaTime, Step);
+	const float Coast = GetCoastDeceleration();
+	SpeedWithoutSkim = FMath::FInterpConstantTo(SpeedWithoutSkim, Target, DeltaTime, SpeedWithoutSkim > Target ? Coast : Step);
+
+	// L'inertie ne garde que la vitesse du moteur : le bonus de rase-mottes se perd aussi vite qu'avant en remontant.
+	const float CoastingSpeed = FMath::Max(Target, SpeedWithoutSkim) + SkimBonus;
+	if (Speed > CoastingSpeed)
+	{
+		Speed = FMath::FInterpConstantTo(Speed, CoastingSpeed, DeltaTime, Step);
+		return;
+	}
+	const float FinalSpeed = Target + SkimBonus;
+	Speed = FMath::FInterpConstantTo(Speed, FinalSpeed, DeltaTime, Speed > FinalSpeed ? Coast : Step);
 }
 
 void UIkkiFlightComponent::UpdateRotation(float DeltaTime)

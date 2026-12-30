@@ -66,7 +66,7 @@ On ne peut pas se battre à la vitesse d'une course. Le document d'origine s'arr
 | Caméra libre | Pendant que **R** est maintenu, la souris dirige la caméra autour de l'avion, et **l'avion vole tout droit** (il ne tourne plus) ; tout le reste reste actif (vitesses, strafe, tonneaux, tirs), seule la direction à la souris est suspendue |
 | Remise à l'horizon | En mode libre, **R maintenu** : l'avion revient tranquillement vers l'horizontale (225°/s, réglable) |
 
-**Vitesses (précisé par Ced le 19/12/2026)** : quatre vitesses. S maintenu, vitesse lente ; aucune touche, vitesse normale ; Z maintenu, vitesse rapide ; Espace, boost, dans la limite de la réserve. **Marche arrière** : ce n'est pas une vitesse de tous les avions, mais un **skill** de certains vaisseaux. Quand ce skill est activé (touche 1 à 4, il s'active et se désactive), appuyer sur S fait reculer au lieu de ralentir.
+**Vitesses (précisé par Ced le 19/12/2026)** : quatre vitesses. S maintenu, vitesse lente ; aucune touche, vitesse normale ; Z maintenu, vitesse rapide ; Espace, boost, dans la limite de la réserve. **Inertie** (Ced, 30/12/2026) : Z ou boost relâché, l'avion ralentit doucement ; avec S, il freine vraiment. **Marche arrière** : ce n'est pas une vitesse de tous les avions, mais un **skill** de certains vaisseaux. Quand ce skill est activé (touche 1 à 4, il s'active et se désactive), appuyer sur S fait reculer au lieu de ralentir.
 
 Clavier **AZERTY, touches ZQSD** (pas les flèches). Confirmé par Ced : Q/D = strafe, R = caméra arrière, X = horizon automatique on/off. **Pas de roulis manuel** : l'inclinaison vient des virages à la souris, et le tonneau d'esquive (double Q ou D) suffit.
 
