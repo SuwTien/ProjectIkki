@@ -291,7 +291,7 @@ void UIkkiFlightComponent::UpdateRotation(float DeltaTime)
 
 	UpdateTurnRate(DeltaTime);
 	// Tangage et lacet autour des axes de l'avion : le nez ne s'arrête jamais en haut.
-	const FRotator LocalTurn(PitchSign * TurnSteer.Y * TurnRate * DeltaTime, TurnSteer.X * TurnRate * DeltaTime + ManeuverTurn, 0.f);
+	const FRotator LocalTurn(PitchSign * TurnSteer.Y * TurnRate * Settings.PitchRateFactor * DeltaTime, TurnSteer.X * TurnRate * DeltaTime + ManeuverTurn, 0.f);
 	Orientation = Orientation * LocalTurn.Quaternion();
 
 	if (UIkkiHorizonComponent* HorizonComponent = Horizon.Get())
