@@ -96,6 +96,7 @@ void UIkkiFlightComponent::BeginPlay()
 
 	Orientation = GetOwner()->GetActorQuat();
 	Speed = Settings.NormalSpeed;
+	SpeedWithoutSkim = Speed;
 	Horizon = GetOwner()->FindComponentByClass<UIkkiHorizonComponent>();
 	Strafe = GetOwner()->FindComponentByClass<UIkkiStrafeComponent>();
 	Roll = GetOwner()->FindComponentByClass<UIkkiRollComponent>();
@@ -206,8 +207,7 @@ float UIkkiFlightComponent::GetTargetSpeed() const
 		Target = Settings.FastSpeed;
 	}
 
-	// Au ras du sol, la vitesse possible est plus haute.
-	return Target + (GroundSkim.IsValid() ? GroundSkim->GetSpeedBonus() : 0.f);
+	return Target;
 }
 
 float UIkkiFlightComponent::GetAcceleration() const
@@ -223,15 +223,25 @@ float UIkkiFlightComponent::GetTurnRate() const
 {
 	// Selon la vitesse réelle, pas la touche : la maniabilité change en douceur pendant qu'on accélère ou qu'on freine.
 	// En reculant, il tourne comme en avançant à la même vitesse.
-	if (Speed <= Settings.NormalSpeed)
+	// Le bonus de rase-mottes n'y compte pas : l'avion remonterait mal d'un piqué. Après un choc, la vitesse réelle est la plus basse.
+	const float TurnSpeed = FMath::Min(Speed, SpeedWithoutSkim);
+	if (TurnSpeed <= Settings.NormalSpeed)
 	{
-		return FMath::GetMappedRangeValueClamped(FVector2D(Settings.SlowSpeed, Settings.NormalSpeed), FVector2D(Settings.SlowTurnRate, Settings.NormalTurnRate), FMath::Abs(Speed));
+		return FMath::GetMappedRangeValueClamped(FVector2D(Settings.SlowSpeed, Settings.NormalSpeed), FVector2D(Settings.SlowTurnRate, Settings.NormalTurnRate), FMath::Abs(TurnSpeed));
 	}
-	if (Speed <= Settings.FastSpeed || !Boost.IsValid())
+	if (TurnSpeed <= Settings.FastSpeed || !Boost.IsValid())
 	{
-		return FMath::GetMappedRangeValueClamped(FVector2D(Settings.NormalSpeed, Settings.FastSpeed), FVector2D(Settings.NormalTurnRate, Settings.FastTurnRate), Speed);
+		return FMath::GetMappedRangeValueClamped(FVector2D(Settings.NormalSpeed, Settings.FastSpeed), FVector2D(Settings.NormalTurnRate, Settings.FastTurnRate), TurnSpeed);
 	}
-	return FMath::GetMappedRangeValueClamped(FVector2D(Settings.FastSpeed, Boost->Settings.BoostSpeed), FVector2D(Settings.FastTurnRate, Settings.BoostTurnRate), Speed);
+	return FMath::GetMappedRangeValueClamped(FVector2D(Settings.FastSpeed, Boost->Settings.BoostSpeed), FVector2D(Settings.FastTurnRate, Settings.BoostTurnRate), TurnSpeed);
+}
+
+void UIkkiFlightComponent::UpdateTurnRate(float DeltaTime)
+{
+	const float Wanted = GetTurnRate();
+	// À cette rapidité, 95 % de la perte est faite au bout de TurnRateDropTime.
+	const float DropSpeed = Wanted < TurnRate && Settings.TurnRateDropTime > KINDA_SMALL_NUMBER ? 3.f / Settings.TurnRateDropTime : 0.f;
+	TurnRate = FMath::FInterpTo(TurnRate, Wanted, DeltaTime, DropSpeed);
 }
 
 FVector2D UIkkiFlightComponent::GetEffectiveSteer() const
@@ -256,7 +266,12 @@ FVector2D UIkkiFlightComponent::GetEffectiveSteer() const
 
 void UIkkiFlightComponent::UpdateSpeed(float DeltaTime)
 {
-	Speed = FMath::FInterpConstantTo(Speed, GetTargetSpeed(), DeltaTime, GetAcceleration());
+	const float Target = GetTargetSpeed();
+	// Au ras du sol, la vitesse possible est plus haute (pas en marche arrière : le bonus la freinerait).
+	const float SkimBonus = GroundSkim.IsValid() && !WantsReverse() ? GroundSkim->GetSpeedBonus() : 0.f;
+	const float Step = GetAcceleration();
+	Speed = FMath::FInterpConstantTo(Speed, Target + SkimBonus, DeltaTime, Step);
+	SpeedWithoutSkim = FMath::FInterpConstantTo(SpeedWithoutSkim, Target, DeltaTime, Step);
 }
 
 void UIkkiFlightComponent::UpdateRotation(float DeltaTime)
@@ -281,9 +296,9 @@ void UIkkiFlightComponent::UpdateRotation(float DeltaTime)
 	const float TurnDelay = Settings.HeavyTurnDelay * (Settings.TurnHeaviness - 1.f);
 	TurnSteer = FMath::Vector2DInterpTo(TurnSteer, Steer, DeltaTime, TurnDelay > KINDA_SMALL_NUMBER ? 1.f / TurnDelay : 0.f);
 
-	const float TurnRate = GetTurnRate();
+	UpdateTurnRate(DeltaTime);
 	// Tangage et lacet autour des axes de l'avion : le nez ne s'arrête jamais en haut.
-	const FRotator LocalTurn(PitchSign * TurnSteer.Y * TurnRate * DeltaTime, TurnSteer.X * TurnRate * DeltaTime + ManeuverTurn, 0.f);
+	const FRotator LocalTurn(PitchSign * TurnSteer.Y * TurnRate * Settings.PitchRateFactor * DeltaTime, TurnSteer.X * TurnRate * DeltaTime + ManeuverTurn, 0.f);
 	Orientation = Orientation * LocalTurn.Quaternion();
 
 	if (UIkkiHorizonComponent* HorizonComponent = Horizon.Get())

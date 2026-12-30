@@ -870,3 +870,10 @@
 - Demandé par Ced (01h07) : au loin, le même petit point gris pour tous les mobs, sans couleur, et nettement plus petit.
 - Fait : 1 pixel au lieu de 1 à 3 (`MobDotSize` dans `IkkiHUD.h`), gris (`MarkerColor` dans `IkkiTargetableComponent.h`). Les points des joueurs et les noms vus de près ne changent pas.
 - Vérifié sur des images à taille réelle : un pixel gris par mob lointain. Repérable sur le ciel, discret sur la mer, presque invisible sur la forêt et la roche brune. Si c'est trop peu : `MobDotSize`, ou un gris plus clair ou plus foncé (`MarkerColor`). Carrés, flèches et noms s'affichent toujours. Point d'un autre joueur pas revu (à deux) : son code n'a pas changé.
+
+## Essai : boost moins brutal (30/12/2026, à tester par Ced)
+- Ced (01h20) : le haut-bas paraît mou, l'avion réagit moins vite que la caméra (ne pas toucher à la caméra) ; il soupçonne le boost, qui réduit beaucoup le virage ; idée à tester : un strafe un peu plus fort.
+- Constat (calcul) : la maniabilité suit la vitesse ; avec des vitesses rapprochées dans `Moteurs.csv`, elle chute d'un tiers en 0,1 s environ.
+- Fait, chiffres de Claude : elle baisse sur 0,5 s (`TurnRateDropTime`) et remonte tout de suite ; pendant le boost seulement, strafe 30 % plus fort (`BoostStrafeFactor`). Pour revenir en arrière : 0 et 1.
+- Ced (01h23) : en piqué, souris vers le haut, le nez et la caméra bougent mais l'avion continue tout droit ; il se demande si la douceur au centre en est la cause ; ne pas accélérer le visuel. Calcul : à mi-cercle, l'avion tourne un tiers de moins qu'avant cette douceur (31 % du virage au lieu de 46 %). Fait, chiffre de Claude : le haut-bas tourne 30 % plus vite (`PitchRateFactor`, 1 = comme avant), visuel et gauche-droite inchangés.
+- Cause trouvée dans le code pour la remontée après un piqué : sous 80 m, le bonus de rase-mottes (jusqu'à 144 km/h) faisait tomber le virage au niveau du boost, même sans boost (Chasseur niveau 1 : 73 → 44 °/s environ). Corrigé, à tester : le bonus accélère toujours l'avion mais ne réduit plus son virage.
