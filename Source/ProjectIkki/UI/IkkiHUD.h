@@ -126,7 +126,7 @@ private:
 	UPROPERTY(EditAnywhere, Category = "Ikki")
 	float MarkerRange = 200000.f;
 
-	/** Au-delà de MarkerRange et jusqu'à cette distance (cm) : un petit point de la couleur de la cible. */
+	/** Au-delà de MarkerRange et jusqu'à cette distance (cm) : un petit point gris. */
 	UPROPERTY(EditAnywhere, Category = "Ikki")
 	float DotRange = 700000.f;
 
@@ -138,7 +138,11 @@ private:
 	UPROPERTY(EditAnywhere, Category = "Ikki")
 	float ShopNameRange = 6000.f;
 
-	/** Taille du petit point, en pixels. */
+	/** Taille du petit point d'un mob, en pixels : à peine visible (Ced). */
+	UPROPERTY(EditAnywhere, Category = "Ikki")
+	float MobDotSize = 1.f;
+
+	/** Taille du point d'un joueur, en pixels. */
 	UPROPERTY(EditAnywhere, Category = "Ikki")
 	float FarDotSize = 3.f;
 };

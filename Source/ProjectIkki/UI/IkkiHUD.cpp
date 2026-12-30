@@ -139,8 +139,8 @@ void AIkkiHUD::DrawTargetMarkers(const APawn& ViewedPawn)
 		const float DistSq = FVector::DistSquared(Target->GetTargetLocation(), ViewedPawn.GetActorLocation());
 		if (!bImportant && DistSq > FMath::Square(MarkerRange))
 		{
-			// Loin : un petit point de sa couleur, pour voir où sont les mobs (Ced). Il rapetisse et s'efface
-			// en douceur avec la distance, jusqu'à disparaître à DotRange.
+			// Loin : un tout petit point gris, pour voir où sont les mobs (Ced). Il s'efface en douceur
+			// avec la distance, jusqu'à disparaître à DotRange.
 			FVector2D FarOnScreen;
 			if (Target->IsAlwaysVisible())
 			{
@@ -155,11 +155,9 @@ void AIkkiHUD::DrawTargetMarkers(const APawn& ViewedPawn)
 			{
 				// Reste bien visible longtemps, puis s'efface vite sur la fin (courbe au cube).
 				const float Fade = 1.f - FMath::Pow(FMath::GetRangePct(MarkerRange, DotRange, FMath::Sqrt(DistSq)), 3.f);
-				// Reste tout petit (1 px au plus loin) presque tout le temps ; ne grossit qu'en arrivant près de MarkerRange (Ced).
-				const float Size = FMath::Lerp(1.f, FarDotSize, FMath::Pow(Fade, 6.f));
 				FLinearColor DotColor = Target->GetMarkerColor();
 				DotColor.A = Fade;
-				DrawRect(DotColor, FarOnScreen.X - Size * 0.5f, FarOnScreen.Y - Size * 0.5f, Size, Size);
+				DrawRect(DotColor, FarOnScreen.X - MobDotSize * 0.5f, FarOnScreen.Y - MobDotSize * 0.5f, MobDotSize, MobDotSize);
 			}
 			continue;
 		}
@@ -170,7 +168,8 @@ void AIkkiHUD::DrawTargetMarkers(const APawn& ViewedPawn)
 			// Le petit point reste aussi sous le carré tant que le mob est trop loin pour être vu (Ced).
 			if (DistSq > FMath::Square(NearDotRange))
 			{
-				DrawRect(Target->GetMarkerColor(), OnScreen.X - FarDotSize * 0.5f, OnScreen.Y - FarDotSize * 0.5f, FarDotSize, FarDotSize);
+				const float Size = Target->IsAlwaysVisible() ? FarDotSize : MobDotSize;
+				DrawRect(Target->GetMarkerColor(), OnScreen.X - Size * 0.5f, OnScreen.Y - Size * 0.5f, Size, Size);
 			}
 
 			// La cible ciblée : un gros triangle partout où elle est visible à l'écran.

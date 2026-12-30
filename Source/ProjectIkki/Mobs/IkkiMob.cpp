@@ -110,7 +110,6 @@ void AIkkiMob::BeginPlay()
 	{
 		UIkkiVisualLibrary::ApplyColor(Block, Color);
 	}
-	Targetable->SetMarkerColor(Color);
 	NameTag->SetDisplayName(MobName);
 	NameTag->SetLevel(MobLevel);
 	if (HasAuthority())

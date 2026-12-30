@@ -40,5 +40,5 @@ public:
 private:
 	bool bTargetingPlayer = false;
 	bool bAlwaysVisible = false;
-	FLinearColor MarkerColor = FLinearColor::Yellow;
+	FLinearColor MarkerColor = FLinearColor(0.22f, 0.22f, 0.22f); // Gris : le même petit point pour tous les mobs (Ced).
 };

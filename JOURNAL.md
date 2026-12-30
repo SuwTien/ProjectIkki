@@ -861,3 +861,7 @@
 - Demandé par Ced (23h14, 23h15) : pas mal de mobs de niveaux différents, le joueur avance sur la map selon son niveau, assez vite ; la plupart ne se défendent que si on les attaque, quelques-uns agressifs ; le volcan est le coin le plus fort et presque tous y sont agressifs ; plusieurs sortes mélangées dans chaque coin.
 - Fait : colonnes X;Y;Etendue dans `Data/Peuplement.csv` (coin où naissent les groupes, vide = toute la zone). Les 8 autres vaisseaux du pack Quaternius et l'Imperial orange entrent en jeu, un par sorte de mob.
 - Choix de Claude, provisoires : plage 1 à 2, lagon 1 à 3, aiguilles 3 à 6, île du canyon 5 à 8, épave 7 à 9, volcan 10 à 12 ; environ 157 mobs, dont 37 agressifs, 26 au volcan ; noms, vies, tailles et couleurs des flammes.
+
+## Étape 44h : petits points gris pour les mobs lointains (30/12/2026, à tester par Ced)
+- Demandé par Ced (01h07) : au loin, le même petit point gris pour tous les mobs, sans couleur, et nettement plus petit.
+- Fait : 1 pixel au lieu de 1 à 3 (`MobDotSize` dans `IkkiHUD.h`), gris (`MarkerColor` dans `IkkiTargetableComponent.h`). Les points des joueurs et les noms vus de près ne changent pas.
