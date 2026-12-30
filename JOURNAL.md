@@ -997,7 +997,7 @@
 ## Étape 47f : Rafale du Chasseur (30/12/2026, à tester par Ced)
 - Pendant 10 à 15 s, le canon tire 1,5 à 2 fois plus vite selon le rang. Les missiles ne changent pas.
 - Dans le tableau, Puissance est maintenant du réact, comme partout ailleurs (33 à 50 % de temps en moins entre deux balles) ; l'effet est le même qu'avec les anciens chiffres (50 à 100 % plus vite).
-- Question posée à Ced : compter la Rafale dans le plafond de 50 de réact ? En attendant, elle s'ajoute en plus.
+- Décidé par Ced (30/12) : la Rafale s'ajoute en plus du plafond de 50 de réact.
 - Nouvelle maîtrise : +10 % de durée au niveau 100 (chiffre de Claude).
 
 ## Étape 47g : Mines du Bombardier (30/12/2026, à tester par Ced)
